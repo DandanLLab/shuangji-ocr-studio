@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>霜迹 · 噪点文字识别与模型工坊</title>
+<meta name="description" content="基于雪花识别、噪点识别与图片预处理的 HTML 文字识别工具：长图切片、雪花轨迹去噪、手动去噪、手动框选打标、快速训练与自有数据集/模型识别。">
+<link rel="stylesheet" href="./web/css/base.css">
+<link rel="stylesheet" href="./web/css/layout.css">
+<link rel="stylesheet" href="./web/css/preview.css">
+<link rel="stylesheet" href="./web/css/recognize.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 顶部：标题与导入 ===== -->
+  <header class="hero">
+    <div class="hero-main">
+      <div class="hero-brand"><div class="hero-mark" aria-hidden="true">❄</div><div><div class="eyebrow">独立实验模块 · 纯浏览器本地处理 · 不依赖在线 OCR</div><h1>霜迹 · 噪点文字识别与模型工坊</h1></div></div>
+      <p>上传图片自动切片并识别雪花噪点，用轨迹去噪、手动微调和参数模板把图清干净；再框选打标或加载已训练模型，直接用自有数据识别图片里的文字。</p>
+    </div>
+    <div class="hero-actions">
+      <button class="btn primary" id="pickBtn" type="button">选择图片</button>
+      <button class="btn" id="demoLongBtn" type="button">长图示例</button>
+      <button class="btn" id="demoSquareBtn" type="button">方形单字示例</button>
+      <button class="btn ghost" id="exportBtn" type="button" disabled>导出清理结果 PNG</button>
+    </div>
+  </header>
+
+  <div class="upload-area" id="dropZone">
+    <strong>点击或拖拽图片到这里 · 支持 JPG / PNG / BMP / WebP</strong>
+    <span>纯本地处理，图片不会上传；也可以直接点上方「长图示例」「方形单字示例」快速试用</span>
+  </div>
+  <input type="file" id="fileInput" accept="image/*">
+
+  <nav class="quick-nav" aria-label="快速跳转">
+    <a href="#sec-image">① 图片与预处理</a>
+    <a href="#sec-denoise">② 轨迹去噪与参数</a>
+    <a href="#sec-recognize">③ 识别、模型与训练</a>
+    <a href="#sec-slices">④ 切片明细</a>
+  </nav>
+
+  <!-- ===== 1. 图片与原图/清理结果 ===== -->
+  <section class="block" id="sec-image">
+    <div class="block-head">
+      <span class="step-no">1</span>
+      <div><h2>图片预览与去噪处理</h2><p>载入、看噪点、去噪、框选打标和识别都在同一个预览框里完成。</p></div>
+    </div>
+    <div class="panel preview-panel">
+      <div class="panel-head">
+        <h3>图片预览 · 全部步骤都在这一个框里</h3>
+        <span class="tag" id="layoutTag">等待图片</span>
+        <div class="preview-actions">
+          <button class="btn sm" id="previewRawBtn" type="button">原图</button>
+          <button class="btn sm active" id="previewCleanBtn" type="button">去噪结果</button>
+          <button class="btn sm primary" id="runDenoiseBtn" type="button">开始去噪处理</button>
+          <button class="btn sm" id="openDenoiseModalBtnTop" type="button">调去噪参数</button>
+          <button class="btn sm" id="manualFallbackBtn" type="button">切片不对？手动框选</button>
+          <button class="btn sm" id="invertBtn" type="button">黑底反转</button>
+        </div>
+      </div>
+      <div class="canvas-hold">
+        <canvas id="sourceCanvas" class="main"></canvas>
+        <canvas id="boxOverlay"></canvas>
+      </div>
+      <p class="hint">载入图片先看有没有噪点 → 点「开始去噪处理」→ 预览框切到去噪结果 → 直接在这张图上框选文字/噪点打标和识别。左上角可随时切回原图对照。已有选框：点一下选中（橙色高亮），按住可拖动移位，拖右下角小方块可改大小；选中后按 Delete 删除，或点「重画选中框」重新画；Esc 取消当前框选。</p>
+    </div>
+      <div class="sub-card">
+        <div class="sub-card-title">框选打标 <span class="sub">文字只填对应文字；噪点填标签；长图连续文字按框顺序一一对应</span></div>
+        <div class="dataset-toolbar annotate-toolbar">
+          <button class="btn sm primary active" id="boxModeBtn" type="button">框选标注：开</button>
+          <button class="btn sm active" id="textModeBtn" type="button">框选文字</button>
+          <button class="btn sm" id="noiseModeBtn" type="button">框选噪点</button>
+          <button class="btn sm" id="clearBoxesBtn" type="button">清除本图框选</button>
+          <button class="btn sm" id="delSampleBtn" type="button">删除选中样本</button>
+          <button class="btn sm" id="redrawBoxBtn" type="button">重画选中框</button>
+          <button class="btn sm" id="aiAssistBtn" type="button">大模型辅助打标</button>
+          <button class="btn sm" id="loadDatasetImgBtn" type="button">载入当前示例图</button>
+        </div>
+        <div class="dataset-desc" id="datasetDesc"></div>
+
+        <div class="anno-panel" id="annoPanel">
+          <div class="anno-row"><span>框选类型</span><select id="kindSelect" style="display:none"><option value="text">文字 / 字符样本</option><option value="noise">噪点 / 雪花轨迹样本</option></select><span class="kind-hint" id="kindHint">文字样本</span></div>
+          <div class="anno-row"><span>对应文字</span><input type="text" id="labelInput" placeholder="单框填对应文字，例如：雪；长图多框按顺序连续输入，例如：雪花噪点清"></div>
+          <div class="anno-row anno-action"><button class="btn sm primary" id="saveSampleBtn" type="button">保存样本（无框选时按框顺序保存连续文字）</button></div>
+          <div class="anno-row wide"><span class="selection-info" id="selectionInfo">尚未框选：在预览框的当前图片上按住拖动框选文字区域</span></div>
+          <details class="anno-more">
+            <summary>更多选项（标签 / 备注）</summary>
+            <div class="anno-row"><span>样本标签</span><input type="text" id="tagsInput" placeholder="长图切片 / 方形单字 / 雪花噪点"></div>
+            <div class="anno-row"><span>备注</span><input type="text" id="noteInput" placeholder="可填置信度、说明"></div>
+          </details>
+        </div>
+      </div>
+
+    <div class="stats" id="statsBox">
+      <div class="stat"><div class="k">版式识别</div><div class="v" id="statLayout">—</div></div>
+      <div class="stat"><div class="k">切片数量</div><div class="v" id="statSlices">—</div></div>
+      <div class="stat"><div class="k">噪点轨迹</div><div class="v" id="statTracks">—</div></div>
+      <div class="stat"><div class="k">平均噪点相似度</div><div class="v" id="statSim">—</div></div>
+      <div class="stat"><div class="k">无需处理切片</div><div class="v" id="statSkip">—</div></div>
+      <div class="stat"><div class="k">已清理噪点块</div><div class="v" id="statErased">—</div></div>
+    </div>
+  </section>
+
+  <!-- ===== 2. 噪点轨迹与去噪参数 ===== -->
+  <section class="block" id="sec-denoise">
+    <div class="block-head">
+      <span class="step-no">2</span>
+      <div><h2>噪点轨迹与去噪参数</h2><p>轨迹图、参数模板、去噪滑杆、手动去噪、轨迹数据集和轨迹模型都在这一块里调。</p></div>
+    </div>
+    <div class="panel denoise-panel">
+      <div class="panel-head"><h3>噪点轨迹图</h3><span class="tag">红线＝相似噪点轨迹 · 蓝框＝保留笔画</span></div>
+      <canvas id="trajectoryCanvas" class="main"></canvas>
+
+      <div class="tool-group">
+        <div class="tool-group-title">记忆与轨迹模型</div>
+        <div class="memory-bar">
+          <label class="switch"><input type="checkbox" id="rememberTraj" checked>记住去噪轨迹（下次同一张图自动按记忆清除）</label>
+          <span class="memory-info" id="trajMemoryInfo">暂无去噪记忆</span>
+          <button class="btn sm" id="clearTrajMemoryBtn" type="button">清除本图记忆</button>
+        </div>
+        <div class="memory-bar">
+          <button class="btn sm" id="exportTrajDatasetBtn" type="button">导出轨迹数据集 JSONL</button>
+          <button class="btn sm" id="importTrajDatasetBtn" type="button">导入轨迹数据集</button>
+          <input type="file" id="trajImportInput" accept=".jsonl,.json,application/json" style="display:none">
+          <button class="btn sm" id="trainTrajModelBtn" type="button">训练轨迹模型</button>
+          <button class="btn sm" id="exportTrajModelBtn" type="button">导出轨迹模型</button>
+          <span class="memory-info" id="trajModelInfo">轨迹模型：未训练（导出去噪轨迹可作数据集，点「训练轨迹模型」生成模型）</span>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <div class="tool-group-title">手动去噪（弹出面板调数值，不用画笔）</div>
+        <div class="memory-bar">
+          <button class="btn sm primary" id="openDenoiseModalBtn" type="button">打开去噪面板</button>
+          <span class="memory-info">弹出框里只调「二值化阈值」和「去干扰强度（邻域去噪）」两个值，拖动即实时重新去噪；去错了就改回来，不用涂抹。</span>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <div class="tool-group-title">去噪参数模板（沿用第一版默认参数）</div>
+        <div class="train-bar">
+          <label for="denoiseTemplateSelect">模板</label>
+          <select id="denoiseTemplateSelect"></select>
+          <input type="text" id="templateNameInput" placeholder="自定义模板名称（保存时用）">
+          <button class="btn sm" id="saveTemplateBtn" type="button">保存当前参数为模板</button>
+          <button class="btn sm" id="delTemplateBtn" type="button">删除模板</button>
+        </div>
+        <p class="hint">最常用的是下面两个参数：<b>二值化阈值</b>（更黑/更白）与<b>去干扰强度</b>（从 0 慢慢加）。改完会立即重新去噪，可配合模板和手动擦除一起用。</p>
+      </div>
+
+      <div class="controls">
+        <div class="controls-grid">
+          <div class="ctrl">
+            <label>二值化阈值 <span class="badge" id="thresholdValue">128</span></label>
+            <input type="range" id="thresholdSlider" min="0" max="255" value="128" step="1">
+            <div class="range-hint"><span>更黑</span><span>更白</span></div>
+          </div>
+          <div class="ctrl">
+            <label>去干扰强度（邻域去噪） <span class="badge" id="denoiseValue">0</span></label>
+            <input type="range" id="denoiseSlider" min="0" max="8" value="0" step="1">
+            <div class="range-hint"><span>不处理</span><span>最强（可能伤细线）</span></div>
+            <div class="warn-note">⚠️ 去噪强度过高会擦除细线，请从 0 开始慢慢增加。</div>
+          </div>
+          <div class="ctrl">
+            <label>切片数量（0＝自动） <span class="badge" id="sliceValue">0</span></label>
+            <input type="range" id="sliceSlider" min="0" max="12" value="0" step="1">
+            <div class="range-hint"><span>自动按版式切</span><span>强制 12 片</span></div>
+          </div>
+          <div class="ctrl">
+            <label>噪点相似度阈值 <span class="badge" id="simValue">0.62</span></label>
+            <input type="range" id="simSlider" min="0.35" max="0.9" value="0.62" step="0.01">
+            <div class="range-hint"><span>更宽松（更多轨迹）</span><span>更严格</span></div>
+          </div>
+          <div class="ctrl">
+            <label>噪点最大面积(px) <span class="badge" id="areaValue">70</span></label>
+            <input type="range" id="areaSlider" min="4" max="200" value="70" step="2">
+            <div class="range-hint"><span>只认极小雪花</span><span>允许较大雪花团</span></div>
+          </div>
+        </div>
+        <div class="switches">
+          <label class="switch"><input type="checkbox" id="cleanTraj" checked>清理跨切片相似噪点轨迹</label>
+          <label class="switch"><input type="checkbox" id="cleanIsolated" checked>同时清理孤立小雪点</label>
+          <label class="switch"><input type="checkbox" id="skipClean" checked>噪点很少的切片无需处理</label>
+          <label class="switch"><input type="checkbox" id="keepGlyph" checked>保护大块文字笔画</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. 打标、训练与识别 ===== -->
+  <section class="block" id="sec-recognize">
+    <div class="block-head">
+      <span class="step-no">3</span>
+      <div><h2>识别、模型与训练</h2><p>先用当前数据集或已加载的通用模型识别；补样本在第一步预览框下打标，长图用连续文字一次录入。</p></div>
+    </div>
+    <div class="dataset-section" id="datasetSection">
+
+      <div class="sub-card">
+        <div class="sub-card-title">识别图片文字 <span class="sub">直接使用通用大模型识别，不需要加载数据集，不调用任何在线 OCR</span></div>
+        <div class="recognize-bar">
+          <span class="tag" id="autoRecTag">自动识别已开启</span>
+          <button class="btn lg" id="matchBtn" type="button">识别框内文字</button>
+        </div>
+        <div class="match-output" id="matchOutput">识别结果会显示在这里：放入图片、切换数据集或切换模型后会自动识别并动态更新结果。</div>
+        <div class="match-status" id="matchStatus">自动识别已开启：放入图片 / 切换数据集 / 加载模型后自动更新结果，无需手动点击。</div>
+        <div class="conf-panel" id="confPanel" style="display:none">
+          <span class="conf-label">识别结果置信度分段：</span>
+          <button class="btn sm" id="confBandAll" type="button">全部</button>
+          <button class="btn sm" id="confBandHigh" type="button">高 ≥85%</button>
+          <button class="btn sm" id="confBandMid" type="button">中 60~85%</button>
+          <button class="btn sm" id="confBandLow" type="button">低 &lt;60%</button>
+          <span class="conf-range">范围 <input type="number" id="confMinInput" min="0" max="100" value="0">% ~ <input type="number" id="confMaxInput" min="0" max="100" value="100">%</span>
+          <button class="btn sm" id="confApplyBtn" type="button">按范围筛选</button>
+          <span class="train-hint" id="confSummary"></span>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <div class="sub-card-title">通用大模型 <span class="sub">直接加载大模型，无需选择数据集；小模型已全部自动合并进大模型</span></div>
+        <div class="train-bar big-model-bar">
+          <button class="btn lg primary" id="loadAllModelsBtn" type="button">加载大模型</button>
+          <span class="train-hint" id="modelStatus">默认自动加载通用大模型 model/big_model.json（全部训练好的模型已合并，直接识别）；不开后端时仅支持霜迹专属模型，第三方原生模型需后端或先离线转换。</span>
+          <label class="train-hint" style="display:inline-flex;align-items:center;gap:6px;margin-top:4px"><input type="checkbox" id="modelFallbackToggle" checked> 环境不支持读取独立模型文件时，自动回退内嵌模型（默认开启；手动取消可关闭；用 Python/Node 等自建服务打开时不会回退）</label>
+        </div>
+        <details class="anno-more">
+          <summary>高级模型工具（训练/转换大模型、手动加载、卸载）</summary>
+          <div class="train-bar" style="margin-top:8px">
+            <button class="btn sm" id="combineBigModelBtn" type="button">训练/转换大模型</button>
+            <button class="btn sm" id="loadModelBtn" type="button">加载模型/权重文件（任意格式，可多选/单个；前端跑不了自动交后端）</button>
+            <input type="file" id="modelFileInput" accept="*/*" multiple style="display:none">
+            <button class="btn sm" id="unloadModelBtn" type="button">卸载模型</button>
+          </div>
+          <div class="train-bar" style="margin-top:8px">
+            <button class="btn sm" id="importFontBtn" type="button">导入字体文件（离线字库·自动码表）</button>
+            <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2,font/*" style="display:none">
+            <span class="train-hint" id="fontImportHint">支持 TTF/OTF/WOFF：优先读取字体 cmap 码表渲染成字形样本并生成霜迹原型模型（纯前端离线，无需后端）；无 cmap 时自动回退通用字表扫描。</span>
+          </div>
+          <div class="train-bar" style="margin-top:8px">
+            <label for="installedFontName">系统已安装字体名</label>
+            <input type="text" id="installedFontName" placeholder="如 MiSans / 微软雅黑 / PingFang SC / 思源黑体" style="flex:1 1 180px;min-width:0">
+            <button class="btn sm" id="importInstalledFontBtn" type="button">把已安装字体作为数据集</button>
+            <button class="btn sm" id="querySystemFontsBtn" type="button">读取系统字体库</button>
+            <select id="systemFontList" style="flex:1 1 160px;min-width:0"><option value="">系统字体库（读取后可选择）</option></select>
+          </div>
+          <div class="train-bar" style="margin-top:8px">
+            <button class="btn sm" id="exportFontCmapBtn" type="button">导出字体码表数据集（含手动校正）</button>
+            <span class="train-hint">无 cmap 或识别错：框选字形→手动改对文字→保存样本；导出时按字体文件名一致校验并生成码表数据集。</span>
+          </div>
+        </details>
+      </div>
+
+      <div class="sub-card">
+        <div class="sub-card-title">训练方式 <span class="sub">手工样本匹配或原型平均，随时可切换</span></div>
+        <div class="train-bar">
+          <label for="trainModeSelect">训练方式</label>
+          <select id="trainModeSelect">
+            <option value="manual">手动打标模式（逐样本匹配）</option>
+            <option value="auto">机器训练模式（原型平均）</option>
+          </select>
+          <button class="btn sm" id="trainQuickBtn" type="button">快速训练当前数据集</button>
+          <button class="btn sm primary" id="trainWeightsBtn" type="button">训练模型权重并导出</button>
+          <span class="train-hint" id="trainHint">手动打标：框选后输入文字保存即可；机器训练：点按钮自动生成每个字/噪点的平均原型。</span>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <div class="sub-card-title">小模型训练（对应数据包 + 选定范围） <span class="sub">通用大模型保持默认加载；这里只从选定数据包的字样范围训练小模型，导出后可并入通用大模型</span></div>
+        <div class="train-bar">
+          <label for="smallModelDatasetSelect">对应数据包</label>
+          <select id="smallModelDatasetSelect"></select>
+          <label for="smallModelRangeStart">样本范围</label>
+          <input type="number" id="smallModelRangeStart" min="1" value="1" style="width:72px">
+          <span>~</span>
+          <input type="number" id="smallModelRangeEnd" min="1" placeholder="全部" style="width:72px">
+          <button class="btn sm primary" id="trainSmallModelBtn" type="button">训练小模型并导出</button>
+          <span class="train-hint" id="smallModelHint">范围按该数据包文字样本序号计（从 1 开始），结束留空＝到最后；只取单字标签样本。</span>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <div class="sub-card-title">后端训练服务（可选） <span class="sub">不配后端＝纯前端手动训练；配置后端地址＝前后端联动训练权重、转换并入大模型、蒸馏、合并模型</span></div>
+        <div class="train-bar">
+          <label for="backendUrlInput">后端地址</label>
+          <input type="text" id="backendUrlInput" placeholder="http://127.0.0.1:8787" style="flex:1 1 200px;min-width:0">
+          <input type="password" id="backendKeyInput" placeholder="API Key（可选，后端开启保护时填）" autocomplete="off" style="flex:0 1 150px;min-width:0">
+          <label for="backendAlgoSelect">训练算法</label>
+          <select id="backendAlgoSelect">
+            <option value="centroid">加权质心（numpy 传统）</option>
+            <option value="softmax">Softmax 逻辑回归</option>
+            <option value="mlp">2 层神经网络 MLP（numpy）</option>
+            <option value="ensemble" selected>集成算法（质心+Softmax+MLP）</option>
+            <option value="torch_mlp">PyTorch MLP</option>
+            <option value="tensorflow_mlp">TensorFlow/Keras MLP</option>
+            <option value="sklearn_logistic">scikit-learn 逻辑回归</option>
+          </select>
+          <button class="btn sm" id="backendHealthBtn" type="button">检测连接</button>
+          <button class="btn sm" id="backendMergeBtn" type="button">同步/合并大模型</button>
+          <button class="btn sm primary" id="backendTrainWeightsBtn" type="button">后端训练权重</button>
+          <button class="btn sm" id="backendConvertBtn" type="button">后端转换并入大模型</button>
+          <button class="btn sm" id="backendLoadBundleBtn" type="button">从后端加载模型+数据集</button>
+          <button class="btn sm" id="backendRecognizeBtn" type="button">后端多模型识别当前图</button>
+          <button class="btn sm" id="dualStateBtn" type="button">刷新双模型状态</button>
+          <button class="btn sm" id="saveRemoteBtn" type="button">保存当前数据集到后端</button>
+        </div>
+        <div class="train-hint" id="dualModelStatus">双模型状态：本地离线预制模型 + 服务器模型（可填本机或远程地址，支持前后端分离部署、跨服务器加载模型与数据集）。</div>
+        <div class="train-hint" id="backendStatus">未配置后端：纯前端运行，只能用霜迹自己的专属模型（内置通用大模型 + 前端训练/导出的 snow-glyph-prototype-model JSON），不能直接调用 ONNX/PyTorch/Paddle 等第三方原生模型（需启动后端转发或先用离线脚本转成霜迹模型）；需要后端时运行 <code>python3 backend/server.py</code>，填后端地址点「检测连接」。后端支持多模型加载（/api/load_models、/api/loaded_models）与算法：质心 / Softmax / MLP / 集成 / PyTorch / TensorFlow / scikit-learn；「从后端加载模型+数据集」会把后端已加载模型和数据集与前端当前数据合并。</div>
+        <div class="train-bar" style="margin-top:8px">
+          <button class="btn sm primary" id="offlineSelfCheckBtn" type="button">离线前端自检 / 基准冒烟测试</button>
+          <span class="train-hint">纯离线（file://）运行：检查大模型、内置数据集、字体库、用户素材、示例识别基准；不需要后端。</span>
+        </div>
+        <div class="train-hint" id="offlineSelfCheckResult">尚未运行离线自检。每次改动后点此运行基准冒烟测试。</div>
+
+      </div>
+
+      <div class="sub-card">
+        <div class="sub-card-title">大模型辅助训练 <span class="sub">LLM 造语料 / VLM 自动打标 / 大模型质检，产物可直接导入或转模型</span></div>
+        <div class="train-bar">
+          <button class="btn sm primary" id="downloadLlmPromptBtn" type="button">下载大模型提示词模板</button>
+          <button class="btn sm" id="importLlmDatasetBtn" type="button">导入大模型生成的数据集 JSON</button>
+          <span class="train-hint">模板与工具已内置：<code>tools/llm_train_helper.py</code>、<code>dataset/llm_templates/</code>、<code>dataset/llm_generated/</code>；详细步骤见 使用说明.md「大模型辅助训练」。</span>
+        </div>
+        <div class="inline-note">流程：大模型生成文字语料 → 合成字形样本 / 大模型给图片打标 → <code>convert-labels</code> 转成本包数据集与 20×20 模型 → 网页「加载模型文件」直接识别。无 API Key 也能离线用内置语料与提示词模板。</div>
+      </div>
+
+      <details class="dataset-manage">
+        <summary>数据集管理（切换 / 新建 / 导入导出）</summary>
+        <div class="inline-note">包内已写全通用数据集：通用字表 7165 字（6763 汉字 + 94 英文数字符号 + 62 全角字母数字 + 30 中文标点 + 47 常见符号 + 169 日文假名）× 29 种常见字体，按黑体 / 宋体 / 楷体分组存放于 dataset/glyph_sets/；已训练模型在 model/（全量 glyph_model.json、分风格 sans/serif/kai、噪点 noise_model.json、去噪轨迹 noise_trajectory_model.json），详细步骤见 使用说明.md。</div>
+        <div class="dataset-toolbar">
+          <label for="datasetSelect">当前数据集</label>
+          <select id="datasetSelect"></select>
+          <button class="btn sm" id="newDatasetBtn" type="button">+ 新建</button>
+          <button class="btn sm" id="renameDatasetBtn" type="button">重命名</button>
+          <button class="btn sm" id="delDatasetBtn" type="button">删除</button>
+          <button class="btn sm" id="exportDatasetBtn" type="button">导出 JSON</button>
+          <button class="btn sm" id="importDatasetBtn" type="button">导入数据集</button>
+          <input type="file" id="datasetImportInput" accept=".json,.jsonl,application/json" multiple style="display:none">
+          <span class="train-hint">支持一次选多个 JSON / JSONL 文件，导入即加载为当前数据集并参与小模型训练与大模型辅助</span>
+        </div>
+        <div class="anno-row"><span>数据集名称</span><input type="text" id="datasetNameInput" placeholder="数据集名称"></div>
+      </details>
+
+      <div class="section-title">
+        <h2>当前数据集样本</h2><span class="sub" id="sampleCount">0 条</span>
+      </div>
+      <div class="sample-list" id="sampleList"></div>
+    </div>
+  </section>
+
+  <!-- ===== 4. 切片明细 ===== -->
+  <section class="block" id="sec-slices">
+    <div class="block-head">
+      <span class="step-no">4</span>
+      <div><h2>切片识别明细</h2><p id="sliceSub">上传长条图或方形单字图后，这里显示每片的相似度、噪点轨迹和清理前后对比。</p></div>
+    </div>
+    <div class="slices" id="slicesBox">
+      <div class="empty">上传长条图或方形单字图后，这里显示每片的相似度、噪点轨迹和清理前后对比。</div>
+    </div>
+    <div class="info-note">
+      <b>算法流程：</b>① 灰度二值化 → ② 按版式切片（横向长图自动按字格等分并在空白列微调边界，方形图单片处理）→ ③ 每片提取连通域，把面积不超过阈值的雪花点列为噪点候选 → ④ 跨切片按「相对位置 + 面积 + 形状」计算噪点相似度，连续多片匹配上的记为噪点轨迹 → ⑤ 清理轨迹噪点与孤立小雪点，保留大块笔画 → ⑥ 噪点很少的切片自动跳过，不破坏原笔画。
+    </div>
+  </section>
+
+  <footer>纯浏览器本地处理 · 所有计算都在当前页面完成 · 可导出清理后的 PNG · 详细训练说明见包内 使用说明.md</footer>
+</div>
+
+<!-- ===== 去噪参数弹窗（两个核心数值） ===== -->
+<div class="modal-backdrop" id="denoiseModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="denoiseModalTitle">
+    <div class="modal-head">
+      <h3 id="denoiseModalTitle">去噪面板</h3>
+      <button class="modal-x" id="closeDenoiseModalBtn" type="button" aria-label="关闭">×</button>
+    </div>
+    <p class="hint">只调这两个值就能手动调整去噪：拖动时立即重新处理图片，觉得不对再拖回来即可，不用画笔。</p>
+    <div class="ctrl modal-ctrl">
+      <label>二值化阈值 <span class="badge" id="modalThresholdValue">128</span></label>
+      <input type="range" id="modalThresholdSlider" min="0" max="255" value="128" step="1">
+      <div class="range-hint"><span>更黑（保留更多笔画）</span><span>更白（去更多浅噪点）</span></div>
+    </div>
+    <div class="ctrl modal-ctrl">
+      <label>去干扰强度（邻域去噪） <span class="badge" id="modalDenoiseValue">0</span></label>
+      <input type="range" id="modalDenoiseSlider" min="0" max="8" value="0" step="1">
+      <div class="range-hint"><span>不处理</span><span>最强（可能伤细线）</span></div>
+      <div class="warn-note">⚠️ 去噪强度过高会擦除细线，请从 0 开始慢慢增加。</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn sm" id="modalResetBtn" type="button">恢复第一版默认（128 / 0）</button>
+      <button class="btn sm primary" id="modalApplyBtn" type="button">应用并关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="./web/big_model_data.js"></script>
+  <script src="./web/config.js"></script>
+  <script src="./web/context_model.js"></script>
+  <script src="./web/targeted_reranker.js"></script>
+  <script src="./web/custom_model_adapters.js"></script>
+  <script src="./web/builtin_datasets_data.js"></script>
+  <script src="./web/builtin_calib.js"></script>
+  <script src="./web/glyph_codec.js"></script>
+  <script src="./web/glyph_codec_data.js"></script>
+  <script src="./web/stroke_codex.js"></script>
+  <script src="./web/stroke_codex_data.js"></script>
+<script src="./web/dataset_bank.js"></script>
+<script src="./web/dataset_bank_data.js"></script>
+  <script src="./web/font_align_hd_data.js"></script>
+  <script src="./web/font_align_hd.js"></script>
+<script src="./web/font_stroke_coupling_data.js"></script>
+<script src="./web/font_stroke_coupling.js"></script>
+  <script src="./web/provided_vectors.js"></script>
+<script src="./web/builtin_sentences_data.js"></script>
+<script src="./web/builtin_fonts_data.js"></script>
+  <script src="./web/app.js"></script>
+</body>
+</html>

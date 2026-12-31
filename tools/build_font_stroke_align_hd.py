@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""高清字体×笔画对齐基准表（32×32 骨架位图 · 12 开源字体家族 · 按 Unicode 码点索引）
+输出：model/font_stroke_align_hd.bin（原始位图）、model/font_stroke_align_hd.bin.gz、
+web/font_align_hd_data.js（gzip+base64 懒解码资源）、reports/font_align_hd_report.json
+"""
+import os, sys, json, base64, gzip, time, importlib.util
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+spec = importlib.util.spec_from_file_location('bfa', os.path.join(ROOT, 'tools/build_font_stroke_align.py'))
+B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
+N = 32; BITS = N * N; BYTES = (BITS + 7) // 8  # 128
+HN = 64; HIN = 52  # 32 格中内区 26 格，与 20 格内区 16 格同一 80% 占比
+FAMS = B.FAMS
+
+def hd_mask(font, ch):
+    im = Image.new('L', (160, 160), 255)
+    ImageDraw.Draw(im).text((24, 18), ch, font=font, fill=0)
+    a = 255.0 - np.asarray(im, dtype=np.float32)
+    ys, xs = np.where(a > 20)
+    if len(xs) == 0: return None
+    minX, maxX, minY, maxY = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+    bw, bh = maxX - minX + 1, maxY - minY + 1
+    sc = min(HIN / bw, HIN / bh)
+    nw, nh = max(1, int(round(bw * sc))), max(1, int(round(bh * sc)))
+    ox, oy = (HN - nw) // 2, (HN - nh) // 2
+    crop = Image.fromarray(a[minY:maxY + 1, minX:maxX + 1].astype(np.uint8))
+    rs = np.asarray(crop.resize((nw, nh), Image.LANCZOS), dtype=np.float32)
+    hg = np.zeros((HN, HN), dtype=np.float32); hg[oy:oy + nh, ox:ox + nw] = rs
+    bin64 = B.thin20(hg > 20.0)
+    if not bin64.any(): return None
+    yy, xx = np.where(bin64); cy = float(yy.mean()); cx = float(xx.mean())
+    dy, dx = int(round((HN - 1) / 2 - cy)), int(round((HN - 1) / 2 - cx))
+    if dx or dy:
+        sh = np.zeros_like(bin64)
+        ys0, ys1 = max(0, dy), min(HN, HN + dy); xs0, xs1 = max(0, dx), min(HN, HN + dx)
+        sh[ys0:ys1, xs0:xs1] = bin64[ys0 - dy:ys1 - dy, xs0 - dx:xs1 - dx]; bin64 = sh
+    m = np.zeros((N, N), dtype=bool)
+    for y in range(N):
+        for x in range(N):
+            m[y, x] = bool(bin64[y * 2:y * 2 + 2, x * 2:x * 2 + 2].any())
+    return m
+
+def pack_mask(m):
+    out = bytearray(BYTES)
+    for i in range(BITS):
+        if m[i // N, i % N]: out[i >> 3] |= (1 << (i & 7))
+    return bytes(out)
+
+def main():
+    big = json.load(open(os.path.join(ROOT, 'model/big_model.json'), encoding='utf-8'))
+    charset = ''.join(dict.fromkeys(big.get('charset', '')))
+    C = len(charset); cps = [ord(c) for c in charset]
+    fonts = []
+    for fid, name, p, idx in FAMS:
+        p = p if os.path.isabs(p) else os.path.join(ROOT, p)
+        if not os.path.isfile(p): raise SystemExit('missing font ' + p)
+        fonts.append((fid, name, ImageFont.truetype(p, 110, index=idx)))
+    t0 = time.time(); buf = bytearray(); coverage = {}
+    for fi, (fid, name, font) in enumerate(fonts):
+        cov = 0
+        for ci, ch in enumerate(charset):
+            if not (0x3400 <= ord(ch) <= 0x9fff or ord(ch) >= 0xF900 or (ord(ch) < 128 and ch.isalnum())):
+                buf.extend(b'\x00' * BYTES); continue
+            m = hd_mask(font, ch)
+            if m is None or not m.any(): buf.extend(b'\x00' * BYTES)
+            else: cov += 1; buf.extend(pack_mask(m))
+        coverage[fid] = cov
+        print('hd family', fid, cov, '/', C, 'elapsed %.0fs' % (time.time() - t0), flush=True)
+    raw = bytes(buf)
+    open(os.path.join(ROOT, 'model/font_stroke_align_hd.bin'), 'wb').write(raw)
+    gz = gzip.compress(raw, compresslevel=9)
+    open(os.path.join(ROOT, 'model/font_stroke_align_hd.bin.gz'), 'wb').write(gz)
+    b64 = base64.b64encode(gz).decode('ascii')
+    js = ('/* 高清字体×笔画对齐基准表（32×32 骨架 · 12 开源字体家族 · %d 码点 · gzip 懒解码） */\n'
+          'window.__SHUANGJI_FONT_ALIGN_HD_FAMS__ = %s;\n'
+          'window.__SHUANGJI_FONT_ALIGN_HD_CHARSET__ = %s;\n'
+          'window.__SHUANGJI_FONT_ALIGN_HD_CODEPOINTS__ = %s;\n'
+          'window.__SHUANGJI_FONT_ALIGN_HD_GZ_B64__ = "%s";\n') % (C, json.dumps([f[0] for f in FAMS]), json.dumps(charset), json.dumps(cps), b64)
+    open(os.path.join(ROOT, 'web/font_align_hd_data.js'), 'w', encoding='utf-8').write(js)
+    rep = {'format': 'SJFA-HD1', 'resolution': N, 'bits_per_mask': BITS, 'bytes_per_mask': BYTES,
+           'charset_size': C, 'codepoints': C, 'families': [{'id': f[0], 'name': f[1], 'coverage': coverage[f[0]]} for f in FAMS],
+           'raw_bytes': len(raw), 'gzip_bytes': len(gz), 'js_chars': len(js),
+           'compression_vs_raw': round(len(raw) / max(1, len(gz)), 2), 'elapsed_sec': round(time.time() - t0, 1)}
+    json.dump(rep, open(os.path.join(ROOT, 'reports/font_align_hd_report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('HD done', rep['raw_bytes'], '->', rep['gzip_bytes'], 'gzip', rep['elapsed_sec'], 's', flush=True)
+
+if __name__ == '__main__': main()

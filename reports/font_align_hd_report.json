@@ -1,0 +1,75 @@
+{
+ "format": "SJFA-HD1",
+ "resolution": 32,
+ "bits_per_mask": 1024,
+ "bytes_per_mask": 128,
+ "charset_size": 7165,
+ "codepoints": 7165,
+ "families": [
+  {
+   "id": "harmonyos",
+   "name": "HarmonyOS Sans SC",
+   "coverage": 6905
+  },
+  {
+   "id": "notosans",
+   "name": "Noto Sans SC",
+   "coverage": 6905
+  },
+  {
+   "id": "notoserif",
+   "name": "Noto Serif SC",
+   "coverage": 6905
+  },
+  {
+   "id": "ukai",
+   "name": "AR PL UKai CN",
+   "coverage": 6905
+  },
+  {
+   "id": "misans",
+   "name": "MiSans",
+   "coverage": 6905
+  },
+  {
+   "id": "lxgw",
+   "name": "LXGW WenKai",
+   "coverage": 6905
+  },
+  {
+   "id": "smiley",
+   "name": "Smiley Sans",
+   "coverage": 6905
+  },
+  {
+   "id": "zcool",
+   "name": "ZCOOL XiaoWei",
+   "coverage": 6905
+  },
+  {
+   "id": "wqyzenhei",
+   "name": "WenQuanYi Zen Hei",
+   "coverage": 6905
+  },
+  {
+   "id": "droidsans",
+   "name": "Droid Sans Fallback",
+   "coverage": 6905
+  },
+  {
+   "id": "uming",
+   "name": "AR PL UMing CN",
+   "coverage": 6905
+  },
+  {
+   "id": "gkai",
+   "name": "AR PL KaitiM GB",
+   "coverage": 6905
+  }
+ ],
+ "raw_bytes": 11005440,
+ "gzip_bytes": 3867817,
+ "js_chars": 5249837,
+ "compression_vs_raw": 2.85,
+ "elapsed_sec": 259.1
+}

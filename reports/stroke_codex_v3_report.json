@@ -1,0 +1,56 @@
+{
+ "version": "3.0",
+ "grid": 256,
+ "bit_depth": 8,
+ "rdp_eps": 3.0,
+ "max_points_per_stroke": 16,
+ "bytes": 2665668,
+ "js_chars": 3554347,
+ "total_chars": 25085,
+ "languages": {
+  "zh-Hans": {
+   "n": 11627,
+   "bytes": 1564686
+  },
+  "zh-Hant": {
+   "n": 2184,
+   "bytes": 177854
+  },
+  "ja": {
+   "n": 7855,
+   "bytes": 695228
+  },
+  "ja-Kana": {
+   "n": 187,
+   "bytes": 6393
+  },
+  "ko": {
+   "n": 728,
+   "bytes": 47012
+  },
+  "ko-Jamo": {
+   "n": 77,
+   "bytes": 4282
+  },
+  "zh-Bopomofo": {
+   "n": 63,
+   "bytes": 3028
+  },
+  "latin": {
+   "n": 810,
+   "bytes": 30963
+  },
+  "greek": {
+   "n": 331,
+   "bytes": 16415
+  },
+  "cyrillic": {
+   "n": 302,
+   "bytes": 11832
+  },
+  "symbols": {
+   "n": 921,
+   "bytes": 30482
+  }
+ }
+}

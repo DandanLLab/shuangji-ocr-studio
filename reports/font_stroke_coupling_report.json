@@ -1,0 +1,887 @@
+{
+ "format": "FSC1",
+ "resolution": 32,
+ "charset_size": 7165,
+ "families": 12,
+ "codex_version": "3.0",
+ "codex_charset_covered": 7041,
+ "codex_missing": 124,
+ "mean_best_score": 0.9252,
+ "median_best_score": 0.9776,
+ "repair_threshold": 45,
+ "repair_candidates": 340,
+ "repaired_count": 80,
+ "repaired_missing_codex": 80,
+ "repaired_low_score": 0,
+ "no_anchor_count": 260,
+ "unresolved_missing_codex": 44,
+ "font_available": 6905,
+ "fam_stats": [
+  {
+   "id": "harmonyos",
+   "best_count": 367,
+   "mean_score": 0.7573
+  },
+  {
+   "id": "notosans",
+   "best_count": 21,
+   "mean_score": 0.7523
+  },
+  {
+   "id": "notoserif",
+   "best_count": 94,
+   "mean_score": 0.7945
+  },
+  {
+   "id": "ukai",
+   "best_count": 2759,
+   "mean_score": 0.9043
+  },
+  {
+   "id": "misans",
+   "best_count": 22,
+   "mean_score": 0.7558
+  },
+  {
+   "id": "lxgw",
+   "best_count": 789,
+   "mean_score": 0.8688
+  },
+  {
+   "id": "smiley",
+   "best_count": 7,
+   "mean_score": 0.712
+  },
+  {
+   "id": "zcool",
+   "best_count": 25,
+   "mean_score": 0.7616
+  },
+  {
+   "id": "wqyzenhei",
+   "best_count": 68,
+   "mean_score": 0.7926
+  },
+  {
+   "id": "droidsans",
+   "best_count": 16,
+   "mean_score": 0.7343
+  },
+  {
+   "id": "uming",
+   "best_count": 148,
+   "mean_score": 0.8042
+  },
+  {
+   "id": "gkai",
+   "best_count": 2849,
+   "mean_score": 0.9122
+  }
+ ],
+ "low_examples": [
+  {
+   "ch": "!",
+   "cp": 33,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "\"",
+   "cp": 34,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "#",
+   "cp": 35,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "$",
+   "cp": 36,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "%",
+   "cp": 37,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "&",
+   "cp": 38,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "'",
+   "cp": 39,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "(",
+   "cp": 40,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": ")",
+   "cp": 41,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "*",
+   "cp": 42,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "+",
+   "cp": 43,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": ",",
+   "cp": 44,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "-",
+   "cp": 45,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": ".",
+   "cp": 46,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "/",
+   "cp": 47,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": ":",
+   "cp": 58,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": ";",
+   "cp": 59,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "<",
+   "cp": 60,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "=",
+   "cp": 61,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": ">",
+   "cp": 62,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "?",
+   "cp": 63,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "@",
+   "cp": 64,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "[",
+   "cp": 91,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "\\",
+   "cp": 92,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "]",
+   "cp": 93,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "^",
+   "cp": 94,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "_",
+   "cp": 95,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "`",
+   "cp": 96,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "{",
+   "cp": 123,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "|",
+   "cp": 124,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "}",
+   "cp": 125,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "~",
+   "cp": 126,
+   "hasCodex": true,
+   "fontAvailable": false,
+   "repaired": false,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "low_score"
+  },
+  {
+   "ch": "０",
+   "cp": 65296,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "１",
+   "cp": 65297,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "２",
+   "cp": 65298,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "３",
+   "cp": 65299,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "４",
+   "cp": 65300,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "５",
+   "cp": 65301,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "６",
+   "cp": 65302,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "７",
+   "cp": 65303,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "８",
+   "cp": 65304,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "９",
+   "cp": 65305,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ａ",
+   "cp": 65313,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｂ",
+   "cp": 65314,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｃ",
+   "cp": 65315,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｄ",
+   "cp": 65316,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｅ",
+   "cp": 65317,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｆ",
+   "cp": 65318,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｇ",
+   "cp": 65319,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｈ",
+   "cp": 65320,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｉ",
+   "cp": 65321,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｊ",
+   "cp": 65322,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｋ",
+   "cp": 65323,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｌ",
+   "cp": 65324,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｍ",
+   "cp": 65325,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｎ",
+   "cp": 65326,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｏ",
+   "cp": 65327,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｐ",
+   "cp": 65328,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｑ",
+   "cp": 65329,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｒ",
+   "cp": 65330,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｓ",
+   "cp": 65331,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｔ",
+   "cp": 65332,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｕ",
+   "cp": 65333,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｖ",
+   "cp": 65334,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｗ",
+   "cp": 65335,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｘ",
+   "cp": 65336,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｙ",
+   "cp": 65337,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "Ｚ",
+   "cp": 65338,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ａ",
+   "cp": 65345,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ｂ",
+   "cp": 65346,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ｃ",
+   "cp": 65347,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ｄ",
+   "cp": 65348,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ｅ",
+   "cp": 65349,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ｆ",
+   "cp": 65350,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ｇ",
+   "cp": 65351,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ｈ",
+   "cp": 65352,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ｉ",
+   "cp": 65353,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ｊ",
+   "cp": 65354,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ｋ",
+   "cp": 65355,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  },
+  {
+   "ch": "ｌ",
+   "cp": 65356,
+   "hasCodex": false,
+   "fontAvailable": true,
+   "repaired": true,
+   "bestFam": "harmonyos",
+   "bestScore": 0,
+   "reason": "missing_codex"
+  }
+ ],
+ "raw_bytes": 121856,
+ "gzip_bytes": 93914,
+ "js_chars": 125497,
+ "elapsed_sec": 4.4
+}

@@ -1,0 +1,57 @@
+# 运行时生成/大体积资产（请用 tools/ 下脚本重建或从发行整合包获取）
+__pycache__/
+*.pyc
+.DS_Store
+
+# 模型二进制与大体积 JSON（保留清单/来源元数据）
+model/*
+!model/models_manifest.json
+!model/stroke_codex_sources.json
+!model/README.md
+
+# 旧数据包/回退与备份（根目录 霜迹.html 直接引用的 5 个 V35 前端数据包随仓库提交）
+web/big_model_data_fallback.js
+web/font_align_data.js
+web/font_align.js
+web/glyph_codec_m40.js
+web/targeted_reranker_all.js
+web/app.js.bak*
+web/*.bak*
+
+# 字体/数据集大文件（仓库只保留文档、索引与轻量文本样例）
+dataset/fonts*/
+dataset/fonts_noto/
+dataset/public_extra/
+dataset/fonts/
+dataset/imported_ddddocr_teacher/
+dataset/imported_llm_synth/
+dataset/glyph_sets/
+dataset/captcha/*.png
+dataset/captcha/*.jpg
+dataset/**/*.png
+dataset/**/*.jpg
+dataset/**/*.ttf
+dataset/**/*.otf
+dataset/**/*.ttc
+dataset/**/*.woff*
+dataset/**/*.jsonl
+
+# 基准图片、日志、临时输出
+reports/*
+!reports/*.md
+!reports/FULL_DIM_BENCH_V35.json
+!reports/dataset_bank_report.json
+!reports/stroke_codex_v3_report.json
+!reports/font_stroke_coupling_report.json
+!reports/font_align_hd_report.json
+!reports/stroke_langs_check_v35.json
+reports/**/*.log
+reports/**/*.pid
+
+# 旧备份与大文件
+*.zip
+*.tar.gz
+web/glyph_codec_m40.js
+web/targeted_reranker_all.js
+web/big_model_data.bin.gz
+font_align_data.js

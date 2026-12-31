@@ -1,0 +1,128 @@
+{
+ "format": "snow-stroke-codex",
+ "version": "3.0",
+ "note": "V35 高清版 SJS3：全部笔画中线/骨架点 RDP eps=3.0、每笔最多16点、8bit 坐标(0..255/grid 256)、最多255笔；11 个语言/书写系统，25,085 条字条（去重 14,882 字符）。与 12 开源字体家族 7165 码点做 32×32 骨架耦合（model/font_stroke_coupling.bin），缺失字回退耦合字体字形。",
+ "libraries": [
+  {
+   "name": "MakeMeAHanzi graphics.txt",
+   "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/master/graphics.txt",
+   "license": "Arphic Public License",
+   "use": "简体中文基线（9,574 字）"
+  },
+  {
+   "name": "AnimCJK svgsZhHans",
+   "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/master/graphicsZhHans.txt",
+   "license": "Arphic Public License",
+   "use": "简体中文补充（8,555 字）"
+  },
+  {
+   "name": "AnimCJK svgsZhHant",
+   "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/master/graphicsZhHant.txt",
+   "license": "Arphic Public License",
+   "use": "繁体中文（2,184 字）"
+  },
+  {
+   "name": "AnimCJK svgsJa",
+   "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/master/graphicsJa.txt",
+   "license": "Arphic Public License",
+   "use": "日文汉字（7,367 字）+ Youyin -jp 变体"
+  },
+  {
+   "name": "AnimCJK svgsJaKana",
+   "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/master/graphicsJaKana.txt",
+   "license": "LGPL-3.0",
+   "use": "日文平假名/片假名（187 字）"
+  },
+  {
+   "name": "AnimCJK svgsKo",
+   "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/master/graphicsKo.txt",
+   "license": "Arphic Public License",
+   "use": "韩文汉字（575 字）+ Youyin -ko 变体"
+  },
+  {
+   "name": "hanzi-writer-data-youyin",
+   "url": "https://github.com/madladsquad/hanzi-writer-data-youyin",
+   "license": "代码 MIT，数据沿用上游开放许可",
+   "use": "拉丁/希腊/西里尔/谚文字母/注音/中文罕见字/希腊西里尔补充"
+  },
+  {
+   "name": "DejaVuSans-Bold 骨架",
+   "url": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+   "license": "Bitstream Vera / DejaVu 许可",
+   "use": "ASCII 英文数字符号骨架补充（91 字符）"
+  }
+ ],
+ "languages": {
+  "version": "2.0",
+  "bytes": 2045076,
+  "total_chars": 25085,
+  "languages": {
+   "zh-Hans": {
+    "n": 11627,
+    "bytes": 1018114
+   },
+   "zh-Hant": {
+    "n": 2184,
+    "bytes": 172408
+   },
+   "ja": {
+    "n": 7855,
+    "bytes": 675050
+   },
+   "ja-Kana": {
+    "n": 187,
+    "bytes": 4997
+   },
+   "ko": {
+    "n": 728,
+    "bytes": 45272
+   },
+   "ko-Jamo": {
+    "n": 77,
+    "bytes": 2310
+   },
+   "zh-Bopomofo": {
+    "n": 63,
+    "bytes": 1476
+   },
+   "latin": {
+    "n": 810,
+    "bytes": 16643
+   },
+   "greek": {
+    "n": 331,
+    "bytes": 8875
+   },
+   "cyrillic": {
+    "n": 302,
+    "bytes": 6140
+   },
+   "symbols": {
+    "n": 921,
+    "bytes": 16372
+   }
+  }
+ },
+ "coupling": {
+  "file": "model/font_stroke_coupling.bin",
+  "format": "FSC1",
+  "resolution": 32,
+  "charset_size": 7165,
+  "families": [
+   "harmonyos",
+   "notosans",
+   "notoserif",
+   "ukai",
+   "misans",
+   "lxgw",
+   "smiley",
+   "zcool",
+   "wqyzenhei",
+   "droidsans",
+   "uming",
+   "gkai"
+  ],
+  "runtime": "web/font_stroke_coupling.js",
+  "report": "reports/font_stroke_coupling_report.json"
+ }
+}

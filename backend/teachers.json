@@ -1,0 +1,22 @@
+{
+ "_说明": "后端原生教师服务清单。开启后识别直接问教师模型，不转换不蒸馏学生模型。http 类型示例：{name,type:'http',url:'http://127.0.0.1:8000/predict',mode:'multipart'|'json_base64',text_field:'result'}；onnx 类型：{name,type:'onnx',path:'model/opensource/xxx.onnx',charset:'model/.../charset.json'}。",
+ "teachers": [
+  {
+   "name": "ddddocr-common",
+   "type": "onnx",
+   "path": "model/opensource/ddddocr/common.onnx",
+   "charset": "model/opensource/ddddocr/charset_beta.json",
+   "enabled": true
+  },
+  {
+   "name": "ddddocr-common-old",
+   "type": "onnx",
+   "path": "model/opensource/ddddocr/common_old.onnx",
+   "charset": "model/opensource/ddddocr/charset_old.json",
+   "enabled": true
+  }
+ ],
+ "prefer_teacher_by_default": true,
+ "distill_only_when_no_teacher": true,
+ "_策略": "默认检测到教师模型就直接用教师（原生教师推理），不蒸馏不转换；只有没有可用教师时蒸馏才作为后置可选手段（/api/distill_ddddocr 手动调用）。"
+}

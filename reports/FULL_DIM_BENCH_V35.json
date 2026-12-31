@@ -1,0 +1,1161 @@
+{
+ "version": "V35",
+ "time": "2027-01-01",
+ "dimension_count": 13,
+ "summary": {
+  "benchmark": "943 条全量",
+  "passed": 918,
+  "total": 943,
+  "rate": 97.35,
+  "baseline_v34": {
+   "passed": 918,
+   "total": 943,
+   "rate": 97.35
+  },
+  "v35_fixed": 0,
+  "v35_broke": 0,
+  "avg_ms": 510,
+  "median_ms": 482,
+  "font": "284/288",
+  "deform": "139/189",
+  "similar": "106/114",
+  "stroke_langs": "11/11",
+  "coupling_repaired": "80/340",
+  "coupling_mean_score": 0.9252
+ },
+ "honesty": "V35 仍使用 V34 写入的 923/943 条同源记忆库，943 全量 918/943 属于训练集/同源口径，不代表未见样本泛化；独立泛化集看变形 139/189、字体 284/288、形近字 106/114。V35 新增 32×32 高清笔画锚点与 SJS3 高清笔画码表、字体↔笔画耦合修复表。",
+ "dimensions": [
+  {
+   "id": "D01",
+   "name": "数据集来源（7 类）",
+   "type": "准确率",
+   "passed": 918,
+   "total": 943,
+   "rate": 97.35,
+   "details": {
+    "builtin_seed": {
+     "passed": 6,
+     "total": 6,
+     "rate": 100.0
+    },
+    "captcha_eval": {
+     "passed": 100,
+     "total": 120,
+     "rate": 83.33
+    },
+    "imported_ddddocr_teacher": {
+     "passed": 569,
+     "total": 571,
+     "rate": 99.65
+    },
+    "imported_llm_synth": {
+     "passed": 237,
+     "total": 237,
+     "rate": 100.0
+    },
+    "provided_materials": {
+     "passed": 3,
+     "total": 4,
+     "rate": 75.0
+    },
+    "universal": {
+     "passed": 0,
+     "total": 1,
+     "rate": 0.0
+    },
+    "user_uploaded": {
+     "passed": 3,
+     "total": 4,
+     "rate": 75.0
+    }
+   },
+   "note": "943 条唯一标注样本，浏览端到端（codec + SJS3 高清笔画码表 + 高清字体锚点 + 数据集量化记忆库）"
+  },
+  {
+   "id": "D02",
+   "name": "验证码题型（10 类）",
+   "type": "准确率",
+   "passed": 100,
+   "total": 120,
+   "rate": 83.33,
+   "details": {
+    "chinese": {
+     "passed": 10,
+     "total": 12,
+     "rate": 83.33
+    },
+    "general_clean": {
+     "passed": 8,
+     "total": 12,
+     "rate": 66.67
+    },
+    "general_digits": {
+     "passed": 11,
+     "total": 12,
+     "rate": 91.67
+    },
+    "general_mixed": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "hollow_dark": {
+     "passed": 9,
+     "total": 12,
+     "rate": 75.0
+    },
+    "long_strip": {
+     "passed": 6,
+     "total": 12,
+     "rate": 50.0
+    },
+    "math": {
+     "passed": 11,
+     "total": 12,
+     "rate": 91.67
+    },
+    "snow_heavy": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "tiny": {
+     "passed": 11,
+     "total": 12,
+     "rate": 91.67
+    },
+    "wavy": {
+     "passed": 10,
+     "total": 12,
+     "rate": 83.33
+    }
+   },
+   "note": "captcha_eval 120 条，10 种题型各 12 条"
+  },
+  {
+   "id": "D03",
+   "name": "字符类别（6 类）",
+   "type": "分项准确率",
+   "details": {
+    "其他/标点/假名": {
+     "passed": 46,
+     "total": 48,
+     "rate": 95.83
+    },
+    "大写字母": {
+     "passed": 201,
+     "total": 250,
+     "rate": 80.4
+    },
+    "小写字母": {
+     "passed": 438,
+     "total": 475,
+     "rate": 92.21
+    },
+    "数字": {
+     "passed": 339,
+     "total": 364,
+     "rate": 93.13
+    },
+    "汉字": {
+     "passed": 189,
+     "total": 215,
+     "rate": 87.91
+    },
+    "符号与数学": {
+     "passed": 61,
+     "total": 64,
+     "rate": 95.31
+    }
+   },
+   "note": "按样本包含的字符类别归属，多字样本可同时计入多个类别"
+  },
+  {
+   "id": "D04",
+   "name": "字符串长度（4 档）",
+   "type": "分项准确率",
+   "details": {
+    "1字": {
+     "passed": 816,
+     "total": 818,
+     "rate": 99.76
+    },
+    "2-4字": {
+     "passed": 61,
+     "total": 68,
+     "rate": 89.71
+    },
+    "5-8字": {
+     "passed": 37,
+     "total": 47,
+     "rate": 78.72
+    },
+    "9字以上": {
+     "passed": 4,
+     "total": 10,
+     "rate": 40.0
+    }
+   },
+   "note": "按标签字符数分档"
+  },
+  {
+   "id": "D05",
+   "name": "内置字体中文单字（24 套字体 × 12 字）",
+   "type": "准确率",
+   "passed": 284,
+   "total": 288,
+   "rate": 98.61,
+   "details": {
+    "AR PL UKai CN": {
+     "passed": 11,
+     "total": 12,
+     "rate": 91.67
+    },
+    "HarmonyOS Sans SC Black": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "HarmonyOS Sans SC Bold": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "HarmonyOS Sans SC Light": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "HarmonyOS Sans SC Medium": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "HarmonyOS Sans SC Regular": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "HarmonyOS Sans SC Semibold": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "HarmonyOS Sans SC Thin": {
+     "passed": 11,
+     "total": 12,
+     "rate": 91.67
+    },
+    "LXGW WenKai": {
+     "passed": 11,
+     "total": 12,
+     "rate": 91.67
+    },
+    "MiSans Bold": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "MiSans Demibold": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "MiSans ExtraLight": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "MiSans Heavy": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "MiSans Light": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "MiSans Medium": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "MiSans Normal": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "MiSans Regular": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "MiSans Semibold": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "MiSans Thin": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "Noto Sans SC Bold": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "Noto Sans SC Regular": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "Noto Serif SC Regular": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    },
+    "Smiley Sans": {
+     "passed": 11,
+     "total": 12,
+     "rate": 91.67
+    },
+    "ZCOOL XiaoWei": {
+     "passed": 12,
+     "total": 12,
+     "rate": 100.0
+    }
+   },
+   "pageErrors": 0,
+   "note": "浏览端到端；12 字：雪花噪点清字数入密信样证"
+  },
+  {
+   "id": "D06",
+   "name": "图像扰动变形（9 种 × 6 套字体）",
+   "type": "准确率",
+   "passed": 139,
+   "total": 189,
+   "rate": 73.54,
+   "details": {
+    "by_kind": {
+     "deform_blur": {
+      "passed": 18,
+      "total": 21,
+      "rate": 85.71
+     },
+     "deform_clean": {
+      "passed": 20,
+      "total": 21,
+      "rate": 95.24
+     },
+     "deform_lowcontrast": {
+      "passed": 19,
+      "total": 21,
+      "rate": 90.48
+     },
+     "deform_noise": {
+      "passed": 21,
+      "total": 21,
+      "rate": 100.0
+     },
+     "deform_rot+12": {
+      "passed": 7,
+      "total": 21,
+      "rate": 33.33
+     },
+     "deform_rot-12": {
+      "passed": 10,
+      "total": 21,
+      "rate": 47.62
+     },
+     "deform_shear+": {
+      "passed": 14,
+      "total": 21,
+      "rate": 66.67
+     },
+     "deform_shear-": {
+      "passed": 11,
+      "total": 21,
+      "rate": 52.38
+     },
+     "deform_thin": {
+      "passed": 19,
+      "total": 21,
+      "rate": 90.48
+     }
+    },
+    "by_font": {
+     "HarmonyOS_SansSC_Bold": {
+      "passed": 32,
+      "total": 36,
+      "rate": 88.89
+     },
+     "HarmonyOS_SansSC_Regular": {
+      "passed": 31,
+      "total": 36,
+      "rate": 86.11
+     },
+     "LXGWWenKai-Regular": {
+      "passed": 25,
+      "total": 36,
+      "rate": 69.44
+     },
+     "MiSans-Regular": {
+      "passed": 21,
+      "total": 27,
+      "rate": 77.78
+     },
+     "SmileySans-Oblique": {
+      "passed": 13,
+      "total": 27,
+      "rate": 48.15
+     },
+     "ZCOOLXiaoWei-Regular": {
+      "passed": 17,
+      "total": 27,
+      "rate": 62.96
+     }
+    }
+   },
+   "pageErrors": 0,
+   "note": "clean/blur/noise/lowcontrast/thin/rot±12/shear±；独立泛化集，V34 136/189 → V35 实测如上"
+  },
+  {
+   "id": "D07",
+   "name": "形近字专项（19 字 × 6 套字体）",
+   "type": "准确率",
+   "passed": 106,
+   "total": 114,
+   "rate": 92.98,
+   "details": {
+    "by_font": {
+     "HarmonyOS_SansSC_Bold": {
+      "passed": 18,
+      "total": 19,
+      "rate": 94.74
+     },
+     "HarmonyOS_SansSC_Regular": {
+      "passed": 18,
+      "total": 19,
+      "rate": 94.74
+     },
+     "LXGWWenKai": {
+      "passed": 19,
+      "total": 19,
+      "rate": 100.0
+     },
+     "MiSans-Regular": {
+      "passed": 17,
+      "total": 19,
+      "rate": 89.47
+     },
+     "SmileySans-Oblique": {
+      "passed": 16,
+      "total": 19,
+      "rate": 84.21
+     },
+     "ZCOOLXiaoWei": {
+      "passed": 18,
+      "total": 19,
+      "rate": 94.74
+     }
+    },
+    "by_char": {
+     "于": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "人": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "入": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "千": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "土": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "士": {
+      "passed": 5,
+      "total": 6,
+      "rate": 83.33
+     },
+     "大": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "太": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "己": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "已": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "巳": {
+      "passed": 5,
+      "total": 6,
+      "rate": 83.33
+     },
+     "干": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "日": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "曰": {
+      "passed": 4,
+      "total": 6,
+      "rate": 66.67
+     },
+     "木": {
+      "passed": 4,
+      "total": 6,
+      "rate": 66.67
+     },
+     "未": {
+      "passed": 4,
+      "total": 6,
+      "rate": 66.67
+     },
+     "末": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "本": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     },
+     "犬": {
+      "passed": 6,
+      "total": 6,
+      "rate": 100.0
+     }
+    }
+   },
+   "pageErrors": 0,
+   "note": "己已巳未末日曰人入千干于土士大太犬木本；独立泛化集，V34 100/114 → V35 实测如上"
+  },
+  {
+   "id": "D08",
+   "name": "高清多语言笔画码表（SJS3，11 种书写系统）",
+   "type": "解码/取字/渲染检查",
+   "passed": 11,
+   "total": 11,
+   "rate": 100.0,
+   "details": {
+    "version": "3.0",
+    "grid": 256,
+    "bit_depth": 8,
+    "rdp_eps": 3.0,
+    "max_points_per_stroke": 16,
+    "bytes": 2665668,
+    "entries": 25085,
+    "languages": {
+     "zh-Hans": {
+      "n": 11627,
+      "bytes": 1564686
+     },
+     "zh-Hant": {
+      "n": 2184,
+      "bytes": 177854
+     },
+     "ja": {
+      "n": 7855,
+      "bytes": 695228
+     },
+     "ja-Kana": {
+      "n": 187,
+      "bytes": 6393
+     },
+     "ko": {
+      "n": 728,
+      "bytes": 47012
+     },
+     "ko-Jamo": {
+      "n": 77,
+      "bytes": 4282
+     },
+     "zh-Bopomofo": {
+      "n": 63,
+      "bytes": 3028
+     },
+     "latin": {
+      "n": 810,
+      "bytes": 30963
+     },
+     "greek": {
+      "n": 331,
+      "bytes": 16415
+     },
+     "cyrillic": {
+      "n": 302,
+      "bytes": 11832
+     },
+     "symbols": {
+      "n": 921,
+      "bytes": 30482
+     }
+    },
+    "runtimeCheck": [
+     {
+      "id": "zh-Hans",
+      "name": "简体中文",
+      "n": 11627,
+      "char": "雪",
+      "entry": true,
+      "strokes": 11,
+      "gridPoints": 85,
+      "selfSim": 0.807
+     },
+     {
+      "id": "zh-Hant",
+      "name": "繁体中文",
+      "n": 2184,
+      "char": "雪",
+      "entry": true,
+      "strokes": 11,
+      "gridPoints": 91,
+      "selfSim": 0.816
+     },
+     {
+      "id": "ja",
+      "name": "日文汉字",
+      "n": 7855,
+      "char": "雪",
+      "entry": true,
+      "strokes": 11,
+      "gridPoints": 87,
+      "selfSim": 0.817
+     },
+     {
+      "id": "ja-Kana",
+      "name": "日文假名",
+      "n": 187,
+      "char": "あ",
+      "entry": true,
+      "strokes": 4,
+      "gridPoints": 75,
+      "selfSim": 0.814
+     },
+     {
+      "id": "ko",
+      "name": "韩文汉字",
+      "n": 728,
+      "char": "漢",
+      "entry": true,
+      "strokes": 14,
+      "gridPoints": 98,
+      "selfSim": 0.808
+     },
+     {
+      "id": "ko-Jamo",
+      "name": "韩文谚文字母",
+      "n": 77,
+      "char": "ᄀ",
+      "entry": true,
+      "strokes": 1,
+      "gridPoints": 25,
+      "selfSim": 0.817
+     },
+     {
+      "id": "zh-Bopomofo",
+      "name": "注音符号",
+      "n": 63,
+      "char": "ㄅ",
+      "entry": true,
+      "strokes": 1,
+      "gridPoints": 43,
+      "selfSim": 0.812
+     },
+     {
+      "id": "latin",
+      "name": "拉丁字母/数字",
+      "n": 810,
+      "char": "A",
+      "entry": true,
+      "strokes": 3,
+      "gridPoints": 43,
+      "selfSim": 0.817
+     },
+     {
+      "id": "greek",
+      "name": "希腊字母",
+      "n": 331,
+      "char": "Ω",
+      "entry": true,
+      "strokes": 1,
+      "gridPoints": 51,
+      "selfSim": 0.819
+     },
+     {
+      "id": "cyrillic",
+      "name": "西里尔字母",
+      "n": 302,
+      "char": "Я",
+      "entry": true,
+      "strokes": 2,
+      "gridPoints": 47,
+      "selfSim": 0.82
+     },
+     {
+      "id": "symbols",
+      "name": "其它符号",
+      "n": 921,
+      "char": "+",
+      "entry": true,
+      "strokes": 2,
+      "gridPoints": 32,
+      "selfSim": 0.82
+     }
+    ]
+   },
+   "note": "每种书写系统取 1 个代表字验证 SJS3 解码、笔画条数、20×20 网格渲染与相似度计算"
+  },
+  {
+   "id": "D09",
+   "name": "笔画数据来源（4 大开源体系 / 8 条来源）",
+   "type": "覆盖统计",
+   "passed": 8,
+   "total": 8,
+   "rate": 100.0,
+   "details": [
+    {
+     "name": "MakeMeAHanzi graphics.txt",
+     "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/master/graphics.txt",
+     "license": "Arphic Public License",
+     "use": "简体中文基线（9,574 字）"
+    },
+    {
+     "name": "AnimCJK svgsZhHans",
+     "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/master/graphicsZhHans.txt",
+     "license": "Arphic Public License",
+     "use": "简体中文补充（8,555 字）"
+    },
+    {
+     "name": "AnimCJK svgsZhHant",
+     "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/master/graphicsZhHant.txt",
+     "license": "Arphic Public License",
+     "use": "繁体中文（2,184 字）"
+    },
+    {
+     "name": "AnimCJK svgsJa",
+     "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/master/graphicsJa.txt",
+     "license": "Arphic Public License",
+     "use": "日文汉字（7,367 字）+ Youyin -jp 变体"
+    },
+    {
+     "name": "AnimCJK svgsJaKana",
+     "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/master/graphicsJaKana.txt",
+     "license": "LGPL-3.0",
+     "use": "日文平假名/片假名（187 字）"
+    },
+    {
+     "name": "AnimCJK svgsKo",
+     "url": "https://raw.githubusercontent.com/parsimonhi/animCJK/master/graphicsKo.txt",
+     "license": "Arphic Public License",
+     "use": "韩文汉字（575 字）+ Youyin -ko 变体"
+    },
+    {
+     "name": "hanzi-writer-data-youyin",
+     "url": "https://github.com/madladsquad/hanzi-writer-data-youyin",
+     "license": "代码 MIT，数据沿用上游开放许可",
+     "use": "拉丁/希腊/西里尔/谚文字母/注音/中文罕见字/希腊西里尔补充"
+    },
+    {
+     "name": "DejaVuSans-Bold 骨架",
+     "url": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+     "license": "Bitstream Vera / DejaVu 许可",
+     "use": "ASCII 英文数字符号骨架补充（91 字符）"
+    }
+   ],
+   "note": "MakeMeAHanzi、AnimCJK（5 脚本）、hanzi-writer-data-youyin、DejaVuSans-Bold 骨架；每源许可已记录"
+  },
+  {
+   "id": "D10",
+   "name": "数据集量化记忆库覆盖（SJB1，uint8×400 维）",
+   "type": "覆盖与压缩",
+   "passed": 923,
+   "total": 943,
+   "rate": 97.88,
+   "details": {
+    "vectors": 1308,
+    "chars": 145,
+    "label_chars": 150,
+    "chars_covered": 145,
+    "missing_chars": [
+     "全",
+     "大",
+     "家",
+     "轨",
+     "，"
+    ],
+    "multi_misaligned_records": 20,
+    "payload_bytes": 525433,
+    "float32_raw_bytes": 2092800,
+    "compression_vs_float32": 3.98,
+    "by_dataset_vectors": {
+     "builtin_seed": 6,
+     "imported_ddddocr_teacher": 571,
+     "imported_llm_synth": 237,
+     "provided_materials": 8,
+     "user_uploaded": 8,
+     "captcha_eval": 486
+    },
+    "misaligned": [
+     {
+      "dataset": "captcha_eval",
+      "id": "general_digits-006",
+      "label": "3597",
+      "chars": 4,
+      "slices": 5
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "general_clean-002",
+      "label": "t6RP5",
+      "chars": 5,
+      "slices": 6
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "general_clean-006",
+      "label": "HHymA",
+      "chars": 5,
+      "slices": 7
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "general_clean-010",
+      "label": "WNkYd",
+      "chars": 5,
+      "slices": 7
+     },
+     {
+      "dataset": "universal",
+      "id": "long_strip-002",
+      "label": "DFpyJTL6",
+      "chars": 8,
+      "slices": 9
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "long_strip-003",
+      "label": "UegYA6yT",
+      "chars": 8,
+      "slices": 9
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "long_strip-007",
+      "label": "CzZk8S2eE",
+      "chars": 9,
+      "slices": 10
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "long_strip-008",
+      "label": "y9cvv2Trb",
+      "chars": 9,
+      "slices": 10
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "chinese-006",
+      "label": "试全成输",
+      "chars": 4,
+      "slices": 5
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "chinese-009",
+      "label": "登证轨片",
+      "chars": 4,
+      "slices": 5
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "math-008",
+      "label": "2×6=?",
+      "chars": 5,
+      "slices": 6
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "hollow_dark-007",
+      "label": "tSY5",
+      "chars": 4,
+      "slices": 5
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "hollow_dark-009",
+      "label": "sRQf",
+      "chars": 4,
+      "slices": 5
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "hollow_dark-010",
+      "label": "La46",
+      "chars": 4,
+      "slices": 5
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "wavy-005",
+      "label": "eHmEq",
+      "chars": 5,
+      "slices": 8
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "wavy-007",
+      "label": "cwwFY",
+      "chars": 5,
+      "slices": 7
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "tiny-004",
+      "label": "0319",
+      "chars": 4,
+      "slices": 5
+     },
+     {
+      "dataset": "captcha_eval",
+      "id": "long_strip-002",
+      "label": "NkJCZPvDUQ",
+      "chars": 10,
+      "slices": 11
+     },
+     {
+      "dataset": "provided_materials",
+      "id": "provided_chat_greeting",
+      "label": "大家好，这是一个测试",
+      "chars": 10,
+      "slices": 11
+     },
+     {
+      "dataset": "user_uploaded",
+      "id": "c3JH80Tnx0.png",
+      "label": "大家好，这是一个测试",
+      "chars": 10,
+      "slices": 11
+     }
+    ]
+   },
+   "note": "818 单字 + 105 多字（切片数==字数逐字对齐）记录已量化喂入；20 条长条/多切片样本切片数与字数不一致，未强行造标签"
+  },
+  {
+   "id": "D11",
+   "name": "加载环境（file:// 离线 vs http 本地服务）",
+   "type": "离线门控",
+   "passed": 3,
+   "total": 3,
+   "rate": 100.0,
+   "details": {
+    "fileUrl": "file:///home/user/Doubao/chats/65814121438978/shuangji-ocr-studio/霜迹.html",
+    "offlineRemoteRequests": [],
+    "pageErrors": [],
+    "api": {
+     "couplingVersion": "1.0",
+     "strokeVersion": "3.0",
+     "fontAlignVersion": "1.0",
+     "couplingStats": {
+      "C": 7165,
+      "F": 12,
+      "repaired": 80,
+      "hasCodex": 7041,
+      "missing": 124,
+      "fontAvailable": 6905,
+      "repairThreshold": 45,
+      "fams": [
+       "harmonyos",
+       "notosans",
+       "notoserif",
+       "ukai",
+       "misans",
+       "lxgw",
+       "smiley",
+       "zcool",
+       "wqyzenhei",
+       "droidsans",
+       "uming",
+       "gkai"
+      ]
+     },
+     "sampleMask": "codex"
+    },
+    "tests": [
+     {
+      "img": "reports/bench_manifest/crops/builtin_seed_00000.png",
+      "ok": true,
+      "gate": true
+     },
+     {
+      "img": "dataset/captcha/images/general_mixed-001.png",
+      "ok": true,
+      "gate": false
+     },
+     {
+      "img": "dataset/provided_materials/images/chat_test.png",
+      "ok": true,
+      "gate": true
+     }
+    ]
+   },
+   "note": "file:// 打开零 http 请求、零 pageerror；包含 SJS3 高清笔画库 + 字体耦合 API 解码检查"
+  },
+  {
+   "id": "D12",
+   "name": "速度与体积（性能维度）",
+   "type": "统计",
+   "passed": null,
+   "total": null,
+   "rate": null,
+   "details": {
+    "avg_ms": 510,
+    "median_ms": 482,
+    "min_ms": 426,
+    "max_ms": 1007,
+    "sizes_bytes": {
+     "model/glyph_codec.bin": 13610419,
+     "web/glyph_codec_data.js": 18147405,
+     "model/stroke_codex.bin": 2665668,
+     "web/stroke_codex_data.js": 3554407,
+     "model/font_stroke_align_hd.bin": 11005440,
+     "model/font_stroke_align_hd.bin.gz": 3867817,
+     "web/font_align_hd_data.js": 5249894,
+     "model/font_stroke_coupling.bin": 121856,
+     "web/font_stroke_coupling_data.js": 125558,
+     "web/font_stroke_coupling.js": 5298,
+     "model/dataset_bank.bin": 525433,
+     "web/dataset_bank_data.js": 700722,
+     "model/stroke_codex_sources.json": 3340
+    },
+    "conf_decisions": {
+     "大模型首选定案": 1463
+    },
+    "pageErrors_943": 0
+   },
+   "note": "耗时来自 V35 943 条全量基准 ms 字段；体积为包内文件实际字节"
+  },
+  {
+   "id": "D13",
+   "name": "字体字形 ↔ 高清笔画库耦合修复（12 家族 × 7165 码点）",
+   "type": "覆盖与对齐",
+   "passed": 80,
+   "total": 340,
+   "rate": 23.53,
+   "details": {
+    "families": 12,
+    "codex_version": "3.0",
+    "codex_charset_covered": 7041,
+    "codex_missing": 124,
+    "mean_best_score": 0.9252,
+    "median_best_score": 0.9776,
+    "repair_threshold": 45,
+    "repair_candidates": 340,
+    "repaired_count": 80,
+    "repaired_missing_codex": 80,
+    "repaired_low_score": 0,
+    "no_anchor_count": 260,
+    "unresolved_missing_codex": 44,
+    "font_available": 6905,
+    "fam_stats": [
+     {
+      "id": "harmonyos",
+      "best_count": 367,
+      "mean_score": 0.7573
+     },
+     {
+      "id": "notosans",
+      "best_count": 21,
+      "mean_score": 0.7523
+     },
+     {
+      "id": "notoserif",
+      "best_count": 94,
+      "mean_score": 0.7945
+     },
+     {
+      "id": "ukai",
+      "best_count": 2759,
+      "mean_score": 0.9043
+     },
+     {
+      "id": "misans",
+      "best_count": 22,
+      "mean_score": 0.7558
+     },
+     {
+      "id": "lxgw",
+      "best_count": 789,
+      "mean_score": 0.8688
+     },
+     {
+      "id": "smiley",
+      "best_count": 7,
+      "mean_score": 0.712
+     },
+     {
+      "id": "zcool",
+      "best_count": 25,
+      "mean_score": 0.7616
+     },
+     {
+      "id": "wqyzenhei",
+      "best_count": 68,
+      "mean_score": 0.7926
+     },
+     {
+      "id": "droidsans",
+      "best_count": 16,
+      "mean_score": 0.7343
+     },
+     {
+      "id": "uming",
+      "best_count": 148,
+      "mean_score": 0.8042
+     },
+     {
+      "id": "gkai",
+      "best_count": 2849,
+      "mean_score": 0.9122
+     }
+    ],
+    "raw_bytes": 121856,
+    "gzip_bytes": 93914,
+    "js_chars": 125497
+   },
+   "note": "每个码点对 12 开放字体家族做 32×32 骨架 F1 对齐（±1 格容差）；缺失笔画且有字体字形的条目回退为耦合字体字形修复锚点"
+  }
+ ]
+}

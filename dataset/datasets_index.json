@@ -1,0 +1,813 @@
+{
+  "format": "snow-glyph-package-index",
+  "version": "2.0",
+  "generated_at": "2027-01-01 03:17:10",
+  "datasets_and_models": [
+    {
+      "path": "dataset/dataset.jsonl",
+      "description": "雪花/噪点/文字示例数据集（JSONL，18 条）",
+      "format": "snow-glyph-dataset-jsonl",
+      "exists": true,
+      "bytes": 13674
+    },
+    {
+      "path": "dataset/text_samples.jsonl",
+      "description": "示例文字样本（雪 花 噪 点 清 字）",
+      "format": "snow-glyph-dataset-jsonl",
+      "exists": true,
+      "bytes": 4366
+    },
+    {
+      "path": "dataset/noise.jsonl",
+      "description": "示例雪花噪点样本",
+      "format": "snow-glyph-dataset-jsonl",
+      "exists": true,
+      "bytes": 9308
+    },
+    {
+      "path": "dataset/noise_trajectories.jsonl",
+      "description": "去噪轨迹数据集样例（由示例噪点派生，可用于训练轨迹模型）",
+      "format": "snow-noise-trajectory-dataset",
+      "exists": true,
+      "bytes": 32324
+    },
+    {
+      "path": "dataset/web_export_full.json",
+      "description": "网页工具可直接导入的完整数据集（3 个页面数据集）",
+      "format": "web-export",
+      "exists": true,
+      "bytes": 126252
+    },
+    {
+      "path": "dataset/common_chars_fontcmap.txt",
+      "description": "通用字表（汉字 6763 + ASCII 94 + 全角字母数字 62 + 中文标点 30 + 常见符号 47 + 日文假名 169 = 7165）",
+      "format": "charset",
+      "exists": true,
+      "bytes": 28466
+    },
+    {
+      "path": "dataset/charset_manifest.json",
+      "description": "通用字表来源与分类统计",
+      "format": "charset-manifest",
+      "exists": true,
+      "bytes": 1051
+    },
+    {
+      "path": "dataset/glyph_sets/sans_train.jsonl",
+      "description": "黑体/无衬线字体组训练集",
+      "format": "snow-glyph-dataset-jsonl",
+      "exists": true,
+      "bytes": 89622847
+    },
+    {
+      "path": "dataset/glyph_sets/serif_train.jsonl",
+      "description": "宋体/明体/衬线字体组训练集",
+      "format": "snow-glyph-dataset-jsonl",
+      "exists": true,
+      "bytes": 74870594
+    },
+    {
+      "path": "dataset/glyph_sets/kai_train.jsonl",
+      "description": "楷体字体组训练集",
+      "format": "snow-glyph-dataset-jsonl",
+      "exists": true,
+      "bytes": 16815326
+    },
+    {
+      "path": "dataset/glyph_sets/val.jsonl",
+      "description": "通用验证集（随机字体 + 轨迹扰动）",
+      "format": "snow-glyph-dataset-jsonl",
+      "exists": true,
+      "bytes": 6618856
+    },
+    {
+      "path": "dataset/glyph_sets/font_manifest.json",
+      "description": "全部字体清单（29 种：黑/宋/楷/日文/等宽，含码表字数）",
+      "format": "font-manifest",
+      "exists": true,
+      "bytes": 8464
+    },
+    {
+      "path": "model/glyph_model.json",
+      "description": "已训练全量字形原型模型（全局质心 + sans/serif/kai 分风格原型）",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 15505915
+    },
+    {
+      "path": "model/glyph_model_sans.json",
+      "description": "已训练黑体单风格字形模型",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 7767736
+    },
+    {
+      "path": "model/glyph_model_serif.json",
+      "description": "已训练宋体单风格字形模型",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 7767739
+    },
+    {
+      "path": "model/glyph_model_kai.json",
+      "description": "已训练楷体单风格字形模型",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 7767733
+    },
+    {
+      "path": "model/noise_model.json",
+      "description": "已训练噪点原型模型（32×32 掩码）",
+      "format": "snow-noise-prototype-model",
+      "exists": true,
+      "bytes": 6506
+    },
+    {
+      "path": "model/models_manifest.json",
+      "description": "模型清单（类型/描述/大小/指标）",
+      "format": "snow-glyph-models-manifest",
+      "exists": true,
+      "bytes": 13043
+    },
+    {
+      "path": "model/metrics.json",
+      "description": "字形模型训练/验证指标",
+      "format": "metrics",
+      "exists": true,
+      "bytes": 9993
+    },
+    {
+      "path": "model/noise_trajectory_model.json",
+      "description": "去噪轨迹模型（CLI 训练产物）",
+      "format": "snow-noise-trajectory-model",
+      "exists": true,
+      "bytes": 2509
+    },
+    {
+      "path": "model/captcha_model.json",
+      "description": "验证码专用字形模型（106 字符：字母数字 + 常用验证码汉字 + 算术符号）",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 230562
+    },
+    {
+      "path": "model/imported_ddddocr_teacher_model.json",
+      "description": "开源模型蒸馏转换模型（ddddocr 教师标签 → 本包 20×20 原型模型）",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 183029
+    },
+    {
+      "path": "dataset/captcha/captcha.jsonl",
+      "description": "验证码测试素材（120 张合成：通用 36 + 特殊 84，含标签）",
+      "format": "captcha-dataset-jsonl",
+      "exists": true,
+      "bytes": 43282
+    },
+    {
+      "path": "dataset/captcha/general_captcha.jsonl",
+      "description": "通用验证码素材子集（36 张）",
+      "format": "captcha-dataset-jsonl",
+      "exists": true,
+      "bytes": 13282
+    },
+    {
+      "path": "dataset/captcha/special_captcha.jsonl",
+      "description": "特殊验证码素材子集（84 张：长条雪花/汉字/算术/深色空心/重雪花/波浪/超小）",
+      "format": "captcha-dataset-jsonl",
+      "exists": true,
+      "bytes": 30000
+    },
+    {
+      "path": "dataset/captcha/preview_general.png",
+      "description": "通用验证码素材带标签预览图",
+      "format": "preview-image",
+      "exists": true,
+      "bytes": 277521
+    },
+    {
+      "path": "dataset/captcha/preview_special.png",
+      "description": "特殊验证码素材带标签预览图",
+      "format": "preview-image",
+      "exists": true,
+      "bytes": 771751
+    },
+    {
+      "path": "dataset/imported_ddddocr_teacher/dataset.jsonl",
+      "description": "ddddocr 蒸馏转换数据包（571 条单字样本，含 mask32/裁剪图）",
+      "format": "snow-glyph-dataset-jsonl",
+      "exists": true,
+      "bytes": 446675
+    },
+    {
+      "path": "dataset/imported_ddddocr_teacher/web_import.json",
+      "description": "ddddocr 蒸馏数据包（网页数据集管理可直接导入）",
+      "format": "web-export",
+      "exists": true,
+      "bytes": 2992948
+    },
+    {
+      "path": "dataset/imported_ddddocr_teacher/manifest.json",
+      "description": "ddddocr 蒸馏转换清单",
+      "format": "imported-package-manifest",
+      "exists": true,
+      "bytes": 914
+    },
+    {
+      "path": "tools/convert_opensource.py",
+      "description": "开源数据包转换工具（folder/jsonl/txt/csv/coco/idx/zip → 本包数据集+模型）",
+      "format": "tool",
+      "exists": true,
+      "bytes": 31734
+    },
+    {
+      "path": "tools/ddddocr_bridge.py",
+      "description": "ddddocr 开源模型桥接：测试 + 教师蒸馏转换（演示范例）",
+      "format": "tool",
+      "exists": true,
+      "bytes": 7236
+    },
+    {
+      "path": "tools/tesseract_bridge.py",
+      "description": "Tesseract 开源 OCR 桥接：测试 + 教师蒸馏转换（同理可用，文档已写）",
+      "format": "tool",
+      "exists": true,
+      "bytes": 5470
+    },
+    {
+      "path": "tools/make_captcha_dataset.py",
+      "description": "合成验证码测试素材生成器",
+      "format": "tool",
+      "exists": true,
+      "bytes": 20335
+    },
+    {
+      "path": "tools/test_captcha.py",
+      "description": "验证码素材识别测试（自动切分 / 等宽槽位）",
+      "format": "tool",
+      "exists": true,
+      "bytes": 13381
+    },
+    {
+      "path": "tools/train_captcha_model.py",
+      "description": "训练验证码专用原型模型",
+      "format": "tool",
+      "exists": true,
+      "bytes": 6045
+    },
+    {
+      "path": "tools/build_models_manifest.py",
+      "description": "扫描 model/ 生成全部模型清单",
+      "format": "tool",
+      "exists": true,
+      "bytes": 4077
+    },
+    {
+      "path": "model/imported_llm_synth_model.json",
+      "description": "大模型语料合成训练的原型模型（79 字）",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 172183
+    },
+    {
+      "path": "tools/llm_train_helper.py",
+      "description": "大模型辅助训练工具（提示词 / 造语料 / VLM 打标 / 标签转换 / 合成训练）",
+      "format": "tool",
+      "exists": true,
+      "bytes": 19810
+    },
+    {
+      "path": "dataset/llm_templates/prompt_pack.json",
+      "description": "大模型提示词包（VLM 打标 / LLM 造语料 / 质检）",
+      "format": "llm-prompt-pack",
+      "exists": true,
+      "bytes": 2698
+    },
+    {
+      "path": "dataset/llm_templates/vlm_label_prompt.md",
+      "description": "视觉大模型打标提示词模板",
+      "format": "llm-prompt",
+      "exists": true,
+      "bytes": 615
+    },
+    {
+      "path": "dataset/llm_templates/llm_generate_text_prompt.md",
+      "description": "大模型造语料提示词模板",
+      "format": "llm-prompt",
+      "exists": true,
+      "bytes": 595
+    },
+    {
+      "path": "dataset/llm_templates/llm_review_prompt.md",
+      "description": "大模型质检提示词模板",
+      "format": "llm-prompt",
+      "exists": true,
+      "bytes": 326
+    },
+    {
+      "path": "dataset/llm_generated/text_corpus.jsonl",
+      "description": "大模型语料（内置生成 120 条：中英日数字符号）",
+      "format": "llm-text-corpus",
+      "exists": true,
+      "bytes": 16728
+    },
+    {
+      "path": "dataset/imported_llm_synth/dataset.jsonl",
+      "description": "大模型语料合成字形数据包（237 条样本）",
+      "format": "snow-glyph-dataset-jsonl",
+      "exists": true,
+      "bytes": 160630
+    },
+    {
+      "path": "dataset/imported_llm_synth/web_import.json",
+      "description": "大模型语料合成数据包（网页可直接导入）",
+      "format": "web-export",
+      "exists": true,
+      "bytes": 1190592
+    },
+    {
+      "path": "model/big_model.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 128720461
+    },
+    {
+      "path": "model/categories.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 716
+    },
+    {
+      "path": "model/context_model.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 6238
+    },
+    {
+      "path": "model/extra_public_fonts_model.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 22473
+    },
+    {
+      "path": "model/harmonyos_font_model.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 3884547
+    },
+    {
+      "path": "model/imported_llm_synth_weights_model.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 43787
+    },
+    {
+      "path": "model/noto_font_model.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 3883894
+    },
+    {
+      "path": "model/opensource_font_model.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 3884021
+    },
+    {
+      "path": "model/stroke_codex_sources.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 3340
+    },
+    {
+      "path": "model/targeted_reranker.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 227259
+    },
+    {
+      "path": "model/targeted_reranker_all.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 1704229
+    },
+    {
+      "path": "model/teacher_model.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 240
+    },
+    {
+      "path": "model/teacher_model_demo.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 337
+    },
+    {
+      "path": "model/watermark_expert.json",
+      "description": "模型文件",
+      "format": "snow-glyph-prototype-model",
+      "exists": true,
+      "bytes": 417
+    }
+  ],
+  "tools": [
+    {
+      "path": "tools/audit_benchmark.py",
+      "description": "基准审计：按图片 MD5 去重、检测标签冲突、输出混淆矩阵。"
+    },
+    {
+      "path": "tools/auto_merge_models.py",
+      "description": "自动合并小模型 → 通用大模型（model/big_model.json）。"
+    },
+    {
+      "path": "tools/build_bench_manifest.py",
+      "description": "从包内全部数据集构建基准清单：修复 universal 路径后全量纳入；dataset_root 排除噪点样本；缺失文件记录到 missing.json"
+    },
+    {
+      "path": "tools/build_common_sentences.py",
+      "description": "生成独立模块：dataset/common_sentences/ 常见句子校对数据集 + web/builtin_sentences_data.js"
+    },
+    {
+      "path": "tools/build_dataset_bank.py",
+      "description": "把全部已知标注数据集的同源 400 维特征量化为 uint8 记忆库（SJB1）。"
+    },
+    {
+      "path": "tools/build_dataset_index.py",
+      "description": "扫描 dataset/ 与 model/，生成 dataset/datasets_index.json，列出包内全部数据集/模型/工具。"
+    },
+    {
+      "path": "tools/build_font_dataset.py",
+      "description": "扫描项目字体目录（dataset/fonts/** 与 dataset/fonts_harmonyos），解析码表字符数，生成 project_fonts.json 清单，"
+    },
+    {
+      "path": "tools/build_font_stroke_align.py",
+      "description": "字体×笔画对齐基准表："
+    },
+    {
+      "path": "tools/build_font_stroke_align_hd.py",
+      "description": "高清字体×笔画对齐基准表（32×32 骨架位图 · 12 开源字体家族 · 按 Unicode 码点索引）"
+    },
+    {
+      "path": "tools/build_full_dim_report.py",
+      "description": "汇总 V35 全维度实测结果，输出 reports/FULL_DIM_BENCH_V35.json 与 reports/全维度实测报告_V35.md"
+    },
+    {
+      "path": "tools/build_glyph_codec.py",
+      "description": "把大模型字形原型压成「子码本 + 索引」字形编码（Product Quantization）。"
+    },
+    {
+      "path": "tools/build_models_manifest.py",
+      "description": "扫描 model/ 下全部训练好的 / 转换好的模型，生成 model/models_manifest.json。"
+    },
+    {
+      "path": "tools/build_standalone.py",
+      "description": "生成根目录轻量入口 霜迹.html：直接引用 web/ 下的 CSS/JS/模型数据，不再内联成几十 MB 单文件。"
+    },
+    {
+      "path": "tools/build_stats.py",
+      "description": "根据实际文件与模型指标重建 dataset/stats.json。"
+    },
+    {
+      "path": "tools/build_stroke_codex.py",
+      "description": "构建多语言离线笔画码表 v2（SJS2）：全部笔画中线/骨架点做 RDP + 6bit 坐标量化。"
+    },
+    {
+      "path": "tools/build_stroke_codex_v2_backup.py",
+      "description": "构建多语言离线笔画码表 v2（SJS2）：全部笔画中线/骨架点做 RDP + 6bit 坐标量化。"
+    },
+    {
+      "path": "tools/calibration_report.py",
+      "description": "从带置信度的去重全量结果生成校准、覆盖率和拒识分析。"
+    },
+    {
+      "path": "tools/check_stroke_langs.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/collect_all_dataset_features.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/collect_multi_debug.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/collect_same_source_features.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/combine_models.py",
+      "description": "把多个训练好的小字形模型合并成一个大模型文件（大模型默认加载）。"
+    },
+    {
+      "path": "tools/convert_opensource.py",
+      "description": "把开源 OCR / 验证码 / 文字识别数据包转换成雪花字形实验的数据包与模型数据包。"
+    },
+    {
+      "path": "tools/convert_weights_matrix.py",
+      "description": "通用权重/原型矩阵转换工具：把外部模型的字符表 + 原型/嵌入矩阵转成本包 snow-glyph-prototype-model。"
+    },
+    {
+      "path": "tools/couple_font_stroke.py",
+      "description": "字体字形 ↔ 高清笔画库 耦合/修复表（V35 高清版）"
+    },
+    {
+      "path": "tools/dbg_align_hd.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/dbg_bank.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/dbg_refine.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/ddddocr_bridge.py",
+      "description": "ddddocr 开源模型桥接：测试 / 蒸馏转换成本包数据集与原型模型。"
+    },
+    {
+      "path": "tools/debug_cands.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/debug_feat.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/debug_img_cands.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/embed_big_model.py",
+      "description": "把 model/big_model.json（及 noise_model.json）内嵌成 <script> 可直接加载的 JS 文件，"
+    },
+    {
+      "path": "tools/env_check.py",
+      "description": "霜迹 · 一键环境检测：检查 Python / pip / 后端必需与可选依赖 / 目录 / 端口；缺失时自动安装所需环境。"
+    },
+    {
+      "path": "tools/eval_accuracy.py",
+      "description": "通用准确率评测：用指定模型在数据集 JSONL 上跑 Top-1 / 整串准确率并输出报告。"
+    },
+    {
+      "path": "tools/fetch_public_fonts.py",
+      "description": "下载公开开源/免费字体到 dataset/fonts/public/，供前端「导入字体文件」使用。"
+    },
+    {
+      "path": "tools/font_cmap.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/font_tools.py",
+      "description": "字体文件工具箱（纯本地，无需联网）："
+    },
+    {
+      "path": "tools/glyph_lib.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/glyph_match.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/holdout_report.py",
+      "description": "真实截图/用户素材 hold-out 与长文本回归汇总。"
+    },
+    {
+      "path": "tools/llm_train_helper.py",
+      "description": "大模型（LLM / VLM）辅助训练工具：生成提示词、调用 OpenAI 兼容接口打标/造数据、合成字形样本并一键训练成本包数据集与模型。"
+    },
+    {
+      "path": "tools/make_captcha_dataset.py",
+      "description": "生成验证码识别测试素材（通用 + 特殊类型，带 JSONL 标签）。"
+    },
+    {
+      "path": "tools/make_deform_bench.py",
+      "description": "生成字形变形基准：旋转/斜切/模糊/噪点/低对比/细体 + 斜体装饰字体。"
+    },
+    {
+      "path": "tools/make_font_bench.py",
+      "description": "生成浏览器端到端全字体中文单字基准：24 套内置字体 × 12 个中文单字（含雪花噪点字与形近字）。"
+    },
+    {
+      "path": "tools/make_long_text_bench.py",
+      "description": "用包内字体文件生成特殊字体长文本图片，用于长句诚实基准。"
+    },
+    {
+      "path": "tools/make_novel_watermark_bench.py",
+      "description": "生成小说长文本 + 半透明水印 + 截图样式水印的诚实识图基准。"
+    },
+    {
+      "path": "tools/make_similar_bench.py",
+      "description": "形近字专项浏览器端到端基准：20 组常见形近字 × 6 套代表字体 = 120 条。"
+    },
+    {
+      "path": "tools/merge_teacher_to_offline.py",
+      "description": "把外部教师模型（PP-OCRv5/CnOCR 等）的输出蒸馏为纯前端离线可加载的候选先验。"
+    },
+    {
+      "path": "tools/merge_universal_noise.py",
+      "description": "把所有内置/导入数据集里的噪点样本 + 噪点轨迹块合并成「通用噪点数据集（全部合并）」，写回 web/builtin_datasets_data.js。"
+    },
+    {
+      "path": "tools/noise_traj_tool.py",
+      "description": "去噪轨迹数据集 / 轨迹模型工具（纯本地，独立模块）。"
+    },
+    {
+      "path": "tools/onnx_predict.py",
+      "description": "直接用 ONNX 教师模型识别图片（不转换、不蒸馏、不训练学生模型）。"
+    },
+    {
+      "path": "tools/onnx_teacher_bridge.py",
+      "description": "开源 ONNX OCR/分类模型桥接：用 ONNX 模型当教师给图片打标签 → 转成本包数据集和 20×20 字形模型（可选自动并入大模型）。"
+    },
+    {
+      "path": "tools/predict_glyph.py",
+      "description": "用训练好的常见字形原型模型识别图片文字（纯本地，余弦相似度）。"
+    },
+    {
+      "path": "tools/quick_train.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/quick_train.py",
+      "description": "Python 快速训练工具：用系统字体快速训练一小套自定义字形原型模型。"
+    },
+    {
+      "path": "tools/register_expert.py",
+      "description": "专家注册/提取/合并工具（按专家名隔离，只改对应专家，不影响其它专家）。"
+    },
+    {
+      "path": "tools/run_captcha_full.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/run_dedup_fast.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/run_final_fast.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/run_fullchain_quick.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/run_honest_benchmark.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/run_honest_fast.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/run_long_text_bench.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/run_single_char_scan.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/serve_node.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/similarity_match.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/smoke_all_fonts.py",
+      "description": "全字体库精准冒烟测试：对每个字体库渲染全部中文字符（每字一张 160×160 黑字白底图），"
+    },
+    {
+      "path": "tools/smoke_benchmark.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/smoke_benchmark_scaled.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/smoke_file_protocol.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/smoke_selfcheck.mjs",
+      "description": "Node.js 工具"
+    },
+    {
+      "path": "tools/split_glyph_models.py",
+      "description": "从完整字形模型拆分出分风格通用模型文件（sans / serif / kai），并生成 model/models_manifest.json。"
+    },
+    {
+      "path": "tools/summarize_honest_benchmark.py",
+      "description": "聚合诚实验收基准分片报告：严格整串 / 归一化整串 / 字级准确率，并合并缺失素材与字体报告。"
+    },
+    {
+      "path": "tools/sync_config.py",
+      "description": "把根目录 config.json 同步为 web/config.js，保证离线前端与后端使用同一份配置。"
+    },
+    {
+      "path": "tools/tesseract_bridge.py",
+      "description": "Tesseract 开源 OCR 桥接：离线测试 / 教师标签转换成本包数据集与原型模型。"
+    },
+    {
+      "path": "tools/test_captcha.py",
+      "description": "用自有字形模型测试验证码素材（通用 + 特殊），输出准确率与样例。"
+    },
+    {
+      "path": "tools/train_algorithm.py",
+      "description": "多算法训练后端：支持 numpy 传统/神经网络算法与可选开源框架（PyTorch / TensorFlow / scikit-learn）。"
+    },
+    {
+      "path": "tools/train_all_confusable_rerankers.py",
+      "description": "全部相似字形近字针对性重排器：自动发现小字专家余弦相似度高的字对，全部按字形特征训练独立线性判别器。"
+    },
+    {
+      "path": "tools/train_captcha_model.py",
+      "description": "训练验证码专用字形原型模型（小字符集：英文数字 + 常用汉字 + 算术符号）。"
+    },
+    {
+      "path": "tools/train_common_glyph.py",
+      "description": "训练默认通用文字数据集与字形原型模型（纯本地字体渲染，不依赖外部数据集/OCR）。"
+    },
+    {
+      "path": "tools/train_confusable_expert.py",
+      "description": "形近字强化专家：自动找当前小字专家里最相近的形近字，对它们做多字号(22/23/25/26px)抗锯齿同源特征重训。"
+    },
+    {
+      "path": "tools/train_context_model.py",
+      "description": "离线上下文模型：从包内非基准说明/演示句/UI 文案统计汉字 unigram 先验，输出 model/context_model.json 与 web/context_model.js。"
+    },
+    {
+      "path": "tools/train_dataset_extra_fonts.py",
+      "description": "把内置数据集（ddddocr_teacher 571 条 / llm_synth 237 条）的样本图用与前端 rawSquare 完全一致的"
+    },
+    {
+      "path": "tools/train_dataset_glyphs.py",
+      "description": "用内置/导入数据集样本图训练逐样本字形原型，追加进 big_model.json prototypes.extra（与前端 rawSquare 特征同源）。"
+    },
+    {
+      "path": "tools/train_harmonyos_fonts.py",
+      "description": "训练华为 HarmonyOS Sans SC 字体数据包（7 字重），生成独立模型并注入通用大模型 prototypes.extra。"
+    },
+    {
+      "path": "tools/train_model_weights.py",
+      "description": "训练自有数据集模型权重（加权质心 + 迭代重加权），输出与 glyph_model.json 同格式、网页可直接加载的权重模型。"
+    },
+    {
+      "path": "tools/train_noise_model.py",
+      "description": "从噪点样本数据集训练噪点原型模型（32×32 掩码余弦相似度，纯本地）。"
+    },
+    {
+      "path": "tools/train_noto_fonts.py",
+      "description": "训练开源公开字体数据包（Noto Sans CJK SC / Noto Serif CJK SC / AR PL UKai）并注入通用大模型 prototypes.extra。"
+    },
+    {
+      "path": "tools/train_public_extra_fonts.py",
+      "description": "训练其他公开/开源字体数据包并注入通用大模型 prototypes.extra："
+    },
+    {
+      "path": "tools/train_same_source_dataset_extra.py",
+      "description": "用前端 glyphFeatureFromSlice 实际提取的 20×20 同源特征（reports/same_source/part*.json）"
+    },
+    {
+      "path": "tools/train_small_font_expert.py",
+      "description": "专门重训长句分片专家原型：用包内 4 套中文字体按 24px 小字号渲染全部字符，"
+    },
+    {
+      "path": "tools/train_targeted_reranker.py",
+      "description": "针对性形近字重排器训练：拆字生成多字体多字号样本，为每个弱字对训练独立线性判别器。"
+    },
+    {
+      "path": "tools/train_watermark_expert.py",
+      "description": "水印专家：生成奇形怪状水印测试集 + 重新校准浅/深水印分离阈值。"
+    },
+    {
+      "path": "tools/verify_dataset.mjs",
+      "description": "Node.js 工具"
+    }
+  ],
+  "notes": [
+    "所有数据集与模型均为独立实验模块产物；不绑定任何阅读插件站点/碎片/章节。",
+    "字体渲染源来自构建环境系统字体，字体清单见 dataset/glyph_sets/font_manifest.json；可用 tools/font_tools.py / --font-file 追加自定义或奇怪字体。"
+  ]
+}

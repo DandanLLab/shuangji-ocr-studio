@@ -1,0 +1,28 @@
+/* 霜迹 UI · 基础：变量 / 重置 / 字体 / 全局背景 */
+*{box-sizing:border-box}
+:root{
+  --bg:#eef2f9; --card:#ffffff; --line:#e3e9f2; --line-soft:#eef2f8;
+  --ink:#0b1220; --ink-2:#2b3a52; --muted:#64748b; --muted-2:#94a3b8;
+  --blue:#2563eb; --blue-2:#3b82f6; --blue-soft:#eff6ff; --blue-line:#c7dcff;
+  --indigo:#4f46e5; --cyan:#0891b2; --green:#16a34a; --green-soft:#dcfce7;
+  --amber:#d97706; --amber-soft:#fffbeb; --red:#dc2626;
+  --radius:18px; --radius-sm:12px; --shadow:0 10px 30px rgba(15,23,42,.07),0 1px 2px rgba(15,23,42,.04);
+  --shadow-sm:0 4px 14px rgba(15,23,42,.05);
+}
+html{scroll-behavior:smooth}
+body{
+  margin:0;padding:22px 22px 34px;color:var(--ink);min-height:100vh;
+  font-family:system-ui,-apple-system,'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Segoe UI',Roboto,sans-serif;
+  font-size:14px;line-height:1.6;
+  background:
+    radial-gradient(900px 420px at 6% -8%,rgba(59,130,246,.16),transparent 60%),
+    radial-gradient(760px 380px at 96% 0%,rgba(79,70,229,.12),transparent 62%),
+    linear-gradient(180deg,#f5f8fe 0%,var(--bg) 42%,#edf1f8 100%);
+  background-attachment:fixed;
+}
+.wrap{max-width:1280px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit}
+input[type=file]{display:none}
+::selection{background:#bfdbfe}
+

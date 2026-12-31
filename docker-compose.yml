@@ -1,0 +1,12 @@
+services:
+  shuangji:
+    build: .
+    container_name: shuangji-ocr
+    ports:
+      - "8787:8787"
+    restart: unless-stopped
+    volumes:
+      - ./config.json:/app/config.json
+      - ./model:/app/model
+      - ./dataset:/app/dataset
+      - ./backend/runtime_auth.json:/app/backend/runtime_auth.json

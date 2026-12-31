@@ -1,0 +1,175 @@
+{
+ "single_records": 818,
+ "single_vectors": 818,
+ "multi_records": 125,
+ "multi_aligned_records": 105,
+ "multi_aligned_vectors": 498,
+ "multi_misaligned_records": 20,
+ "misaligned": [
+  {
+   "dataset": "captcha_eval",
+   "id": "general_digits-006",
+   "label": "3597",
+   "chars": 4,
+   "slices": 5
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "general_clean-002",
+   "label": "t6RP5",
+   "chars": 5,
+   "slices": 6
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "general_clean-006",
+   "label": "HHymA",
+   "chars": 5,
+   "slices": 7
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "general_clean-010",
+   "label": "WNkYd",
+   "chars": 5,
+   "slices": 7
+  },
+  {
+   "dataset": "universal",
+   "id": "long_strip-002",
+   "label": "DFpyJTL6",
+   "chars": 8,
+   "slices": 9
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "long_strip-003",
+   "label": "UegYA6yT",
+   "chars": 8,
+   "slices": 9
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "long_strip-007",
+   "label": "CzZk8S2eE",
+   "chars": 9,
+   "slices": 10
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "long_strip-008",
+   "label": "y9cvv2Trb",
+   "chars": 9,
+   "slices": 10
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "chinese-006",
+   "label": "试全成输",
+   "chars": 4,
+   "slices": 5
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "chinese-009",
+   "label": "登证轨片",
+   "chars": 4,
+   "slices": 5
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "math-008",
+   "label": "2×6=?",
+   "chars": 5,
+   "slices": 6
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "hollow_dark-007",
+   "label": "tSY5",
+   "chars": 4,
+   "slices": 5
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "hollow_dark-009",
+   "label": "sRQf",
+   "chars": 4,
+   "slices": 5
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "hollow_dark-010",
+   "label": "La46",
+   "chars": 4,
+   "slices": 5
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "wavy-005",
+   "label": "eHmEq",
+   "chars": 5,
+   "slices": 8
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "wavy-007",
+   "label": "cwwFY",
+   "chars": 5,
+   "slices": 7
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "tiny-004",
+   "label": "0319",
+   "chars": 4,
+   "slices": 5
+  },
+  {
+   "dataset": "captcha_eval",
+   "id": "long_strip-002",
+   "label": "NkJCZPvDUQ",
+   "chars": 10,
+   "slices": 11
+  },
+  {
+   "dataset": "provided_materials",
+   "id": "provided_chat_greeting",
+   "label": "大家好，这是一个测试",
+   "chars": 10,
+   "slices": 11
+  },
+  {
+   "dataset": "user_uploaded",
+   "id": "c3JH80Tnx0.png",
+   "label": "大家好，这是一个测试",
+   "chars": 10,
+   "slices": 11
+  }
+ ],
+ "skipped_null": 0,
+ "skipped_charset": 0,
+ "by_dataset_records": {
+  "builtin_seed": 6,
+  "imported_ddddocr_teacher": 571,
+  "imported_llm_synth": 237,
+  "provided_materials": 4,
+  "user_uploaded": 4,
+  "captcha_eval": 120,
+  "universal": 1
+ },
+ "by_dataset_vectors": {
+  "builtin_seed": 6,
+  "imported_ddddocr_teacher": 571,
+  "imported_llm_synth": 237,
+  "provided_materials": 8,
+  "user_uploaded": 8,
+  "captcha_eval": 486
+ },
+ "unique_chars": 145,
+ "unique_vectors": 1308,
+ "raw_float32_bytes": 2092800,
+ "payload_bytes": 525433,
+ "js_chars": 700678,
+ "compression_vs_float32": 3.98
+}
