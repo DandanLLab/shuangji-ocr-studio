@@ -1,0 +1,25 @@
+name: Close issues and pull requests
+on:
+  issues:
+    types: [opened, reopened]
+  pull_request_target:
+    types: [opened, reopened]
+permissions:
+  issues: write
+  pull-requests: write
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            if (context.eventName === 'issues') {
+              const n = context.payload.issue.number;
+              await github.rest.issues.update({ owner: context.repo.owner, repo: context.repo.repo, issue_number: n, state: 'closed', state_reason: 'not_planned' });
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: n, body: '本仓库不接收 Issue 提交，问题单已自动关闭。' });
+            } else {
+              const n = context.payload.pull_request.number;
+              await github.rest.pulls.update({ owner: context.repo.owner, repo: context.repo.repo, pull_number: n, state: 'closed' });
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: n, body: '本仓库不接收 Pull Request 提交，PR 已自动关闭。' });
+            }
