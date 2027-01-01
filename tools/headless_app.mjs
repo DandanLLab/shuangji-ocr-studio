@@ -4,7 +4,7 @@
 import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import vm from 'vm'; import { fileURLToPath } from 'url'; import { createRequire } from 'module';
 const __dirname = path.dirname(fileURLToPath(import.meta.url)); const ROOT = path.dirname(__dirname);
 const require = createRequire(import.meta.url);
-let PNG; try { PNG = require('/opt/vm/preinstall/npm-global/lib/node_modules/pngjs').PNG; } catch(e) { PNG = require('pngjs').PNG; }
+let PNG = null; try { PNG = require('/opt/vm/preinstall/npm-global/lib/node_modules/pngjs').PNG; } catch(e) { try { PNG = require('pngjs').PNG; } catch(e2) { PNG = null; /* 没有 pngjs 时 decodePng 自动回退 PIL */ } }
 
 const elCache = new Map();
 const DEFAULTS = { thresholdSlider: '128', denoiseSlider: '0', sliceSlider: '0', simSlider: '0.62', areaSlider: '70', modalThresholdSlider: '128', modalDenoiseSlider: '0' };

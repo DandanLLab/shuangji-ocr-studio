@@ -1,7 +1,7 @@
 {
  "format": "shuangji-open-source-whitelist",
  "version": "1.0",
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "policy": "自己训练/自研的模型与可公开的公开数据全部开源（白名单位于 .gitignore 的 !/排除规则）；仅排除超过 GitHub 100MB 单文件限制的 model/big_model.json（由 web/big_model_data.bin.gz 46.63MiB 无损 gzip 与 web/big_model_data_fallback.js 62.18MiB file:// 回退承载）、未压缩中间体、备份与量化中间码包、第三方权重（model/opensource/ddddocr ONNX，仅保留来源说明）、以及图片/字体等第三方大文件。",
  "models_whitelisted": [
   {
@@ -263,7 +263,7 @@
   "reports/ 基准图片/中间日志、dataset/ 图片与字体二进制、dataset/glyph_sets 训练张量（JSONL 标注已单独白名单）"
  ],
  "third_party_bundled": {
-  "note": "随仓库内置的第三方源码镜像与前端辅助引擎（保留上游许可，非项目自研）",
+  "note": "随仓库内置的第三方源码镜像与 Tesseract.js 教师模型（Apache-2.0，默认关闭，只反哺训练不改结果；保留上游许可，非项目自研）",
   "upstream_tesseract_js": {
    "repo": "https://github.com/naptha/tesseract.js",
    "commit": "a1ca80d9e31c34512d0ded75ff8821ddcf3f2f91",
@@ -283,9 +283,9 @@
   "files": [
    {
     "file": "web/tesseract_aux.js",
-    "bytes": 18043,
+    "bytes": 38531,
     "license": "MIT（项目自研）",
-    "note": "Tesseract.js 辅助优化模块（双引擎对齐投票 + 低置信触发 + 懒加载/离线兜底）"
+    "note": "Tesseract.js 教师模型 v2.0（默认关闭、只反哺训练不改结果：教师打分/逐片打标/难例/行框校验，v2.0）"
    },
    {
     "file": "web/vendor/tesseract/offline_bundle.js",
@@ -298,6 +298,18 @@
     "bytes": 3049,
     "license": "MIT（项目自研）",
     "note": "离线内嵌资源包生成脚本"
+   },
+   {
+    "file": "web/shuangji_ocr_api.js",
+    "bytes": 12298,
+    "license": "MIT（项目自研）",
+    "note": "浏览器单文件轻量推理 SDK v1.0.0（hidden iframe + postMessage，同页直连，跨域/CDN/file:// 可用）"
+   },
+   {
+    "file": "api/shuangji_ocr.mjs",
+    "bytes": 4666,
+    "license": "MIT（项目自研）",
+    "note": "Node 轻量推理 API 与 CLI（包装 tools/headless_app.mjs 同源引擎）"
    }
   ]
  }

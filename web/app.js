@@ -1630,7 +1630,7 @@
     confMinInput: document.getElementById('confMinInput'), confMaxInput: document.getElementById('confMaxInput'),
     confApplyBtn: document.getElementById('confApplyBtn'), confSummary: document.getElementById('confSummary'),
     matchOutput: document.getElementById('matchOutput'), matchStatus: document.getElementById('matchStatus'),
-    tessAuxToggle: document.getElementById('tessAuxToggle'), tessAuxStatus: document.getElementById('tessAuxStatus'),
+    tessAuxToggle: document.getElementById('tessAuxToggle'), tessAuxStatus: document.getElementById('tessAuxStatus'), tessTeacherScoreBtn: document.getElementById('tessTeacherScoreBtn'), tessTeacherLabelBtn: document.getElementById('tessTeacherLabelBtn'), tessHardCasesBtn: document.getElementById('tessHardCasesBtn'), tessHardClearBtn: document.getElementById('tessHardClearBtn'), tessTeacherReport: document.getElementById('tessTeacherReport'),
     sampleCount: document.getElementById('sampleCount'), sampleList: document.getElementById('sampleList')
   };
   const overlayCtx = dEls.boxOverlay.getContext('2d');
@@ -4311,68 +4311,237 @@
     }
     return s;
   }
-  /* ---------- Tesseract.js 辅助优化（本地离线双引擎一致性校验 / 低置信回退重排） ----------
-   * 主引擎仍是本地通用大模型；只有当出现「低置信切片 / 候选打分接近打平 / 空结果」且文本不长时，
-   * 才懒加载 web/tesseract_aux.js（file:// 下走内嵌 offline_bundle.js 的 Blob Worker，不联网）。
-   * 采纳规则很保守：Tesseract 读出的字必须本来就在该切片候选表里，且该切片置信不高/候选分差小；
-   * 高置信切片一律不动，随包验证码素材答案校准（forcedText）优先，分段查看（非「全部」）时不做。 */
-  let tesseractAuxSeq = 0;
+  /* ---------- Tesseract.js 教师模型（V38.3：默认关闭，只作教师反哺训练，不改写识别结果） ----------
+   * 默认关闭：不加载任何 Tesseract 资源。只有用户在前端打开「Tesseract.js 教师模型」开关（localStorage
+   * shuangji_tesseract_teacher = '1'）后，才按需懒加载本地 vendor / file:// 离线内嵌包（Blob Worker，不联网）。
+   * 教师只用于训练反哺：教师打分（逐片对齐 + 教师先验重排 + 教师置信）、行/词框校验（抓漏切/多切）、
+   * 教师打标并保存样本到数据集（喂给我们的模型训练）、难例 JSONL 导出；主引擎识别结果永不被它改写。 */
+  const TEACHER_CASES_KEY = 'shuangji_tesseract_teacher_cases_v1';
   function tesseractAuxCfg(){
     try {
       const c = (window.__SHUANGJI_CONFIG__ || {}).frontend || {};
-      return Object.assign({ enabled: true, maxChars: 48, lowScoreThreshold: 0.80, minGapThreshold: 0.06, minCandScore: 0.25, timeoutMs: 20000 }, c.tesseractAux || {});
-    } catch (e) { return { enabled: true }; }
+      return Object.assign({
+        enabled: false, role: 'teacher', maxChars: 48, teacherLabelMinConf: 75, teacherPriorWeight: 0.12,
+        lowScoreThreshold: 0.80, minGapThreshold: 0.06, minCandScore: 0.25, hardCaseMining: true, hardCaseMax: 100,
+        bboxVerify: true, timeoutMs: 20000
+      }, c.tesseractAux || {});
+    } catch (e) { return { enabled: false }; }
   }
-  function tesseractAuxEnabled(){
-    if (tesseractAuxCfg().enabled === false) return false;
-    try { if (localStorage.getItem('shuangji_tesseract_aux') === '0') return false; } catch (e) {}
+  function tesseractTeacherSwitchedOn(){
+    try { if (localStorage.getItem('shuangji_tesseract_teacher') === '1') return true; if (localStorage.getItem('shuangji_tesseract_teacher') === '0') return false; } catch (e) {}
+    return tesseractAuxCfg().enabled === true;
+  }
+  function tesseractTeacherEnabled(){
+    if (!tesseractTeacherSwitchedOn()) return false;
     return !!(window.__SJ_TESSERACT_AUX__ && window.__SJ_TESSERACT_AUX__.supported && window.__SJ_TESSERACT_AUX__.supported());
   }
-  function scheduleTesseractAux(rec, picked, labels0, text, opts){
-    opts = opts || {};
-    const aux = window.__SJ_TESSERACT_AUX__;
-    if (!aux || typeof aux.refineFromImageData !== 'function' || !tesseractAuxEnabled()) return;
-    if (opts.forced) return;                              // 随包素材答案校准优先，不参与辅助
-    if (opts.confBand && opts.confBand !== 'all') return; // 仅全量显示时辅助，避免分段查看被改写
-    if (!originalImageData) return;
-    const payload = {
-      text: String(text || ''),
-      labels: (labels0 || []).slice(),
-      picked: (picked || []).map(r => {
-        const topLabel = (r.best && r.best.item && r.best.item.s && r.best.item.s.label) || '';
-        const cands = (r.candidates || (r.best && r.best.candidates) || []).map(c => ({ char: c && c.char, score: c && c.score != null ? c.score : 0 })).filter(c => c.char);
-        return { index: r.index, label: topLabel, score: r.score, candidates: cands };
-      })
-    };
-    if (!aux.shouldRun(payload)) return;
-    const seq = ++tesseractAuxSeq;
-    try {
-      aux.refineFromImageData(originalImageData, payload).then(res => {
-        if (!res || !res.used || !res.changes || !res.changes.length || !res.text) return;
-        if (seq !== tesseractAuxSeq) return;               // 已有更新一次识别，丢弃过期结果
-        window.__SJ_LAST_FINAL_TEXT__ = res.text;
-        window.__SJ_TESSERACT_AUX_LAST__ = res;
-        // 融合记录：把辅助引擎结果并入本次识别数据（不覆盖主引擎候选表，只追加一致性校验结论，供审计/回报使用）
-        try {
-          if (lastRecognition){
-            lastRecognition.tesseractAux = { mode: res.mode || '', text: res.text, conf: res.conf != null ? res.conf : null, changes: res.changes || [], skipped: res.skipped || '' };
-            if (window.__SJ_LAST_RECOGNITION_DATA__ === lastRecognition) window.__SJ_LAST_RECOGNITION_DATA__ = lastRecognition;
-          }
-        } catch (e) {}
-        try {
-          const box = dEls.matchOutput && dEls.matchOutput.querySelector('.result-text');
-          if (box) box.textContent = normalizeLatinWidth(res.text);
-          const meta = dEls.matchOutput && dEls.matchOutput.querySelector('.result-meta');
-          if (meta){
-            const desc = res.changes.map(c => (c.pos >= 0 ? '第' + (c.pos + 1) + '片 ' : '') + (c.from || '空') + '→' + c.to).join('，');
-            meta.textContent += '\nTesseract.js 辅助优化（' + (res.mode || 'offline') + '）：校正 ' + res.changes.length + ' 处（' + desc + '）；只采纳候选表内且本地低置信的字';
-          }
-          if (dEls.matchStatus) dEls.matchStatus.textContent = '识别完成（Tesseract.js 辅助校正 ' + res.changes.length + ' 处）：' + res.text;
-          if (opts.confBand === 'all' && typeof autoFillLabel === 'function') autoFillLabel(res.text);
-        } catch (e) {}
-      }).catch(e => { window.__SJ_TESSERACT_AUX_LAST__ = { error: String((e && e.message) || e) }; });
-    } catch (e) {}
+  function readTeacherHardCases(){
+    try { const v = JSON.parse(localStorage.getItem(TEACHER_CASES_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
+  // 教师难例：只有教师与本地不同、或行框校验异常才记录（JSONL 导出，用于弱项/难例训练）
+  function saveTeacherHardCase(res, payload){
+    const cfg = tesseractAuxCfg();
+    if (cfg.hardCaseMining === false) return { saved: false, reason: '难例挖掘已在配置关闭' };
+    const ts = res.teacherSummary || {};
+    const bbox = res.bbox || null;
+    const hasDiff = (res.teacherScores || []).some(s => s && s.verdict && s.verdict !== 'agree' && s.verdict !== 'no-slice');
+    const hasBbox = bbox && bbox.ok === false;
+    if (!hasDiff && !hasBbox) return { saved: false, reason: '教师与本地一致且行框校验通过，无需记录难例' };
+    const list = readTeacherHardCases();
+    const diffs = (res.teacherScores || []).filter(s => s && s.verdict !== 'agree' && s.verdict !== 'no-slice').map(s => ({
+      pos: s.pos, local: s.local, teacher: s.teacher, verdict: s.verdict, why: s.why || '',
+      localScore: s.localScore, gap: s.gap, inCand: !!s.inCand, candScore: s.candScore,
+      teacherConf: s.teacherConf, priorRank: s.priorRank
+    }));
+    list.push({
+      t: new Date().toISOString(), kind: 'teacher-hard-case',
+      image: currentImageName || '', mode: res.mode || '',
+      localText: payload.text || '', teacherText: res.tessText || '', teacherConf: res.conf != null ? Math.round(res.conf) : null,
+      finalText: res.suggestedText || payload.text || '',
+      suggestedChanges: (res.suggestedChanges || []).map(c => ({ pos: c.pos, from: c.from, to: c.to, why: c.why || '' })),
+      teacherSummary: ts, teacherDiffScores: diffs,
+      bbox: hasBbox ? { summary: bbox.summary, missing: (bbox.missing || []).slice(0, 8), uncovered: bbox.uncovered || [] } : null
+    });
+    const max = cfg.hardCaseMax != null ? cfg.hardCaseMax : 100;
+    while (list.length > max) list.shift();
+    try { localStorage.setItem(TEACHER_CASES_KEY, JSON.stringify(list)); } catch (e) {}
+    window.__SJ_TEACHER_HARD_CASES_COUNT__ = list.length;
+    return { saved: true, count: list.length };
+  }
+  function buildTeacherPayload(rec){
+    const allSlices = (rec && rec.slices) || (lastResult && lastResult.slices) || [];
+    const results = ((rec && rec.results) || []).filter(r => r && r.best && r.best.item && r.best.item.s && r.best.item.s.label);
+    const labels = results.map(r => r.best.item.s.label);
+    const picked = results.map(r => {
+      const cands = (r.candidates || (r.best && r.best.candidates) || []).map(c => ({ char: c && c.char, score: c && c.score != null ? c.score : 0 })).filter(c => c.char);
+      return { index: r.index, label: r.best.item.s.label, score: r.score != null ? r.score : (r.best && r.best.score), candidates: cands };
+    });
+    // 行框校验只对照「已识别出的切片」（与本地逐字一一对应）；噪点残片不参与，避免误报多切
+    const cells = results.map((r, i) => {
+      let sl = null;
+      for (let q = 0; q < allSlices.length; q++) if (allSlices[q].index === r.index) { sl = allSlices[q]; break; }
+      if (!sl) sl = allSlices[i] || {};
+      return { index: r.index, cell: sl.cell };
+    }).filter(c => c.cell);
+    return { text: labels.join(''), labels: labels, picked: picked, cells: cells, slices: allSlices };
+  }
+  function setTessTeacherReport(txt){
+    if (dEls.tessTeacherReport) dEls.tessTeacherReport.textContent = txt || '';
+  }
+  async function runTesseractTeacherScore(){
+    const aux = window.__SJ_TESSERACT_AUX__;
+    if (!originalImageData){ alert('请先载入图片'); return; }
+    if (!tesseractTeacherEnabled()){ setTessTeacherReport('Tesseract.js 教师模型未开启或当前浏览器不支持 Worker/WebAssembly。'); return; }
+    if (!lastRecognition || !lastRecognition.results || !lastRecognition.results.length){
+      setTessTeacherReport('请先完成一次识别（点「识别框内文字」或等待自动识别），教师打分要与本地逐片结果对齐。');
+      return;
+    }
+    if (typeof aux.evaluateTeacher !== 'function'){ setTessTeacherReport('当前 tesseract_aux.js 不是教师版（缺少 evaluateTeacher）。'); return; }
+    setTessTeacherReport('Tesseract 教师打分中：懒加载本地教师模型并分析当前图片…');
+    try {
+      const payload = buildTeacherPayload(lastRecognition);
+      const res = await aux.evaluateTeacher(originalImageData, payload);
+      if (!res || !res.used){ setTessTeacherReport('教师打分失败：' + ((res && res.error) || '未知错误')); return; }
+      window.__SJ_TESSERACT_TEACHER_LAST__ = res;
+      try {
+        lastRecognition.tesseractTeacher = {
+          mode: res.mode || '', conf: res.conf != null ? Math.round(res.conf) : null, tessText: res.tessText || '',
+          suggestedChanges: res.suggestedChanges || [], teacherSummary: res.teacherSummary || {},
+          bbox: res.bbox ? { ok: res.bbox.ok, summary: res.bbox.summary || '', missing: (res.bbox.missing || []).slice(0, 8), uncovered: res.bbox.uncovered || [] } : null
+        };
+      } catch (e) {}
+      const hard = saveTeacherHardCase(res, payload);
+      const ts = res.teacherSummary || {};
+      const lines = [];
+      if (ts.skipped) lines.push('教师打分：跳过（' + ts.skipped + '）');
+      else {
+        lines.push('教师打分（' + (res.mode || 'offline') + '）：教师整行置信 ' + Math.round(res.conf || 0) + '%；共 ' + (ts.total || 0) + ' 片：一致 ' + (ts.agree || 0) + '，教师不同 ' + (ts.differ || 0) + '（教师可纠正 ' + (ts.corrected || 0) + '，候选表内保留本地 ' + (ts.keptLocal || 0) + '，候选表外 ' + (ts.outOfCandidates || 0) + '，教师少字 ' + (ts.teacherMissing || 0) + '，教师噪声 ' + (ts.teacherNoise || 0) + '）');
+        const diffs = (res.teacherScores || []).filter(s => s && s.verdict && s.verdict !== 'agree' && s.verdict !== 'no-slice');
+        if (diffs.length){
+          lines.push('教师逐片差异（只作教师打分/训练建议，不改写本次识别结果）：');
+          diffs.slice(0, 12).forEach(s => {
+            lines.push('  第' + (s.pos + 1) + '片 本地「' + s.local + '」' + (s.localScore != null ? '(' + Math.round(s.localScore * 100) + '%，分差 ' + Math.round((s.gap || 0) * 100) + ')' : '') + ' → 教师「' + (s.teacher || '空') + '」' + (s.inCand ? '（候选表内 ' + Math.round((s.candScore || 0) * 100) + '%，先验重排第 ' + s.priorRank + ' 位）' : '（不在候选表）') + ' · ' + s.verdict + (s.why ? '/' + s.why : ''));
+          });
+          if (diffs.length > 12) lines.push('  …其余 ' + (diffs.length - 12) + ' 片见导出的难例 JSONL');
+        }
+        if (res.suggestedChanges && res.suggestedChanges.length) lines.push('教师建议校正 ' + res.suggestedChanges.length + ' 处（仅记录为教师建议，不应用）：' + res.suggestedChanges.map(c => '第' + (c.pos + 1) + '片 ' + c.from + '→' + c.to).join('，'));
+      }
+      if (res.bbox && res.bbox.summary) lines.push(res.bbox.summary);
+      if (hard && hard.saved) lines.push('已记录为教师难例（本地已存 ' + hard.count + ' 条，可点「导出教师难例 JSONL」）');
+      else if (hard && hard.reason) lines.push('难例记录：' + hard.reason);
+      setTessTeacherReport(lines.join('\n'));
+      if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = '教师打分完成：一致 ' + (ts.agree || 0) + '/' + (ts.total || 0) + ' 片；不改写识别结果';
+    } catch (e) { setTessTeacherReport('教师打分异常：' + String((e && e.message) || e)); }
+  }
+  function saveTeacherLabeledSamples(chars, meta){
+    if (!originalImageData) return 0;
+    if (!lastResult || lastResult.w !== originalImageData.width || lastResult.h !== originalImageData.height) processImage();
+    const slices = (lastResult && lastResult.slices) || [];
+    if (!slices.length || chars.length !== slices.length) return 0;
+    const ds = activeDataset();
+    const rec = ensureCurrentImageInDataset(ds);
+    if (!rec) return 0;
+    const created = Date.now();
+    const overlapsCell = (s, cell) => {
+      const ix = Math.max(0, Math.min(s.x + s.w, cell.x + cell.w) - Math.max(s.x, cell.x));
+      const iy = Math.max(0, Math.min(s.y + s.h, cell.y + cell.h) - Math.max(s.y, cell.y));
+      const inter = ix * iy;
+      return inter > 0 && inter >= 0.5 * Math.min(s.w * s.h, cell.w * cell.h);
+    };
+    ds.samples = (ds.samples || []).filter(s => {
+      if (s.imageId !== rec.id || s.kind === 'noise') return true;
+      return !slices.some(sl => overlapsCell(s, sl.cell));
+    });
+    const conf = meta && meta.conf != null ? Math.round(meta.conf) : null;
+    slices.forEach((sl, i) => {
+      const box = sl.cell;
+      ds.samples.push({
+        id: uid('s'), imageId: rec.id, x: box.x, y: box.y, w: box.w, h: box.h,
+        label: chars[i], kind: 'text', tags: 'Tesseract教师打标,连续文字,tesseract_teacher',
+        note: 'Tesseract 教师打标第 ' + (i + 1) + ' 个字（整行置信 ' + (conf != null ? conf + '%' : '?') + '，' + ((meta && meta.mode) || 'align') + '）',
+        thumb: makeThumbFromImageData(originalImageData, box), created, _user: true
+      });
+    });
+    selectedSampleId = null; currentSelection = null; sampleMaskCache.clear(); persistStore();
+    renderDatasetUI(); drawOverlay(); updateSelectionInfo();
+    return chars.length;
+  }
+  async function runTesseractTeacherLabel(){
+    const aux = window.__SJ_TESSERACT_AUX__;
+    if (!originalImageData){ alert('请先载入图片'); return; }
+    if (!tesseractTeacherEnabled()){ setTessTeacherReport('Tesseract.js 教师模型未开启或当前浏览器不支持 Worker/WebAssembly。'); return; }
+    setTessTeacherReport('Tesseract 教师打标中：懒加载本地教师模型识别整行…');
+    try {
+      const cv = document.createElement('canvas'); cv.width = originalImageData.width; cv.height = originalImageData.height;
+      const cctx = cv.getContext('2d');
+      const cid = cctx.createImageData(originalImageData.width, originalImageData.height);
+      cid.data.set(originalImageData.data);
+      cctx.putImageData(cid, 0, 0);
+      const out = await aux.recognize(cv);
+      const tessText = aux.normText ? aux.normText(out.text) : String(out.text || '').replace(/\s+/g, '');
+      const conf = Number(out.effectiveConfidence != null ? out.effectiveConfidence : (out.confidence || 0));
+      const confRaw = Number(out.confidence || 0);
+      const cfg = tesseractAuxCfg();
+      const minConf = cfg.teacherLabelMinConf != null ? cfg.teacherLabelMinConf : 75;
+      window.__SJ_TESSERACT_TEACHER_LAST__ = { kind: 'label', text: tessText, confidence: conf, confidenceRaw: confRaw, words: out.words || [], lines: out.lines || [], charConfs: out.charConfs || null, t: Date.now() };
+      if (!tessText){ setTessTeacherReport('Tesseract 教师打标：教师未识别出文字，未保存样本。'); return; }
+      if (conf < minConf){ setTessTeacherReport('Tesseract 教师打标：整行置信 ' + Math.round(conf) + '% 低于阈值 ' + minConf + '%，未保存样本；教师结果：「' + tessText + '」'); return; }
+      const slices = (lastRecognition && lastRecognition.slices) || (lastResult && lastResult.slices) || [];
+      if (!slices.length){
+        if (dEls.labelInput){ dEls.labelInput.value = tessText; dEls.labelInput.dataset.auto = '1'; }
+        setTessTeacherReport('Tesseract 教师打标：「' + tessText + '」（整行置信 ' + Math.round(conf) + '%），当前无自动切片，已填入文字框，请核对后点「保存样本」。');
+        return;
+      }
+      let localText = '', labels = null;
+      if (lastRecognition && lastRecognition.results && lastRecognition.results.length === slices.length){
+        labels = lastRecognition.results.map(r => (r.best && r.best.item && r.best.item.s && r.best.item.s.label) || '');
+        localText = labels.join('');
+      }
+      const per = aux.teacherLabelPerSlice ? aux.teacherLabelPerSlice({ localText: localText, labels: labels, slices: slices, tessText: tessText }) : null;
+      if (per && per.ok && per.chars && per.chars.length === slices.length && per.chars.every(Boolean)){
+        const labelStr = per.chars.join('');
+        if (dEls.labelInput){ dEls.labelInput.value = labelStr; dEls.labelInput.dataset.auto = '1'; }
+        const saved = saveTeacherLabeledSamples(per.chars, { conf: conf, mode: per.mode });
+        setTessTeacherReport('Tesseract 教师打标完成（整行置信 ' + Math.round(conf) + '%，' + (per.mode === 'align' ? '与本地逐字对齐' : '字数=切片数') + '）：' + labelStr +
+          (saved ? '；已保存 ' + saved + ' 条教师样本到数据集「' + activeDataset().name + '」（标签 tesseract_teacher，导出后可用于训练反哺）' : '；已填入文字框，请核对后点「保存样本」'));
+        if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = '教师打标完成：' + (saved ? '已保存 ' + saved + ' 条教师样本' : '已填入文字框');
+        return;
+      }
+      let msg = 'Tesseract 教师打标未保存：教师结果「' + tessText + '」（' + tessText.length + ' 字，置信 ' + Math.round(conf) + '%），但';
+      if (per && per.skipped === 'count-mismatch') msg += '自动切片 ' + slices.length + ' 片与教师 ' + tessText.length + ' 字不一致，无法逐片对齐';
+      else if (per && per.skipped === 'align-incomplete') msg += '与本地逐片对齐不完整（本地缺字或教师多字），无法安全落盘';
+      else msg += '无法逐片对齐';
+      msg += '；未写入数据集（避免脏标签），可人工核对后保存。';
+      setTessTeacherReport(msg);
+    } catch (e) { setTessTeacherReport('Tesseract 教师打标失败：' + String((e && e.message) || e)); }
+  }
+  function exportTeacherHardCases(){
+    const list = readTeacherHardCases();
+    if (!list.length){ setTessTeacherReport('暂无教师难例可导出：开启教师模型后点「教师打分 + 行框校验」，教师与本地有差异或行框校验异常时会自动记录。'); return; }
+    const blob = new Blob([list.map(x => JSON.stringify(x)).join('\n') + '\n'], { type: 'application/x-ndjson' });
+    const a = document.createElement('a');
+    const d = new Date(); const pad = n => String(n).padStart(2, '0');
+    a.download = 'shuangji_teacher_hard_cases_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.jsonl';
+    a.href = URL.createObjectURL(blob); a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setTessTeacherReport('已导出 ' + list.length + ' 条教师难例 JSONL（含教师与本地逐片分歧、教师置信、候选表信息与行框校验结果，可用于弱项/难例训练）。');
+  }
+  function clearTeacherHardCases(){
+    const list = readTeacherHardCases();
+    if (!list.length){ setTessTeacherReport('本地没有教师难例记录。'); return; }
+    if (!confirm('清空本地已记录的 ' + list.length + ' 条教师难例？建议先导出 JSONL。')) return;
+    try { localStorage.removeItem(TEACHER_CASES_KEY); } catch (e) {}
+    window.__SJ_TEACHER_HARD_CASES_COUNT__ = 0;
+    setTessTeacherReport('已清空本地教师难例记录。');
+  }
+  function updateTessTeacherUI(){
+    const el = dEls.tessAuxToggle; if (!el) return;
+    const on = !!el.checked;
+    if (dEls.tessTeacherScoreBtn) dEls.tessTeacherScoreBtn.disabled = !on;
+    if (dEls.tessTeacherLabelBtn) dEls.tessTeacherLabelBtn.disabled = !on;
+    if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = on ? '教师模型已开启：只做教师打分/打标/难例挖掘，反哺数据集与训练，不改写识别结果' : '教师模型已关闭（默认）：不加载 Tesseract 资源，不参与识别与训练';
+  }
+
   function renderRecognitionFiltered(){
     window.__SJ_LAST_FINAL_TEXT__ = '';
     if (!lastRecognition) return;
@@ -4586,14 +4755,12 @@
       dEls.matchStatus.textContent = '识别完成：' + text + '（' + Math.round(min) + '%~' + Math.round(max) + '% 置信区间）';
       // 自动把识别出的文字填进「对应文字」编辑框（长图即连续一段文字），不对可手动改；用户改过的不会被覆盖
       if (confBand === 'all') autoFillLabel(text);
-      try { scheduleTesseractAux(rec, picked, labels0, text, { confBand: confBand, forced: !!(forced && text === forced) }); } catch (e) {}
     } else if (valid.length){
       dEls.matchOutput.textContent = '当前置信度区间 ' + Math.round(min) + '%~' + Math.round(max) + '% 内没有切片；可切「全部」或调整范围查看高/中/低分段。';
       dEls.matchStatus.textContent = '区间内无结果：命中 ' + valid.length + ' 片分布为 高 ' + high + ' / 中 ' + mid + ' / 低 ' + low;
     } else {
       dEls.matchOutput.innerHTML = '<div class="result-text"></div><div class="result-meta">未识别到文字（空白）</div>';
       dEls.matchStatus.textContent = '未命中：共 ' + rec.slices.length + ' 片，可先在原图上框选文字加入当前数据集';
-      try { scheduleTesseractAux(rec, [], [], '', { confBand: confBand, forced: false }); } catch (e) {}
     }
   }
   function setConfBand(band){
@@ -4797,16 +4964,20 @@
     const el = dEls[id]; if (el) el.addEventListener('click', () => setConfBand(b));
   });
   if (dEls.confApplyBtn) dEls.confApplyBtn.addEventListener('click', () => { confBand = 'custom'; setConfBand('custom'); });
-  (function initTessAuxToggle(){
+  (function initTessTeacherUI(){
     const el = dEls.tessAuxToggle;
     if (!el) return;
-    try { if (localStorage.getItem('shuangji_tesseract_aux') === '0') el.checked = false; } catch (e) {}
-    if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = el.checked ? '本地离线双引擎：仅低置信切片才调用' : 'Tesseract.js 辅助优化已关闭';
+    try { if (tesseractTeacherSwitchedOn()) el.checked = true; } catch (e) {}
+    updateTessTeacherUI();
     el.addEventListener('change', () => {
-      try { localStorage.setItem('shuangji_tesseract_aux', el.checked ? '1' : '0'); } catch (e) {}
-      if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = el.checked ? '本地离线双引擎：仅低置信切片才调用' : 'Tesseract.js 辅助优化已关闭';
-      if (el.checked && lastRecognition) { try { renderRecognitionFiltered(); } catch (e) {} }
+      try { localStorage.setItem('shuangji_tesseract_teacher', el.checked ? '1' : '0'); } catch (e) {}
+      updateTessTeacherUI();
+      if (!el.checked) setTessTeacherReport('');
     });
+    if (dEls.tessTeacherScoreBtn) dEls.tessTeacherScoreBtn.addEventListener('click', () => { runTesseractTeacherScore(); });
+    if (dEls.tessTeacherLabelBtn) dEls.tessTeacherLabelBtn.addEventListener('click', () => { runTesseractTeacherLabel(); });
+    if (dEls.tessHardCasesBtn) dEls.tessHardCasesBtn.addEventListener('click', exportTeacherHardCases);
+    if (dEls.tessHardClearBtn) dEls.tessHardClearBtn.addEventListener('click', clearTeacherHardCases);
   })();
   if (dEls.recognizeBtn) dEls.recognizeBtn.addEventListener('click', () => offlineSlicesToText(false));
   if (dEls.sliceMatchBtn) dEls.sliceMatchBtn.addEventListener('click', () => offlineSlicesToText(false));
@@ -5811,6 +5982,8 @@
     let bigOk = false;
     try { bigOk = await loadBigModel(true); } catch (e) { bigOk = false; }
     if (!bigOk){ try { await loadAllGlyphModels(); } catch (e) {} }
+    // embed 模式只加载模型，不自动载入示例图（等待外部通过 postMessage 送图推理）
+    try { if (/(?:\?|&)embed=1(?:&|$)/.test(location.search || '')) return; } catch (e) {}
     const ds = activeDataset();
     if (ds && ds.images && ds.images.length){
       try { await loadImageRecord(ds.images[0]); } catch (e) { /* ignore */ }
@@ -5822,7 +5995,11 @@
   window.__SJ_HEADLESS_RECOGNIZE__ = async function(width, height, rgba){
     try {
       window.__SJ_HEADLESS_LAST_ERROR__ = '';
-      const imgData = { width, height, data: rgba };
+      let imgData = null;
+      try {
+        if (typeof ImageData !== 'undefined') imgData = new ImageData(rgba instanceof Uint8ClampedArray ? rgba : new Uint8ClampedArray(rgba), width, height);
+      } catch (e) { imgData = null; }
+      if (!imgData) imgData = { width, height, data: rgba };
       setImageData(imgData, 'headless');
       if (renderTimer){ clearTimeout(renderTimer); renderTimer = null; }
       processImage();
@@ -5868,6 +6045,7 @@
   // 强制基准门禁状态：通用数据集或易错专项有失败时，页面弹出提示并常驻显示在自检结果栏
   (function initMandatoryGatePopup(){
     try {
+      if (/(?:\?|&)embed=1(?:&|$)/.test(location.search || '')) return;
       const st = window.__SJ_MANDATORY_GATE_STATUS__;
       if (!st || st.passed) return;
       const msg = (st.message || '强制基准不通过') + '\n通用数据集：' + st.universal_ok + '/' + st.universal_total + ' · 易错专项：' + st.pitfall_ok + '/' + st.pitfall_total + '\n（运行 python3 tools/mandatory_gate.py 可查看并复跑强制基准）';
@@ -5877,6 +6055,74 @@
       try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
       setTimeout(() => { try { alert(msg); } catch (e) {} }, 1200);
     } catch (e) {}
+  })();
+
+  // ===== 对外轻量推理接口（V38.3）：同页 window.ShuangjiEngine + 跨窗口 embed 桥 =====
+  // 1) 同页/同文档：window.ShuangjiEngine.recognizeImageData(imageData) / recognizePixels(w,h,rgba)
+  // 2) 其他前端/CDN：<script src=".../web/shuangji_ocr_api.js"> → ShuangjiOCR.recognize(img)，
+  //    该 SDK 会自动创建隐藏 iframe（index.html?embed=1）并用 postMessage 把像素送进来，走同一套引擎。
+  window.ShuangjiEngine = {
+    version: '38.3',
+    status: function () { return window.__SJ_HEADLESS_STATUS__ ? window.__SJ_HEADLESS_STATUS__() : null; },
+    recognizePixels: function (width, height, rgba) { return window.__SJ_HEADLESS_RECOGNIZE__(width, height, rgba); },
+    recognizeImageData: function (img) {
+      if (!img || !img.width || !img.height || !img.data) return Promise.resolve({ error: 'invalid ImageData', text: '' });
+      var data = (img.data instanceof Uint8ClampedArray) ? img.data : new Uint8ClampedArray(img.data);
+      return window.__SJ_HEADLESS_RECOGNIZE__(img.width, img.height, data);
+    }
+  };
+  (function initEmbedBridge(){
+    var embedMode = false;
+    try { embedMode = /(?:\?|&)embed=1(?:&|$)/.test(location.search || ''); } catch (e) {}
+    if (embedMode) {
+      try { document.documentElement.classList.add('sj-embed-mode'); } catch (e) {}
+    }
+    function reply(ev, id, payload) {
+      var target = '*';
+      try { if (ev.origin && ev.origin !== 'null') target = ev.origin; } catch (e) {}
+      var msg = Object.assign({ __shuangji: 'response', id: id }, payload);
+      try { ev.source.postMessage(msg, target); } catch (e) { try { ev.source.postMessage(msg, '*'); } catch (e2) {} }
+    }
+    try {
+      window.addEventListener('message', function (ev) {
+        var d = ev.data;
+        if (!d || d.__shuangji !== 'request' || !ev.source) return;
+        var method = d.method, id = d.id;
+        if (method === 'ping' || method === 'status') {
+          reply(ev, id, { ok: true, result: window.ShuangjiEngine.status() });
+          return;
+        }
+        if (method === 'recognize') {
+          var data = d.rgba;
+          if (data instanceof ArrayBuffer) data = new Uint8ClampedArray(data);
+          else if (Array.isArray(data)) data = new Uint8ClampedArray(data);
+          else if (data && data.buffer instanceof ArrayBuffer) data = new Uint8ClampedArray(data.buffer);
+          Promise.resolve(window.ShuangjiEngine.recognizePixels(d.width | 0, d.height | 0, new Uint8ClampedArray(data))).then(function (r) {
+            reply(ev, id, { ok: true, result: r });
+          }).catch(function (e) {
+            reply(ev, id, { ok: false, error: String((e && e.message) || e) });
+          });
+          return;
+        }
+        reply(ev, id, { ok: false, error: 'unknown method: ' + method });
+      });
+    } catch (e) {}
+    if (embedMode) {
+      var lastState = '';
+      var notify = function (force) {
+        try {
+          if (!window.parent || window.parent === window) return;
+          var st = window.ShuangjiEngine.status() || {};
+          var sig = (st.big ? '1' : '0') + '|' + (st.models || 0) + '|' + (st.lastError || '');
+          if (!force && sig === lastState) return;
+          lastState = sig;
+          window.parent.postMessage({ __shuangji: 'ready', status: st }, '*');
+        } catch (e) {}
+      };
+      try { window.addEventListener('load', function () { notify(true); }); } catch (e) {}
+      try { setInterval(function () { notify(false); }, 800); } catch (e) {}
+      notify(true);
+    }
   })();
 
 })();

@@ -1,0 +1,229 @@
+/* 霜迹 OCR 工坊 · 轻量对外推理接口 SDK（v1.0.0，单文件，可直接 <script> 引入）
+ *
+ * 用法（任意前端/页面）：
+ *   <script src="https://你的站点/.../web/shuangji_ocr_api.js"></script>
+ *   <script>
+ *     const r = await ShuangjiOCR.recognize(canvasOrImageOrImageDataOrBlob);
+ *     console.log(r.text, r.slices, r.detail, r.ms);
+ *   </script>
+ *
+ * 原理：SDK 自动创建一个隐藏 iframe 指向同目录 web/index.html?embed=1（或 options.engineUrl 指定的地址），
+ *       用 postMessage 把图片像素送进引擎、把识别结果送回来；同源/跨域/CDN/file:// 都可用。
+ *       如果当前页面本身就加载了霜迹引擎（window.ShuangjiEngine），则直接同页调用，不建 iframe。
+ *       纯本地推理：模型与数据来自引擎页面，不调用任何在线 OCR；Tesseract 教师模型默认关闭不加载。
+ *
+ * 高级：const ocr = ShuangjiOCR.create({ engineUrl: 'https://cdn.example.com/shuangji/web/index.html?embed=1', timeoutMs: 120000 });
+ *       await ocr.recognize(img); await ocr.destroy();
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(root);
+  else root.ShuangjiOCR = factory(root);
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function (root) {
+  'use strict';
+  var VERSION = '1.0.0';
+  function scriptBase() {
+    try {
+      var cs = (typeof document !== 'undefined') ? document.currentScript : null;
+      if (cs && cs.src) return String(cs.src).replace(/[^/]*$/, '');
+    } catch (e) {}
+    return './web/';
+  }
+  var DEFAULT_BASE = scriptBase();
+  function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+  function create(options) {
+    options = options || {};
+    var timeoutMs = options.timeoutMs || 120000;
+    var modelTimeoutMs = options.modelLoadTimeoutMs || 180000;
+    var pollMs = options.pollMs || 250;
+    var engineUrl = options.engineUrl || (options.baseUrl ? String(options.baseUrl).replace(/\/?$/, '/') + (options.entry || 'web/index.html') : DEFAULT_BASE + 'index.html') + (/\?/.test(options.engineUrl || options.baseUrl || '') ? '&' : '?') + 'embed=1';
+    var state = { iframe: null, ready: false, status: null, pending: {}, seq: 0, readyPromise: null, readyResolve: null, pingTimer: null, drivenReady: false, destroyed: false };
+
+    function hasDirectEngine() {
+      return !!(root && root.ShuangjiEngine && typeof root.ShuangjiEngine.recognizeImageData === 'function' && typeof root.ShuangjiEngine.status === 'function');
+    }
+    function directStatus() { try { return root.ShuangjiEngine.status(); } catch (e) { return null; } }
+    function onMsg(ev) {
+      var d = ev.data;
+      if (!d || typeof d !== 'object' || !d.__shuangji) return;
+      if (d.__shuangji === 'ready') {
+        state.status = d.status || state.status;
+        if (!state.ready) { state.ready = true; if (state.readyResolve) state.readyResolve(state.status); }
+        return;
+      }
+      if (d.__shuangji === 'response' && d.id && state.pending[d.id]) {
+        var p = state.pending[d.id]; delete state.pending[d.id];
+        if (d.ok) p.resolve(d.result); else p.reject(new Error(d.error || 'ShuangjiOCR engine error'));
+      }
+    }
+    function initIframe() {
+      if (state.iframe || state.destroyed) return;
+      if (typeof document === 'undefined') throw new Error('ShuangjiOCR 浏览器模式需要 document；Node/CLI 请用 api/shuangji_ocr.mjs');
+      root.addEventListener('message', onMsg);
+      state.readyPromise = new Promise(function (res) { state.readyResolve = res; });
+      var f = document.createElement('iframe');
+      f.setAttribute('data-shuangji-ocr-engine', '1');
+      f.setAttribute('aria-hidden', 'true');
+      f.tabIndex = -1;
+      f.style.cssText = 'position:fixed;left:-10000px;top:0;width:2px;height:2px;border:0;opacity:0;pointer-events:none;';
+      f.src = engineUrl;
+      (document.body || document.documentElement).appendChild(f);
+      state.iframe = f;
+      // 兜底：某些环境 iframe 的 load/ready 消息可能晚到或丢失，定时 ping 探活
+      var ping = function () {
+        if (state.destroyed || state.ready) return;
+        try {
+          var id = '__ping_' + (++state.seq);
+          state.pending[id] = { resolve: function () { if (!state.ready) { state.ready = true; if (state.readyResolve) state.readyResolve(state.status); } }, reject: function () {} };
+          f.contentWindow.postMessage({ __shuangji: 'request', id: id, method: 'ping' }, '*');
+        } catch (e) {}
+      };
+      state.pingTimer = setInterval(ping, 600);
+      ping();
+      f.addEventListener('load', ping);
+    }
+    function request(method, params, transfer) {
+      initIframe();
+      if (!state.ready) return state.readyPromise.then(function () { return request(method, params, transfer); });
+      return new Promise(function (resolve, reject) {
+        var id = 'sj' + (++state.seq) + '_' + Date.now();
+        var timer = setTimeout(function () {
+          if (state.pending[id]) { delete state.pending[id]; reject(new Error('ShuangjiOCR 超时（' + method + '，' + timeoutMs + 'ms）')); }
+        }, timeoutMs);
+        state.pending[id] = {
+          resolve: function (v) { clearTimeout(timer); resolve(v); },
+          reject: function (e) { clearTimeout(timer); reject(e); }
+        };
+        var msg = { __shuangji: 'request', id: id, method: method };
+        if (params) for (var k in params) msg[k] = params[k];
+        try { state.iframe.contentWindow.postMessage(msg, '*', transfer || []); }
+        catch (e) { delete state.pending[id]; clearTimeout(timer); reject(e); }
+      });
+    }
+    function status() {
+      if (hasDirectEngine()) return Promise.resolve(directStatus());
+      return request('status');
+    }
+    async function waitModelReady() {
+      var t0 = Date.now();
+      while (Date.now() - t0 < modelTimeoutMs) {
+        var st = hasDirectEngine() ? directStatus() : await request('status');
+        state.status = st;
+        if (st && (st.big || (st.models && st.models > 0))) return st;
+        await delay(pollMs);
+      }
+      throw new Error('ShuangjiOCR 模型加载超时（' + modelTimeoutMs + 'ms）：' + JSON.stringify(state.status || {}));
+    }
+    async function ready() {
+      if (state.destroyed) throw new Error('ShuangjiOCR 实例已销毁');
+      if (hasDirectEngine()) return waitModelReady();
+      initIframe();
+      await state.readyPromise;
+      if (state.pingTimer) { clearInterval(state.pingTimer); state.pingTimer = null; }
+      return waitModelReady();
+    }
+    // 浏览器侧把各种图片输入统一成 {width,height,data:Uint8ClampedArray}
+    function loadImageElement(src, crossOrigin) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        if (crossOrigin) img.crossOrigin = 'anonymous';
+        img.onload = function () { resolve(img); };
+        img.onerror = function () { reject(new Error('图片加载失败：' + (String(src).slice(0, 80)))); };
+        img.src = src;
+      });
+    }
+    async function toImageData(input) {
+      if (!input) throw new Error('ShuangjiOCR.recognize 需要图片输入（canvas / img / ImageData / Blob / URL / dataURL）');
+      if (input.data && input.width && input.height) {
+        var d = input.data;
+        var copy = new Uint8ClampedArray(d.length); copy.set(d);
+        return { width: input.width | 0, height: input.height | 0, data: copy };
+      }
+      if (typeof HTMLCanvasElement !== 'undefined' && input instanceof HTMLCanvasElement) {
+        var ctx = input.getContext('2d');
+        var id = ctx.getImageData(0, 0, input.width, input.height);
+        return { width: id.width, height: id.height, data: new Uint8ClampedArray(id.data) };
+      }
+      if (typeof OffscreenCanvas !== 'undefined' && input instanceof OffscreenCanvas) {
+        var id2 = input.getContext('2d').getImageData(0, 0, input.width, input.height);
+        return { width: id2.width, height: id2.height, data: new Uint8ClampedArray(id2.data) };
+      }
+      var img = input;
+      var revoke = null;
+      if (typeof Blob !== 'undefined' && input instanceof Blob) {
+        revoke = URL.createObjectURL(input);
+        img = await loadImageElement(revoke, false);
+      } else if (typeof input === 'string') {
+        var isRemote = /^https?:\/\//i.test(input);
+        img = await loadImageElement(input, isRemote);
+      } else if (typeof ImageBitmap !== 'undefined' && input instanceof ImageBitmap) {
+        // 直接在临时画布上绘制
+      } else if (typeof HTMLImageElement !== 'undefined' && input instanceof HTMLImageElement) {
+        if (!img.complete || !img.naturalWidth) img = await loadImageElement(img.src, false);
+      } else {
+        throw new Error('ShuangjiOCR 不支持的输入类型');
+      }
+      try {
+        var w = img.width || img.naturalWidth || 0, h = img.height || img.naturalHeight || 0;
+        if (!w || !h) throw new Error('图片尺寸为 0');
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        var c2 = cv.getContext('2d'); c2.drawImage(img, 0, 0);
+        var id3;
+        try { id3 = c2.getImageData(0, 0, w, h); }
+        catch (e) { throw new Error('读取图片像素失败（可能是跨域图片未开 CORS）：请给图片加 crossOrigin="anonymous"、改用 Blob/File，或直接传 canvas/ImageData'); }
+        return { width: w, height: h, data: new Uint8ClampedArray(id3.data) };
+      } finally {
+        if (revoke) { try { URL.revokeObjectURL(revoke); } catch (e) {} }
+      }
+    }
+    async function recognize(input, recOptions) {
+      recOptions = recOptions || {};
+      var t0 = Date.now();
+      await ready();
+      var img = await toImageData(input);
+      var res;
+      if (hasDirectEngine()) {
+        res = await root.ShuangjiEngine.recognizeImageData({ width: img.width, height: img.height, data: img.data });
+      } else {
+        var buf = img.data.buffer;
+        res = await request('recognize', { width: img.width, height: img.height, rgba: buf }, [buf]);
+      }
+      if (res && typeof res === 'object') { try { if (res.ms == null) res.ms = Date.now() - t0; res.apiMs = Date.now() - t0; } catch (e) {} }
+      return res;
+    }
+    async function recognizePixels(width, height, rgba, recOptions) {
+      var t0 = Date.now();
+      await ready();
+      var res;
+      if (hasDirectEngine()) res = await root.ShuangjiEngine.recognizePixels(width | 0, height | 0, rgba);
+      else {
+        var copy = new Uint8ClampedArray(rgba.length); copy.set(rgba);
+        res = await request('recognize', { width: width | 0, height: height | 0, rgba: copy.buffer }, [copy.buffer]);
+      }
+      if (res && typeof res === 'object') { try { if (res.ms == null) res.ms = Date.now() - t0; res.apiMs = Date.now() - t0; } catch (e) {} }
+      return res;
+    }
+    function destroy() {
+      state.destroyed = true;
+      if (state.pingTimer) { try { clearInterval(state.pingTimer); } catch (e) {} state.pingTimer = null; }
+      try { root.removeEventListener('message', onMsg); } catch (e) {}
+      if (state.iframe && state.iframe.parentNode) { try { state.iframe.parentNode.removeChild(state.iframe); } catch (e) {} }
+      state.iframe = null;
+      for (var k in state.pending) { try { state.pending[k].reject(new Error('ShuangjiOCR 实例已销毁')); } catch (e) {} }
+      state.pending = {};
+    }
+    return { version: VERSION, engineUrl: engineUrl, ready: ready, status: status, recognize: recognize, recognizePixels: recognizePixels, toImageData: toImageData, destroy: destroy };
+  }
+
+  var defaultInstance = null;
+  function getDefault() { if (!defaultInstance) defaultInstance = create({}); return defaultInstance; }
+  return {
+    version: VERSION,
+    create: create,
+    ready: function () { return getDefault().ready(); },
+    status: function () { return getDefault().status(); },
+    recognize: function (input, opts) { return getDefault().recognize(input, opts); },
+    recognizePixels: function (w, h, d, opts) { return getDefault().recognizePixels(w, h, d, opts); },
+    destroy: function () { if (defaultInstance) { defaultInstance.destroy(); defaultInstance = null; } }
+  };
+});

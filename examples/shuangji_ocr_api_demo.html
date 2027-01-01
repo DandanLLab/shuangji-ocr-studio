@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>霜迹 OCR 轻量接口示例（ShuangjiOCR.recognize）</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;margin:24px;max-width:860px;color:#1b2430;background:#f6f7f9}
+  h1{font-size:20px;margin:0 0 6px}
+  p{color:#5a6675;font-size:14px;line-height:1.6}
+  .card{background:#fff;border:1px solid #e3e7ee;border-radius:10px;padding:16px;margin-top:14px}
+  textarea{width:100%;box-sizing:border-box;min-height:110px;font-size:15px;line-height:1.6;border:1px solid #d5dbe4;border-radius:8px;padding:10px;resize:vertical}
+  button{background:#1b6ef3;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;margin-right:8px}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  #status{font-size:13px;color:#5a6675;margin-top:8px}
+  img{max-width:100%;max-height:220px;border-radius:8px;margin-top:10px;display:none}
+  code{background:#eef2f7;padding:1px 5px;border-radius:4px}
+  table{border-collapse:collapse;font-size:13px;margin-top:10px;width:100%}
+  th,td{border-bottom:1px solid #eceff4;padding:5px 6px;text-align:left}
+</style>
+</head>
+<body>
+<h1>霜迹 OCR 工坊 · 轻量推理接口示例</h1>
+<p>只引入一个 <code>web/shuangji_ocr_api.js</code> 即可调用完整引擎（隐藏 iframe + postMessage，同源/跨域/file:// 可用）。把本文件放在 <code>examples/</code> 下即可直接双击或通过静态站点访问。</p>
+
+<div class="card">
+  <input type="file" id="file" accept="image/*">
+  <img id="preview" alt="预览">
+  <div style="margin-top:10px">
+    <button id="run" disabled>识别这张图</button>
+    <span id="status">请选择一张图片</span>
+  </div>
+</div>
+
+<div class="card">
+  <textarea id="out" placeholder="识别结果会出现在这里"></textarea>
+  <div id="meta" style="font-size:13px;color:#5a6675;margin-top:8px"></div>
+  <table id="detail" style="display:none"><thead><tr><th>片</th><th>字</th><th>分数</th><th>判定规则</th><th>框</th></tr></thead><tbody></tbody></table>
+</div>
+
+<script src="../web/shuangji_ocr_api.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var fileEl = document.getElementById('file');
+  var runEl = document.getElementById('run');
+  var statusEl = document.getElementById('status');
+  var previewEl = document.getElementById('preview');
+  var outEl = document.getElementById('out');
+  var metaEl = document.getElementById('meta');
+  var tableEl = document.getElementById('detail');
+  var tbody = tableEl.querySelector('tbody');
+  var picked = null;
+
+  fileEl.addEventListener('change', function () {
+    picked = fileEl.files && fileEl.files[0] || null;
+    runEl.disabled = !picked;
+    if (!picked) { previewEl.style.display = 'none'; return; }
+    previewEl.src = URL.createObjectURL(picked);
+    previewEl.style.display = 'inline-block';
+    statusEl.textContent = '已选择：' + picked.name + '，点「识别这张图」开始（首次会等待模型加载）';
+  });
+
+  runEl.addEventListener('click', async function () {
+    if (!picked) return;
+    runEl.disabled = true;
+    statusEl.textContent = '模型加载 / 识别中，请稍候…';
+    outEl.value = '';
+    metaEl.textContent = '';
+    tableEl.style.display = 'none';
+    tbody.innerHTML = '';
+    var t0 = performance.now();
+    try {
+      var r = await ShuangjiOCR.recognize(picked);
+      if (r.error) throw new Error(r.error);
+      outEl.value = r.text || '';
+      metaEl.textContent = '切片 ' + r.slices + ' 个 · 引擎耗时 ' + r.ms + ' ms · 接口总耗时 ' + Math.round(performance.now() - t0) + ' ms';
+      (r.detail || []).forEach(function (d) {
+        var tr = document.createElement('tr');
+        var c = d.cell || {};
+        tr.innerHTML = '<td>' + (d.i + 1) + '</td><td>' + String(d.label == null ? '' : d.label) + '</td><td>' + (d.score == null ? '' : Number(d.score).toFixed(3)) + '</td><td>' + String(d.rule || '') + '</td><td>' + (c.w ? (c.x + ',' + c.y + ' ' + c.w + '×' + c.h) : '') + '</td>';
+        tbody.appendChild(tr);
+      });
+      tableEl.style.display = 'table';
+      statusEl.textContent = '识别完成';
+    } catch (e) {
+      statusEl.textContent = '识别失败：' + (e && e.message ? e.message : e);
+    } finally {
+      runEl.disabled = false;
+    }
+  });
+});
+</script>
+</body>
+</html>

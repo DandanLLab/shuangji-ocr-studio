@@ -214,10 +214,15 @@
           <button class="btn sm" id="confApplyBtn" type="button">按范围筛选</button>
           <span class="train-hint" id="confSummary"></span>
         </div>
-        <div class="train-bar" style="margin-top:6px">
-          <label class="train-hint inline-check"><input type="checkbox" id="tessAuxToggle" checked> Tesseract.js 辅助优化（本地离线双引擎：只在低置信/候选接近/空结果时调用，只采纳切片候选表内且本地低置信的保守校正，全程本地资源、不走 CDN、不联网）</label>
+        <div class="train-bar" id="tessTeacherBar" style="margin-top:6px">
+          <label class="train-hint inline-check"><input type="checkbox" id="tessAuxToggle"> Tesseract.js 教师模型（默认关闭；开启后只作教师打分/教师打标/难例挖掘，反哺我们的数据集与训练，不改写识别结果；本地离线资源、零 CDN、不联网）</label>
+          <button class="btn sm" id="tessTeacherScoreBtn" type="button" disabled>教师打分 + 行框校验</button>
+          <button class="btn sm" id="tessTeacherLabelBtn" type="button" disabled>教师打标并保存样本</button>
+          <button class="btn sm" id="tessHardCasesBtn" type="button">导出教师难例 JSONL</button>
+          <button class="btn sm" id="tessHardClearBtn" type="button">清空难例</button>
           <span class="train-hint" id="tessAuxStatus"></span>
         </div>
+        <div class="train-hint" id="tessTeacherReport" style="white-space:pre-line;margin-top:4px"></div>
       </div>
 
       <div class="sub-card">
@@ -422,5 +427,6 @@
   <script src="./mandatory_gate_status.js"></script>
   <script src="./tesseract_aux.js"></script>
   <script src="./app.js"></script>
+  <script src="./shuangji_ocr_api.js"></script>
 </body>
 </html>

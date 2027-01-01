@@ -2,7 +2,9 @@
 
 > 纯前端离线可用的中文/多语言噪点文字识别工坊：**统一大模型 + 18 个专家模块 + 8 档量化编码包 + 高清笔画/字体对齐 + 噪点/轨迹专家 + 同源记忆库** 全部在本地完成识别；双击 `霜迹.html` 即可使用，后端只是可选的训练与教师增强。
 >
-> V38.2 起内置 **Tesseract.js 离线辅助引擎**（Apache-2.0，整库源码在 `third_party/tesseract.js/`、本地 vendor 在 `web/vendor/tesseract/`）：只在低置信/候选接近/空结果时做双引擎一致性校验，零 CDN、`file://` 可用，主引擎仍是自研通用大模型。
+> V38.3 起内置 **Tesseract.js 教师模型（默认关闭）**（Apache-2.0，整库源码在 `third_party/tesseract.js/`、本地 vendor 在 `web/vendor/tesseract/`）：只有用户显式打开开关才加载，只用于**教师打分、教师打标保存样本、难例挖掘、行/词框校验**来反哺我们的数据集与训练，不改写运行时识别结果；主引擎仍是自研通用大模型。
+>
+> V38.3 同时提供 **独立轻量推理接口**：浏览器/其他前端引入单文件 `web/shuangji_ocr_api.js` 调 `ShuangjiOCR.recognize(图片)`（隐藏 iframe + postMessage，跨域/CDN/`file://` 可用，同页有引擎时直连）；Node/CLI 用 `api/shuangji_ocr.mjs`（`node api/shuangji_ocr.mjs 图片.png --json` 或 `import { createOCR }`）。详见 [`docs/轻量推理接口与调用说明.md`](docs/轻量推理接口与调用说明.md)。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 GitHub：[DandanLLab/shuangji-ocr-studio](https://github.com/DandanLLab/shuangji-ocr-studio)
@@ -14,28 +16,30 @@ GitHub：[DandanLLab/shuangji-ocr-studio](https://github.com/DandanLLab/shuangji
 - **它做什么**：识别带雪花噪点、水印、干扰线、变形、倾斜、粘连的文字与验证码；按笔画/轨迹去噪（噪声/去噪轨迹可直接交给大模型 `/api/noise_trajectory_predict` 给出擦除/保留决策），支持长图、单字、整图、多语言与自定义字体训练。
 - **怎么做到**：先切片与按决策表去噪，再把候选交给唯一统一大模型；大模型内部按专家路由——字形编码包、笔画码表（形状 + 上下左右位置/宽高/笔画长短几何 + 笔锋粗细三路并重）、字体高清对齐、字体↔笔画耦合、数据集记忆库、验证码/噪点/轨迹/英文数字专家——再做候选精排、几何约束与逐字规则。
 - **核心特色**：离线 `file://` 零依赖可用；**诚实模式默认开启**，不靠文件名/答案查表冒充准确率；规则与阈值放在模型侧规则包，前端只做通用执行；**每次训练后强制基准门禁**，通用数据集任意一条失败即不通过。
-- **辅助双引擎（解耦，V38.2）**：本地通用大模型仍是唯一仲裁；只有低置信（<0.80）/ 候选分差小（<0.06）/ 空结果时才懒加载内置 Tesseract.js（`file://` 用内嵌离线包 Blob Worker，不联网），做字符级 Levenshtein 对齐投票——只采纳「本来就在该切片候选表里」的保守校正，高置信切片、长文本、随包素材校准、非“全部”分段都不介入；识别区有「Tesseract.js 辅助优化」开关（默认开）。
+- **教师模型（默认关闭，只反哺训练，V38.3）**：Tesseract.js 教师默认关闭、不加载任何资源；打开「Tesseract.js 教师模型」开关后只做四件事——教师打分（逐片对齐 + 教师先验重排 + 教师置信）、教师打标并保存样本到数据集（标签 `tesseract_teacher`，喂给我们的模型训练）、教师难例 JSONL 导出、行/词框校验（抓漏切/多切/未覆盖切片）。**不改写运行时识别结果**，主引擎永远是自研统一大模型 + 专家 + 规则。
 
 ## 我们 vs Tesseract.js：分别是什么、我们拿它干什么
 
-> 一句话：**主识别永远是我们自己的「切片逐字白盒大模型」**；Tesseract.js 只是**内置在浏览器里的离线辅助引擎**，在少数不确定的切片上帮我们做「第二双眼睛」的一致性校验。详细对比见 [`docs/Tesseract.js融合说明.md`](docs/Tesseract.js融合说明.md)。
+> 一句话：**主识别永远是我们自己的「切片逐字白盒大模型」**；Tesseract.js 在我们这里只当**默认关闭的离线教师模型**，用它给我们打分、打标、挖难例、校验切片，**反哺我们的数据集和模型训练**，不用它替代我们的识别，也不改运行时结果。详细对比见 [`docs/Tesseract.js融合说明.md`](docs/Tesseract.js融合说明.md)。
 
 **两者是什么、区别在哪**
 
-| 维度 | Tesseract.js（辅助引擎） | 霜迹 OCR 工坊（我们的主引擎） |
+| 维度 | Tesseract.js（教师模型，默认关闭） | 霜迹 OCR 工坊（我们的主引擎） |
 |---|---|---|
-| 识别方式 | 整行/整块喂给预训练 LSTM 语言包，黑盒吐一串文本 + 整体置信度 | 先切片去噪，再逐字提特征匹配：统一大模型 69,427 字 + 18 个专家 + SJS3.1 笔画码表 + 字体/笔画对齐 |
-| 可解释性 | 只有整行文本和整体置信度，拿不到单字候选分数 | 每个切片给出 Top-K 候选和分数，规则、笔锋、去噪轨迹全可回看 |
-| 强项 | 印刷体整行、常见字体、自然语言上下文 | 雪花噪点、验证码、单字、形近字、水印、长图连续切片、多语言字符集 |
+| 识别方式 | 整行/整块喂给预训练 LSTM 语言包，黑盒吐一串文本 + 置信度 | 先切片去噪，再逐字提特征匹配：统一大模型 69,427 字 + 18 个专家 + SJS3.1 笔画码表 + 字体/笔画对齐 |
+| 可解释性 | 有整行文本、词/行框与逐字置信（CJK 词框常失真，会自动回退行框） | 每个切片给出 Top-K 候选和分数，规则、笔锋、去噪轨迹全可回看 |
+| 强项 | 印刷体整行、常见字体、自然语言上下文（适合当教师） | 雪花噪点、验证码、单字、形近字、水印、长图连续切片、多语言字符集 |
 | 能否再训 | 依赖官方 `.traineddata` 语言包 | 自带数据集与训练工具，可继续训练专属模型/专家 |
-| 离线与许可 | 官方默认从 CDN 拉资源；Apache-2.0 | 全量随仓库、纯 `file://` 离线；MIT（上游资产保留 Apache-2.0） |
+| 离线与许可 | 官方默认从 CDN 拉资源，本仓库已本地化；Apache-2.0 | 全量随仓库、纯 `file://` 离线；MIT（上游资产保留 Apache-2.0） |
 
-**我们拿它干什么（当前已落地，仅此两项）**
+**我们拿它干什么（V38.3 已落地，全部只服务训练反哺）**
 
-1. **低置信切片的双引擎一致性校验（`alignVote`）**：当我们的某切片置信 <0.80、或 Top1 与次候选分差 <0.06、或整图 0 结果（且文本 ≤48 字）时，才懒加载 Tesseract.js 识别整行，把它的整串结果和我们的逐字结果做 Levenshtein 对齐；**只采纳「本来就在该切片候选表里（分数≥0.25）」的字**，绝不整段照抄它的文本；校正会写明「Tesseract.js 辅助优化：校正 N 处（第X片 旧→新）」。
-2. **空结果兜底**：本地一片都没切出来 / 结果是空串时，用它的整行结果做兜底。
+1. **教师打分（`teacherScore` + `rerankByTeacher`）**：把我们的逐字结果与教师整行结果做 Levenshtein 对齐，逐片记录：本地 Top1 与分数/分差、教师字、是否在候选表内、候选分、教师逐字置信、**教师先验重排**（只给候选表内教师字加 `0.12 × 教师置信` 的先验分并重排，不凭空造字）和判定（一致 / 教师可纠正 / 候选表内保留本地 / 候选表外 / 教师少字 / 教师噪声）。结果只作教师建议写入报告与难例，不改识别结果。
+2. **教师打标并保存样本（喂我们的模型）**：教师整行置信达阈值（默认 75%，用逐字平均置信，避开 Tesseract 个别词框置信为 0 的失真）时，按与本地逐字对齐（或字数=切片数）把教师字逐片落到切片上，直接保存为数据集样本（标签 `tesseract_teacher`、连续文字），可在浏览器继续训练或导出 `web_import.json` 进 `dataset/` 参与服务端/离线训练；对不齐（漏字/多字/切片数不一致）时拒写，避免脏标签。
+3. **教师难例挖掘 + JSONL 导出**：教师与本地分歧、或行框校验异常时自动记录到 `localStorage['shuangji_tesseract_teacher_cases_v1']`（最多 100 条，含逐片分歧、教师置信、候选分与行框异常），可一键导出 `shuangji_teacher_hard_cases_*.jsonl` 用于弱项/难例训练。
+4. **行/词框校验切片（`bboxVerify`）**：用教师返回的行/词框对照我们的切片框，找疑似漏切（框内应含字数 > 命中切片数）、疑似多切（切片多于字数）、教师未覆盖切片；Tesseract 的 CJK 词框常重叠/膨胀，会自动判定词框不可靠并回退到行框 + 重合度匹配，只做诊断不改切片。
 
-**我们不拿它干什么**：高置信切片、长文本（>48 字）、随包验证码素材的答案校准、非「全部」的分段查看都不介入；主判定、专家路由、去噪决策、诚实基准（无头基准完全不加载它）也都不经过它；关掉开关或加载失败时静默退回主引擎结果。后续才可能把它作为语言模型先验、行 bbox 校验或教师打标信号，目前尚未启用。
+**我们不拿它干什么**：默认不加载（开关关闭时零资源、零网络、零开销）；不参与运行时识别、不改写主引擎结果、不做在线 OCR、不进入无头诚实基准（无头基准不加载 `tesseract_aux.js`）；关掉开关或加载失败时教师功能直接不可用，主引擎完全不受影响。
 
 ## 设计思路与巧思（为什么这么做）
 
@@ -47,7 +51,7 @@ GitHub：[DandanLLab/shuangji-ocr-studio](https://github.com/DandanLLab/shuangji
 - **高置信保护**：模型 Top-1 ≥0.995 且领先 ≥0.03 时跳过弱项字对重排；`case_height` 加模型分差信任阈值 0.05——模型很确定时不按高度硬翻大小写，专治“模型对 x/c/u，旧规则却改成 ×/C/U”的最后一公里问题。
 - **笔画 × 字体三件套**：SJS3.1 细化笔画码表（13 书写系统含全字表字体骨架与扩展字表兜底 / 79,910 条，去重 69,707 字符，69,427 全字表与全部数据集标签 100% 覆盖）+ 32×32 字体骨架对齐（28 家族 × 7165 字）+ FSC1 字体↔笔画耦合；只在候选接近时门控加权/越级救援，缺笔画字回退字体锚点，不破坏高置信结果。
 - **同源记忆库 + 防污染**：`dataset_bank.bin` 只收当前特征管线的同源向量（1,366 原型 / 147 字），入闸拒绝占位标签、低信息特征、切片错位、冲突 id；改特征管线必须重采重建，诚实区分“同源回归”与“未见泛化”。
-- **外部引擎解耦接入（Tesseract.js）**：`naptha/tesseract.js` 整库合并到 `third_party/tesseract.js/`（Apache-2.0），运行资产本地化到 `web/vendor/tesseract/` 并替换掉 3 处默认 CDN 占位（源码零 CDN）；`web/tesseract_aux.js` 按需懒加载、带序号防竞态、失败静默退回主引擎；他的整行 LSTM 黑盒与我们的逐字白盒候选表用对齐投票互补，详见 [`docs/Tesseract.js融合说明.md`](docs/Tesseract.js融合说明.md)。
+- **教师模型解耦接入（Tesseract.js，默认关闭，只反哺训练）**：`naptha/tesseract.js` 整库合并到 `third_party/tesseract.js/`（Apache-2.0），运行资产本地化到 `web/vendor/tesseract/` 并替换掉 3 处默认 CDN 占位（源码零 CDN）；`web/tesseract_aux.js` v2.0 只在用户显式打开「Tesseract.js 教师模型」开关后懒加载（`file://` 走内嵌离线包 Blob Worker，不联网），只提供教师打分/教师打标保存样本/难例 JSONL/行框校验，不改写识别结果；详见 [`docs/Tesseract.js融合说明.md`](docs/Tesseract.js融合说明.md)。
 - **诚实 + 强制基准门禁**：默认关闭文件名/指纹/答案查表；新增 `model/mandatory_benchmark.json`（**通用数据集 universal 全部 820 条 + 易错/踩坑专项 25 条 = 843 条**），通用任意一条失败即强制基准不通过、前端弹出失败提示；训练包装器 `tools/train_then_gate.py` 训完自动跑。
 
 ## 发布包里的已训练模型
@@ -88,7 +92,8 @@ GitHub：[DandanLLab/shuangji-ocr-studio](https://github.com/DandanLLab/shuangji
 
 > 全链参数、各版本全链参数与诚实准确率、框架设计思路、防垃圾数据集污染规则见 [`全链参数与版本实测.md`](全链参数与版本实测.md)；逐版更新见 `模型迭代日志.md`。
 
-- **V38.2（当前，模型权重与主判定规则未变，V38.1 基准结论继续有效）**：新增 Tesseract.js 离线辅助 + 大模型原型解码提速约 1.8×（4 主列表 681→396ms、18 个 extra 专家列表 633→337ms，69,427 原型逐字节对拍 0 差异，Node 实测）；回归冒烟 12/12；Chromium `file://` 实测整页 `domContentLoaded` 1.38s / `load` 3.15s / 模型就绪 6.1s（其中字形解码 0.94s），并新增 `window.__SJ_LOAD_TIMINGS__` 埋点。
+- **V38.3（当前，模型权重与主判定规则未变，V38.2/V38.1 基准结论继续有效）**：Tesseract.js 改为**教师模型（默认关闭，只用于训练反哺，不改写识别结果）**，新增教师打分/教师先验重排/教师打标保存样本/难例 JSONL/行词框校验；新增轻量推理接口（`web/shuangji_ocr_api.js` 单文件 SDK + `api/shuangji_ocr.mjs` Node/CLI）。实测：`node tools/tesseract_teacher_selftest.mjs` 8/8 通过；`node tools/ocr_api_selftest.mjs` 文件与像素输入均得「雪」；Node CLI 识别测试图「霜迹123」5 片 4.1s；`file://` 打开 `霜迹.html`：教师默认关闭不加载、开开关后教师打分 5/5 一致（教师置信 95%）+ 行框校验通过、教师打标保存 5 条样本（946→951）；隐藏 iframe SDK（`file://`）PNG →「霜迹123」10.9s；跨域 HTTP（8011→8012）SDK →「霜迹123」9.4s；同页 `ShuangjiOCR` 直连「霜迹123」不建 iframe；无头冒烟 12/12。
+- **V38.2（模型权重与主判定规则未变，V38.1 基准结论继续有效）**：新增 Tesseract.js 离线辅助 + 大模型原型解码提速约 1.8×（4 主列表 681→396ms、18 个 extra 专家列表 633→337ms，69,427 原型逐字节对拍 0 差异，Node 实测）；回归冒烟 12/12；Chromium `file://` 实测整页 `domContentLoaded` 1.38s / `load` 3.15s / 模型就绪 6.1s（其中字形解码 0.94s），并新增 `window.__SJ_LOAD_TIMINGS__` 埋点。
 - **V38.1 全量严格基准（942 条唯一清单）**：**942/942 = 100.00%**（平均 922ms / 中位 583ms，`reports/codec_v382/bench_943.json`）；数据集：imported_ddddocr_teacher 571/571、imported_llm_synth 237/237、captcha_eval 120/120、builtin_seed 6/6、provided_materials 4/4、user_uploaded 4/4。
 - **验证码专项基准（V38.1 fresh）**：`captcha_eval` **120/120 = 100%**（`reports/codec_v382/bench_captcha_eval.json`，平均 2.9s）、`captcha_common` **808/808 = 100%**（`reports/codec_v382/bench_captcha_common.json`）。
 - **V38.1 本轮修复（不查表，全部通用规则）**：`idxAll` 候选过滤 CJK 笔画符号（㇚ 等 U+31C0–31EF）；`case_height` 参考高度由「仅字母」改为「字母+数字」；输出前 `normalizeLatinWidth`（全角→半角）；`applyContextPrior` 信任保护跳过全角孪生候选并把 `rerank_trust_top1_min` 调到 0.97。942 条清单 = 原 943 条删 1 条 bbox 截断的 universal 记录、修正 2 条 greeting 标注（图片实际为「大家好，这个是一个测试」）。
@@ -133,7 +138,45 @@ cd .. && zip -rq 霜迹文字识别工坊.zip shuangji-ocr-studio -x '*/__pycach
 
 第一次打开会直接加载未量化通用大模型（默认 `raw`，不回退其他档位）、全部内置数据集、SJS3.1 细化笔画码表（全字表覆盖）与 28 家族全码点字体对齐锚点；选择示例图或上传图片点击「识别图片文字」即可。
 
-识别区的「Tesseract.js 辅助优化」勾选框默认开启（`localStorage` 键 `shuangji_tesseract_aux`，设为 `0` 即关闭，行为与 V38.1 一致）；关闭或加载失败不影响主引擎结果。
+识别区的「Tesseract.js 教师模型」勾选框**默认关闭**（`localStorage` 键 `shuangji_tesseract_teacher`，设为 `1` 才开启，默认不加载任何 Tesseract 资源）；开启后才出现可用的「教师打分 + 行框校验」「教师打标并保存样本」「导出教师难例 JSONL」「清空难例」按钮，且只用于训练反哺，不改写识别结果。
+
+## 接给别人用：轻量推理接口（单 JS 引入 / Node / CLI / CDN）
+
+**1）浏览器 / 其他前端 / CDN：引入一个 JS 文件直接调用**
+
+```html
+<!-- 把整个仓库（至少 web/ 目录）放到任意静态站点或 CDN 后，引入这一个 JS 即可 -->
+<script src="https://你的站点/.../web/shuangji_ocr_api.js"></script>
+<script>
+  // 支持 canvas / img / ImageData / Blob / File / URL / dataURL；首次调用会等通用大模型加载完
+  const r = await ShuangjiOCR.recognize(imageOrCanvas);
+  console.log(r.text, r.slices, r.detail, r.ms);
+  // 自定义引擎地址（引擎页面部署在别处 / 跨域）：
+  // const ocr = ShuangjiOCR.create({ engineUrl: 'https://cdn.example.com/shuangji/web/index.html?embed=1' });
+  // await ocr.recognize(img);
+</script>
+```
+
+- 单文件 `web/shuangji_ocr_api.js`（约 12 KB）：自动创建隐藏 iframe 指向同目录 `web/index.html?embed=1`（或显式 `engineUrl`），用 `postMessage` 把像素送进引擎、把结果送回来；**同源、跨域、CDN、`file://` 都可用**。
+- 如果当前页面本身已经加载了霜迹引擎，SDK 会检测到 `window.ShuangjiEngine` 并**同页直连**（不建 iframe）；也可以直接调 `window.ShuangjiEngine.recognizeImageData(imageData)` / `recognizePixels(w,h,rgba)`。
+- 返回：`{ text, slices, detail:[{i,label,score,rule,model,used,dstate,cell}], ms, apiMs }`；纯本地推理，不调用任何在线 OCR；Tesseract 教师默认关闭不加载。
+
+**2）Node.js 代码包 / CLI（黑框框直接推理）**
+
+```bash
+node api/shuangji_ocr.mjs 图片.png            # 直接打印识别文字
+node api/shuangji_ocr.mjs 图片.png --json     # 完整 JSON（text/slices/detail/ms）
+node api/shuangji_ocr.mjs a.png b.png --json  # 批量
+```
+
+```js
+import { createOCR } from './api/shuangji_ocr.mjs';
+const ocr = await createOCR();                      // 与前端同一套 web/app.js 引擎（raw 通用大模型）
+const r = await ocr.recognizeFile('图片.png');      // 或 ocr.recognize({ width, height, data }) 像素直传
+console.log(r.text, r.slices, r.detail);
+```
+
+完整说明（输入类型、超时/模型加载等待、跨域示例、返回字段、限制与自测命令）见 [`docs/轻量推理接口与调用说明.md`](docs/轻量推理接口与调用说明.md)；可直接打开示例页 [`examples/shuangji_ocr_api_demo.html`](examples/shuangji_ocr_api_demo.html) 体验。
 
 ## 文档导航（详细内容分开放）
 
@@ -146,7 +189,8 @@ cd .. && zip -rq 霜迹文字识别工坊.zip shuangji-ocr-studio -x '*/__pycach
 | [`模型迭代日志.md`](模型迭代日志.md) | **更新日志**：各版本改动、真实基准与踩坑（说明文档不写更新日志） |
 | [`基准测试与评估说明.md`](基准测试与评估说明.md) | 诚实评估口径、强制基准门禁、必跑冒烟、分片汇总命令 |
 | [`模块职责说明.md`](模块职责说明.md) | 每个目录/文件/前端模块/后端接口/工具负责什么 |
-| [`docs/Tesseract.js融合说明.md`](docs/Tesseract.js融合说明.md) | **V38.2 融合说明**：他的思路（整行 LSTM 黑盒）× 我们的思路（切片逐字白盒候选）的差异、解耦边界与后续强化点 |
+| [`docs/Tesseract.js融合说明.md`](docs/Tesseract.js融合说明.md) | **V38.3 融合说明**：他的思路 × 我们的思路差异、教师模型（默认关闭）的打分/打标/难例/行框校验与融合点 |
+| [`docs/轻量推理接口与调用说明.md`](docs/轻量推理接口与调用说明.md) | **V38.3 轻量推理接口**：单文件 `web/shuangji_ocr_api.js` SDK（隐藏 iframe / 跨域 / 同页直连）、`api/shuangji_ocr.mjs` Node 模块与 CLI 用法 |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | 第三方许可与内置 Tesseract.js 资产清单（Apache-2.0） |
 | [`SKILL.md`](SKILL.md) / `.skills/` | 给 AI 协作修改用的技能包与硬性约束 |
 | [`开源清单与白名单.md`](开源清单与白名单.md) | **开源范围**：已开源的模型/数据集白名单（机器可读 `model/open_source_whitelist.json`）与排除项说明 |
