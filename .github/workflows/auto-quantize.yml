@@ -1,0 +1,92 @@
+name: Auto Build and Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_gate:
+        description: '若仓库含完整大模型，是否运行强制基准（通用 820 + 易错 25）'
+        required: false
+        default: true
+        type: boolean
+  push:
+    branches: [ master ]
+    paths:
+      - 'model/runtime_logic.json'
+      - 'model/quant_variants_manifest.json'
+      - 'tools/build_quant_variants.py'
+      - 'tools/build_glyph_codec.py'
+      - 'tools/embed_big_model.py'
+      - 'tools/auto_quantize_publish.py'
+      - 'web/index.html'
+      - 'web/app.js'
+      - '.github/workflows/auto-quantize.yml'
+
+# 本仓库策略禁止第三方 Actions：全部使用 run shell 步骤，不引用 actions/*。
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master (shell only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth 1 origin master
+          git checkout -q -B master FETCH_HEAD
+
+      - name: Build (full model if present, otherwise source tree)
+        env:
+          RUN_GATE: ${{ inputs.run_gate || 'true' }}
+        run: |
+          set -e
+          if [ -f model/big_model.json ] && [ -f model/glyph_codec.bin ]; then
+            echo "检测到完整模型资源：执行 8 档量化 + 审计 + 门禁 + 打包"
+            python3 -m pip install -q -r requirements.txt
+            npm install -g playwright
+            playwright install --with-deps chromium
+            export NODE_PATH="$(npm root -g)"
+            GATE_FLAG=""
+            if [ "$RUN_GATE" = "false" ]; then GATE_FLAG="--no-gate"; fi
+            python3 tools/auto_quantize_publish.py --sample 8000 $GATE_FLAG --package --zip-out dist/霜迹文字识别工坊.zip
+          else
+            echo "仓库为轻量源码树（大模型二进制与数据集未入库）：执行静态校验并生成源码发布包"
+            python3 -m compileall -q tools backend
+            node --check web/app.js
+            python3 -m pip install -q -r requirements.txt
+            python3 tools/sync_config.py
+            python3 tools/build_standalone.py
+            mkdir -p dist
+            git add -A 霜迹.html web/config.js web/index.html 2>/dev/null || true
+            git archive --format=zip --prefix=shuangji-ocr-studio/ -o "dist/霜迹源码包_V37.7.zip" HEAD
+          fi
+
+      - name: Commit lightweight build outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f 霜迹.html web/config.js web/mandatory_gate_status.js model/quant_variants_manifest.json reports/release_manifest.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: auto build outputs"
+            git push origin HEAD:master
+          else
+            echo "no tracked changes to commit"
+          fi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v37.7-${GITHUB_RUN_NUMBER}"
+          if [ -f "dist/霜迹文字识别工坊.zip" ]; then
+            ASSET="dist/霜迹文字识别工坊.zip"
+          else
+            ASSET="dist/霜迹源码包_V37.7.zip"
+          fi
+          NOTES="霜迹 OCR 工坊 V37.7 自动发布包。源码树由 GitHub Actions 自动构建；模型/量化/门禁/发布清单等完整资产见整合包与 reports/。"
+          gh release create "$TAG" "$ASSET" reports/release_manifest.json reports/mandatory_benchmark_result.json model/quant_variants_manifest.json \
+            --title "霜迹 OCR 工坊 V37.7 发布包 #${GITHUB_RUN_NUMBER}" --notes "$NOTES" 2>/dev/null || \
+          gh release create "$TAG" "$ASSET" --title "霜迹 OCR 工坊 V37.7 发布包 #${GITHUB_RUN_NUMBER}" --notes "$NOTES"
