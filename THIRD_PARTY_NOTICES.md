@@ -20,6 +20,20 @@
 
 `docs/开源项目与模型转换.md` 记录的 ddddocr、PaddleOCR、EasyOCR、Tesseract、EMNIST、Chars74K 及验证码数据集等仅作为转换/蒸馏/对照说明；仓库不包含这些项目的代码或原始数据副本，使用时请遵守各项目许可。
 
+## 前端内置的 Tesseract.js 辅助引擎（Apache-2.0）
+
+| 组件 | 版本 / 来源 | 许可 | 仓库位置 |
+|---|---|---|---|
+| tesseract.js | 7.0.0（npm `tesseract.js`） | Apache-2.0 | `web/vendor/tesseract/tesseract.min.js`、`worker.min.js`、`LICENSE.tesseract.js.md` |
+| tesseract.js-core | 7.0.0（npm `tesseract.js-core`，LSTM 内核 3 档） | Apache-2.0 | `web/vendor/tesseract/core/tesseract-core-*-lstm.wasm.js`、`LICENSE.tesseract.js-core.txt` |
+| 语言包 chi_sim / eng | `@tesseract.js-data/chi_sim`、`@tesseract.js-data/eng` 4.0.0_best_int | Apache-2.0 | `web/vendor/tesseract/lang/*.traineddata.gz` |
+| 离线内嵌资源包 | 由 `tools/build_tesseract_offline_bundle.py` 从上述本地资源生成 | — | `web/vendor/tesseract/offline_bundle.js`（file:// 双击打开用） |
+| 上游完整源码镜像 | https://github.com/naptha/tesseract.js @ `a1ca80d9e31c34512d0ded75ff8821ddcf3f2f91` | Apache-2.0（见该目录 `LICENSE.md`） | `third_party/tesseract.js/`（含 `UPSTREAM.json` 记录来源与提交） |
+
+- 仅用作前端**辅助引擎**（`web/tesseract_aux.js`：只在低置信 / 候选打分接近 / 空结果时做双引擎一致性校验与保守重排，主引擎仍是项目自研通用大模型）。
+- vendor 构建产物中默认的 CDN 占位地址已替换为本地不可达占位（实际调用始终显式传入本地 `web/vendor/tesseract/...` 路径或内嵌资源包），**运行时零 CDN、不联网**。
+- 上游源码镜像仅作对照、审计与合并留档，不参与前端运行。
+
 ## 合成数据与基准
 
 `dataset/`、`reports/` 下的合成验证码、字体基准、变形基准、形近字基准由本项目脚本生成，可按 `基准测试与评估说明.md` 复现；已包含的第三方素材在 `dataset/datasets_index.json` 与各目录 README 中标注来源。

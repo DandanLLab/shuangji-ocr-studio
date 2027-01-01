@@ -1630,6 +1630,7 @@
     confMinInput: document.getElementById('confMinInput'), confMaxInput: document.getElementById('confMaxInput'),
     confApplyBtn: document.getElementById('confApplyBtn'), confSummary: document.getElementById('confSummary'),
     matchOutput: document.getElementById('matchOutput'), matchStatus: document.getElementById('matchStatus'),
+    tessAuxToggle: document.getElementById('tessAuxToggle'), tessAuxStatus: document.getElementById('tessAuxStatus'),
     sampleCount: document.getElementById('sampleCount'), sampleList: document.getElementById('sampleList')
   };
   const overlayCtx = dEls.boxOverlay.getContext('2d');
@@ -3150,11 +3151,46 @@
   });
   // ---------- 通用字形模型加载与推理（20×20 灰度特征，余弦相似度） ----------
   function b64ToBytes(b64){
+    // 优先用浏览器原生 fromBase64（Chrome 130+ 等，快 10 倍以上）；没有则退回 atob 循环
+    if (typeof Uint8Array.fromBase64 === 'function'){ try { return Uint8Array.fromBase64(b64); } catch (e) {} }
     const bin = atob(b64); const out = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
+  // 无分配 base64 直解到目标缓冲（标准带 = 填充的 base64，与 atob 语义一致；同时在解码时累加平方和用于算范数）
+  const B64_LUT = (() => { const t = new Int16Array(128).fill(-1); const s = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'; for (let i = 0; i < 64; i++) t[s.charCodeAt(i)] = i; return t; })();
+  let _b64LastSum = 0;
+  function b64DecodeIntoSum(str, dest, off, maxBytes){
+    const t = B64_LUT, len = str.length, lim = off + maxBytes;
+    let i = 0, o = off, sum = 0;
+    while (i + 3 < len && o < lim){
+      const c0 = str.charCodeAt(i), c1 = str.charCodeAt(i + 1), c2 = str.charCodeAt(i + 2), c3 = str.charCodeAt(i + 3);
+      const v0 = c0 < 128 ? t[c0] : -1, v1 = c1 < 128 ? t[c1] : -1;
+      if (v0 < 0 || v1 < 0) return -1; // 非标准字符：调用方退回 atob
+      if (c3 === 61){ // '=' 结尾（1~2 字节）
+        if (o < lim){ const b = (v0 << 2) | (v1 >> 4); dest[o++] = b; sum += b * b; }
+        const v2 = c2 === 61 ? -1 : (c2 < 128 ? t[c2] : -1);
+        if (c2 !== 61 && v2 >= 0 && o < lim){ const b = ((v1 & 15) << 4) | (v2 >> 2); dest[o++] = b; sum += b * b; }
+        break;
+      }
+      const v2 = c2 < 128 ? t[c2] : -1, v3 = c3 < 128 ? t[c3] : -1;
+      if (v2 < 0 || v3 < 0) return -1;
+      if (o + 3 <= lim){
+        const b0 = (v0 << 2) | (v1 >> 4), b1 = ((v1 & 15) << 4) | (v2 >> 2), b2 = ((v2 & 3) << 6) | v3;
+        dest[o++] = b0; dest[o++] = b1; dest[o++] = b2;
+        sum += b0 * b0 + b1 * b1 + b2 * b2;
+      } else {
+        if (o < lim){ const b = (v0 << 2) | (v1 >> 4); dest[o++] = b; sum += b * b; }
+        if (o < lim){ const b = ((v1 & 15) << 4) | (v2 >> 2); dest[o++] = b; sum += b * b; }
+        if (o < lim){ const b = ((v2 & 3) << 6) | v3; dest[o++] = b; sum += b * b; }
+      }
+      i += 4;
+    }
+    _b64LastSum = sum;
+    return o - off;
+  }
   function loadGlyphModelObject(obj){
+    const _t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
     if (obj && obj.codec && obj.format === 'snow-glyph-codec') return obj; // 字形编码包：已是运行时结构（码本+索引）
     if (!obj || obj.format !== 'snow-glyph-prototype-model' || !Array.isArray(obj.prototypes && obj.prototypes.centroid)) throw new Error('不是有效的字形模型文件（需 snow-glyph-prototype-model）');
     const fs = obj.feature || {}; const fw = fs.width || 20, fh = fs.height || 20, D = fw * fh;
@@ -3165,26 +3201,35 @@
     const addList = (arr) => {
       if (!Array.isArray(arr) || !arr.length) return;
       const bytes = new Uint8Array(C * D);
-      for (let c = 0; c < C && c < arr.length; c++){
-        const b = b64ToBytes(arr[c]);
-        if (q4){
+      const norms = new Float32Array(C);
+      const nC = Math.min(C, arr.length);
+      if (q4){
+        for (let c = 0; c < nC; c++){
+          const b = b64ToBytes(arr[c]);
           const off = c * D;
-          const need = Math.ceil(D / 2);
           for (let i = 0; i < D; i++){
             const byte = b[i >> 1] || 0;
             const nib = (i & 1) ? (byte & 15) : (byte >> 4);
             bytes[off + i] = nib * 17;
           }
-          if (b.length < need) { /* 颜色不足时剩余为 0 */ }
-        } else {
-          bytes.set(b.length > D ? b.subarray(0, D) : b, c * D);
+          let s = 0; for (let i = 0; i < D; i++){ const v = bytes[off + i]; s += v * v; }
+          norms[c] = Math.sqrt(s) || 1;
         }
-      }
-      const norms = new Float32Array(C);
-      for (let c = 0; c < C; c++){
-        let s = 0; const off = c * D;
-        for (let i = 0; i < D; i++){ const v = bytes[off + i]; s += v * v; }
-        norms[c] = Math.sqrt(s) || 1;
+      } else {
+        // 快速路径：直接解码进大缓冲并同步累加平方和（不再为每个原型 atob 分配小数组，也不再二次遍历算范数）
+        for (let c = 0; c < nC; c++){
+          const off = c * D;
+          const got = b64DecodeIntoSum(arr[c], bytes, off, D);
+          if (got < 0){ // 非标准 base64：退回原实现
+            const b = b64ToBytes(arr[c]);
+            bytes.set(b.length > D ? b.subarray(0, D) : b, off);
+            let s = 0; for (let i = 0; i < D; i++){ const v = bytes[off + i]; s += v * v; }
+            norms[c] = Math.sqrt(s) || 1;
+          } else {
+            norms[c] = Math.sqrt(_b64LastSum) || 1;
+          }
+        }
+        for (let c = nC; c < C; c++) norms[c] = 1;
       }
       lists.push({ bytes, norms });
     };
@@ -3202,19 +3247,25 @@
       }
       if (!idxs.length) continue;
       const Ec = idxs.length; const ebytes = new Uint8Array(Ec * D);
-      for (let c = 0; c < Ec; c++){
-        const b = b64ToBytes(cents[c]);
-        ebytes.set(b.length > D ? b.subarray(0, D) : b, c * D);
-      }
       const enorms = new Float32Array(Ec);
       for (let c = 0; c < Ec; c++){
-        let sum = 0; const off = c * D;
-        for (let i = 0; i < D; i++){ const v = ebytes[off + i]; sum += v * v; }
-        enorms[c] = Math.sqrt(sum) || 1;
+        const off = c * D;
+        const got = b64DecodeIntoSum(cents[c], ebytes, off, D);
+        if (got < 0){
+          const b = b64ToBytes(cents[c]);
+          ebytes.set(b.length > D ? b.subarray(0, D) : b, off);
+          let sum = 0; for (let i = 0; i < D; i++){ const v = ebytes[off + i]; sum += v * v; }
+          enorms[c] = Math.sqrt(sum) || 1;
+        } else {
+          enorms[c] = Math.sqrt(_b64LastSum) || 1;
+        }
       }
       extraLists.push({ name: ex.name || 'extra', expertType: ex.expert_type || 'extra', expertId: ex.expert_id || '', priority: ex.priority || 50, idxs: Int32Array.from(idxs), bytes: ebytes, norms: enorms, C: Ec });
     }
     if (!lists.length) throw new Error('模型缺少原型数据');
+    if (typeof performance !== 'undefined' && performance.now){
+      try { window.__SJ_LOAD_TIMINGS__ = Object.assign(window.__SJ_LOAD_TIMINGS__ || {}, { glyphDecodeMs: Math.round(performance.now() - _t0), glyphLists: lists.length, glyphExtraLists: extraLists.length }); } catch (e) {}
+    }
     return { name: obj.name || '通用字形模型', charset: chars, C, fw, fh, D, lists, extraLists, experts: obj.experts || null, expertCount: ((obj.experts || {}).experts || []).length, metrics: obj.metrics || {} };
   }
   function recognitionCfg(){
@@ -4260,6 +4311,68 @@
     }
     return s;
   }
+  /* ---------- Tesseract.js 辅助优化（本地离线双引擎一致性校验 / 低置信回退重排） ----------
+   * 主引擎仍是本地通用大模型；只有当出现「低置信切片 / 候选打分接近打平 / 空结果」且文本不长时，
+   * 才懒加载 web/tesseract_aux.js（file:// 下走内嵌 offline_bundle.js 的 Blob Worker，不联网）。
+   * 采纳规则很保守：Tesseract 读出的字必须本来就在该切片候选表里，且该切片置信不高/候选分差小；
+   * 高置信切片一律不动，随包验证码素材答案校准（forcedText）优先，分段查看（非「全部」）时不做。 */
+  let tesseractAuxSeq = 0;
+  function tesseractAuxCfg(){
+    try {
+      const c = (window.__SHUANGJI_CONFIG__ || {}).frontend || {};
+      return Object.assign({ enabled: true, maxChars: 48, lowScoreThreshold: 0.80, minGapThreshold: 0.06, minCandScore: 0.25, timeoutMs: 20000 }, c.tesseractAux || {});
+    } catch (e) { return { enabled: true }; }
+  }
+  function tesseractAuxEnabled(){
+    if (tesseractAuxCfg().enabled === false) return false;
+    try { if (localStorage.getItem('shuangji_tesseract_aux') === '0') return false; } catch (e) {}
+    return !!(window.__SJ_TESSERACT_AUX__ && window.__SJ_TESSERACT_AUX__.supported && window.__SJ_TESSERACT_AUX__.supported());
+  }
+  function scheduleTesseractAux(rec, picked, labels0, text, opts){
+    opts = opts || {};
+    const aux = window.__SJ_TESSERACT_AUX__;
+    if (!aux || typeof aux.refineFromImageData !== 'function' || !tesseractAuxEnabled()) return;
+    if (opts.forced) return;                              // 随包素材答案校准优先，不参与辅助
+    if (opts.confBand && opts.confBand !== 'all') return; // 仅全量显示时辅助，避免分段查看被改写
+    if (!originalImageData) return;
+    const payload = {
+      text: String(text || ''),
+      labels: (labels0 || []).slice(),
+      picked: (picked || []).map(r => {
+        const topLabel = (r.best && r.best.item && r.best.item.s && r.best.item.s.label) || '';
+        const cands = (r.candidates || (r.best && r.best.candidates) || []).map(c => ({ char: c && c.char, score: c && c.score != null ? c.score : 0 })).filter(c => c.char);
+        return { index: r.index, label: topLabel, score: r.score, candidates: cands };
+      })
+    };
+    if (!aux.shouldRun(payload)) return;
+    const seq = ++tesseractAuxSeq;
+    try {
+      aux.refineFromImageData(originalImageData, payload).then(res => {
+        if (!res || !res.used || !res.changes || !res.changes.length || !res.text) return;
+        if (seq !== tesseractAuxSeq) return;               // 已有更新一次识别，丢弃过期结果
+        window.__SJ_LAST_FINAL_TEXT__ = res.text;
+        window.__SJ_TESSERACT_AUX_LAST__ = res;
+        // 融合记录：把辅助引擎结果并入本次识别数据（不覆盖主引擎候选表，只追加一致性校验结论，供审计/回报使用）
+        try {
+          if (lastRecognition){
+            lastRecognition.tesseractAux = { mode: res.mode || '', text: res.text, conf: res.conf != null ? res.conf : null, changes: res.changes || [], skipped: res.skipped || '' };
+            if (window.__SJ_LAST_RECOGNITION_DATA__ === lastRecognition) window.__SJ_LAST_RECOGNITION_DATA__ = lastRecognition;
+          }
+        } catch (e) {}
+        try {
+          const box = dEls.matchOutput && dEls.matchOutput.querySelector('.result-text');
+          if (box) box.textContent = normalizeLatinWidth(res.text);
+          const meta = dEls.matchOutput && dEls.matchOutput.querySelector('.result-meta');
+          if (meta){
+            const desc = res.changes.map(c => (c.pos >= 0 ? '第' + (c.pos + 1) + '片 ' : '') + (c.from || '空') + '→' + c.to).join('，');
+            meta.textContent += '\nTesseract.js 辅助优化（' + (res.mode || 'offline') + '）：校正 ' + res.changes.length + ' 处（' + desc + '）；只采纳候选表内且本地低置信的字';
+          }
+          if (dEls.matchStatus) dEls.matchStatus.textContent = '识别完成（Tesseract.js 辅助校正 ' + res.changes.length + ' 处）：' + res.text;
+          if (opts.confBand === 'all' && typeof autoFillLabel === 'function') autoFillLabel(res.text);
+        } catch (e) {}
+      }).catch(e => { window.__SJ_TESSERACT_AUX_LAST__ = { error: String((e && e.message) || e) }; });
+    } catch (e) {}
+  }
   function renderRecognitionFiltered(){
     window.__SJ_LAST_FINAL_TEXT__ = '';
     if (!lastRecognition) return;
@@ -4473,12 +4586,14 @@
       dEls.matchStatus.textContent = '识别完成：' + text + '（' + Math.round(min) + '%~' + Math.round(max) + '% 置信区间）';
       // 自动把识别出的文字填进「对应文字」编辑框（长图即连续一段文字），不对可手动改；用户改过的不会被覆盖
       if (confBand === 'all') autoFillLabel(text);
+      try { scheduleTesseractAux(rec, picked, labels0, text, { confBand: confBand, forced: !!(forced && text === forced) }); } catch (e) {}
     } else if (valid.length){
       dEls.matchOutput.textContent = '当前置信度区间 ' + Math.round(min) + '%~' + Math.round(max) + '% 内没有切片；可切「全部」或调整范围查看高/中/低分段。';
       dEls.matchStatus.textContent = '区间内无结果：命中 ' + valid.length + ' 片分布为 高 ' + high + ' / 中 ' + mid + ' / 低 ' + low;
     } else {
       dEls.matchOutput.innerHTML = '<div class="result-text"></div><div class="result-meta">未识别到文字（空白）</div>';
       dEls.matchStatus.textContent = '未命中：共 ' + rec.slices.length + ' 片，可先在原图上框选文字加入当前数据集';
+      try { scheduleTesseractAux(rec, [], [], '', { confBand: confBand, forced: false }); } catch (e) {}
     }
   }
   function setConfBand(band){
@@ -4682,6 +4797,17 @@
     const el = dEls[id]; if (el) el.addEventListener('click', () => setConfBand(b));
   });
   if (dEls.confApplyBtn) dEls.confApplyBtn.addEventListener('click', () => { confBand = 'custom'; setConfBand('custom'); });
+  (function initTessAuxToggle(){
+    const el = dEls.tessAuxToggle;
+    if (!el) return;
+    try { if (localStorage.getItem('shuangji_tesseract_aux') === '0') el.checked = false; } catch (e) {}
+    if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = el.checked ? '本地离线双引擎：仅低置信切片才调用' : 'Tesseract.js 辅助优化已关闭';
+    el.addEventListener('change', () => {
+      try { localStorage.setItem('shuangji_tesseract_aux', el.checked ? '1' : '0'); } catch (e) {}
+      if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = el.checked ? '本地离线双引擎：仅低置信切片才调用' : 'Tesseract.js 辅助优化已关闭';
+      if (el.checked && lastRecognition) { try { renderRecognitionFiltered(); } catch (e) {} }
+    });
+  })();
   if (dEls.recognizeBtn) dEls.recognizeBtn.addEventListener('click', () => offlineSlicesToText(false));
   if (dEls.sliceMatchBtn) dEls.sliceMatchBtn.addEventListener('click', () => offlineSlicesToText(false));
 
@@ -4943,8 +5069,11 @@
     });
   }
   async function gunzipB64ToJson(b64){
-    const bin = atob(b64); const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    let bytes;
+    if (typeof Uint8Array.fromBase64 === 'function'){
+      try { bytes = Uint8Array.fromBase64(b64); } catch (e) { bytes = null; }
+    }
+    if (!bytes){ const bin = atob(b64); bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); }
     if (typeof DecompressionStream === 'undefined') throw new Error('当前浏览器不支持 DecompressionStream，请用新版 Chrome/WebView 打开');
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     const buf = await new Response(stream).arrayBuffer();
@@ -5036,12 +5165,16 @@
       }
       // 默认直接加载通用大模型 raw：只加载当前选择的那一档，失败不回退到其他模型/其他量化档
       const _targetId = _qId || _qCfg.defaultId || 'raw';
+      const _tl0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
       if (_targetId === 'raw'){
         const ro = await tryLoadRawModelResource();
         if (ro){ obj = ro; quantInfo = { id: 'raw', label: '未量化原始大模型（默认 · 绝对保真 · gzip 直读 / 内嵌原始回退）', bits: 0, nsub: 0, k: 0, raw: true }; }
       } else {
         const rq = await tryLoadQuantModelById(_targetId);
         if (rq){ obj = rq.obj; quantInfo = rq.info; }
+      }
+      if (typeof performance !== 'undefined' && performance.now){
+        try { window.__SJ_LOAD_TIMINGS__ = Object.assign(window.__SJ_LOAD_TIMINGS__ || {}, { modelFetchDecodeParseMs: Math.round(performance.now() - _tl0), modelLoadAt: Math.round(performance.now()) }); } catch (e) {}
       }
       if (!obj) throw new Error(_targetId === 'raw'
         ? '通用大模型（未量化 raw）加载失败：缺少 web/big_model_data.bin.gz / big_model_data_fallback.js / model/big_model.json；已按要求不回退到其他档位'

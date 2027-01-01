@@ -301,6 +301,21 @@ window.__SHUANGJI_CONFIG__ = {
         }
       ],
       "fallbackOnFailure": false
+    },
+    "tesseractAux": {
+      "enabled": true,
+      "mode": "low-confidence-align-vote",
+      "lang": "chi_sim+eng",
+      "oem": 1,
+      "psm": "7",
+      "maxChars": 48,
+      "lowScoreThreshold": 0.8,
+      "minGapThreshold": 0.06,
+      "minCandScore": 0.25,
+      "timeoutMs": 20000,
+      "offlineBundle": "web/vendor/tesseract/offline_bundle.js",
+      "vendorDir": "web/vendor/tesseract",
+      "note": "本地离线双引擎辅助：仅在低置信/候选接近/空结果时懒加载 Tesseract.js（file:// 用内嵌资源包 Blob Worker），只采纳切片候选表内且本地低置信的字符校正，高置信切片不动；零 CDN。"
     }
   },
   "training": {

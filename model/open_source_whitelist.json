@@ -261,5 +261,44 @@
   "model/glyph_codec.bin 与 web/glyph_codec_data*.js（量化码包中间产物，由 tools/build_quant_variants.py 生成）",
   "model/opensource/ 与第三方 ddddocr ONNX 权重（保留来源说明，不重新分发）",
   "reports/ 基准图片/中间日志、dataset/ 图片与字体二进制、dataset/glyph_sets 训练张量（JSONL 标注已单独白名单）"
- ]
+ ],
+ "third_party_bundled": {
+  "note": "随仓库内置的第三方源码镜像与前端辅助引擎（保留上游许可，非项目自研）",
+  "upstream_tesseract_js": {
+   "repo": "https://github.com/naptha/tesseract.js",
+   "commit": "a1ca80d9e31c34512d0ded75ff8821ddcf3f2f91",
+   "license": "Apache-2.0",
+   "dir": "third_party/tesseract.js",
+   "files": 106,
+   "bytes": 39379817
+  },
+  "runtime_vendor": {
+   "dir": "web/vendor/tesseract",
+   "component": "tesseract.js 7.0.0 + tesseract.js-core 7.0.0 + @tesseract.js-data chi_sim/eng 4.0.0_best_int",
+   "license": "Apache-2.0",
+   "files": 10,
+   "bytes": 24792851,
+   "cdn": "无（默认 CDN 占位已替换为本地不可达地址，调用始终传本地路径/内嵌包）"
+  },
+  "files": [
+   {
+    "file": "web/tesseract_aux.js",
+    "bytes": 18043,
+    "license": "MIT（项目自研）",
+    "note": "Tesseract.js 辅助优化模块（双引擎对齐投票 + 低置信触发 + 懒加载/离线兜底）"
+   },
+   {
+    "file": "web/vendor/tesseract/offline_bundle.js",
+    "bytes": 8222507,
+    "license": "Apache-2.0（上游资产内嵌，脚本自研）",
+    "note": "Tesseract.js 离线内嵌资源包（worker + lstm 内核 + chi_sim/eng）"
+   },
+   {
+    "file": "tools/build_tesseract_offline_bundle.py",
+    "bytes": 3049,
+    "license": "MIT（项目自研）",
+    "note": "离线内嵌资源包生成脚本"
+   }
+  ]
+ }
 }

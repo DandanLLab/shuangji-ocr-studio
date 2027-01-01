@@ -214,6 +214,10 @@
           <button class="btn sm" id="confApplyBtn" type="button">按范围筛选</button>
           <span class="train-hint" id="confSummary"></span>
         </div>
+        <div class="train-bar" style="margin-top:6px">
+          <label class="train-hint inline-check"><input type="checkbox" id="tessAuxToggle" checked> Tesseract.js 辅助优化（本地离线双引擎：只在低置信/候选接近/空结果时调用，只采纳切片候选表内且本地低置信的保守校正，全程本地资源、不走 CDN、不联网）</label>
+          <span class="train-hint" id="tessAuxStatus"></span>
+        </div>
       </div>
 
       <div class="sub-card">
@@ -416,6 +420,7 @@
 <script src="./web/font_stroke_coupling_data.js"></script>
 <script src="./web/font_stroke_coupling.js"></script>
   <script src="./web/mandatory_gate_status.js"></script>
+  <script src="./web/tesseract_aux.js"></script>
   <script src="./web/provided_vectors.js"></script>
 <script src="./web/builtin_sentences_data.js"></script>
 <script src="./web/builtin_fonts_data.js"></script>
