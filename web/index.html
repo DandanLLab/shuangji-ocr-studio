@@ -409,18 +409,37 @@
 
 <script src="./big_model_data.js"></script>
   <script src="./config.js"></script>
+  <script>
+  // 通用大模型预取：趁着其它脚本还在下载/执行，先把默认 raw 大模型 gzip 资源请求发出去（HTTP/HTTPS 才预取）。
+  // 预取结果交给 app.js 的 tryLoadRawModelResource 复用；加载失败或无预取时按原逻辑重新 fetch。
+  (function(){try{
+    if(!/^https?:$/.test(location.protocol)) return;
+    var cfg=window.__SHUANGJI_CONFIG__||{}; var fe=cfg.frontend||{}; var ml=fe.modelLoad||{};
+    if(ml.hideLocalModel===true) return;
+    var q=fe.quantModels||{}; var variants=Array.isArray(q.variants)?q.variants:[];
+    var ids=variants.map(function(v){return v&&v.id;}).filter(Boolean);
+    var id=q.defaultId||'raw';
+    try{
+      var uq=new URLSearchParams(location.search).get('quant');
+      var saved=localStorage.getItem(q.storageKey||'shuangji_quant_model');
+      if(uq&&(!ids.length||ids.indexOf(uq)>=0)) id=uq;
+      else if(saved&&(!ids.length||ids.indexOf(saved)>=0)) id=saved;
+    }catch(e){}
+    if(id!=='raw') return;
+    var url=window.__SHUANGJI_BIG_MODEL_RUNTIME__||window.__SHUANGJI_BIG_MODEL_RESOURCE__; if(!url) return;
+    window.__SJ_BIG_MODEL_PREFETCH_URL__=url;
+    window.__SJ_BIG_MODEL_PREFETCH__=fetch(url,{cache:'default'}).catch(function(){return null;});
+  }catch(e){}})();
+  </script>
   <script src="./context_model.js"></script>
   <script src="./targeted_reranker.js"></script>
   <script src="./custom_model_adapters.js"></script>
   <script src="./builtin_datasets_data.js"></script>
   <script src="./glyph_codec.js"></script>
-  <script src="./glyph_codec_data.js"></script>
   <script src="./stroke_codex.js"></script>
-  <script src="./stroke_codex_data.js"></script>
   <script src="./stroke_brush_data.js"></script>
 <script src="./dataset_bank.js"></script>
 <script src="./dataset_bank_data.js"></script>
-  <script src="./font_align_hd_data.js"></script>
   <script src="./error_brush_specialist_data.js"></script>
   <script src="./handdrawn_stroke_data.js"></script>
   <script src="./font_align_hd.js"></script>

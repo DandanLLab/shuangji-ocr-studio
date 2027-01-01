@@ -108,7 +108,7 @@
 - 基准脚本：`run_honest_benchmark.mjs` / `score_subset.py` 去重键为 `dataset|id|image`，空 id 样本不再互相覆盖；V37.6 剩余 21 条专项 **21/21 全部通过**（`reports/error21_check_v375w.json`），全量基准以 `reports/full_benchmark_honest_v375.json` 为准；大模型当前 18 个专家模块。
 
 ## V37.7 量化档位前端选择（2027-01-01）
-- 前端通用大模型卡片新增「量化模型档位」：`#quantVariantSelect` + `#applyQuantBtn`，由 `config.json → frontend.quantModels` 驱动（默认 `raw` 未量化原始大模型，共 8 档 + `raw`）；`loadBigModel()` 默认先读 `web/big_model_data.bin.gz` / `model/big_model.json` / file:// 内嵌回退；raw 不可用时按顺序回退 `pq8-40 → pq6-40 → pq5-40 → pq4-40 → pq8-20 → pq6-20 → pq5-20 → pq4-20`，按需动态加载同目录 `web/glyph_codec_data_<id>.js`，选中值存 localStorage `shuangji_quant_model`，支持 `?quant=<id>`。
+- 前端通用大模型卡片新增「量化模型档位」：`#quantVariantSelect` + `#applyQuantBtn`，由 `config.json → frontend.quantModels` 驱动（默认 `raw` 未量化原始大模型，共 8 档 + `raw`）；`loadBigModel()` 默认先读预解码运行时包 `web/big_model_runtime.bin.gz`（不可用或源大小不一致时回退 `web/big_model_data.bin.gz` / `model/big_model.json` / file:// 内嵌回退）；入口页提前预取；`stroke_codex_data.js`、`font_align_hd_data.js` 与量化码包按需/后台懒加载，首次识别前等待辅助数据就绪；raw 加载失败时直接报错、不自动回退其它量化档（`fallbackOnFailure=false`）；手动选择量化档位时才按需动态加载 `web/glyph_codec_data_<id>.js`（`pq8-40` 映射到仓库跟踪的 `web/glyph_codec_data.js`），选中值存 localStorage `shuangji_quant_model`，支持 `?quant=<id>`。
 - 改 `config.json` 后必须 `python3 tools/sync_config.py`；改 `web/index.html`/`web/app.js`/`web/glyph_codec.js` 后必须 `python3 tools/build_standalone.py`，并跑 `tools/audit_quantization.py` 与 `tools/check_runtime_chains.py`；**全量基准运行期间禁止改 `web/*`、`config.json` 或编码包**。
 - 量化构建/档位表/回退细节见 `.skills/shuangji-model-training/SKILL.md` 的 V37.5 节；量化资产说明见 `docs/发布包与模型说明.md` 第 2.2 节。
 

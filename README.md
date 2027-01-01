@@ -17,7 +17,7 @@ git clone https://github.com/DandanLLab/shuangji-ocr-studio.git
 cd shuangji-ocr-studio
 ```
 
-克隆后双击根目录 **`霜迹.html`**（`file://` 离线可用）；或打开 **`web/index.html`** 点「长图示例 / 方形单字示例」试用。仓库已随源码托管原始大模型的无损压缩包 `model/big_model.json.gz`（约 47MB，因 GitHub 单文件 100MB 限制不存未压缩 JSON；需要原始 JSON 时执行 `gunzip -c model/big_model.json.gz > model/big_model.json`，前端运行时直接读 `web/big_model_data.bin.gz` 无需解压）。可选后端启动：
+克隆后双击根目录 **`霜迹.html`**（`file://` 离线可用）；或打开 **`web/index.html`** 点「长图示例 / 方形单字示例」试用。仓库已随源码托管原始大模型的无损压缩包 `model/big_model.json.gz`（约 47MB，因 GitHub 单文件 100MB 限制不存未压缩 JSON；需要原始 JSON 时执行 `gunzip -c model/big_model.json.gz > model/big_model.json`，前端默认 raw 大模型优先读预解码运行时二进制包 `web/big_model_runtime.bin.gz`（39.63 MiB，原型字节与原始模型逐字节一致，免去 273MB JSON 文本解码和 base64 逐条解码；不可用时自动回退 `web/big_model_data.bin.gz`，`file://` 仍走内嵌回退。`web/stroke_codex_data.js`、`web/font_align_hd_data.js` 与量化码包改为大模型就绪后后台懒加载/按需加载，模型请求不再强制 `no-store`，重复访问可复用浏览器缓存）。可选后端启动：
 
 ```bash
 python3 一键启动整合包.py

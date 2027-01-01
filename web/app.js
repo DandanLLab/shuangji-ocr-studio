@@ -5281,6 +5281,8 @@
       dEls.matchStatus.textContent = '无法识别：通用大模型未加载';
       return;
     }
+    // 高清字体骨架锚点/多语言笔画码表：大模型就绪后后台懒加载，首次识别前确保就绪（与全量预加载结果一致）
+    try { await ensureRecognitionAuxDataLoaded(); } catch (e) {}
     // 高清字体骨架锚点懒解码：首次识别前等它解码完成，避免第一张干净单字错过锚点定案（文件协议/无头同样生效）
     try { if (!window.__SJ_FONT_ALIGN_HD_OBJ__ && window.__SJ_FONT_ALIGN_HD__ && window.__SJ_FONT_ALIGN_HD__.decode) await window.__SJ_FONT_ALIGN_HD__.decode(); } catch (e) {}
     // 默认直接使用原生教师：已配置后端且检测到教师模型时，直接问教师拿整图结果（不蒸馏、不转换）
@@ -5707,13 +5709,63 @@
     });
     updateQuantHint();
   }
+  let _webScriptLoading = {};
+  function resolveWebAssetUrl(name){
+    try { if (window.__SHUANGJI_BIG_MODEL_RESOURCE__) return new URL('./' + name, window.__SHUANGJI_BIG_MODEL_RESOURCE__).href; } catch (e) {}
+    try { return new URL('./' + name, document.baseURI || location.href).href; } catch (e) {}
+    return './' + name;
+  }
+  function loadWebScriptOnce(name, checkFn){
+    try { if (checkFn && checkFn()) return Promise.resolve(true); } catch (e) {}
+    if (_webScriptLoading[name]) return _webScriptLoading[name];
+    const p = new Promise((resolve) => {
+      let done = false;
+      const finish = (ok) => { if (done) return; done = true; let got = !!ok; try { got = got || !!(checkFn && checkFn()); } catch (e) {} resolve(got); };
+      try {
+        const sc = document.createElement('script');
+        sc.src = resolveWebAssetUrl(name); sc.async = true;
+        sc.onload = () => finish(true);
+        sc.onerror = () => finish(false);
+        (document.head || document.documentElement).appendChild(sc);
+        setTimeout(() => finish(false), 60000);
+      } catch (e) { finish(false); }
+    }).then((ok) => { if (!ok) delete _webScriptLoading[name]; return ok; });
+    _webScriptLoading[name] = p;
+    return p;
+  }
+  // 大体积辅助数据按需懒加载：默认 raw 大模型首屏不再等待笔画码表(22MB)/高清字体对齐(12MB)/量化码包(19MB)
+  function ensureFontAlignHdDataLoaded(){
+    if (window.__SJ_FONT_ALIGN_HD_OBJ__ || window.__SHUANGJI_FONT_ALIGN_HD_GZ_B64__) return Promise.resolve(true);
+    return loadWebScriptOnce('font_align_hd_data.js', () => !!window.__SHUANGJI_FONT_ALIGN_HD_GZ_B64__);
+  }
+  function ensureStrokeCodexDataLoaded(){
+    if (window.__SHUANGJI_STROKE_CODEX_B64__) return Promise.resolve(true);
+    return loadWebScriptOnce('stroke_codex_data.js', () => !!window.__SHUANGJI_STROKE_CODEX_B64__);
+  }
+  function ensureRecognitionAuxDataLoaded(){
+    return Promise.all([ensureFontAlignHdDataLoaded(), ensureStrokeCodexDataLoaded()]).then(() => true);
+  }
+  let _auxDataPreloadStarted = false;
+  function preloadRecognitionAuxData(){
+    if (_auxDataPreloadStarted) return;
+    _auxDataPreloadStarted = true;
+    setTimeout(function(){
+      try {
+        ensureFontAlignHdDataLoaded().then(function(ok){
+          if (ok && !window.__SJ_FONT_ALIGN_HD_OBJ__ && window.__SJ_FONT_ALIGN_HD__ && window.__SJ_FONT_ALIGN_HD__.decode) window.__SJ_FONT_ALIGN_HD__.decode().catch(function(){});
+        });
+        ensureStrokeCodexDataLoaded();
+      } catch (e) {}
+    }, 0);
+  }
   function ensureQuantCodecLoaded(id){
     return new Promise((resolve, reject) => {
       if (window.__SJ_QUANT_B64__ && window.__SJ_QUANT_B64__[id]){ resolve(true); return; }
       if (!id || id === 'raw'){ resolve(false); return; }
       try {
-        const sc = document.querySelector('script[src*="glyph_codec_data"]');
-        const src = (sc && sc.src) ? (sc.src.replace(/[^\/]*$/, '') + 'glyph_codec_data_' + id + '.js') : ('glyph_codec_data_' + id + '.js');
+        // pq8-40 与仓库跟踪的默认码包 glyph_codec_data.js 内容一致（GitHub Pages 只托管该别名文件时也能切档）
+        const codecFile = (id === 'pq8-40') ? 'glyph_codec_data.js' : ('glyph_codec_data_' + id + '.js');
+        const src = resolveWebAssetUrl(codecFile);
         window.__SJ_QUANT_LOADING__ = window.__SJ_QUANT_LOADING__ || {};
         if (window.__SJ_QUANT_LOADING__[id]){ window.__SJ_QUANT_LOADING__[id].then(ok => ok ? resolve(true) : reject(new Error('量化档位脚本加载失败：' + id))); return; }
         const pr = new Promise((res) => {
@@ -5757,7 +5809,7 @@
         if (els.modelStatus) els.modelStatus.textContent = '本地大模型已隐藏（hideLocalModel=true，仅从后端加载模型）：请配置后端地址与 API Key 后点“从后端加载模型”。';
         return;
       }
-      let obj = null; let quantInfo = null;
+      let obj = null; let quantInfo = null; let runtimeModel = null;
       const _qCfg = getQuantModelsConfig(); const _qId = getSelectedQuantId();
       const _ml = ((window.__SHUANGJI_CONFIG__ || {}).frontend || {}).modelLoad || {};
       let _fbOn = _ml.fallbackEmbedded !== false;
@@ -5780,12 +5832,77 @@
         } catch (e) { console.warn('量化档位解码失败（' + qid + '）：' + (e.message || e)); }
         return null;
       }
+      async function fetchModelResource(url){
+        let r = null;
+        // 复用入口页提前发起的预取请求；预取失败/被浏览器拒绝时按原路径重新 fetch
+        const _pf = window.__SJ_BIG_MODEL_PREFETCH__;
+        if (_pf && window.__SJ_BIG_MODEL_PREFETCH_URL__ === url){
+          window.__SJ_BIG_MODEL_PREFETCH__ = null;
+          try { r = await _pf; } catch (e) { r = null; }
+        }
+        // 不使用 no-store：允许浏览器 HTTP 缓存/协商缓存复用已下载的大模型资源
+        if (!r || !r.ok) r = await fetch(url, { cache: 'default' });
+        return r;
+      }
+      function parseRuntimePackBuffer(ab){
+        // 预解码运行时二进制包：未量化 raw 原型逐字节无损；跳过 273MB JSON 文本解码/base64 逐条解码
+        try {
+          const u8 = new Uint8Array(ab);
+          if (!u8 || u8.length < 16) return null;
+          if (!(u8[0] === 0x53 && u8[1] === 0x4a && u8[2] === 0x52 && u8[3] === 0x50)) return null;
+          const dv = new DataView(ab);
+          const ver = dv.getUint32(4, true); const hl = dv.getUint32(8, true);
+          if (ver !== 1 || !hl || 12 + hl > u8.length) return null;
+          const header = JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(ab, 12, hl)));
+          if (!header || header.format !== 'shuangji-runtime-pack-v1') return null;
+          // 运行时包必须与当前 raw 源 gzip 文件一致；不一致（旧包/模型已更新未重建）直接回退读原始 gzip JSON
+          const expectSize = Number(window.__SHUANGJI_BIG_MODEL_SOURCE_SIZE__ || 0);
+          if (expectSize && Number(header.sourceGzSize) !== expectSize) return null;
+          const m = header.model || {}; const meta = header.meta || {};
+          const base = 12 + hl;
+          const check = (off, len) => { off = Number(off); len = Number(len); return isFinite(off) && isFinite(len) && off >= 0 && len >= 0 && base + off + len <= u8.length; };
+          const charset = Array.from(meta.charset || ''); const C = Number(m.C); const D = Number(m.D);
+          if (!charset.length || !C || !D) return null;
+          const lists = [];
+          for (const li of (m.lists || [])){
+            if (!check(li.offsetBytes, li.lenBytes) || !check(li.offsetNorms, li.lenNorms)) return null;
+            if ((li.lenBytes % D) !== 0 || (li.lenNorms % 4) !== 0) return null;
+            lists.push({ bytes: new Uint8Array(ab, base + li.offsetBytes, li.lenBytes), norms: new Float32Array(ab, base + li.offsetNorms, li.lenNorms >>> 2) });
+          }
+          if (!lists.length) return null;
+          const extraLists = [];
+          for (const e of (m.extraLists || [])){
+            if (!check(e.offsetIdxs, e.lenIdxs) || !check(e.offsetBytes, e.lenBytes) || !check(e.offsetNorms, e.lenNorms)) return null;
+            if ((e.lenIdxs % 4) !== 0 || (e.lenBytes % D) !== 0 || (e.lenNorms % 4) !== 0) return null;
+            extraLists.push({ name: e.name || 'extra', expertType: e.expertType || 'extra', expertId: e.expertId || '', priority: e.priority || 50,
+              idxs: new Int32Array(ab, base + e.offsetIdxs, e.lenIdxs >>> 2), bytes: new Uint8Array(ab, base + e.offsetBytes, e.lenBytes), norms: new Float32Array(ab, base + e.offsetNorms, e.lenNorms >>> 2), C: Number(e.C) || 0 });
+          }
+          const model = { name: m.name || meta.name || '通用字形模型', charset, C, fw: Number(m.fw) || 20, fh: Number(m.fh) || 20, D, lists, extraLists, experts: meta.experts || null, expertCount: ((meta.experts || {}).experts || []).length, metrics: meta.metrics || {} };
+          return { __runtimePack: true, model, meta, sourceSha256: header.sourceSha256 || '' };
+        } catch (e) { return null; }
+      }
+      async function tryLoadRuntimeModelResource(){
+        const url = window.__SHUANGJI_BIG_MODEL_RUNTIME__;
+        if (!url) return null;
+        try {
+          const r = await fetchModelResource(url);
+          if (!r || !r.ok) return null;
+          let ab = await r.arrayBuffer();
+          const u8 = new Uint8Array(ab);
+          if (u8[0] === 0x1f && u8[1] === 0x8b){
+            if (typeof DecompressionStream === 'undefined') return null;
+            ab = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+          }
+          return parseRuntimePackBuffer(ab);
+        } catch (e) { return null; }
+      }
       async function tryLoadRawModelResource(){
         // 1) 独立资源文件 web/big_model_data.bin.gz（gzip 无损，逐字节还原原始大模型 JSON）
         if (window.__SHUANGJI_BIG_MODEL_RESOURCE__){
           try {
-            const r = await fetch(window.__SHUANGJI_BIG_MODEL_RESOURCE__, { cache: 'no-store' });
-            if (r.ok){
+            const _resUrl = window.__SHUANGJI_BIG_MODEL_RESOURCE__;
+            const r = await fetchModelResource(_resUrl);
+            if (r && r.ok){
               const bytes = new Uint8Array(await r.arrayBuffer());
               if (bytes[0] === 0x1f && bytes[1] === 0x8b){
                 const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -5801,7 +5918,7 @@
         // 2) HTTP 环境直接读取未压缩原始 JSON（model/big_model.json）
         if (location.protocol !== 'file:'){
           try {
-            const resp = await fetch('../model/big_model.json', { cache: 'no-store' });
+            const resp = await fetch('../model/big_model.json', { cache: 'default' });
             if (resp.ok) { const ro = await resp.json(); if (ro) return ro; }
           } catch (e) { /* 继续回退 */ }
         }
@@ -5829,25 +5946,33 @@
       const _targetId = _qId || _qCfg.defaultId || 'raw';
       const _tl0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
       if (_targetId === 'raw'){
-        const ro = await tryLoadRawModelResource();
-        if (ro){ obj = ro; quantInfo = { id: 'raw', label: '未量化原始大模型（默认 · 绝对保真 · gzip 直读 / 内嵌原始回退）', bits: 0, nsub: 0, k: 0, raw: true }; }
+        // 优先：预解码运行时二进制包（仍是未量化 raw 原型，逐字节无损；首屏大幅提速）
+        const rp = await tryLoadRuntimeModelResource();
+        if (rp && rp.model){
+          obj = rp.meta || {}; runtimeModel = rp.model;
+          quantInfo = { id: 'raw', label: '未量化原始大模型（默认 · 绝对保真 · 运行时直读 / gzip 原始回退）', bits: 0, nsub: 0, k: 0, raw: true };
+        } else {
+          // 回退：原始大模型 gzip JSON 资源 / 内嵌回退
+          const ro = await tryLoadRawModelResource();
+          if (ro){ obj = ro; quantInfo = { id: 'raw', label: '未量化原始大模型（默认 · 绝对保真 · gzip 直读 / 内嵌原始回退）', bits: 0, nsub: 0, k: 0, raw: true }; }
+        }
       } else {
         const rq = await tryLoadQuantModelById(_targetId);
         if (rq){ obj = rq.obj; quantInfo = rq.info; }
       }
       if (typeof performance !== 'undefined' && performance.now){
-        try { window.__SJ_LOAD_TIMINGS__ = Object.assign(window.__SJ_LOAD_TIMINGS__ || {}, { modelFetchDecodeParseMs: Math.round(performance.now() - _tl0), modelLoadAt: Math.round(performance.now()) }); } catch (e) {}
+        try { window.__SJ_LOAD_TIMINGS__ = Object.assign(window.__SJ_LOAD_TIMINGS__ || {}, { modelFetchDecodeParseMs: Math.round(performance.now() - _tl0), modelLoadAt: Math.round(performance.now()), rawSource: runtimeModel ? 'runtime-pack' : (_targetId === 'raw' ? 'raw-json' : 'quant') }); } catch (e) {}
       }
       if (!obj) throw new Error(_targetId === 'raw'
-        ? '通用大模型（未量化 raw）加载失败：缺少 web/big_model_data.bin.gz / big_model_data_fallback.js / model/big_model.json；已按要求不回退到其他档位'
+        ? '通用大模型（未量化 raw）加载失败：缺少 web/big_model_runtime.bin.gz / web/big_model_data.bin.gz / big_model_data_fallback.js / model/big_model.json；已按要求不回退到其他档位'
         : '量化档位 ' + _targetId + ' 加载失败：缺少对应 glyph_codec_data_' + _targetId + '.js；已按要求不回退到其他档位');
       try { window.__SJ_QUANT_ACTIVE__ = quantInfo; } catch (e) {}
       // 模型侧规则包：随大模型加载；前端不硬编码短语纠偏/几何专家/校准规则
       try { window.__SJ_RUNTIME_LOGIC__ = (obj && obj.runtime_logic) || window.__SJ_RUNTIME_LOGIC__ || null; } catch (e) {}
       let autoMerged = 0;
-      if (!obj.codec && location.protocol !== 'file:') try {
+      if (!runtimeModel && !obj.codec && location.protocol !== 'file:') try {
         // 自动合并：扫描 model/models_manifest.json，把还没并入大模型的小模型自动合并进来
-        const mr = await fetch('../model/models_manifest.json', { cache: 'no-store' });
+        const mr = await fetch('../model/models_manifest.json', { cache: 'default' });
         if (mr.ok){
           const mf = await mr.json();
           const included = new Set(((obj.weights && obj.weights.sources) || []).map(x => x.file));
@@ -5860,7 +5985,7 @@
             if (!e || !/^glyph/.test(e.type || '')) continue;
             if (skip.has(e.file) || included.has(e.file)) continue;
             try {
-              const sr = await fetch('../model/' + e.file, { cache: 'no-store' }); if (!sr.ok) continue;
+              const sr = await fetch('../model/' + e.file, { cache: 'default' }); if (!sr.ok) continue;
               const so = await sr.json(); if (!so || so.format !== 'snow-glyph-prototype-model') continue;
               const cs = Array.from(so.charset || ''); const cents = (so.prototypes && so.prototypes.centroid) || [];
               let added = 0;
@@ -5876,13 +6001,13 @@
         }
       } catch (e) { /* 清单可选 */ }
       if (autoMerged){ try { const b = new Blob([JSON.stringify(obj)], { type: 'application/json' }); /* 不自动下载，避免弹窗；仅内存加载 */ } catch (e) {} }
-      const m = loadGlyphModelObject(obj);
+      const m = runtimeModel || loadGlyphModelObject(obj);
       loadedGlyphModels = []; addLoadedGlyphModel(m);
       try {
         let no = null;
         if (location.protocol !== 'file:'){
           try {
-            const rn = await fetch('../model/noise_model.json', { cache: 'no-store' });
+            const rn = await fetch('../model/noise_model.json', { cache: 'default' });
             if (rn.ok) no = await rn.json();
           } catch (e) { /* 回退内嵌噪点模型 */ }
         }
@@ -5902,10 +6027,12 @@
       const _qNote = quantInfo ? (quantInfo.raw ? ' · 未量化原始大模型（默认直读 · 绝对保真 · 不回退）' : ' · 量化档位 ' + quantInfo.label + '（' + quantInfo.bits + '-bit · PQ ' + quantInfo.nsub + '×' + quantInfo.k + ' · 重建余弦 ' + Number(quantInfo.cos || 0).toFixed(4) + '）') : '';
       if (els.modelStatus) els.modelStatus.textContent = '通用大模型已就绪：' + m.name + '，覆盖 ' + m.C + ' 字，' + (m.expertCount ? '已融合 ' + m.expertCount + ' 个专家模型' + (autoMerged ? '（含自动发现并合并的新增模型 ' + autoMerged + ' 个）' : '') + '；字形、数据集、验证码、噪点、轨迹与笔画各司其职、统一协同' : '当前未挂载额外专家模型') + '。' + dsAllCount + ' 个内置数据集已加载' + _qNote + '，可直接开始识别。';
       if (els.matchStatus) els.matchStatus.textContent = '通用大模型已直接加载（' + m.C + ' 字 + 全部训练好的模型），无需选择数据集，直接点「识别图片文字」';
+      // 大模型就绪后再在后台加载笔画码表/高清字体对齐等大体积辅助数据，不阻塞首屏模型就绪；首次识别前会等待它们就绪
+      try { preloadRecognitionAuxData(); } catch (e) {}
       if (originalImageData && !silent) offlineSlicesToText(true);
       return true;
     } catch (e) {
-      if (!silent && els.modelStatus) els.modelStatus.textContent = '大模型加载失败：' + (e.message || e) + '；请确认 web/big_model_data.bin.gz 与 big_model_data.js 在同一目录';
+      if (!silent && els.modelStatus) els.modelStatus.textContent = '大模型加载失败：' + (e.message || e) + '；请确认 web/big_model_runtime.bin.gz / web/big_model_data.bin.gz 与 big_model_data.js 在同一目录';
       return false;
     }
   }
@@ -5918,7 +6045,7 @@
   async function combineSmallModelsToBig(){
     let names = ['glyph_model.json', 'captcha_model.json', 'imported_ddddocr_teacher_model.json', 'imported_llm_synth_model.json', 'imported_llm_synth_weights_model.json'];
     try {
-      const mr = await fetch('../model/models_manifest.json', { cache: 'no-store' });
+      const mr = await fetch('../model/models_manifest.json', { cache: 'default' });
       if (mr.ok){
         const mf = await mr.json();
         const fromMf = (mf.models || []).filter(e => e && /^glyph/.test(e.type || '') && e.file !== 'big_model.json' && !/^glyph_model_(sans|serif|kai)\.json$/.test(e.file)).map(e => e.file);
@@ -5928,7 +6055,7 @@
     const srcs = [];
     for (const fn of names){
       try {
-        const r = await fetch('../model/' + fn, { cache: 'no-store' });
+        const r = await fetch('../model/' + fn, { cache: 'default' });
         if (!r.ok) continue;
         const obj = await r.json();
         if (obj && obj.format === 'snow-glyph-prototype-model') srcs.push({ fn, obj });

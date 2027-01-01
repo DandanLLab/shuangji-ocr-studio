@@ -4,7 +4,7 @@
 >
 > 托管策略：
 > - **轻量 SDK `web/shuangji_ocr_api.js`**（约 14.9 KB，单文件，v1.1.0）：由 jsDelivr 及国内镜像节点托管；
-> - **完整引擎 + 预训练模型**（`web/index.html`、`app.js`、`big_model_data.bin.gz`、专家/笔画/数据集等，单文件最大约 65 MB）：由 **GitHub Pages** 公开托管（`master` 根目录 + `.nojekyll` 原样发布），第三方站点无需自己训练模型、也无需自己部署引擎页；
+> - **完整引擎 + 预训练模型**（`web/index.html`、`app.js`、`big_model_runtime.bin.gz`、`big_model_data.bin.gz`、专家/笔画/数据集等，单文件最大约 65 MB）：由 **GitHub Pages** 公开托管（`master` 根目录 + `.nojekyll` 原样发布），第三方站点无需自己训练模型、也无需自己部署引擎页；
 > - jsDelivr 等公共 CDN 对单文件超过 20 MB 的模型资源返回 403（`File size exceeded the configured limit of 20 MB`），所以大文件只走 GitHub Pages；**全量 SDK `web/shuangji_full_api.js` 不做公开 CDN 推广**，需要时请自行部署 `web/` 静态资源或从克隆仓库/本机站点加载。
 
 ## 1. 已实测可用的 CDN 地址（2027-01-02 验证）
@@ -65,9 +65,9 @@ https://dandanllab.github.io/shuangji-ocr-studio/web/index.html?embed=1
 </script>
 ```
 
-- **模型就是从这里加载的**：引擎页会从 `https://dandanllab.github.io/shuangji-ocr-studio/web/` 拉取 `app.js`、大模型 `big_model_data.bin.gz`（约 48.9 MB；不支持 fetch 时回退 `big_model_data_fallback.js` 约 65.2 MB）以及专家/笔画/字库数据，首次冷启动共约 109 MB（23 个脚本约 62.5 MB + 大模型约 46.6 MB），实测约 10–115 秒（随网络波动），之后走浏览器缓存。GitHub Pages 响应带 `access-control-allow-origin: *`，跨域 iframe / 跨站 `<script>` 都能正常加载。
+- **模型就是从这里加载的**：引擎页会从 `https://dandanllab.github.io/shuangji-ocr-studio/web/` 拉取 `app.js`、默认 raw 大模型优先读 `big_model_runtime.bin.gz`（39.63 MiB，预解码无损二进制包，原型字节与原始模型逐字节一致；不可用/与源不一致时自动回退 `big_model_data.bin.gz` 46.63 MiB，不支持 fetch 时回退 `big_model_data_fallback.js` 65.2 MiB）以及专家/数据集数据。入口页在解析早期就预取大模型；`stroke_codex_data.js`（22.3 MB）、`font_align_hd_data.js`（12.0 MB）与量化码包（`glyph_codec_data.js`/`glyph_codec_data_<id>.js`，约 19 MB）不再阻塞首屏，大模型就绪后后台懒加载，首次识别前等待就绪。首屏模型就绪的传输量由原来约 109 MB（23 个脚本约 62.5 MB + 大模型约 46.6 MB）降到约 58 MB，40 Mbps 限速实测 27.1s→11.9s（约 2.3 倍），本机 headless 5.0s→1.6s；模型资源请求已从 `no-store` 改为默认缓存策略，二次刷新命中浏览器 HTTP 缓存（持久配置实测 transferSize=0）约 1.1–1.3s。GitHub Pages 响应带 `access-control-allow-origin: *`，跨域 iframe / 跨站 `<script>` 都能正常加载。
 - **根目录没有索引页**：按“根目录只留一个展示文档 README.md”的约定没有放 `index.html`，所以 `https://dandanllab.github.io/shuangji-ocr-studio/` 本身是 404；**直接访问 `/web/index.html?embed=1` 即可**，不需要额外加首页或索引页。
-- **大文件不走 jsDelivr**：`big_model_data.bin.gz`（48.9 MB）、`big_model_data_fallback.js`（65.2 MB）、`stroke_codex_data.js`（22.3 MB）在 jsDelivr 均返回 403（超过 20 MB 限制）；GitHub Pages 可完整托管（站点总量约 300 MB，低于 1 GB 限制）。
+- **大文件不走 jsDelivr**：`big_model_runtime.bin.gz`（41.5 MB）、`big_model_data.bin.gz`（48.9 MB）、`big_model_data_fallback.js`（65.2 MB）、`stroke_codex_data.js`（22.3 MB）在 jsDelivr 均返回 403（超过 20 MB 限制）；GitHub Pages 可完整托管（站点总量约 300 MB，低于 1 GB 限制）。
 - **实测**：从第三方源（本机 8811 端口的另一站点）用无头 Chromium 引入上述 CDN 轻量 SDK、`engineUrl` 指向 GitHub Pages，传 `img` 元素识别 `dataset/images/img-seed-square.png` 返回 `text: "字"`，`slices: 1`，冷启动 10–116 秒（多次实测），识别本身约 0.7 秒（2027-01-02）。
 - **国内访问**：GitHub Pages 在国内网络可能较慢或不稳定；需要稳定国内访问时，把仓库 `web/` 目录整体部署到自己的静态站点/对象存储，再把 `engineUrl` 换成你的地址即可（页面代码不用改）。
 
@@ -90,7 +90,7 @@ https://dandanllab.github.io/shuangji-ocr-studio/web/index.html?embed=1
 </script>
 ```
 
-- 传入的 `engineUrl` 页面必须带完整 `web/` 静态资源（`web/index.html`、`app.js`、`big_model_data.bin.gz`、`*_data.js`、`vendor/` 等），只放一个 HTML 不够。
+- 传入的 `engineUrl` 页面必须带完整 `web/` 静态资源（`web/index.html`、`app.js`、`big_model_runtime.bin.gz`、`big_model_data.bin.gz`、`*_data.js`、`vendor/` 等），只放一个 HTML 不够。
 - 纯本地克隆时可以直接打开仓库里的 `examples/shuangji_ocr_cdn_demo.html`：它从 CDN 自动回退加载轻量 SDK，引擎地址默认指向同仓库 `../web/index.html?embed=1`（也可在页面里改成你部署的引擎地址或上面的 GitHub Pages 地址）。
 - 传入 `<img>` 元素时 SDK 会优先用 `naturalWidth/naturalHeight` 取原图像素，页面用 CSS 缩放展示不影响识别；跨域图片仍需 `crossOrigin="anonymous"` 或改传 Blob/canvas。
 
