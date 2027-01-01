@@ -1630,7 +1630,7 @@
     confMinInput: document.getElementById('confMinInput'), confMaxInput: document.getElementById('confMaxInput'),
     confApplyBtn: document.getElementById('confApplyBtn'), confSummary: document.getElementById('confSummary'),
     matchOutput: document.getElementById('matchOutput'), matchStatus: document.getElementById('matchStatus'),
-    tessAuxToggle: document.getElementById('tessAuxToggle'), tessAuxStatus: document.getElementById('tessAuxStatus'), tessTeacherScoreBtn: document.getElementById('tessTeacherScoreBtn'), tessTeacherLabelBtn: document.getElementById('tessTeacherLabelBtn'), tessHardCasesBtn: document.getElementById('tessHardCasesBtn'), tessHardClearBtn: document.getElementById('tessHardClearBtn'), tessTeacherReport: document.getElementById('tessTeacherReport'),
+    tessAuxToggle: document.getElementById('tessAuxToggle'), tessAuxStatus: document.getElementById('tessAuxStatus'), tessTeacherScoreBtn: document.getElementById('tessTeacherScoreBtn'), tessTeacherLabelBtn: document.getElementById('tessTeacherLabelBtn'), tessHardCasesBtn: document.getElementById('tessHardCasesBtn'), tessHardClearBtn: document.getElementById('tessHardClearBtn'), tessTeacherCacheClearBtn: document.getElementById('tessTeacherCacheClearBtn'), tessTeacherReport: document.getElementById('tessTeacherReport'), tessTeacherPanel: document.getElementById('tessTeacherPanel'),
     sampleCount: document.getElementById('sampleCount'), sampleList: document.getElementById('sampleList')
   };
   const overlayCtx = dEls.boxOverlay.getContext('2d');
@@ -1889,6 +1889,9 @@
     }
     dEls.boxOverlay.width = originalImageData ? originalImageData.width : 1;
     dEls.boxOverlay.height = originalImageData ? originalImageData.height : 1;
+    sliceResultEdits = {}; sliceResultSelectedIndex = null;
+    try { if (dEls.labelInput && dEls.labelInput.dataset.auto === '1') dEls.labelInput.value = ''; } catch (e) {}
+    try { syncTeacherPanelForCurrentImage({ force: true, clearReport: true }); } catch (e) {}
     renderDatasetUI();
     drawOverlay();
     updateSelectionInfo();
@@ -2509,6 +2512,7 @@
     renderDatasetUI(); drawOverlay(); updateSelectionInfo();
     dEls.matchStatus.textContent = '已按框顺序连续保存 ' + chars.length + ' 条文字样本：' + chars.join('');
     dEls.labelInput.value = '';
+    try { sliceResultEdits = {}; sliceResultSelectedIndex = null; } catch (e) {}
     scheduleAutoRecognize();
   }
   function saveAnnoUnified(){
@@ -2533,7 +2537,7 @@
   dEls.kindSelect.addEventListener('change', () => { setAnnotateKind(dEls.kindSelect.value); });
   dEls.saveSampleBtn.addEventListener('click', saveAnnoUnified);
   dEls.labelInput.addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); saveAnnoUnified(); } });
-  dEls.labelInput.addEventListener('input', () => { delete dEls.labelInput.dataset.auto; });
+  dEls.labelInput.addEventListener('input', () => { delete dEls.labelInput.dataset.auto; try { sliceResultEdits = {}; } catch (e) {} });
   if (dEls.aiAssistBtn) dEls.aiAssistBtn.addEventListener('click', () => {
     if (!currentSelection){ alert('请先在预览框里框选文字或噪点，或点选已有样本'); return; }
     if (dEls.labelInput){ dEls.labelInput.dataset.auto = '1'; }
@@ -4388,6 +4392,400 @@
   function setTessTeacherReport(txt){
     if (dEls.tessTeacherReport) dEls.tessTeacherReport.textContent = txt || '';
   }
+  function escTxt(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  const TEACHER_SCORES_KEY = 'shuangji_tesseract_teacher_scores_v1';
+  const TEACHER_VERDICT_CN = {
+    agree: '一致', 'teacher-corrected': '教师可纠正', 'teacher-candidate-kept': '候选表内·保留本地',
+    'teacher-out-of-candidates': '候选表外', 'teacher-missing': '教师少字', 'teacher-noise': '教师噪声',
+    'no-slice': '无切片', none: '未对齐'
+  };
+  const TEACHER_WHY_CN = { 'low-score': '本地分低', 'small-gap': '分差小', 'cand-close': '候选分接近' };
+  let teacherDisplayRec = null;
+  let teacherDisplayFromStorage = false;
+  let teacherSelectedPos = 0;
+
+  function teacherImageFp(){
+    if (!originalImageData) return '';
+    try {
+      const w = originalImageData.width, h = originalImageData.height, d = originalImageData.data;
+      let hsh = 2166136261 >>> 0;
+      const step = Math.max(4, Math.floor(d.length / 16000 / 4) * 4);
+      for (let i = 0; i + 2 < d.length; i += step){
+        hsh ^= d[i]; hsh = Math.imul(hsh, 16777619) >>> 0;
+        hsh ^= d[i + 1]; hsh = Math.imul(hsh, 16777619) >>> 0;
+        hsh ^= d[i + 2]; hsh = Math.imul(hsh, 16777619) >>> 0;
+      }
+      return w + 'x' + h + ':' + hsh.toString(36);
+    } catch (e) { return ''; }
+  }
+  function readTeacherScoreStore(){
+    try {
+      const v = JSON.parse(localStorage.getItem(TEACHER_SCORES_KEY) || '[]');
+      return Array.isArray(v) ? v.filter(x => x && x.fp) : [];
+    } catch (e) { return []; }
+  }
+  function writeTeacherScoreStore(list){
+    try { localStorage.setItem(TEACHER_SCORES_KEY, JSON.stringify(list)); return true; }
+    catch (e) {
+      try { localStorage.setItem(TEACHER_SCORES_KEY, JSON.stringify(list.slice(0, Math.max(1, Math.floor(list.length / 2))))); return true; }
+      catch (e2) { return false; }
+    }
+  }
+  function findSavedTeacherScore(fp){
+    if (!fp) return null;
+    const list = readTeacherScoreStore();
+    for (let i = 0; i < list.length; i++) if (list[i].fp === fp) return list[i];
+    return null;
+  }
+  function saveTeacherScoreRecord(record){
+    const list = readTeacherScoreStore().filter(x => x.fp !== record.fp);
+    list.unshift(record);
+    while (list.length > 30) list.pop();
+    return writeTeacherScoreStore(list);
+  }
+  function buildTeacherRecord(res, payload, fp){
+    const picked = (payload.picked || []).map(p => ({
+      index: p.index, label: p.label || '', score: p.score != null ? p.score : 0,
+      candidates: (p.candidates || []).map(c => ({ char: c.char, score: c.score != null ? c.score : 0 }))
+    }));
+    const scores = (res.teacherScores || []).map((s, i) => Object.assign({}, s, {
+      sliceIndex: (picked[i] && picked[i].index != null) ? picked[i].index : s.pos
+    }));
+    const allSlices = ((lastRecognition && lastRecognition.results) || []).map(r => ({
+      index: r.index,
+      label: (r.best && r.best.item && r.best.item.s && r.best.item.s.label) || '',
+      score: r.score != null ? r.score : 0,
+      unscored: !(r.best && r.best.item && r.best.item.s && r.best.item.s.label)
+    }));
+    return {
+      v: 1, fp: fp || teacherImageFp(), image: currentImageName || '',
+      w: originalImageData ? originalImageData.width : 0, h: originalImageData ? originalImageData.height : 0,
+      t: Date.now(), mode: res.mode || '', conf: res.conf != null ? Math.round(res.conf) : null,
+      confRaw: res.confRaw != null ? res.confRaw : null,
+      text: payload.text || '', tessText: res.tessText || '', suggestedText: res.suggestedText || '',
+      suggestedChanges: (res.suggestedChanges || []).map(c => ({ pos: c.pos, from: c.from, to: c.to, why: c.why || '' })),
+      teacherSummary: res.teacherSummary || {}, teacherScores: scores, picked: picked, allSlices: allSlices,
+      bbox: res.bbox ? { ok: res.bbox.ok, summary: res.bbox.summary || '', missing: (res.bbox.missing || []).slice(0, 30), uncovered: res.bbox.uncovered || [] } : null,
+      skipped: res.skipped || ''
+    };
+  }
+  function teacherReportText(rec, extraNote){
+    if (!rec) return '';
+    const ts = rec.teacherSummary || {};
+    const lines = [];
+    if (ts.skipped || rec.skipped) lines.push('教师打分：跳过（' + escTxt(ts.skipped || rec.skipped) + '）');
+    else lines.push('教师打分（' + (rec.mode || 'offline') + '）：教师整行置信 ' + Math.round(rec.conf || 0) + '%；共 ' + (rec.picked ? rec.picked.length : (ts.total || 0)) + ' 片：一致 ' + (ts.agree || 0) + '，教师不同 ' + (ts.differ || 0) + '（教师可纠正 ' + (ts.corrected || 0) + '，候选表内保留本地 ' + (ts.keptLocal || 0) + '，候选表外 ' + (ts.outOfCandidates || 0) + '，教师少字 ' + (ts.teacherMissing || 0) + '，教师噪声 ' + (ts.teacherNoise || 0) + '）');
+    const diffs = (rec.teacherScores || []).filter(s => s && s.verdict && s.verdict !== 'agree' && s.verdict !== 'no-slice');
+    if (diffs.length){
+      lines.push('教师逐片差异（共 ' + diffs.length + ' 片，全部列出；只作教师打分/训练建议，不改写本次识别结果）：');
+      diffs.forEach(s => {
+        const si = s.sliceIndex != null ? s.sliceIndex : s.pos;
+        lines.push('  第' + (si + 1) + '片 本地「' + s.local + '」' + (s.localScore != null ? '(' + Math.round(s.localScore * 100) + '%，分差 ' + Math.round((s.gap || 0) * 100) + ')' : '') + ' → 教师「' + (s.teacher || '空') + '」' + (s.inCand ? '（候选表内 ' + Math.round((s.candScore || 0) * 100) + '%，先验重排第 ' + s.priorRank + ' 位）' : '（不在候选表）') + ' · ' + s.verdict + (s.why ? '/' + s.why : ''));
+      });
+    }
+    if (rec.suggestedChanges && rec.suggestedChanges.length) lines.push('教师建议校正 ' + rec.suggestedChanges.length + ' 处（仅记录为教师建议，不应用）：' + rec.suggestedChanges.map(c => {
+      const p = (rec.picked || [])[c.pos];
+      const si = p && p.index != null ? p.index : c.pos;
+      return '第' + (si + 1) + '片 ' + c.from + '→' + c.to;
+    }).join('，'));
+    if (rec.bbox && rec.bbox.summary) lines.push(rec.bbox.summary);
+    if (extraNote) lines.push(extraNote);
+    return lines.join('\n');
+  }
+  function teacherEntriesOf(rec){
+    const picked = rec.picked || [];
+    const all = rec.allSlices || [];
+    const bySlice = {};
+    (rec.teacherScores || []).forEach(s => {
+      if (!s) return;
+      let si = s.sliceIndex;
+      if (si == null) si = (picked[s.pos] && picked[s.pos].index != null) ? picked[s.pos].index : s.pos;
+      bySlice[si] = s;
+    });
+    const entries = [];
+    const seen = {};
+    picked.forEach((p, pos) => {
+      const si = p.index != null ? p.index : pos;
+      seen[si] = 1;
+      entries.push({ sliceIndex: si, pos: pos, label: p.label || '', score: p.score || 0, candidates: p.candidates || [], sc: bySlice[si] || null, unscored: false });
+    });
+    if (!picked.length && rec.teacherScores && rec.teacherScores.length){
+      rec.teacherScores.forEach((s, pos) => {
+        const si = s.sliceIndex != null ? s.sliceIndex : (s.pos != null ? s.pos : pos);
+        seen[si] = 1;
+        entries.push({ sliceIndex: si, pos: pos, label: s.local || '', score: s.localScore || 0, candidates: [], sc: s, unscored: false });
+      });
+    }
+    all.forEach(a => {
+      if (seen[a.index]) return;
+      entries.push({ sliceIndex: a.index, pos: -1, label: a.label || '', score: a.score || 0, candidates: [], sc: null, unscored: true });
+    });
+    entries.sort((a, b) => a.sliceIndex - b.sliceIndex);
+    return entries;
+  }
+  function teacherVerdictClass(sc){
+    if (!sc || !sc.verdict) return 'st-none';
+    if (sc.verdict === 'agree') return 'st-agree';
+    if (sc.verdict === 'teacher-missing') return 'st-miss';
+    if (sc.verdict === 'teacher-noise') return 'st-noise';
+    if (sc.verdict === 'teacher-corrected' || sc.verdict === 'teacher-candidate-kept' || sc.verdict === 'teacher-out-of-candidates') return 'st-diff';
+    return 'st-none';
+  }
+  function teacherVerdictLabel(sc){
+    if (!sc) return '未打分';
+    return TEACHER_VERDICT_CN[sc.verdict] || sc.verdict || '—';
+  }
+  function renderTeacherScorePanel(rec, opts){
+    const box = dEls.tessTeacherPanel;
+    if (!box) return;
+    if (!rec){ box.hidden = true; box.innerHTML = ''; return; }
+    const entries = teacherEntriesOf(rec);
+    box.hidden = false;
+    box.innerHTML = '';
+    if (!entries.length){
+      box.innerHTML = '<div class="teacher-empty">这次教师打分没有可逐片展示的结果（' + escTxt((rec.teacherSummary && rec.teacherSummary.skipped) || rec.skipped || '无逐片数据') + '）。</div>';
+      return;
+    }
+    if (teacherSelectedPos >= entries.length) teacherSelectedPos = 0;
+    if (teacherSelectedPos < 0) teacherSelectedPos = 0;
+    const ts = rec.teacherSummary || {};
+    const fromSaved = !!(opts && opts.fromStorage);
+    const head = document.createElement('div');
+    head.className = 'teacher-panel-head';
+    head.innerHTML = '<div class="teacher-panel-title">教师逐片打分（全部 ' + entries.length + ' 片）</div>' +
+      '<div class="teacher-panel-meta">' + (fromSaved ? '已从本机浏览器存储读取 · ' : '') +
+      (rec.t ? escTxt(new Date(rec.t).toLocaleString()) : '') +
+      ' · 整行置信 ' + Math.round(rec.conf || 0) + '% · ' + escTxt(rec.mode || 'offline') +
+      (ts.total != null ? ' · 逐片打分 ' + ((rec.picked && rec.picked.length) || ts.total) + ' 片' : '') +
+      (ts.skipped ? ' · 已跳过：' + escTxt(ts.skipped) : '') + '</div>';
+    box.appendChild(head);
+    const legend = document.createElement('div');
+    legend.className = 'teacher-legend';
+    legend.innerHTML = '<span class="tbadge st-agree">一致</span><span class="tbadge st-diff">有差异</span><span class="tbadge st-miss">教师少字</span><span class="tbadge st-noise">教师噪声</span><span class="tbadge st-none">未打分</span><span class="teacher-legend-hint">全部 ' + entries.length + ' 片逐片显示；点任意一片看完整结果，并可逐片选择保留本地或采用教师</span>';
+    box.appendChild(legend);
+    const validEntries = entries.filter(en => en.sc && en.sc.teacher && en.sc.verdict !== 'teacher-missing' && en.sc.verdict !== 'teacher-noise' && en.sc.verdict !== 'no-slice');
+    const diffEntries = validEntries.filter(en => (en.label || (en.sc && en.sc.local) || '') !== en.sc.teacher);
+    const bulk = document.createElement('div');
+    bulk.className = 'teacher-bulk-actions';
+    bulk.innerHTML = '<button type="button" class="btn sm primary" data-bulk="teacher"' + (validEntries.length ? '' : ' disabled') + '>全部采用教师结果（' + validEntries.length + ' 片）</button>' +
+      '<button type="button" class="btn sm" data-bulk="teacher-save"' + (validEntries.length ? '' : ' disabled') + '>全部采用教师并保存样本</button>' +
+      '<span class="tbulk-hint">' + (diffEntries.length ? '教师与本地不同 ' + diffEntries.length + ' 片；可先逐片核对，或一键替换全部对应文字（无教师字的片保留本地）' : '教师与本地逐片一致') + '</span>';
+    bulk.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('button[data-bulk]') : null;
+      if (!b) return;
+      const act = b.getAttribute('data-bulk');
+      const r = adoptAllTeacherResults(rec, act === 'teacher-save');
+      if (!r){
+        if (dEls.matchStatus) dEls.matchStatus.textContent = '请先等待当前图片识别完成，再全部采用教师结果';
+        setTessTeacherReport('请先等待当前图片识别完成，再全部采用教师结果。');
+        return;
+      }
+      if (!r.applied) setTessTeacherReport('没有可采用的教师字（教师少字/噪声/未打分），未改写。');
+    });
+    box.appendChild(bulk);
+    const grid = document.createElement('div');
+    grid.className = 'teacher-slice-grid';
+    entries.forEach((en, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'teacher-slice-chip ' + teacherVerdictClass(en.sc) + (idx === teacherSelectedPos ? ' active' : '');
+      btn.dataset.idx = String(idx);
+      const localCh = en.label || (en.sc && en.sc.local) || '·';
+      const teacherCh = en.sc ? (en.sc.teacher || '∅') : '—';
+      const verdictCn = en.unscored ? '噪点残片' : (en.sc ? teacherVerdictLabel(en.sc) : '未打分');
+      btn.innerHTML = '<span class="tsc-idx">第' + (en.sliceIndex + 1) + '片</span>' +
+        '<span class="tsc-chars"><b class="tsc-local">' + escTxt(localCh) + '</b><span class="tsc-arrow">→</span><b class="tsc-teacher">' + escTxt(teacherCh) + '</b></span>' +
+        '<span class="tsc-verdict">' + escTxt(verdictCn) + '</span>';
+      btn.addEventListener('click', () => { teacherSelectedPos = idx; renderTeacherScorePanel(rec, opts); });
+      grid.appendChild(btn);
+    });
+    box.appendChild(grid);
+    const sel = entries[teacherSelectedPos] || entries[0];
+    const sc = sel.sc;
+    const localCh = sel.label || (sc && sc.local) || '·';
+    const teacherCh = sc ? (sc.teacher || '空') : '—';
+    const verdictCn = sel.unscored ? '噪点残片（不参与识别与教师打分）' : teacherVerdictLabel(sc);
+    const whyCn = sc && sc.why ? (TEACHER_WHY_CN[sc.why] || sc.why) : '';
+    const activeRec = (lastRecognition && lastRecognition.results && lastRecognition.results.length && rec && rec.fp && rec.fp === teacherImageFp()) ? lastRecognition : null;
+    const activePicked = activeRec ? activeRec.results.filter(r => r.best && r.best.item && r.best.item.s && r.best.item.s.label) : [];
+    const activeChars = activeRec ? labelCharsForResults(activeRec, activePicked) : null;
+    const activePos = activeRec ? activeRec.results.findIndex(x => x.index === sel.sliceIndex) : -1;
+    const curCh = (activeChars && activePos >= 0) ? activeChars[activePos] : '';
+    const teacherValid = !!(sc && sc.teacher && sc.verdict !== 'teacher-missing' && sc.verdict !== 'teacher-noise' && sc.verdict !== 'no-slice');
+    const teacherDiff = teacherValid && sc.teacher !== localCh;
+    const sl = (lastResult && lastResult.slices && lastResult.slices.find) ? lastResult.slices.find(s => s.index === sel.sliceIndex) : null;
+    const det = document.createElement('div');
+    det.className = 'teacher-detail-card';
+    let html = '';
+    if (sl && sl.cell && originalImageData){
+      html += '<div class="tcd-thumb"><div class="tcd-thumb-item"><span>原图切片</span><canvas class="tcd-canvas-before"></canvas></div><div class="tcd-thumb-item"><span>清理后</span><canvas class="tcd-canvas-after"></canvas></div></div>';
+    }
+    html += '<div class="tcd-body">';
+    html += '<div class="tcd-title">第' + (sel.sliceIndex + 1) + '片 <span class="tbadge ' + teacherVerdictClass(sc) + '">' + escTxt(verdictCn) + '</span>' + (whyCn ? ' <em class="tcd-why">（' + escTxt(whyCn) + '）</em>' : '') + '</div>';
+    html += '<div class="tcd-pair"><div class="tcd-char tcd-local"><span>本地识别</span><b>' + escTxt(localCh) + '</b><small>' + (sel.score ? Math.round(sel.score * 100) + '%' : '') + '</small></div><div class="tcd-arrow">→</div><div class="tcd-char tcd-teacher"><span>教师结果</span><b>' + escTxt(teacherCh) + '</b><small>' + (sc && sc.teacherConf != null ? Math.round(sc.teacherConf * 100) + '%' : '') + '</small></div></div>';
+    if (activeRec) html += '<div class="tcd-current">当前对应文字：「<b>' + escTxt(curCh || '空') + '</b>」' + (curCh && sc && curCh === sc.teacher && curCh !== localCh ? '<span class="tcd-adopted">已采用教师结果</span>' : '') + '</div>';
+    if (sc){
+      html += '<div class="tcd-kv"><span>本地分</span>' + (sc.localScore != null ? Math.round(sc.localScore * 100) + '%' : '—') + ' · <span>分差</span>' + (sc.gap != null ? Math.round(sc.gap * 100) + '%' : '—') + '</div>';
+      html += '<div class="tcd-kv"><span>候选表</span>' + (sc.inCand ? '在候选表（得分 ' + Math.round((sc.candScore || 0) * 100) + '%，候选第 ' + (sc.candRank != null ? sc.candRank + 1 : '?') + ' 位，先验重排第 ' + (sc.priorRank != null ? sc.priorRank + 1 : '?') + ' 位）' : '不在候选表') + '</div>';
+      if (sc.op) html += '<div class="tcd-kv"><span>对齐操作</span>' + escTxt(sc.op) + '</div>';
+    } else if (sel.unscored){
+      html += '<div class="tcd-kv">该片被判为噪点残片（无文字识别结果），不参与教师逐字对齐，同样保留展示。</div>';
+    } else {
+      html += '<div class="tcd-kv">这一片没有教师逐片打分记录（可能超出教师 maxChars 已跳过）。</div>';
+    }
+    const sug = sel.pos >= 0 ? (rec.suggestedChanges || []).find(c => c.pos === sel.pos) : null;
+    if (sug) html += '<div class="tcd-kv tcd-sug"><span>教师建议</span>「' + escTxt(sug.from) + '」→「' + escTxt(sug.to) + '」' + (sug.why ? '（' + escTxt(sug.why) + '）' : '') + ' · 可选择采用到对应片</div>';
+    if (sel.candidates && sel.candidates.length){
+      html += '<div class="tcd-cands"><span class="tcd-cands-title">本地候选（只读）</span><div class="cand-chip-row">' + sel.candidates.slice(0, 12).map(c => '<span class="cand-chip">' + escTxt(c.char || '') + '<small>' + Math.round((c.score || 0) * 100) + '%</small></span>').join('') + '</div></div>';
+    }
+    html += '<div class="tcd-actions">' +
+      '<button type="button" class="btn sm' + (activeRec && curCh === localCh ? ' tcd-active' : '') + '" data-tch="local"' + (!activeRec ? ' disabled' : '') + '>保留本地「' + escTxt(localCh) + '」</button>' +
+      '<button type="button" class="btn sm primary' + (activeRec && curCh && sc && curCh === sc.teacher && sc.teacher !== localCh ? ' tcd-active' : '') + '" data-tch="teacher"' + (!activeRec || !teacherValid || !teacherDiff ? ' disabled' : '') + '>采用教师「' + escTxt(teacherValid ? sc.teacher : '—') + '」</button>' +
+      '<button type="button" class="btn sm" data-tch="save"' + (!activeRec || !teacherValid || !teacherDiff ? ' disabled' : '') + '>采用教师并保存全部样本</button>' +
+      '</div>';
+    if (!activeRec) html += '<div class="tcd-kv tcd-choose-hint">当前图片识别完成后，可在这里逐片选择「保留本地」或「采用教师」。教师结果已保存，稍后仍可选用。</div>';
+    else if (!teacherValid) html += '<div class="tcd-kv tcd-choose-hint">该片没有可采用的教师字（教师少字/噪声/未打分），保留本地即可。</div>';
+    else if (!teacherDiff) html += '<div class="tcd-kv tcd-choose-hint">教师与本地一致，无需改写。</div>';
+    else html += '<div class="tcd-kv tcd-choose-hint">点「采用教师」只把第' + (sel.sliceIndex + 1) + '片写入对应文字，其他片不动；点「采用教师并保存全部样本」会写入并保存到当前数据集。</div>';
+    html += '</div>';
+    det.innerHTML = html;
+    det.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('button[data-tch]') : null;
+      if (!b) return;
+      const act = b.getAttribute('data-tch');
+      const lr = (lastRecognition && lastRecognition.results && lastRecognition.results.length && rec && rec.fp && rec.fp === teacherImageFp()) ? lastRecognition : null;
+      if (!lr){
+        if (dEls.matchStatus) dEls.matchStatus.textContent = '请先等待当前图片识别完成，再采用教师结果';
+        return;
+      }
+      if (act === 'teacher' || act === 'save'){
+        if (!teacherValid || !teacherDiff) return;
+      }
+      const ch = act === 'local' ? localCh : sc.teacher;
+      if (!ch) return;
+      const pickedNow = lr.results.filter(r => r.best && r.best.item && r.best.item.s && r.best.item.s.label);
+      if (!adoptSliceCandidate(lr, pickedNow, sel.sliceIndex, ch)) return;
+      sliceResultSelectedIndex = sel.sliceIndex;
+      if (act === 'save'){
+        let saved = false;
+        try { if (typeof saveAnnoUnified === 'function'){ saveAnnoUnified(); saved = true; } } catch (e) {}
+        renderRecognitionFiltered();
+        renderTeacherScorePanel(rec, opts);
+        if (dEls.matchStatus) dEls.matchStatus.textContent = saved ? ('已采用教师结果「' + ch + '」写入第' + (sel.sliceIndex + 1) + '片并保存全部样本') : ('已采用教师结果「' + ch + '」写入第' + (sel.sliceIndex + 1) + '片，请点「保存样本」');
+        if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = saved ? '已采用教师结果写入对应文字并保存样本；可继续逐片选择' : '已采用教师结果写入对应文字';
+      } else {
+        renderRecognitionFiltered();
+        renderTeacherScorePanel(rec, opts);
+        if (dEls.matchStatus) dEls.matchStatus.textContent = act === 'teacher' ? ('第' + (sel.sliceIndex + 1) + '片已采用教师结果「' + ch + '」写入对应文字（其他片未动）') : ('第' + (sel.sliceIndex + 1) + '片已保留本地「' + ch + '」（其他片未动）');
+      }
+    });
+    if (sl && sl.cell && originalImageData){
+      const cvb = det.querySelector('.tcd-canvas-before'), cva = det.querySelector('.tcd-canvas-after');
+      const th = Math.max(34, Math.min(92, Math.round(126 * sl.cell.h / Math.max(1, sl.cell.w))));
+      try { if (cvb) drawSliceCanvas(cvb, sl, false, 126, th); } catch (e) {}
+      try { if (cva) drawSliceCanvas(cva, sl, true, 126, th); } catch (e) {}
+    }
+    box.appendChild(det);
+    const nav = document.createElement('div');
+    nav.className = 'teacher-panel-nav';
+    nav.innerHTML = '<button class="btn sm" type="button" data-nav="prev"' + (teacherSelectedPos <= 0 ? ' disabled' : '') + '>上一片</button>' +
+      '<button class="btn sm" type="button" data-nav="next"' + (teacherSelectedPos >= entries.length - 1 ? ' disabled' : '') + '>下一片</button>' +
+      '<button class="btn sm" type="button" data-nav="locate">在主识别逐片面板查看该片</button>' +
+      '<span class="teacher-nav-pos">第 ' + (teacherSelectedPos + 1) + ' / ' + entries.length + ' 片（切片 #' + (sel.sliceIndex + 1) + '）</span>';
+    nav.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('button[data-nav]') : null;
+      if (!b) return;
+      const act = b.getAttribute('data-nav');
+      if (act === 'prev'){ teacherSelectedPos = Math.max(0, teacherSelectedPos - 1); renderTeacherScorePanel(rec, opts); }
+      else if (act === 'next'){ teacherSelectedPos = Math.min(entries.length - 1, teacherSelectedPos + 1); renderTeacherScorePanel(rec, opts); }
+      else if (act === 'locate'){ sliceResultSelectedIndex = sel.sliceIndex; renderRecognitionFiltered(); const p = document.querySelector('.slice-result-panel'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    });
+    box.appendChild(nav);
+    const foot = document.createElement('div');
+    foot.className = 'teacher-panel-foot';
+    foot.textContent = '教师逐片结果保存在本机浏览器存储（localStorage，最多 30 张图片），刷新或下次打开同一张图自动恢复；清除浏览器 Cookie/站点数据或点「清空教师结果缓存」才会清空。教师结果不会自动改写主识别结果；可在每片详情里手动选择「保留本地」或「采用教师」，也可点上方「全部采用教师结果」一键替换全部对应文字并保存样本。';
+    box.appendChild(foot);
+  }
+  function syncTeacherPanelForCurrentImage(opts){
+    opts = opts || {};
+    const fp = teacherImageFp();
+    if (!fp) return;
+    if (!opts.force && teacherDisplayRec && teacherDisplayRec.fp === fp) return;
+    const saved = findSavedTeacherScore(fp);
+    if (saved){
+      teacherDisplayRec = saved;
+      teacherDisplayFromStorage = true;
+      teacherSelectedPos = 0;
+      renderTeacherScorePanel(saved, { fromStorage: true });
+      setTessTeacherReport(teacherReportText(saved, '已从本机浏览器存储读取上次教师打分（保存时间 ' + new Date(saved.t || Date.now()).toLocaleString() + '；清除浏览器数据或点「清空教师结果缓存」前一直保留，只读不改写识别结果）'));
+      if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = '已读取本机教师打分缓存：' + ((saved.allSlices && saved.allSlices.length) || (saved.picked && saved.picked.length) || (saved.teacherScores || []).length) + ' 片逐片结果；不改写识别结果';
+      return;
+    }
+    if (teacherDisplayRec && teacherDisplayRec.fp !== fp){
+      teacherDisplayRec = null;
+      teacherDisplayFromStorage = false;
+      teacherSelectedPos = 0;
+      renderTeacherScorePanel(null);
+      if (opts.clearReport !== false) setTessTeacherReport('');
+      if (dEls.tessAuxStatus && opts.clearReport !== false) dEls.tessAuxStatus.textContent = '';
+    }
+  }
+  function clearTeacherScoreCache(){
+    const list = readTeacherScoreStore();
+    if (!list.length){ setTessTeacherReport('本机浏览器存储中没有已保存的教师打分结果。'); return; }
+    if (!confirm('清空本机浏览器中已保存的 ' + list.length + ' 张图片的教师打分结果？清空后下次打开需要重新教师打分。')) return;
+    try { localStorage.removeItem(TEACHER_SCORES_KEY); } catch (e) {}
+    teacherDisplayRec = null;
+    teacherDisplayFromStorage = false;
+    teacherSelectedPos = 0;
+    renderTeacherScorePanel(null);
+    setTessTeacherReport('已清空本机教师打分缓存。');
+    if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = '已清空本机教师打分缓存';
+    if (lastRecognition){ try { delete lastRecognition.tesseractTeacher; } catch (e) {} }
+    renderRecognitionFiltered();
+  }
+  function teacherAdoptableMap(rec){
+    const map = {};
+    (rec && rec.teacherScores || []).forEach(s => {
+      if (!s) return;
+      const si = s.sliceIndex != null ? s.sliceIndex : ((rec.picked && rec.picked[s.pos]) ? rec.picked[s.pos].index : s.pos);
+      if (s.teacher && s.verdict !== 'teacher-missing' && s.verdict !== 'teacher-noise' && s.verdict !== 'no-slice') map[si] = s.teacher;
+    });
+    return map;
+  }
+  function adoptAllTeacherResults(rec, saveAfter){
+    const lr = (lastRecognition && lastRecognition.results && lastRecognition.results.length && rec && rec.fp && rec.fp === teacherImageFp()) ? lastRecognition : null;
+    if (!lr) return null;
+    const picked = lr.results.filter(r => r.best && r.best.item && r.best.item.s && r.best.item.s.label);
+    const chars = labelCharsForResults(lr, picked);
+    const map = teacherAdoptableMap(rec);
+    let changed = 0, applied = 0, kept = 0;
+    lr.results.forEach((r, pos) => {
+      const hasBest = !!(r.best && r.best.item && r.best.item.s && r.best.item.s.label);
+      const tch = map[r.index];
+      if (hasBest && tch){
+        if (chars[pos] !== tch){ chars[pos] = tch; changed++; }
+        sliceResultEdits[r.index] = tch;
+        applied++;
+      } else if (hasBest){ kept++; }
+    });
+    if (!applied) return { applied: 0, changed: 0, kept: kept, saved: false };
+    if (dEls.labelInput){ dEls.labelInput.value = chars.join(''); delete dEls.labelInput.dataset.auto; }
+    let saved = false;
+    if (saveAfter){
+      try { if (typeof saveAnnoUnified === 'function'){ saveAnnoUnified(); saved = true; } } catch (e) {}
+    }
+    sliceResultSelectedIndex = null;
+    renderRecognitionFiltered();
+    renderTeacherScorePanel(rec, { fromStorage: teacherDisplayFromStorage });
+    if (dEls.matchStatus) dEls.matchStatus.textContent = saved
+      ? ('已全部采用教师结果：' + applied + ' 片写入对应文字（其中修改 ' + changed + ' 片，' + kept + ' 片无教师字保留本地）并保存全部样本')
+      : ('已全部采用教师结果：' + applied + ' 片写入对应文字（其中修改 ' + changed + ' 片，' + kept + ' 片无教师字保留本地）；核对后可点「保存样本」');
+    if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = '已全部采用教师结果：' + applied + ' 片写入对应文字' + (saved ? '并保存全部样本' : '');
+    return { applied: applied, changed: changed, kept: kept, saved: saved };
+  }
   async function runTesseractTeacherScore(){
     const aux = window.__SJ_TESSERACT_AUX__;
     if (!originalImageData){ alert('请先载入图片'); return; }
@@ -4403,34 +4801,30 @@
       const res = await aux.evaluateTeacher(originalImageData, payload);
       if (!res || !res.used){ setTessTeacherReport('教师打分失败：' + ((res && res.error) || '未知错误')); return; }
       window.__SJ_TESSERACT_TEACHER_LAST__ = res;
+      const fp = teacherImageFp();
+      const record = buildTeacherRecord(res, payload, fp);
+      const saved = saveTeacherScoreRecord(record);
       try {
         lastRecognition.tesseractTeacher = {
           mode: res.mode || '', conf: res.conf != null ? Math.round(res.conf) : null, tessText: res.tessText || '',
           suggestedChanges: res.suggestedChanges || [], teacherSummary: res.teacherSummary || {},
-          bbox: res.bbox ? { ok: res.bbox.ok, summary: res.bbox.summary || '', missing: (res.bbox.missing || []).slice(0, 8), uncovered: res.bbox.uncovered || [] } : null
+          teacherScores: record.teacherScores, picked: record.picked, allSlices: record.allSlices,
+          bbox: record.bbox, t: record.t, savedLocal: saved
         };
       } catch (e) {}
       const hard = saveTeacherHardCase(res, payload);
+      teacherDisplayRec = record;
+      teacherDisplayFromStorage = false;
+      teacherSelectedPos = 0;
+      renderTeacherScorePanel(record, { fromStorage: false });
       const ts = res.teacherSummary || {};
-      const lines = [];
-      if (ts.skipped) lines.push('教师打分：跳过（' + ts.skipped + '）');
-      else {
-        lines.push('教师打分（' + (res.mode || 'offline') + '）：教师整行置信 ' + Math.round(res.conf || 0) + '%；共 ' + (ts.total || 0) + ' 片：一致 ' + (ts.agree || 0) + '，教师不同 ' + (ts.differ || 0) + '（教师可纠正 ' + (ts.corrected || 0) + '，候选表内保留本地 ' + (ts.keptLocal || 0) + '，候选表外 ' + (ts.outOfCandidates || 0) + '，教师少字 ' + (ts.teacherMissing || 0) + '，教师噪声 ' + (ts.teacherNoise || 0) + '）');
-        const diffs = (res.teacherScores || []).filter(s => s && s.verdict && s.verdict !== 'agree' && s.verdict !== 'no-slice');
-        if (diffs.length){
-          lines.push('教师逐片差异（只作教师打分/训练建议，不改写本次识别结果）：');
-          diffs.slice(0, 12).forEach(s => {
-            lines.push('  第' + (s.pos + 1) + '片 本地「' + s.local + '」' + (s.localScore != null ? '(' + Math.round(s.localScore * 100) + '%，分差 ' + Math.round((s.gap || 0) * 100) + ')' : '') + ' → 教师「' + (s.teacher || '空') + '」' + (s.inCand ? '（候选表内 ' + Math.round((s.candScore || 0) * 100) + '%，先验重排第 ' + s.priorRank + ' 位）' : '（不在候选表）') + ' · ' + s.verdict + (s.why ? '/' + s.why : ''));
-          });
-          if (diffs.length > 12) lines.push('  …其余 ' + (diffs.length - 12) + ' 片见导出的难例 JSONL');
-        }
-        if (res.suggestedChanges && res.suggestedChanges.length) lines.push('教师建议校正 ' + res.suggestedChanges.length + ' 处（仅记录为教师建议，不应用）：' + res.suggestedChanges.map(c => '第' + (c.pos + 1) + '片 ' + c.from + '→' + c.to).join('，'));
-      }
-      if (res.bbox && res.bbox.summary) lines.push(res.bbox.summary);
-      if (hard && hard.saved) lines.push('已记录为教师难例（本地已存 ' + hard.count + ' 条，可点「导出教师难例 JSONL」）');
-      else if (hard && hard.reason) lines.push('难例记录：' + hard.reason);
-      setTessTeacherReport(lines.join('\n'));
-      if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = '教师打分完成：一致 ' + (ts.agree || 0) + '/' + (ts.total || 0) + ' 片；不改写识别结果';
+      const notes = [];
+      if (saved) notes.push('已保存到本机浏览器存储（localStorage，最多保留 30 张图片），刷新或下次打开同一张图片会自动读取；清除浏览器数据或点「清空教师结果缓存」前一直保留');
+      else notes.push('本机浏览器存储空间不足，本次教师逐片结果仅保留在当前页面，建议先点「清空教师结果缓存」清理旧记录');
+      if (hard && hard.saved) notes.push('已记录为教师难例（本地已存 ' + hard.count + ' 条，可点「导出教师难例 JSONL」）');
+      else if (hard && hard.reason) notes.push('难例记录：' + hard.reason);
+      setTessTeacherReport(teacherReportText(record, notes.join('\n')));
+      if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = '教师打分完成：一致 ' + (ts.agree || 0) + '/' + ((record.picked && record.picked.length) || ts.total || 0) + ' 片（全部 ' + ((record.allSlices && record.allSlices.length) || record.teacherScores.length) + ' 片逐片结果已全部显示）；不改写识别结果';
     } catch (e) { setTessTeacherReport('教师打分异常：' + String((e && e.message) || e)); }
   }
   function saveTeacherLabeledSamples(chars, meta){
@@ -4542,10 +4936,175 @@
     if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = on ? '教师模型已开启：只做教师打分/打标/难例挖掘，反哺数据集与训练，不改写识别结果' : '教师模型已关闭（默认）：不加载 Tesseract 资源，不参与识别与训练';
   }
 
+  let sliceResultSelectedIndex = null;
+  let sliceResultEdits = {};
+  function labelCharsForResults(rec, picked){
+    const results = (rec && rec.results) || [];
+    const base = results.map(r => (r.best && r.best.item && r.best.item.s && r.best.item.s.label) || '');
+    const raw = dEls.labelInput ? String(dEls.labelInput.value || '').replace(/\s+/g, '') : '';
+    const chars = Array.from(raw);
+    let out = null;
+    if (results.length && chars.length === results.length) out = chars;
+    else if (picked && picked.length && chars.length === picked.length){
+      out = base.slice();
+      picked.forEach((r, i) => { const pos = results.findIndex(x => x.index === r.index); if (pos >= 0) out[pos] = chars[i]; });
+    } else out = base.slice();
+    Object.keys(sliceResultEdits).forEach(k => {
+      const idx = Number(k);
+      const pos = results.findIndex(x => x.index === idx);
+      if (pos >= 0) out[pos] = sliceResultEdits[k];
+    });
+    return out;
+  }
+  function adoptSliceCandidate(rec, picked, sliceIndex, ch){
+    const results = (rec && rec.results) || [];
+    const pos = results.findIndex(x => x.index === sliceIndex);
+    if (pos < 0) return false;
+    const chars = labelCharsForResults(rec, picked || []);
+    chars[pos] = ch;
+    sliceResultEdits[sliceIndex] = ch;
+    if (dEls.labelInput){
+      dEls.labelInput.value = chars.join('');
+      delete dEls.labelInput.dataset.auto;
+    }
+    return true;
+  }
+  function buildSliceResultPanel(rec, picked){
+    const wrap = document.createElement('div');
+    wrap.className = 'slice-result-panel';
+    const results = rec.results || [];
+    if (sliceResultSelectedIndex == null || !results.some(r => r.index === sliceResultSelectedIndex)){
+      sliceResultSelectedIndex = picked.length ? picked[0].index : (results[0] ? results[0].index : null);
+    }
+    const teacherRec = (teacherDisplayRec && teacherDisplayRec.fp === teacherImageFp()) ? teacherDisplayRec : null;
+    const teacherBySlice = {};
+    if (teacherRec){
+      (teacherRec.teacherScores || []).forEach(s => {
+        if (!s) return;
+        const si = s.sliceIndex != null ? s.sliceIndex : ((teacherRec.picked && teacherRec.picked[s.pos]) ? teacherRec.picked[s.pos].index : s.pos);
+        teacherBySlice[si] = s;
+      });
+    }
+    function rebuild(){
+      wrap.innerHTML = '';
+      const chars = labelCharsForResults(rec, picked);
+      const head = document.createElement('div');
+      head.className = 'srp-head';
+      const allCount = results.length;
+      const bandNote = picked.length < allCount
+        ? '全部 ' + allCount + ' 片逐片显示（当前置信区间命中 ' + picked.length + ' 片；区间外的片标「区间外」，同样可点选查看）'
+        : '共 ' + allCount + ' 片，全部逐片显示';
+      head.innerHTML = '<div class="srp-title">逐片结果与候选（训练候选面板）</div>' +
+        '<div class="srp-sub">' + bandNote + '；点任意一片查看该片候选字' + (teacherRec ? '、教师逐片打分' : '') + '与切片图，候选只写入这一片对应文字，不影响其他片。</div>';
+      wrap.appendChild(head);
+      const grid = document.createElement('div');
+      grid.className = 'slice-pick-grid';
+      results.forEach((r) => {
+        const pos = results.findIndex(x => x.index === r.index);
+        const hasBest = !!(r.best && r.best.item && r.best.item.s);
+        const baseCh = hasBest ? (r.best.item.s.label || '') : '';
+        const ch = (pos >= 0 && chars[pos] != null && chars[pos] !== '') ? chars[pos] : baseCh;
+        const inBand = picked.some(x => x.index === r.index);
+        const tsc = teacherBySlice[r.index];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.idx = String(r.index);
+        btn.className = 'slice-pick-chip ' + (hasBest ? teacherVerdictClass(tsc) : 'st-noise') + (r.index === sliceResultSelectedIndex ? ' active' : '') + (ch && baseCh && ch !== baseCh ? ' edited' : '') + (inBand ? '' : ' out-band');
+        btn.innerHTML = '<span class="spc-idx">第' + (r.index + 1) + '片</span>' +
+          '<b class="spc-char">' + escTxt(hasBest ? (ch || '·') : '噪') + '</b>' +
+          '<span class="spc-score">' + (hasBest ? Math.round((r.score || 0) * 100) + '%' : '残片') + '</span>' +
+          (tsc ? '<span class="spc-t">教' + escTxt(tsc.teacher || '∅') + '</span>' : '') +
+          (inBand ? '' : '<span class="spc-out">区间外</span>');
+        btn.addEventListener('click', () => { sliceResultSelectedIndex = r.index; rebuild(); });
+        grid.appendChild(btn);
+      });
+      wrap.appendChild(grid);
+      const sel = results.find(r => r.index === sliceResultSelectedIndex) || results[0];
+      if (!sel) return;
+      const selPosInResults = results.findIndex(x => x.index === sel.index);
+      const hasBest = !!(sel.best && sel.best.item && sel.best.item.s);
+      const baseCh = hasBest ? (sel.best.item.s.label || '') : '';
+      const curCh = (selPosInResults >= 0 && chars[selPosInResults] != null) ? chars[selPosInResults] : baseCh;
+      const inBand = picked.some(x => x.index === sel.index);
+      const tsc = teacherBySlice[sel.index] || null;
+      const det = document.createElement('div');
+      det.className = 'slice-detail-card';
+      let html = '';
+      const sl = (lastResult && lastResult.slices && lastResult.slices.find) ? lastResult.slices.find(s => s.index === sel.index) : null;
+      if (sl && sl.cell && originalImageData){
+        html += '<div class="sdc-thumb"><div class="sdc-thumb-item"><span>原图切片</span><canvas class="sdc-canvas-before"></canvas></div><div class="sdc-thumb-item"><span>清理后</span><canvas class="sdc-canvas-after"></canvas></div></div>';
+      }
+      html += '<div class="sdc-body">';
+      html += '<div class="sdc-title">第' + (sel.index + 1) + '片 · ' + (hasBest ? ('本地识别「' + escTxt(baseCh) + '」<span>' + Math.round((sel.score || 0) * 100) + '%</span>' + (sel.usedModel ? '<em>大模型</em>' : '<em>数据集辅助</em>')) : '噪点残片（不参与文字识别）') + (sel.decisionRule ? '<small>' + escTxt(sel.decisionRule) + '</small>' : '') + (inBand ? '' : '<b class="sdc-outband">当前置信区间外</b>') + '</div>';
+      if (hasBest){
+        html += '<div class="sdc-current">当前对应文字：「<b>' + escTxt(curCh || '空') + '</b>」' + (curCh && curCh !== baseCh ? '<span class="sdc-edited">已改为候选字</span>' : '') + '</div>';
+        const cands = (sel.candidates || []).slice();
+        if (baseCh && !cands.some(c => c.char === baseCh)) cands.unshift({ char: baseCh, score: sel.score || 0 });
+        const uniq = [];
+        const seenC = {};
+        cands.forEach(c => { if (c && c.char && !seenC[c.char]){ seenC[c.char] = 1; uniq.push(c); } });
+        html += '<div class="sdc-cand-title">候选字（点选即把第 ' + (sel.index + 1) + ' 片文字写成该字，其他片不动）：</div>';
+        html += '<div class="slice-cand-grid">' + uniq.slice(0, 16).map(c => '<button type="button" class="slice-cand-btn' + (c.char === curCh ? ' active' : '') + '" data-char="' + escTxt(c.char) + '"><b>' + escTxt(c.char) + '</b><small>' + Math.round((c.score || 0) * 100) + '%</small></button>').join('') + '</div>';
+        if (tsc){
+          html += '<div class="sdc-teacher ' + teacherVerdictClass(tsc) + '"><span>教师打分</span>教师「' + escTxt(tsc.teacher || '空') + '」' + (tsc.teacherConf != null ? ' ' + Math.round(tsc.teacherConf * 100) + '%' : '') + ' · ' + escTxt(teacherVerdictLabel(tsc)) + (tsc.why ? '（' + escTxt(TEACHER_WHY_CN[tsc.why] || tsc.why) + '）' : '') + '</div>';
+        } else if (teacherRec){
+          html += '<div class="sdc-teacher st-none"><span>教师打分</span>该片无教师逐片记录</div>';
+        }
+      } else {
+        html += '<div class="sdc-current">该片被判为噪点残片，无候选字可切换；保留在这里方便查看全部分片。</div>';
+      }
+      html += '</div>';
+      det.innerHTML = html;
+      if (sl && sl.cell && originalImageData){
+        const cvb = det.querySelector('.sdc-canvas-before'), cva = det.querySelector('.sdc-canvas-after');
+        const th = Math.max(34, Math.min(92, Math.round(126 * sl.cell.h / Math.max(1, sl.cell.w))));
+        try { if (cvb) drawSliceCanvas(cvb, sl, false, 126, th); } catch (e) {}
+        try { if (cva) drawSliceCanvas(cva, sl, true, 126, th); } catch (e) {}
+      }
+      det.addEventListener('click', (ev) => {
+        const b = ev.target && ev.target.closest ? ev.target.closest('.slice-cand-btn') : null;
+        if (!b) return;
+        const ch = b.getAttribute('data-char');
+        if (!ch) return;
+        adoptSliceCandidate(rec, picked, sel.index, ch);
+        rebuild();
+        if (dEls.matchStatus) dEls.matchStatus.textContent = '第' + (sel.index + 1) + '片已写入「' + ch + '」到对应文字（其他片未动）；可继续逐片选择，确认后点「采用并保存全部样本」或「保存样本」';
+      });
+      wrap.appendChild(det);
+      const selPos = results.findIndex(r => r.index === sel.index);
+      const prevR = results[selPos - 1];
+      const nextR = results[selPos + 1];
+      const acts = document.createElement('div');
+      acts.className = 'slice-detail-actions';
+      acts.innerHTML = '<button type="button" class="btn sm" data-act="prev"' + (!prevR ? ' disabled' : '') + '>上一片</button>' +
+        '<button type="button" class="btn sm" data-act="next"' + (!nextR ? ' disabled' : '') + '>下一片</button>' +
+        '<button type="button" class="btn sm primary" data-act="save"' + (!hasBest ? ' disabled' : '') + '>采用「' + escTxt(hasBest ? (curCh || baseCh) : '噪点残片') + '」并保存全部样本</button>' +
+        '<button type="button" class="btn sm" data-act="manual">手动修改文字框</button>' +
+        '<span class="sda-pos">第 ' + (selPos + 1) + ' / ' + results.length + ' 片（切片 #' + (sel.index + 1) + '）</span>';
+      acts.addEventListener('click', (ev) => {
+        const b = ev.target && ev.target.closest ? ev.target.closest('button[data-act]') : null;
+        if (!b) return;
+        const act = b.getAttribute('data-act');
+        if (act === 'prev' && prevR){ sliceResultSelectedIndex = prevR.index; rebuild(); }
+        else if (act === 'next' && nextR){ sliceResultSelectedIndex = nextR.index; rebuild(); }
+        else if (act === 'save' && hasBest){
+          adoptSliceCandidate(rec, picked, sel.index, curCh || baseCh);
+          let saved = false;
+          try { if (typeof saveAnnoUnified === 'function'){ saveAnnoUnified(); saved = true; } } catch (e) {}
+          if (dEls.matchStatus) dEls.matchStatus.textContent = saved ? ('已采用第' + (sel.index + 1) + '片「' + (curCh || baseCh) + '」并保存当前全部连续文字为数据集样本') : '已写入「' + curCh + '」，请点「保存样本」写入数据集';
+        }
+        else if (act === 'manual'){ if (dEls.labelInput){ dEls.labelInput.focus(); dEls.labelInput.select && dEls.labelInput.select(); } if (dEls.matchStatus) dEls.matchStatus.textContent = '请修改「对应文字」编辑框，改好后点「保存样本」'; }
+      });
+      wrap.appendChild(acts);
+    }
+    rebuild();
+    return wrap;
+  }
   function renderRecognitionFiltered(){
     window.__SJ_LAST_FINAL_TEXT__ = '';
     if (!lastRecognition) return;
     const rec = lastRecognition;
+    try { syncTeacherPanelForCurrentImage(); } catch (e) {}
     let min = 0, max = 100;
     const cbands = recognitionCfg().confidenceBands || { high: [85, 100], mid: [60, 85], low: [0, 60] };
     if (confBand === 'high'){ min = cbands.high[0]; max = cbands.high[1]; }
@@ -4679,84 +5238,15 @@
       dEls.matchOutput.innerHTML = '<div class="result-text"></div><div class="result-meta"></div>';
       dEls.matchOutput.querySelector('.result-text').textContent = normalizeLatinWidth(text);
       dEls.matchOutput.querySelector('.result-meta').textContent = meta + '\n' + detail + (proofNote ? '\n' + proofNote : '');
-      // 相似结果候选榜（模型下方详细预览）：模型给出的其他相似字 + 评分，点选可改填「对应文字」
-      const simBox = document.createElement('div');
-      simBox.className = 'similar-panel';
-      simBox.style.cssText = 'margin-top:10px;padding:10px 12px;border:1px solid #dbe4f0;border-radius:12px;background:#f8fafc;';
-      const simTitle = document.createElement('div');
-      simTitle.style.cssText = 'font-size:13px;font-weight:700;color:#334155;margin-bottom:6px;';
-      simTitle.textContent = '相似结果（按模型评分排序，点选可采用）：';
-      simBox.appendChild(simTitle);
-      const rowsHtml = picked.slice(0, 3).map(r => {
-        const cands = (r.candidates || []).slice(0, 6);
-        if (!cands.length) return null;
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0;';
-        const lab = document.createElement('span');
-        lab.style.cssText = 'font-size:12px;color:#64748b;';
-        lab.textContent = picked.length > 1 ? ('第' + (r.index + 1) + '片：') : '候选：';
-        row.appendChild(lab);
-        cands.forEach(cd => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = cd.char + ' ' + Math.round(cd.score * 100) + '%';
-          btn.style.cssText = 'padding:4px 10px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-size:13px;cursor:pointer;' + (cd.char === r.best.item.s.label ? 'border-color:#2563eb;color:#2563eb;font-weight:700;background:#eff6ff;' : '');
-          btn.addEventListener('click', () => {
-            if (dEls.labelInput) dEls.labelInput.value = cd.char;
-            if (dEls.matchStatus) dEls.matchStatus.textContent = '已选择相似候选：' + cd.char + '（' + Math.round(cd.score * 100) + '%）；确认无误后点下方裁决按钮保存到数据集，或直接点「保存样本」';
-          });
-          row.appendChild(btn);
-        });
-        return row;
-      }).filter(Boolean);
-      rowsHtml.forEach(r => simBox.appendChild(r));
-      if (rowsHtml.length) dEls.matchOutput.appendChild(simBox);
-      // 识别裁决面板：大模型裁决结果 vs 相似结果 / 已选结果，一键采用并保存为训练样本（快速制数据集）
-      try {
-        const firstR = picked[0];
-        if (firstR && firstR.best && firstR.best.item && firstR.best.item.s){
-          const bigLabel = firstR.best.item.s.label;
-          const cands = (firstR.candidates || []).filter(cd => cd.char !== bigLabel).slice(0, 4);
-          const adj = document.createElement('div');
-          adj.className = 'adjudicate-panel';
-          adj.style.cssText = 'margin-top:8px;padding:10px 12px;border:1px solid #fcd34d;border-radius:12px;background:#fffbeb;';
-          const title = document.createElement('div');
-          title.style.cssText = 'font-size:13px;font-weight:700;color:#92400e;margin-bottom:6px;';
-          title.textContent = '识别裁决：请确认是「大模型裁决结果」还是「相似结果」？点选后直接保存为数据集样本（便于快速制数据集）';
-          adj.appendChild(title);
-          const row = document.createElement('div');
-          row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;';
-          const applyAndSave = (ch, srcTxt) => {
-            if (dEls.labelInput) dEls.labelInput.value = ch;
-            try { if (typeof saveAnnoUnified === 'function'){ saveAnnoUnified(); if (dEls.matchStatus) dEls.matchStatus.textContent = '裁决完成：采用' + srcTxt + '「' + ch + '」并保存为数据集样本'; return; } } catch (e) {}
-            if (dEls.matchStatus) dEls.matchStatus.textContent = '已采用' + srcTxt + '「' + ch + '」，请点「保存样本」写入数据集';
-          };
-          const bBig = document.createElement('button');
-          bBig.type = 'button'; bBig.className = 'btn sm primary';
-          bBig.textContent = '采用大模型裁决：' + bigLabel + '（保存样本）';
-          bBig.addEventListener('click', () => applyAndSave(bigLabel, '大模型裁决结果'));
-          row.appendChild(bBig);
-          cands.forEach(cd => {
-            const b2 = document.createElement('button');
-            b2.type = 'button'; b2.className = 'btn sm';
-            b2.textContent = '采用相似结果：' + cd.char + ' ' + Math.round(cd.score * 100) + '%（保存样本）';
-            b2.addEventListener('click', () => applyAndSave(cd.char, '相似结果'));
-            row.appendChild(b2);
-          });
-          const bManual = document.createElement('button');
-          bManual.type = 'button'; bManual.className = 'btn sm';
-          bManual.textContent = '手动修改（我在上面编辑框改）';
-          bManual.addEventListener('click', () => { if (dEls.labelInput){ dEls.labelInput.focus(); dEls.labelInput.select && dEls.labelInput.select(); } if (dEls.matchStatus) dEls.matchStatus.textContent = '请修改「对应文字」编辑框，改好后点「保存样本」'; });
-          row.appendChild(bManual);
-          adj.appendChild(row);
-          dEls.matchOutput.appendChild(adj);
-        }
-      } catch (e) {}
-      dEls.matchStatus.textContent = '识别完成：' + text + '（' + Math.round(min) + '%~' + Math.round(max) + '% 置信区间）';
       // 自动把识别出的文字填进「对应文字」编辑框（长图即连续一段文字），不对可手动改；用户改过的不会被覆盖
       if (confBand === 'all') autoFillLabel(text);
+      // 逐片结果与候选（训练候选面板）：全部切片逐片显示，可任选一片查看候选/教师打分与切片图，候选只改对应片
+      try { dEls.matchOutput.appendChild(buildSliceResultPanel(rec, picked)); } catch (e) {}
+      try { if (teacherDisplayRec && teacherDisplayRec.fp === teacherImageFp()) renderTeacherScorePanel(teacherDisplayRec, { fromStorage: teacherDisplayFromStorage }); } catch (e) {}
+      dEls.matchStatus.textContent = '识别完成：' + text + '（' + Math.round(min) + '%~' + Math.round(max) + '% 置信区间）';
     } else if (valid.length){
-      dEls.matchOutput.textContent = '当前置信度区间 ' + Math.round(min) + '%~' + Math.round(max) + '% 内没有切片；可切「全部」或调整范围查看高/中/低分段。';
+      dEls.matchOutput.innerHTML = '<div class="result-text">当前置信度区间 ' + Math.round(min) + '%~' + Math.round(max) + '% 内没有切片；可切「全部」或调整范围查看高/中/低分段。</div>';
+      try { dEls.matchOutput.appendChild(buildSliceResultPanel(rec, picked)); } catch (e) {}
       dEls.matchStatus.textContent = '区间内无结果：命中 ' + valid.length + ' 片分布为 高 ' + high + ' / 中 ' + mid + ' / 低 ' + low;
     } else {
       dEls.matchOutput.innerHTML = '<div class="result-text"></div><div class="result-meta">未识别到文字（空白）</div>';
@@ -4955,6 +5445,7 @@
       results.push({ index: slice.index, best, score: best ? best.score : 0, usedModel, modelName: best && best.modelName || '', candidates: (modelBest && modelBest.candidates) || [], decisionRule: (gm && gm.decisionRule) || '' });
       prevSliceChar = (best && best.item && best.item.s && best.item.s.label) || '';
     }
+    sliceResultEdits = {}; sliceResultSelectedIndex = null;
     lastRecognition = { results, slices, dsName: ds.name, forcedText: singleLabel || '' };
     try { window.__SJ_LAST_RECOGNITION_DATA__ = lastRecognition; } catch (e) {}
     if (dEls.confPanel) dEls.confPanel.style.display = 'flex';
@@ -4972,12 +5463,12 @@
     el.addEventListener('change', () => {
       try { localStorage.setItem('shuangji_tesseract_teacher', el.checked ? '1' : '0'); } catch (e) {}
       updateTessTeacherUI();
-      if (!el.checked) setTessTeacherReport('');
     });
     if (dEls.tessTeacherScoreBtn) dEls.tessTeacherScoreBtn.addEventListener('click', () => { runTesseractTeacherScore(); });
     if (dEls.tessTeacherLabelBtn) dEls.tessTeacherLabelBtn.addEventListener('click', () => { runTesseractTeacherLabel(); });
     if (dEls.tessHardCasesBtn) dEls.tessHardCasesBtn.addEventListener('click', exportTeacherHardCases);
     if (dEls.tessHardClearBtn) dEls.tessHardClearBtn.addEventListener('click', clearTeacherHardCases);
+    if (dEls.tessTeacherCacheClearBtn) dEls.tessTeacherCacheClearBtn.addEventListener('click', clearTeacherScoreCache);
   })();
   if (dEls.recognizeBtn) dEls.recognizeBtn.addEventListener('click', () => offlineSlicesToText(false));
   if (dEls.sliceMatchBtn) dEls.sliceMatchBtn.addEventListener('click', () => offlineSlicesToText(false));

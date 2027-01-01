@@ -181,3 +181,163 @@ footer{text-align:center;color:var(--muted);font-size:.76rem;margin:22px 0 6px;l
   .hero-actions .btn{min-height:44px}
   input[type=text],input[type=search],input[type=number],input[type=password],select,textarea{font-size:16px!important}
 }
+
+/* ============ V38.3 逐片候选 / 教师逐片打分 / 手机端完整渲染 ============ */
+.match-output{white-space:normal;overflow:visible;min-width:0;max-width:100%;box-sizing:border-box}
+.match-output .result-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+.match-output .result-meta{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+.sub-card,.panel,.dataset-section,.block,.train-bar,.recognize-bar,.anno-panel,#annoPanel,.selection-info,.sample-list,.dataset-manage{min-width:0;max-width:100%;box-sizing:border-box}
+
+.slice-result-panel,.teacher-slice-panel{margin-top:10px;padding:10px 12px;border:1px solid #dbe4f0;border-radius:12px;background:#fff;white-space:normal;font-weight:400;min-width:0;max-width:100%;box-sizing:border-box}
+.slice-result-panel{border-color:#fcd34d;background:#fffdf7}
+.srp-head{margin-bottom:8px}
+.srp-title,.teacher-panel-title{font-size:.86rem;font-weight:800;color:#1e293b;line-height:1.45;overflow-wrap:anywhere}
+.srp-sub,.teacher-panel-meta,.teacher-panel-foot{font-size:.74rem;color:#64748b;line-height:1.55;margin-top:3px;overflow-wrap:anywhere}
+.slice-pick-grid,.teacher-slice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px;margin:8px 0 10px;min-width:0}
+.slice-pick-chip,.teacher-slice-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;cursor:pointer;min-width:0;min-height:58px;color:#0f172a;font-family:inherit;line-height:1.2;transition:.15s;white-space:normal}
+.slice-pick-chip:hover,.teacher-slice-chip:hover{border-color:#93c5fd;background:#f8fbff}
+.slice-pick-chip.active,.teacher-slice-chip.active{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 2px rgba(37,99,235,.18)}
+.slice-pick-chip.edited{border-color:#7c3aed}
+.slice-pick-chip.out-band{opacity:.66;border-style:dashed}
+.spc-idx,.tsc-idx{font-size:.62rem;color:#64748b;white-space:nowrap}
+.spc-char{font-size:1.08rem;font-weight:850;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spc-score,.tsc-verdict{font-size:.62rem;color:#64748b;line-height:1.25;text-align:center;overflow-wrap:anywhere;max-width:100%}
+.spc-t{font-size:.6rem;color:#2563eb;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spc-out{font-size:.56rem;color:#94a3b8}
+.slice-pick-chip.st-agree,.teacher-slice-chip.st-agree{border-color:#86efac;background:#f0fdf4}
+.slice-pick-chip.st-diff,.teacher-slice-chip.st-diff{border-color:#fca5a5;background:#fef2f2}
+.slice-pick-chip.st-miss,.teacher-slice-chip.st-miss{border-color:#fdba74;background:#fff7ed}
+.slice-pick-chip.st-noise,.teacher-slice-chip.st-noise{border-color:#cbd5e1;background:#f8fafc}
+.slice-pick-chip.st-none,.teacher-slice-chip.st-none{border-color:#e2e8f0}
+.slice-pick-chip.active,.teacher-slice-chip.active{border-color:#2563eb}
+.slice-detail-card,.teacher-detail-card{margin-top:8px;padding:9px;border:1px solid #e2e8f0;border-radius:11px;background:#fbfdff;min-width:0;max-width:100%;box-sizing:border-box}
+.sdc-thumb,.tcd-thumb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;max-width:100%}
+.sdc-thumb-item,.tcd-thumb-item{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+.sdc-thumb-item span,.tcd-thumb-item span{display:block;font-size:.64rem;color:#64748b;margin-bottom:2px}
+.sdc-thumb-item canvas,.tcd-thumb-item canvas{max-width:100%;height:auto;border:1px solid #dbe4f0;border-radius:8px;background:#fff;display:block;touch-action:auto!important}
+.sdc-body,.tcd-body{min-width:0}
+.sdc-title,.tcd-title{font-size:.8rem;font-weight:750;color:#0f172a;line-height:1.5;overflow-wrap:anywhere}
+.sdc-title span{color:#2563eb;margin-left:5px}
+.sdc-title em{font-style:normal;font-size:.66rem;color:#475569;background:#e2e8f0;border-radius:6px;padding:1px 5px;margin-left:5px;white-space:nowrap}
+.sdc-title small{display:block;font-size:.68rem;color:#64748b;font-weight:400;overflow-wrap:anywhere}
+.sdc-outband{display:inline-block;font-size:.66rem;color:#b45309;background:#fef3c7;border-radius:6px;padding:1px 6px;margin-left:6px}
+.sdc-current{font-size:.77rem;color:#334155;margin:5px 0;line-height:1.5;overflow-wrap:anywhere}
+.sdc-edited{font-size:.65rem;color:#6d28d9;background:#ede9fe;border-radius:6px;padding:1px 6px;margin-left:5px}
+.sdc-cand-title{font-size:.72rem;color:#64748b;margin:7px 0 4px;line-height:1.45}
+.slice-cand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;min-width:0}
+.slice-cand-btn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 3px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;cursor:pointer;min-width:0;min-height:46px;color:#0f172a;font-family:inherit;transition:.15s}
+.slice-cand-btn:hover{border-color:#60a5fa;background:#eff6ff}
+.slice-cand-btn.active{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;box-shadow:0 0 0 2px rgba(37,99,235,.16)}
+.slice-cand-btn b{font-size:1rem;font-weight:850;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slice-cand-btn small{font-size:.62rem;color:#64748b}
+.sdc-teacher{margin-top:7px;padding:5px 8px;border-radius:8px;font-size:.74rem;line-height:1.45;color:#334155;background:#f1f5f9;overflow-wrap:anywhere}
+.sdc-teacher span,.tcd-kv span{font-weight:750;color:#475569;margin-right:5px}
+.sdc-teacher.st-diff{background:#fef2f2;color:#991b1b}
+.sdc-teacher.st-agree{background:#f0fdf4;color:#166534}
+.sdc-teacher.st-miss{background:#fff7ed;color:#c2410c}
+.slice-detail-actions,.teacher-panel-nav{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:8px;min-width:0;max-width:100%}
+.slice-detail-actions .btn,.teacher-panel-nav .btn{min-height:38px;padding:7px 10px;font-size:.78rem;white-space:normal;line-height:1.25}
+.sda-pos,.teacher-nav-pos{font-size:.7rem;color:#64748b;line-height:1.45;overflow-wrap:anywhere}
+
+/* 教师逐片面板 */
+.teacher-slice-panel{margin-top:6px;border-color:#dbeafe;background:#f8fbff}
+.teacher-panel-head{margin-bottom:6px}
+.teacher-legend{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:5px 0 6px}
+.teacher-legend-hint{font-size:.68rem;color:#64748b;margin-left:2px;line-height:1.4}
+.tbadge{display:inline-block;font-size:.62rem;font-weight:700;border-radius:999px;padding:1px 6px;white-space:nowrap;border:1px solid transparent}
+.tbadge.st-agree{background:#dcfce7;color:#166534;border-color:#86efac}
+.tbadge.st-diff{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.tbadge.st-miss{background:#ffedd5;color:#c2410c;border-color:#fdba74}
+.tbadge.st-noise{background:#e2e8f0;color:#475569;border-color:#cbd5e1}
+.tbadge.st-none{background:#f1f5f9;color:#64748b;border-color:#e2e8f0}
+.tsc-chars{display:flex;align-items:center;gap:3px;max-width:100%;min-width:0}
+.tsc-local,.tsc-teacher{font-size:.95rem;font-weight:850;line-height:1.15;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsc-arrow{font-size:.62rem;color:#94a3b8}
+.teacher-slice-chip .tsc-verdict{font-size:.6rem;color:#475569}
+.teacher-slice-chip.st-diff{background:#fef2f2}
+.teacher-detail-card{background:#fff}
+.tcd-title .tbadge{vertical-align:middle;margin-left:4px}
+.tcd-why{font-style:normal;font-size:.68rem;color:#64748b}
+.tcd-pair{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.tcd-char{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 10px;border-radius:9px;border:1px solid #e2e8f0;background:#f8fafc;min-width:62px;flex:0 1 auto}
+.tcd-char span{font-size:.6rem;color:#64748b}
+.tcd-char b{font-size:1.04rem;font-weight:850;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.tcd-char small{font-size:.6rem;color:#64748b}
+.tcd-local{border-color:#bfdbfe;background:#eff6ff}
+.tcd-teacher{border-color:#fde68a;background:#fffbeb}
+.tcd-arrow{color:#94a3b8;font-weight:700}
+.tcd-kv{font-size:.74rem;color:#334155;line-height:1.55;margin:3px 0;overflow-wrap:anywhere}
+.tcd-sug{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:5px 8px;color:#92400e}
+.tcd-cands{margin-top:6px}
+.tcd-cands-title{display:block;font-size:.68rem;color:#64748b;margin-bottom:3px}
+.cand-chip-row{display:flex;flex-wrap:wrap;gap:5px}
+.cand-chip{display:inline-flex;align-items:baseline;gap:3px;padding:3px 8px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-size:.76rem;font-weight:750;color:#0f172a}
+.cand-chip small{font-size:.58rem;color:#64748b;font-weight:400}
+.teacher-empty{font-size:.76rem;color:#64748b;padding:4px 2px;line-height:1.5}
+.teacher-panel-foot{margin-top:7px;padding-top:6px;border-top:1px dashed #dbe4f0}
+
+/* 手机端：保证结果面板 / 选后结果面板 / 教师面板全部内容不横向溢出、不裁切 */
+@media(max-width:680px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .panel,.dataset-section,.block,.sub-card,.match-output,.slice-result-panel,.teacher-slice-panel,.anno-panel,#annoPanel,.selection-info{min-width:0;max-width:100%;box-sizing:border-box}
+  .match-output{padding:10px 11px;font-size:.82rem;white-space:normal}
+  .match-output .result-text{font-size:1.12rem;letter-spacing:.04em;line-height:1.5;white-space:pre-wrap}
+  .match-output .result-meta{font-size:.74rem;line-height:1.6;white-space:pre-wrap}
+  .slice-result-panel,.teacher-slice-panel{padding:9px 8px;border-radius:11px;margin-left:0;margin-right:0}
+  .slice-pick-grid,.teacher-slice-grid{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+  .slice-pick-chip,.teacher-slice-chip{min-height:56px;padding:6px 2px}
+  .spc-char{font-size:1rem}
+  .slice-cand-grid{grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:5px}
+  .slice-cand-btn{min-height:44px}
+  .slice-detail-actions,.teacher-panel-nav{gap:6px}
+  .slice-detail-actions .btn,.teacher-panel-nav .btn{flex:1 1 calc(50% - 3px);min-width:0;min-height:42px;white-space:normal;line-height:1.25;padding:7px 6px}
+  .slice-detail-actions .btn.primary{flex:1 1 100%}
+  .sda-pos,.teacher-nav-pos{flex:1 1 100%;font-size:.68rem}
+  .tcd-pair{gap:6px}
+  .tcd-char{min-width:54px;padding:4px 7px}
+  .sdc-thumb,.tcd-thumb{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .sdc-thumb-item canvas,.tcd-thumb-item canvas{width:100%;max-width:100%;height:auto}
+  .train-bar{gap:6px;min-width:0;max-width:100%}
+  #tessTeacherReport{max-width:100%;overflow-wrap:anywhere;word-break:break-word;font-size:.72rem!important;line-height:1.55}
+  #matchOutput{min-width:0;max-width:100%;overflow:visible}
+  #matchStatus{overflow-wrap:anywhere}
+  .dataset-toolbar,.annotate-toolbar,.continuous-row{min-width:0;max-width:100%}
+  .continuous-row input{flex:1 1 100%;width:100%;min-width:0}
+  .sample-card,.slice-card{min-width:0;max-width:100%}
+  .anno-panel,.anno-row,.anno-row input,.anno-row select{min-width:0;max-width:100%;box-sizing:border-box}
+  .sample-list{max-width:100%}
+}
+@media(max-width:420px){
+  .slice-pick-grid,.teacher-slice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .slice-cand-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .recognize-bar{grid-template-columns:1fr}
+  .train-bar{flex-direction:column;align-items:stretch}
+  .train-bar .btn{width:100%}
+  .train-bar .inline-check{white-space:normal}
+  .slice-detail-actions .btn.primary{flex:1 1 100%}
+}
+
+/* 教师结果逐片选择：保留本地 / 采用教师 */
+.tcd-current{font-size:.77rem;color:#334155;margin:5px 0;line-height:1.5;overflow-wrap:anywhere}
+.tcd-adopted{display:inline-block;font-size:.65rem;color:#166534;background:#dcfce7;border-radius:6px;padding:1px 6px;margin-left:5px}
+.tcd-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:8px;min-width:0}
+.tcd-actions .btn{min-height:38px;padding:7px 10px;font-size:.78rem;white-space:normal;line-height:1.25}
+.tcd-actions .btn.tcd-active{box-shadow:0 0 0 2px rgba(37,99,235,.25);font-weight:800}
+.tcd-actions .btn.primary.tcd-active{box-shadow:0 0 0 2px rgba(22,163,74,.35)}
+.tcd-choose-hint{margin-top:5px;color:#64748b;font-size:.7rem}
+@media(max-width:680px){
+  .tcd-actions{gap:6px}
+  .tcd-actions .btn{flex:1 1 calc(50% - 3px);min-width:0;min-height:42px;padding:7px 6px}
+  .tcd-actions .btn[data-tch="save"]{flex:1 1 100%}
+  .tcd-current{font-size:.75rem}
+}
+
+/* 教师面板：全部采用教师结果 */
+.teacher-bulk-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:6px 0 8px;min-width:0}
+.teacher-bulk-actions .btn{min-height:38px;padding:7px 10px;font-size:.78rem;white-space:normal;line-height:1.25}
+.tbulk-hint{font-size:.7rem;color:#64748b;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:680px){
+  .teacher-bulk-actions{gap:6px}
+  .teacher-bulk-actions .btn{flex:1 1 100%;min-height:42px;padding:7px 6px}
+  .tbulk-hint{flex:1 1 100%}
+}

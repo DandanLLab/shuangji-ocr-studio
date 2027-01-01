@@ -121,31 +121,32 @@
     var tess = normText(o.tessText);
     var slices = o.slices || [];
     var out = { used: true, text: local, changes: [], skipped: '', tessText: tess };
-    if (!tess) { out.skipped = 'empty-tess'; return out; }
+    var localArr = Array.from(local), tessArr = Array.from(tess);
+    if (!tessArr.length) { out.skipped = 'empty-tess'; return out; }
     var maxChars = c.maxChars != null ? c.maxChars : 48;
-    if (tess.length > maxChars || local.length > maxChars) { out.skipped = 'too-long'; return out; }
+    if (tessArr.length > maxChars || localArr.length > maxChars) { out.skipped = 'too-long'; return out; }
 
     // ① 空结果兜底：本地 0 片/空串，且 Tesseract 有结果
-    if (!local) {
+    if (!localArr.length) {
       if (c.allowEmptyFallback === false) { out.skipped = 'empty-local-disabled'; return out; }
       out.text = tess; out.changes.push({ pos: -1, from: '', to: tess, why: 'empty-fallback' });
       return out;
     }
-    var labels = (o.labels && o.labels.length === local.length) ? o.labels.slice() : local.split('');
-    if (labels.length !== local.length) { out.skipped = 'label-len-mismatch'; return out; }
+    var labels = (o.labels && o.labels.length === localArr.length) ? o.labels.slice() : localArr.slice();
+    if (labels.length !== localArr.length) { out.skipped = 'label-len-mismatch'; return out; }
 
     var lowThr = c.lowScoreThreshold != null ? c.lowScoreThreshold : 0.80;
     var gapThr = c.minGapThreshold != null ? c.minGapThreshold : 0.06;
     var minCand = c.minCandScore != null ? c.minCandScore : 0.25;
 
-    var al = alignOps(local.split(''), tess.split(''));
-    if (al.dist > Math.max(2, Math.ceil(local.length * 0.6))) { out.skipped = 'align-dist-too-big'; return out; }
+    var al = alignOps(localArr, tessArr);
+    if (al.dist > Math.max(2, Math.ceil(localArr.length * 0.6))) { out.skipped = 'align-dist-too-big'; return out; }
 
-    var chars = local.split('');
+    var chars = localArr.slice();
     for (var k = 0; k < al.ops.length; k++) {
       var op = al.ops[k];
       if (op.type !== 'sub') continue;
-      var from = chars[op.li], to = tess[op.ti];
+      var from = chars[op.li], to = tessArr[op.ti];
       if (from === to || isNoiseChar(to)) continue;
       var sl = slices[op.li];
       if (!sl) continue;
@@ -235,39 +236,40 @@
     var local = String(o.localText == null ? '' : o.localText);
     var tess = normText(o.tessText);
     var slices = o.slices || [];
-    var labels = (o.labels && o.labels.length === local.length) ? o.labels.slice() : local.split('');
+    var localArr = Array.from(local), tessArr = Array.from(tess);
+    var labels = (o.labels && o.labels.length === localArr.length) ? o.labels.slice() : localArr.slice();
     var overallConf = normConf(o.teacherConfidence);
-    var charConfs = (o.teacherCharConfs && o.teacherCharConfs.length === tess.length) ? o.teacherCharConfs.map(normConf) : null;
+    var charConfs = (o.teacherCharConfs && o.teacherCharConfs.length === tessArr.length) ? o.teacherCharConfs.map(normConf) : null;
     if (charConfs && charConfs.length) {
       var _sumC = 0; for (var _ci = 0; _ci < charConfs.length; _ci++) _sumC += charConfs[_ci];
       overallConf = _sumC / charConfs.length;
     }
     var out = { scores: [], summary: { total: 0, agree: 0, differ: 0, corrected: 0, keptLocal: 0, outOfCandidates: 0, teacherMissing: 0, teacherNoise: 0, extraTeacher: 0, teacherConfidence: r3(overallConf), dist: 0, skipped: '' } };
     var sum = out.summary;
-    if (!tess) { sum.skipped = 'empty-teacher'; return out; }
+    if (!tessArr.length) { sum.skipped = 'empty-teacher'; return out; }
     var maxChars = c.maxChars != null ? c.maxChars : 48;
-    if (local.length > maxChars || tess.length > maxChars * 2) { sum.skipped = 'too-long'; return out; }
-    if (!local.length) { sum.skipped = 'empty-local'; return out; }
+    if (localArr.length > maxChars || tessArr.length > maxChars * 2) { sum.skipped = 'too-long'; return out; }
+    if (!localArr.length) { sum.skipped = 'empty-local'; return out; }
 
     var lowThr = c.lowScoreThreshold != null ? c.lowScoreThreshold : 0.80;
     var gapThr = c.minGapThreshold != null ? c.minGapThreshold : 0.06;
     var minCand = c.minCandScore != null ? c.minCandScore : 0.25;
     var weight = c.teacherPriorWeight != null ? c.teacherPriorWeight : 0.12;
-    var al = alignOps(local.split(''), tess.split(''));
+    var al = alignOps(localArr, tessArr);
     sum.dist = al.dist;
 
     var map = {}, extra = 0;
     for (var a = 0; a < al.ops.length; a++) {
       var op0 = al.ops[a];
-      if (op0.type === 'eq' || op0.type === 'sub') map[op0.li] = { op: op0.type, ti: op0.ti, ch: tess[op0.ti] };
+      if (op0.type === 'eq' || op0.type === 'sub') map[op0.li] = { op: op0.type, ti: op0.ti, ch: tessArr[op0.ti] };
       else if (op0.type === 'del') map[op0.li] = { op: 'del', ti: -1, ch: '' };
       else extra++;
     }
     sum.extraTeacher = extra;
-    sum.total = local.length;
+    sum.total = localArr.length;
 
-    for (var i = 0; i < local.length; i++) {
-      var topCh = labels[i] || local[i] || '';
+    for (var i = 0; i < localArr.length; i++) {
+      var topCh = labels[i] || localArr[i] || '';
       var sl = slices[i];
       var cands = (sl && sl.candidates) || [];
       var localScore = sl && sl.score != null ? Number(sl.score) : ((cands[0] && cands[0].score) || 0);
