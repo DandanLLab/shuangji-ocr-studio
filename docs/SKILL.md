@@ -68,7 +68,7 @@
 - 规则：`model/runtime_logic.json` v1.2，`context.weak_pair.rerank_trust_top1_min=0.97`、`rerank_trust_min_gap=0.03`；改 `runtime_logic.json` 后必须重跑 `python3 tools/embed_big_model.py`。
 - V38.1 修复（都在 `web/app.js`）：`idxAll` 过滤 `[\u31C0-\u31EF]` CJK 笔画符号；`case_height` 参考高度 `/[A-Za-z0-9]/`；输出前 `normalizeLatinWidth`；`applyContextPrior` 信任保护跳过全角孪生候选。
 - V38.1 基准（诚实，默认 raw，单路 `--resume --batch 25` 不可并行）：`reports/codec_v382/bench_943.json` 942/942 = 100%（平均 922ms）、`bench_captcha_eval.json` 120/120、`bench_captcha_common.json` 808/808；审计 `audit_quantization.py` 21/21、`check_runtime_chains.py` 30/30。
-- 开源：`开源清单与白名单.md` + `model/open_source_whitelist.json`；`.gitignore` 白名单放行 `model/*.json`、`*.bin`、`*.bin.gz`、`model/experts/*.json` 与可公开数据集 JSONL；`model/big_model.json`（260.7 MiB >100MB）不入库，由 `web/big_model_data.bin.gz` 承载。
+- 开源：`开源清单与白名单.md` + `model/open_source_whitelist.json`；`.gitignore` 白名单放行 `model/*.json`、`*.bin`、`*.bin.gz`、`model/experts/*.json` 与可公开数据集 JSONL；`model/big_model.json`（260.7 MiB >100MB）不直接入库，仓库以 gzip 无损保存原始大模型 `model/big_model.json.gz`（约 47MB，解压即得原始 JSON），前端运行由 `web/big_model_data.bin.gz` 承载。
 
 ## V37.7 历史状态（2027-01-01）：统一大模型 + 8 档量化 + 同源记忆库 + 模型侧去噪/逐字规则
 - 前端默认加载未量化 `raw`（绝对保真）；raw 不可用时按顺序回退 `pq8-40`（8-bit PQ 40×256，重建余弦 0.9710）→ `pq6-40` → `pq5-40` → `pq4-40` → `pq8-20` → `pq6-20` → `pq5-20` → `pq4-20`；全部档位前端可选；全链参数与各版本诚实结果见 `全链参数与版本实测.md`。

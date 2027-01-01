@@ -17,7 +17,7 @@ git clone https://github.com/DandanLLab/shuangji-ocr-studio.git
 cd shuangji-ocr-studio
 ```
 
-克隆后双击根目录 **`霜迹.html`**（`file://` 离线可用）；或打开 **`web/index.html`** 点「长图示例 / 方形单字示例」试用。可选后端启动：
+克隆后双击根目录 **`霜迹.html`**（`file://` 离线可用）；或打开 **`web/index.html`** 点「长图示例 / 方形单字示例」试用。仓库已随源码托管原始大模型的无损压缩包 `model/big_model.json.gz`（约 47MB，因 GitHub 单文件 100MB 限制不存未压缩 JSON；需要原始 JSON 时执行 `gunzip -c model/big_model.json.gz > model/big_model.json`，前端运行时直接读 `web/big_model_data.bin.gz` 无需解压）。可选后端启动：
 
 ```bash
 python3 一键启动整合包.py

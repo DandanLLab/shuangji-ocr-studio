@@ -8,6 +8,7 @@ model/*
 !model/*.json
 !model/*.bin
 !model/*.bin.gz
+!model/big_model.json.gz
 !model/experts/
 !model/experts/*.json
 !model/models_manifest.json
@@ -15,7 +16,8 @@ model/*
 !model/quant_variants_manifest.json
 !model/runtime_logic.json
 !model/README.md
-# 排除：备份大文件、量化中间码包（原始大模型数据包用 web/big_model_data.bin.gz；model/big_model.json 见 Release 原始大模型资产）
+# 排除：超过 GitHub 100MB 单文件限制的未压缩原始大模型 model/big_model.json；
+# 仓库内用 gzip 无损保留原始大模型 model/big_model.json.gz（约 47MB，gunzip 即得原始 JSON），前端运行包用 web/big_model_data.bin.gz
 model/big_model.json
 model/big_model.json.bak
 model/big_model.before_captcha_style.json
