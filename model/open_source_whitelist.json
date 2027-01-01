@@ -526,7 +526,7 @@
     },
     {
       "file": "docs/CDN与托管导入说明.md",
-      "bytes": 6056,
+      "bytes": 6053,
       "license": "MIT（项目自研）",
       "role": "轻量 SDK 的 GitHub CDN 引入、国内镜像节点与自动回退说明"
     },
@@ -550,7 +550,7 @@
     },
     {
       "file": "examples/shuangji_ocr_cdn_loader.js",
-      "bytes": 2916,
+      "bytes": 3166,
       "license": "MIT（项目自研）",
       "role": "轻量 SDK CDN 多节点自动回退加载器"
     },
@@ -568,7 +568,7 @@
     },
     {
       "file": "docs/api/02-浏览器SDK.md",
-      "bytes": 13184,
+      "bytes": 13185,
       "license": "MIT（项目自研）",
       "role": "拆分文档分册：02-浏览器SDK.md"
     },
@@ -748,7 +748,7 @@
     },
     {
       "file": "docs/项目概览与文档导航.md",
-      "bytes": 7953,
+      "bytes": 7954,
       "license": "MIT（项目自研）",
       "role": "文档：项目概览与文档导航.md"
     },

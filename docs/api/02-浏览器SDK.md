@@ -155,7 +155,7 @@ await full.destroy();
 
 ```html
 <!-- 轻量 SDK（约 12 KB 单文件）可直接从 GitHub CDN 引入；全量 SDK 不托管 CDN -->
-<script src="https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/shuangji_ocr_api.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@c1d86e6/web/shuangji_ocr_api.js"></script>
 <!-- 国内镜像/多节点自动回退见 docs/CDN与托管导入说明.md 与 examples/shuangji_ocr_cdn_demo.html -->
 <script>
   const r = await ShuangjiOCR.recognize(canvasOrImgOrBlob, { threshold: 128 });
