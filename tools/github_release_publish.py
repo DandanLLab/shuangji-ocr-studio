@@ -205,10 +205,32 @@ def publish(args):
             raise SystemExit('创建 Release 失败: HTTP %s %s' % (st, str(rel)[:500]))
         print('created release %s id=%s url=%s' % (tag, rel.get('id'), rel.get('html_url')), flush=True)
     else:
+        patch_url = 'https://api.github.com/repos/%s/releases/%s' % (repo, rel.get('id'))
         payload = {'name': title, 'body': notes, 'draft': False, 'prerelease': False, 'make_latest': 'true'}
-        st, updated = api_request('PATCH', 'https://api.github.com/repos/%s/releases/%s' % (repo, rel.get('id')), token, payload)
+        st, updated = 0, ''
+        for attempt in range(1, 5):
+            st, updated = api_request('PATCH', patch_url, token, payload)
+            if st == 200:
+                break
+            if st < 500 and st != 0:
+                break
+            print('  PATCH release attempt %d failed: HTTP %s, retrying...' % (attempt, st), flush=True)
+            time.sleep(2 * attempt)
         if st != 200:
-            raise SystemExit('更新 Release 失败: HTTP %s %s' % (st, str(updated)[:500]))
+            # GitHub 偶发对组合字段返回 500：退化为逐字段更新
+            all_ok = True
+            for key, val in payload.items():
+                st_k, body_k = 0, ''
+                for attempt in range(1, 4):
+                    st_k, body_k = api_request('PATCH', patch_url, token, {key: val})
+                    if st_k == 200:
+                        break
+                    time.sleep(2 * attempt)
+                if st_k != 200:
+                    all_ok = False
+                    print('  PATCH %s failed: HTTP %s %s' % (key, st_k, str(body_k)[:200]), flush=True)
+            if not all_ok:
+                raise SystemExit('更新 Release 失败: HTTP %s %s' % (st, str(updated)[:500]))
         print('updated release %s title/notes/latest' % tag, flush=True)
 
     rid = rel.get('id')
