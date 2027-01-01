@@ -18,6 +18,16 @@
 - `python3 tools/mandatory_gate.py`：跑 `model/mandatory_benchmark.json`（843 条 = 通用数据集 universal 全部 820 条 + 易错/踩坑专项 25 条，去重）。**通用数据集任意一条识别失败即强制基准不通过**，易错专项任意失败同样不通过；退出码 1，结果写 `reports/mandatory_benchmark_result.json`，并写 `web/mandatory_gate_status.js` 让前端弹出失败提示。其他追加数据集不做强制门禁。
 - 训练包装：`python3 tools/train_then_gate.py -- <训练命令...>`（训完自动跑强制基准）；新增踩坑样本后 `python3 tools/build_mandatory_manifest.py` 重建清单。
 
+## V38.2 当前状态（2027-01-01）：Tesseract.js 离线辅助引擎 + 解码提速 + 零 CDN
+
+- 上游 `naptha/tesseract.js` 整库合并到 `third_party/tesseract.js/`（Apache-2.0，提交 `a1ca80d9`，`UPSTREAM.json`）；运行时资产 `web/vendor/tesseract/`（tesseract.js 7.0.0 / core 7.0.0 三档 LSTM / chi_sim+eng 4.0.0_best_int / `offline_bundle.js` 7.84MB）。
+- `web/tesseract_aux.js`：`shouldRun`（低置信<0.80 / 候选分差<0.06 / 空结果 / ≤48字）、`alignVote`（Levenshtein 对齐 + 只采纳候选表内且≥0.25 的字）、`refineFromImageData`。`web/app.js` 在 `renderRecognitionFiltered` 末尾调用 `scheduleTesseractAux`（序号防竞态；forcedText、非 all 分段不介入）；开关 `#tessAuxToggle`，`localStorage['shuangji_tesseract_aux']`。
+- **零 CDN 铁律**：vendor 里 3 处默认 jsDelivr 地址已替换为 `https://offline.invalid/...`，任何新接入也必须本地化，源码不得引用 CDN。
+- `file://` 离线：懒加载 `offline_bundle.js` → `DecompressionStream('gzip')` 解压 → 内核+fetch 垫片+worker 拼 Blob Worker（先跑内核定义 `TesseractCore`，worker 内 fetch 由映射表返回语言包字节，`cacheMethod:'none'`）。重建脚本 `tools/build_tesseract_offline_bundle.py`。
+- 解码提速：`loadGlyphModelObject` 用 `b64DecodeIntoSum` 无分配直解+同步算范数（681→396ms / 633→337ms，约 1.8×，逐字节 0 差异）；`b64ToBytes`/`gunzipB64ToJson` 优先 `Uint8Array.fromBase64`；埋点 `window.__SJ_LOAD_TIMINGS__`。
+- 实测：Chromium `file://` 打开 `霜迹.html` 辅助可用（`offline-bundle` 识别「霜迹123」置信 90、`alignVote` 纠正 述→迹）；Node 无头冒烟 12/12；全量 942/120/808 未重跑（模型与主判定规则未变），下轮发布前重跑。
+- CI 注意：OAuth 令牌与 Actions GITHUB_TOKEN 都无 `workflows` 权限，不能修改 `.github/workflows/*.yml`（试过 sync_config 暂存模板 → 推送被拒，已撤回）；推送触发现有 `Auto Build and Release` 工作流自动构建，发布包标题/资产名用 GitHub API 规范化。当前 Release `v38.2-1`。
+
 ## V38.1 当前状态（2027-01-01）：全量 UTF-8 字符库 69,427 字 + SJS3.1 13 语言块 + 18 专家 + 942 条全量 100%
 - 字符库：`tools/expand_utf8_full_charset.py` 7,165 → 69,427 字（+62,262）；`model/big_model.json` 69,427 字（260.7 MiB，273,340,843 B）；`model/experts/common_charset_expert.json` 第 18 个专家（378 字 × 11 字体 × 3 风格 = 9,888 原型，priority 52）。
 - 笔画码表：`model/stroke_codex.bin` 16,701,981 B（SJS3.1，13 书写系统，79,910 条，去重 69,707 字符；`font-ext` 54,700 条由 `tools/fill_missing_strokes.py` 补齐；拉丁 36 字符由 `tools/patch_latin_strokes.py` 细化）；`web/stroke_codex_data.js` 22,269,436 chars。

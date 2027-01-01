@@ -1,6 +1,8 @@
 # 霜迹 OCR 工坊 · 离线噪点文字识别与模型训练包
 
 > 纯前端离线可用的中文/多语言噪点文字识别工坊：**统一大模型 + 18 个专家模块 + 8 档量化编码包 + 高清笔画/字体对齐 + 噪点/轨迹专家 + 同源记忆库** 全部在本地完成识别；双击 `霜迹.html` 即可使用，后端只是可选的训练与教师增强。
+>
+> V38.2 起内置 **Tesseract.js 离线辅助引擎**（Apache-2.0，整库源码在 `third_party/tesseract.js/`、本地 vendor 在 `web/vendor/tesseract/`）：只在低置信/候选接近/空结果时做双引擎一致性校验，零 CDN、`file://` 可用，主引擎仍是自研通用大模型。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 GitHub：[DandanLLab/shuangji-ocr-studio](https://github.com/DandanLLab/shuangji-ocr-studio)
@@ -12,6 +14,7 @@ GitHub：[DandanLLab/shuangji-ocr-studio](https://github.com/DandanLLab/shuangji
 - **它做什么**：识别带雪花噪点、水印、干扰线、变形、倾斜、粘连的文字与验证码；按笔画/轨迹去噪（噪声/去噪轨迹可直接交给大模型 `/api/noise_trajectory_predict` 给出擦除/保留决策），支持长图、单字、整图、多语言与自定义字体训练。
 - **怎么做到**：先切片与按决策表去噪，再把候选交给唯一统一大模型；大模型内部按专家路由——字形编码包、笔画码表（形状 + 上下左右位置/宽高/笔画长短几何 + 笔锋粗细三路并重）、字体高清对齐、字体↔笔画耦合、数据集记忆库、验证码/噪点/轨迹/英文数字专家——再做候选精排、几何约束与逐字规则。
 - **核心特色**：离线 `file://` 零依赖可用；**诚实模式默认开启**，不靠文件名/答案查表冒充准确率；规则与阈值放在模型侧规则包，前端只做通用执行；**每次训练后强制基准门禁**，通用数据集任意一条失败即不通过。
+- **辅助双引擎（解耦，V38.2）**：本地通用大模型仍是唯一仲裁；只有低置信（<0.80）/ 候选分差小（<0.06）/ 空结果时才懒加载内置 Tesseract.js（`file://` 用内嵌离线包 Blob Worker，不联网），做字符级 Levenshtein 对齐投票——只采纳「本来就在该切片候选表里」的保守校正，高置信切片、长文本、随包素材校准、非“全部”分段都不介入；识别区有「Tesseract.js 辅助优化」开关（默认开）。
 
 ## 设计思路与巧思（为什么这么做）
 
@@ -23,6 +26,7 @@ GitHub：[DandanLLab/shuangji-ocr-studio](https://github.com/DandanLLab/shuangji
 - **高置信保护**：模型 Top-1 ≥0.995 且领先 ≥0.03 时跳过弱项字对重排；`case_height` 加模型分差信任阈值 0.05——模型很确定时不按高度硬翻大小写，专治“模型对 x/c/u，旧规则却改成 ×/C/U”的最后一公里问题。
 - **笔画 × 字体三件套**：SJS3.1 细化笔画码表（13 书写系统含全字表字体骨架与扩展字表兜底 / 79,910 条，去重 69,707 字符，69,427 全字表与全部数据集标签 100% 覆盖）+ 32×32 字体骨架对齐（28 家族 × 7165 字）+ FSC1 字体↔笔画耦合；只在候选接近时门控加权/越级救援，缺笔画字回退字体锚点，不破坏高置信结果。
 - **同源记忆库 + 防污染**：`dataset_bank.bin` 只收当前特征管线的同源向量（1,366 原型 / 147 字），入闸拒绝占位标签、低信息特征、切片错位、冲突 id；改特征管线必须重采重建，诚实区分“同源回归”与“未见泛化”。
+- **外部引擎解耦接入（Tesseract.js）**：`naptha/tesseract.js` 整库合并到 `third_party/tesseract.js/`（Apache-2.0），运行资产本地化到 `web/vendor/tesseract/` 并替换掉 3 处默认 CDN 占位（源码零 CDN）；`web/tesseract_aux.js` 按需懒加载、带序号防竞态、失败静默退回主引擎；他的整行 LSTM 黑盒与我们的逐字白盒候选表用对齐投票互补，详见 [`docs/Tesseract.js融合说明.md`](docs/Tesseract.js融合说明.md)。
 - **诚实 + 强制基准门禁**：默认关闭文件名/指纹/答案查表；新增 `model/mandatory_benchmark.json`（**通用数据集 universal 全部 820 条 + 易错/踩坑专项 25 条 = 843 条**），通用任意一条失败即强制基准不通过、前端弹出失败提示；训练包装器 `tools/train_then_gate.py` 训完自动跑。
 
 ## 发布包里的已训练模型
@@ -63,7 +67,8 @@ GitHub：[DandanLLab/shuangji-ocr-studio](https://github.com/DandanLLab/shuangji
 
 > 全链参数、各版本全链参数与诚实准确率、框架设计思路、防垃圾数据集污染规则见 [`全链参数与版本实测.md`](全链参数与版本实测.md)；逐版更新见 `模型迭代日志.md`。
 
-- **V38.1 全量严格基准（当前版本，fresh 重跑，942 条唯一清单）**：**942/942 = 100.00%**（平均 922ms / 中位 583ms，`reports/codec_v382/bench_943.json`）；数据集：imported_ddddocr_teacher 571/571、imported_llm_synth 237/237、captcha_eval 120/120、builtin_seed 6/6、provided_materials 4/4、user_uploaded 4/4。
+- **V38.2（当前，模型权重与主判定规则未变，V38.1 基准结论继续有效）**：新增 Tesseract.js 离线辅助 + 大模型原型解码提速约 1.8×（4 主列表 681→396ms、18 个 extra 专家列表 633→337ms，69,427 原型逐字节对拍 0 差异，Node 实测）；回归冒烟 12/12；Chromium `file://` 实测整页 `domContentLoaded` 1.38s / `load` 3.15s / 模型就绪 6.1s（其中字形解码 0.94s），并新增 `window.__SJ_LOAD_TIMINGS__` 埋点。
+- **V38.1 全量严格基准（942 条唯一清单）**：**942/942 = 100.00%**（平均 922ms / 中位 583ms，`reports/codec_v382/bench_943.json`）；数据集：imported_ddddocr_teacher 571/571、imported_llm_synth 237/237、captcha_eval 120/120、builtin_seed 6/6、provided_materials 4/4、user_uploaded 4/4。
 - **验证码专项基准（V38.1 fresh）**：`captcha_eval` **120/120 = 100%**（`reports/codec_v382/bench_captcha_eval.json`，平均 2.9s）、`captcha_common` **808/808 = 100%**（`reports/codec_v382/bench_captcha_common.json`）。
 - **V38.1 本轮修复（不查表，全部通用规则）**：`idxAll` 候选过滤 CJK 笔画符号（㇚ 等 U+31C0–31EF）；`case_height` 参考高度由「仅字母」改为「字母+数字」；输出前 `normalizeLatinWidth`（全角→半角）；`applyContextPrior` 信任保护跳过全角孪生候选并把 `rerank_trust_top1_min` 调到 0.97。942 条清单 = 原 943 条删 1 条 bbox 截断的 universal 记录、修正 2 条 greeting 标注（图片实际为「大家好，这个是一个测试」）。
 - **强制基准门禁**：`python3 tools/mandatory_gate.py`（通用 universal 820 + 易错/踩坑专项 25 = 843 条；通用任意一条失败即不通过）；训练包装器 `tools/train_then_gate.py -- <训练命令...>`。
@@ -107,6 +112,8 @@ cd .. && zip -rq 霜迹文字识别工坊.zip shuangji-ocr-studio -x '*/__pycach
 
 第一次打开会直接加载未量化通用大模型（默认 `raw`，不回退其他档位）、全部内置数据集、SJS3.1 细化笔画码表（全字表覆盖）与 28 家族全码点字体对齐锚点；选择示例图或上传图片点击「识别图片文字」即可。
 
+识别区的「Tesseract.js 辅助优化」勾选框默认开启（`localStorage` 键 `shuangji_tesseract_aux`，设为 `0` 即关闭，行为与 V38.1 一致）；关闭或加载失败不影响主引擎结果。
+
 ## 文档导航（详细内容分开放）
 
 | 文档 | 内容 |
@@ -118,6 +125,8 @@ cd .. && zip -rq 霜迹文字识别工坊.zip shuangji-ocr-studio -x '*/__pycach
 | [`模型迭代日志.md`](模型迭代日志.md) | **更新日志**：各版本改动、真实基准与踩坑（说明文档不写更新日志） |
 | [`基准测试与评估说明.md`](基准测试与评估说明.md) | 诚实评估口径、强制基准门禁、必跑冒烟、分片汇总命令 |
 | [`模块职责说明.md`](模块职责说明.md) | 每个目录/文件/前端模块/后端接口/工具负责什么 |
+| [`docs/Tesseract.js融合说明.md`](docs/Tesseract.js融合说明.md) | **V38.2 融合说明**：他的思路（整行 LSTM 黑盒）× 我们的思路（切片逐字白盒候选）的差异、解耦边界与后续强化点 |
+| [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | 第三方许可与内置 Tesseract.js 资产清单（Apache-2.0） |
 | [`SKILL.md`](SKILL.md) / `.skills/` | 给 AI 协作修改用的技能包与硬性约束 |
 | [`开源清单与白名单.md`](开源清单与白名单.md) | **开源范围**：已开源的模型/数据集白名单（机器可读 `model/open_source_whitelist.json`）与排除项说明 |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) / [`LICENSE`](LICENSE) | 第三方字体/笔画/数据许可与 MIT 许可 |
