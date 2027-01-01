@@ -1,0 +1,265 @@
+{
+ "format": "shuangji-open-source-whitelist",
+ "version": "1.0",
+ "updated": "2027-01-01",
+ "policy": "自己训练/自研的模型与可公开的公开数据全部开源（白名单位于 .gitignore 的 !/排除规则）；仅排除超过 GitHub 100MB 单文件限制的 model/big_model.json（由 web/big_model_data.bin.gz 46.63MiB 无损 gzip 与 web/big_model_data_fallback.js 62.18MiB file:// 回退承载）、未压缩中间体、备份与量化中间码包、第三方权重（model/opensource/ddddocr ONNX，仅保留来源说明）、以及图片/字体等第三方大文件。",
+ "models_whitelisted": [
+  {
+   "file": "model/captcha_model.json",
+   "bytes": 230562,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/context_model.json",
+   "bytes": 6238,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/experts/alnum_bold_expert.json",
+   "bytes": 34003,
+   "license": "MIT（项目自研专家）"
+  },
+  {
+   "file": "model/experts/alnum_captcha_style_expert.json",
+   "bytes": 594612,
+   "license": "MIT（项目自研专家）"
+  },
+  {
+   "file": "model/experts/common_charset_expert.json",
+   "bytes": 5349896,
+   "license": "MIT（项目自研专家）"
+  },
+  {
+   "file": "model/experts/error_brush_specialist.json",
+   "bytes": 37822,
+   "license": "MIT（项目自研专家）"
+  },
+  {
+   "file": "model/experts/handdrawn_missing_stroke_expert.json",
+   "bytes": 134522,
+   "license": "MIT（项目自研专家）"
+  },
+  {
+   "file": "model/experts/long_text_small_font.json",
+   "bytes": 15533180,
+   "license": "MIT（项目自研专家）"
+  },
+  {
+   "file": "model/experts/stroke_render_expert.json",
+   "bytes": 3816364,
+   "license": "MIT（项目自研专家）"
+  },
+  {
+   "file": "model/extra_public_fonts_model.json",
+   "bytes": 22473,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/glyph_model.json",
+   "bytes": 15505915,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/glyph_model_kai.json",
+   "bytes": 7767733,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/glyph_model_sans.json",
+   "bytes": 7767736,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/glyph_model_serif.json",
+   "bytes": 7767739,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/harmonyos_font_model.json",
+   "bytes": 3884547,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/imported_ddddocr_teacher_model.json",
+   "bytes": 183029,
+   "license": "MIT（由开源 teacher/合成数据蒸馏训练）"
+  },
+  {
+   "file": "model/imported_llm_synth_model.json",
+   "bytes": 172183,
+   "license": "MIT（由开源 teacher/合成数据蒸馏训练）"
+  },
+  {
+   "file": "model/imported_llm_synth_weights_model.json",
+   "bytes": 43787,
+   "license": "MIT（由开源 teacher/合成数据蒸馏训练）"
+  },
+  {
+   "file": "model/noise_model.json",
+   "bytes": 6506,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/noise_trajectory_model.json",
+   "bytes": 2509,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/noto_font_model.json",
+   "bytes": 3883894,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/opensource_font_model.json",
+   "bytes": 3884021,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/targeted_reranker_all.json",
+   "bytes": 1704229,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/targeted_reranker.json",
+   "bytes": 243831,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/teacher_model_demo.json",
+   "bytes": 337,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/teacher_model.json",
+   "bytes": 240,
+   "license": "MIT（项目自研）"
+  },
+  {
+   "file": "model/watermark_expert.json",
+   "bytes": 417,
+   "license": "MIT（项目自研）"
+  }
+ ],
+ "data_assets_whitelisted": [
+  {
+   "file": "model/builtin_dataset_trajectories.json",
+   "bytes": 135192
+  },
+  {
+   "file": "model/dataset_bank.bin",
+   "bytes": 548707
+  },
+  {
+   "file": "model/font_brush_profiles.bin",
+   "bytes": 3235934
+  },
+  {
+   "file": "model/font_stroke_align_hd.bin",
+   "bytes": 25679360
+  },
+  {
+   "file": "model/font_stroke_align_hd.bin.gz",
+   "bytes": 8898051
+  },
+  {
+   "file": "model/font_stroke_coupling.bin",
+   "bytes": 236768
+  },
+  {
+   "file": "model/font_stroke_trajectories.bin.gz",
+   "bytes": 58919072
+  },
+  {
+   "file": "model/mandatory_benchmark.json",
+   "bytes": 292003
+  },
+  {
+   "file": "model/stroke_brush_profiles.json",
+   "bytes": 1728219
+  },
+  {
+   "file": "model/stroke_codex.bin",
+   "bytes": 16701981
+  }
+ ],
+ "metadata_whitelisted": [
+  {
+   "file": "model/categories.json",
+   "bytes": 716
+  },
+  {
+   "file": "model/metrics.json",
+   "bytes": 9993
+  },
+  {
+   "file": "model/models_manifest.json",
+   "bytes": 13420
+  },
+  {
+   "file": "model/quant_variants_manifest.json",
+   "bytes": 5634
+  },
+  {
+   "file": "model/README.md",
+   "bytes": 941
+  },
+  {
+   "file": "model/runtime_logic.json",
+   "bytes": 8474
+  },
+  {
+   "file": "model/stroke_codex_sources.json",
+   "bytes": 4690
+  }
+ ],
+ "web_data_packages": [
+  {
+   "file": "web/big_model_data.bin.gz",
+   "bytes": 48898845,
+   "note": "统一大模型 raw 原始数据包（gzip JSON，默认加载）"
+  },
+  {
+   "file": "web/big_model_data_fallback.js",
+   "bytes": 65198692,
+   "note": "file:// 内嵌回退（同源 raw）"
+  },
+  {
+   "file": "web/stroke_codex_data.js",
+   "bytes": 22269436,
+   "note": "SJS3.1 笔画码表 JS"
+  },
+  {
+   "file": "web/font_align_hd_data.js",
+   "bytes": 11957152,
+   "note": "32×32 字体×笔画对齐"
+  },
+  {
+   "file": "web/font_stroke_coupling_data.js",
+   "bytes": 253371,
+   "note": "FSC1 耦合表"
+  },
+  {
+   "file": "web/dataset_bank_data.js",
+   "bytes": 731754,
+   "note": "SJB1 数据集记忆库"
+  },
+  {
+   "file": "web/stroke_brush_data.js",
+   "bytes": 175685,
+   "note": "笔锋画像"
+  },
+  {
+   "file": "web/builtin_datasets_data.js",
+   "bytes": 7671680,
+   "note": "10 个内置数据集"
+  }
+ ],
+ "excluded": [
+  "model/big_model.json（260.7MiB，>100MB 限制；由 web/big_model_data.bin.gz 无损承载）",
+  "model/*.bak、model/big_model.before_captcha_style.json 等备份",
+  "model/font_stroke_trajectories.bin（115MB 原始未压缩中间体，保留 .bin.gz）",
+  "model/glyph_codec.bin 与 web/glyph_codec_data*.js（量化码包中间产物，由 tools/build_quant_variants.py 生成）",
+  "model/opensource/ 与第三方 ddddocr ONNX 权重（保留来源说明，不重新分发）",
+  "reports/ 基准图片/中间日志、dataset/ 图片与字体二进制、dataset/glyph_sets 训练张量（JSONL 标注已单独白名单）"
+ ]
+}

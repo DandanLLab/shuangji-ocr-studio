@@ -68,8 +68,8 @@ def main():
     metas.sort(key=lambda x: order.get(x['id'], 99))
     manifest = {
         'format': 'snow-quant-variants', 'version': '1.1', 'default_id': DEFAULT_ID,
-        'note': '全部档位由同一份 model/big_model.json 构建；默认档 pq8-40 = 8-bit PQ 40×256（最高保真），另附未量化 gzip 原始大模型作最终高精度回退；前端可选择全部 8 档或原始大模型。',
-        'raw': {'id': 'raw', 'label': '未量化原始大模型（gzip 直读 / 内嵌回退）', 'desc': '跳过量化编码包，直接加载 web/big_model_data.bin.gz；file:// 时按开关回退内嵌模型', 'bits': 0},
+        'note': '全部档位由同一份 model/big_model.json 构建；前端默认直接加载未量化通用大模型 raw（绝对保真，不自动回退），8 档 PQ 量化仅手动选择、按需加载，选中哪档只加载哪档。',
+        'raw': {'id': 'raw', 'label': '未量化原始大模型（默认 · 绝对保真 · gzip 直读 / 内嵌原始回退）', 'desc': '跳过量化编码包，直接加载 web/big_model_data.bin.gz；file:// 时按开关读取内嵌原始大模型资源；不自动回退到量化档位或其他小模型', 'bits': 0},
         'variants': metas,
     }
     json.dump(manifest, open(old_manifest_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

@@ -1,0 +1,335 @@
+{
+  "charset_size": 7165,
+  "charset_source": "font-cmap-intersection",
+  "charset_manifest": "dataset/charset_manifest.json",
+  "charset_counts": {
+    "cjk_common": 6763,
+    "ascii": 94,
+    "fullwidth_alnum": 62,
+    "cjk_punctuation": 30,
+    "common_symbols": 47,
+    "japanese_kana": 169,
+    "total": 7165,
+    "core_fonts": [
+      "arphic-kaiti",
+      "arphic-sungti",
+      "arphic-uming",
+      "droid-sans-fallback",
+      "noto-sans-bold",
+      "noto-sans-medium",
+      "noto-sans-regular",
+      "noto-serif-bold",
+      "noto-serif-regular",
+      "wenquanyi-zenhei"
+    ],
+    "cjk_punctuation_chars": "，。、；：？！（）【】《》「」『』〔〕～￥％＋－＝．［］｛｝",
+    "common_symbol_chars": "°±×÷≈≠≤≥∞√∝∵∴∈∪∩→←↑↓↔※★☆○●◎◇◆□■△▲▽▼′″℃℉№§¶†‡•‰〒",
+    "fullwidth_chars": "０１２３４５６７８９ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ"
+  },
+  "font_count": 29,
+  "fonts": [
+    {
+      "id": "noto-sans-thin",
+      "name": "Noto Sans CJK SC Thin",
+      "group": "sans",
+      "path": "/usr/share/fonts/opentype/noto/NotoSansCJK-Thin.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20976,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-sans-light",
+      "name": "Noto Sans CJK SC Light",
+      "group": "sans",
+      "path": "/usr/share/fonts/opentype/noto/NotoSansCJK-Light.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20976,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-sans-demilight",
+      "name": "Noto Sans CJK SC DemiLight",
+      "group": "sans",
+      "path": "/usr/share/fonts/opentype/noto/NotoSansCJK-DemiLight.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20976,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-sans-regular",
+      "name": "Noto Sans CJK SC Regular",
+      "group": "sans",
+      "path": "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20976,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-sans-medium",
+      "name": "Noto Sans CJK SC Medium",
+      "group": "sans",
+      "path": "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20976,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-sans-bold",
+      "name": "Noto Sans CJK SC Bold",
+      "group": "sans",
+      "path": "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20976,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-sans-black",
+      "name": "Noto Sans CJK SC Black",
+      "group": "sans",
+      "path": "/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20976,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "wenquanyi-zenhei",
+      "name": "WenQuanYi Zen Hei",
+      "group": "sans",
+      "path": "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+      "index": 0,
+      "cjk_cmap_count": 20940,
+      "charset_supported": 7164,
+      "train_samples": 7164
+    },
+    {
+      "id": "wenquanyi-zenhei-mono",
+      "name": "WenQuanYi Zen Hei Mono",
+      "group": "sans",
+      "path": "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+      "index": 1,
+      "cjk_cmap_count": 20940,
+      "charset_supported": 7164,
+      "train_samples": 7164
+    },
+    {
+      "id": "droid-sans-fallback",
+      "name": "Droid Sans Fallback",
+      "group": "sans",
+      "path": "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+      "index": 0,
+      "cjk_cmap_count": 20902,
+      "charset_supported": 7025,
+      "train_samples": 7025
+    },
+    {
+      "id": "noto-serif-extralight",
+      "name": "Noto Serif CJK SC ExtraLight",
+      "group": "serif",
+      "path": "/usr/share/fonts/opentype/noto/NotoSerifCJK-ExtraLight.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20971,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-serif-light",
+      "name": "Noto Serif CJK SC Light",
+      "group": "serif",
+      "path": "/usr/share/fonts/opentype/noto/NotoSerifCJK-Light.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20971,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-serif-regular",
+      "name": "Noto Serif CJK SC Regular",
+      "group": "serif",
+      "path": "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20971,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-serif-medium",
+      "name": "Noto Serif CJK SC Medium",
+      "group": "serif",
+      "path": "/usr/share/fonts/opentype/noto/NotoSerifCJK-Medium.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20971,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-serif-semibold",
+      "name": "Noto Serif CJK SC SemiBold",
+      "group": "serif",
+      "path": "/usr/share/fonts/opentype/noto/NotoSerifCJK-SemiBold.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20971,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-serif-bold",
+      "name": "Noto Serif CJK SC Bold",
+      "group": "serif",
+      "path": "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20971,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-serif-black",
+      "name": "Noto Serif CJK SC Black",
+      "group": "serif",
+      "path": "/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc",
+      "index": 2,
+      "cjk_cmap_count": 20971,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "arphic-sungti",
+      "name": "AR PL SungtiL GB 宋体",
+      "group": "serif",
+      "path": "/usr/share/fonts/truetype/arphic-gbsn00lp/gbsn00lp.ttf",
+      "index": 0,
+      "cjk_cmap_count": 6763,
+      "charset_supported": 7156,
+      "train_samples": 7156
+    },
+    {
+      "id": "arphic-bsmi",
+      "name": "AR PL Mingti2L Big5 新細明體",
+      "group": "serif",
+      "path": "/usr/share/fonts/truetype/arphic-bsmi00lp/bsmi00lp.ttf",
+      "index": 0,
+      "cjk_cmap_count": 13068,
+      "charset_supported": 4605,
+      "train_samples": 4605
+    },
+    {
+      "id": "arphic-uming",
+      "name": "AR PL UMing CN 明体",
+      "group": "serif",
+      "path": "/usr/share/fonts/truetype/arphic/uming.ttc",
+      "index": 0,
+      "cjk_cmap_count": 18739,
+      "charset_supported": 7162,
+      "train_samples": 7162
+    },
+    {
+      "id": "arphic-kaiti",
+      "name": "AR PL KaitiM GB 楷体",
+      "group": "kai",
+      "path": "/usr/share/fonts/truetype/arphic-gkai00mp/gkai00mp.ttf",
+      "index": 0,
+      "cjk_cmap_count": 6763,
+      "charset_supported": 7156,
+      "train_samples": 7156
+    },
+    {
+      "id": "arphic-ukai",
+      "name": "AR PL UKai CN 楷体",
+      "group": "kai",
+      "path": "/usr/share/fonts/truetype/arphic/ukai.ttc",
+      "index": 0,
+      "cjk_cmap_count": 18366,
+      "charset_supported": 7162,
+      "train_samples": 7162
+    },
+    {
+      "id": "arphic-bkai",
+      "name": "AR PL KaitiM Big5 標楷體",
+      "group": "kai",
+      "path": "/usr/share/fonts/truetype/arphic-bkai00mp/bkai00mp.ttf",
+      "index": 0,
+      "cjk_cmap_count": 13068,
+      "charset_supported": 4605,
+      "train_samples": 4605
+    },
+    {
+      "id": "noto-sans-jp-regular",
+      "name": "Noto Sans CJK JP Regular",
+      "group": "sans",
+      "path": "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+      "index": 0,
+      "cjk_cmap_count": 20976,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-sans-jp-medium",
+      "name": "Noto Sans CJK JP Medium",
+      "group": "sans",
+      "path": "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc",
+      "index": 0,
+      "cjk_cmap_count": 20976,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-sans-jp-bold",
+      "name": "Noto Sans CJK JP Bold",
+      "group": "sans",
+      "path": "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+      "index": 0,
+      "cjk_cmap_count": 20976,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-serif-jp-regular",
+      "name": "Noto Serif CJK JP Regular",
+      "group": "serif",
+      "path": "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
+      "index": 0,
+      "cjk_cmap_count": 20971,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-serif-jp-bold",
+      "name": "Noto Serif CJK JP Bold",
+      "group": "serif",
+      "path": "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
+      "index": 0,
+      "cjk_cmap_count": 20971,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    },
+    {
+      "id": "noto-sans-mono-sc",
+      "name": "Noto Sans Mono CJK SC",
+      "group": "sans",
+      "path": "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+      "index": 7,
+      "cjk_cmap_count": 20976,
+      "charset_supported": 7165,
+      "train_samples": 7165
+    }
+  ],
+  "train_samples": 202499,
+  "val_samples": 7165,
+  "feature_size": 20,
+  "val_top1_centroid": 0.8375436147941382,
+  "val_top1_group": 0.9462665736217725,
+  "elapsed_sec": 611.4,
+  "dataset_sets": {
+    "sans": "dataset/glyph_sets/sans_train.jsonl",
+    "serif": "dataset/glyph_sets/serif_train.jsonl",
+    "kai": "dataset/glyph_sets/kai_train.jsonl",
+    "val": "dataset/glyph_sets/val.jsonl",
+    "manifest": "dataset/glyph_sets/font_manifest.json"
+  }
+}

@@ -141,3 +141,43 @@ footer{text-align:center;color:var(--muted);font-size:.76rem;margin:22px 0 6px;l
   .anno-action .btn{min-height:48px}
   .btn.sm{padding:9px 12px;font-size:.86rem}
 }
+
+/* ============ V37.8 UI 修复：识别区/弹窗/手机端完善 ============ */
+.sub-card-title{line-height:1.45}
+.anno-row input[type=number]{border:1px solid #d3dce9;border-radius:10px;padding:7px 11px;font-size:.82rem;color:var(--ink);background:#fff;outline:none;min-width:0;max-width:100%}
+.conf-panel{gap:8px}
+.conf-panel .btn{flex:0 0 auto}
+.conf-summary,.train-hint{overflow-wrap:anywhere}
+.modal-card{max-height:calc(100vh - 24px);overflow:auto}
+.similar-panel,.adjudicate-panel{font-size:.8rem}
+@media(max-width:680px){
+  body{padding:10px 10px 24px}
+  .panel,.dataset-section,.block>.panel,.block>.dataset-section,.block>.sub-card{padding:12px;border-radius:15px}
+  .sub-card{padding:12px;border-radius:14px}
+  .recognize-bar{grid-template-columns:1fr;gap:8px}
+  .recognize-bar .btn.lg{width:100%}
+  .conf-panel{align-items:stretch}
+  .conf-panel .btn{flex:1 1 calc(33.33% - 6px);min-width:0;padding:7px 6px}
+  .conf-range{display:flex;align-items:center;gap:5px;flex:1 1 100%}
+  .conf-range input{width:64px;flex:1 1 64px}
+  .dataset-toolbar select,.dataset-toolbar input[type=text]{flex:1 1 100%;width:100%;min-width:0}
+  .dataset-toolbar .btn{flex:1 1 auto}
+  .anno-panel{padding:11px;gap:10px}
+  .anno-row input[type=text],.anno-row select{font-size:.82rem;width:100%;max-width:100%}
+  .anno-action .btn{width:100%}
+  .anno-more .anno-row{grid-template-columns:64px 1fr}
+  .sample-list{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+  .slices{grid-template-columns:1fr}
+  .slice-card{padding:10px}
+  .section-title{flex-wrap:wrap}
+  .modal-backdrop{padding:10px;align-items:flex-end}
+  .modal-card{width:100%;border-radius:20px 20px 14px 14px;padding:16px 15px 14px}
+  .modal-actions .btn{flex:1 1 auto}
+  .info-note,.inline-note{font-size:.75rem;padding:9px 10px}
+}
+@media(pointer:coarse){
+  .btn,button,select,summary{min-height:42px}
+  .btn.sm{min-height:40px}
+  .hero-actions .btn{min-height:44px}
+  input[type=text],input[type=search],input[type=number],input[type=password],select,textarea{font-size:16px!important}
+}

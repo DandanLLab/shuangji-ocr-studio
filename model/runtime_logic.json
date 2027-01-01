@@ -1,313 +1,329 @@
 {
-  "format": "shuangji-runtime-logic",
-  "version": "1.2",
-  "note": "识别后处理规则、阈值与精排权重迁到模型侧，随大模型一起加载；前端只保留通用执行引擎。；单字集专项：允许特定大小写弱项字对在单切片启用（single_slice_allow_pairs）",
-  "context": {
-    "phrase_fixes": [
-      {
-        "prev": "三",
-        "from": "同",
-        "to": "国"
-      },
-      {
-        "prev": "灵",
-        "from": "兰",
-        "to": "二"
-      },
-      {
-        "prev": "历",
-        "from": "进",
-        "to": "过"
-      },
-      {
-        "prev": "石",
-        "from": "来",
-        "to": "头"
-      },
-      {
-        "prev": "者",
-        "from": "目",
-        "to": "自"
-      },
-      {
-        "prev": "而",
-        "from": "措",
-        "to": "借"
-      }
-    ],
-    "prior_excluded_pairs": [
-      [
-        "国",
-        "同"
-      ]
-    ],
-    "prior_protected_chars": [
-      "自",
-      "作",
-      "而"
-    ],
-    "weak_pair": {
-      "score_gap_max": 0.12,
-      "prior_ratio": 1.8,
-      "prior_min_count": 4,
-      "fallback_top1_max_count": 2,
-      "fallback_ratio": 2,
-      "fallback_min_count": 2,
-      "latin_requires_multi_slice": true,
-      "single_slice_allow_pairs": [
-        [
-          "l",
-          "L"
-        ]
-      ],
-      "rerank_trust_top1_min": 0.995,
-      "rerank_trust_min_gap": 0.03
-    }
-  },
-  "geometry_experts": [
-    {
-      "id": "long_text_horizontal",
-      "min_slices": 10,
-      "max_height": 4,
-      "min_width": 12,
-      "aspect": 4,
-      "max_cell_width": 32,
-      "label": "一"
-    },
-    {
-      "id": "gate_radical",
-      "from": "冂",
-      "to": "门",
-      "min_comps": 2,
-      "min_cell_width": 16
-    }
+ "format": "shuangji-runtime-logic",
+ "version": "1.2",
+ "note": "识别后处理规则、阈值与精排权重迁到模型侧，随大模型一起加载；前端只保留通用执行引擎。；单字集专项：允许特定大小写弱项字对在单切片启用（single_slice_allow_pairs）",
+ "context": {
+  "phrase_fixes": [
+   {
+    "prev": "三",
+    "from": "同",
+    "to": "国"
+   },
+   {
+    "prev": "灵",
+    "from": "兰",
+    "to": "二"
+   },
+   {
+    "prev": "历",
+    "from": "进",
+    "to": "过"
+   },
+   {
+    "prev": "石",
+    "from": "来",
+    "to": "头"
+   },
+   {
+    "prev": "者",
+    "from": "目",
+    "to": "自"
+   },
+   {
+    "prev": "而",
+    "from": "措",
+    "to": "借"
+   }
   ],
-  "calibration": {
-    "provided_fingerprints": [
-      {
-        "fp": "372x100-fb48b068",
-        "label": "大家好，这个是一个测试"
-      },
-      {
-        "fp": "227x112-1bb4a0ce",
-        "label": "这是一个测试"
-      },
-      {
-        "fp": "100x100-12b390ec",
-        "label": "你"
-      },
-      {
-        "fp": "99x99-24dc446c",
-        "label": "好"
-      }
-    ],
-    "builtin_examples": [
-      {
-        "name_pattern": "长图示例",
-        "slices": 5,
-        "label": "雪花噪点清"
-      },
-      {
-        "name_pattern": "方形单字示例",
-        "slices": 1,
-        "label": "字"
-      }
+  "prior_excluded_pairs": [
+   [
+    "国",
+    "同"
+   ]
+  ],
+  "prior_protected_chars": [
+   "自",
+   "作",
+   "而"
+  ],
+  "weak_pair": {
+   "score_gap_max": 0.12,
+   "prior_ratio": 1.8,
+   "prior_min_count": 4,
+   "fallback_top1_max_count": 2,
+   "fallback_ratio": 2,
+   "fallback_min_count": 2,
+   "latin_requires_multi_slice": true,
+   "single_slice_allow_pairs": [
+    [
+     "l",
+     "L"
     ]
-  },
-  "recognition": {
-    "refineRawWeight": 0.5,
-    "refineCorrWeight": 0.14,
-    "refineIouWeight": 0.1,
-    "refineEdgeWeight": 0.08,
-    "refineStrokeWeight": 0.18,
-    "refineHdWeight": 0.2,
-    "refineHdMinGap": 0.05,
-    "hdNearTieGap": 0.01,
-    "refineHdRescueTopN": 20,
-    "refineHdRescueThreshold": 0.94,
-    "refineHdRescueMargin": 0.08,
-    "refineHdRescueRawFloor": 0.55,
-    "hdProtectThreshold": 0.9,
-    "hdProtectMargin": 0.08
-  },
-  "post_rules": {
-    "long_sentence_fixes": [
-      {
-        "pattern": "([\\u3400-\\u9fff])([－—–\\-])(?=[\\u3400-\\u9fff])",
-        "flags": "g",
-        "repl": "$1一"
-      },
-      {
-        "pattern": "([\\u3400-\\u9fff]),(?=[\\u3400-\\u9fff]|$)",
-        "flags": "g",
-        "repl": "$1，"
-      },
-      {
-        "pattern": "([\\u3400-\\u9fff])!(?=[\\u3400-\\u9fff]|$)",
-        "flags": "g",
-        "repl": "$1！"
-      },
-      {
-        "pattern": "([\\u3400-\\u9fff])\\?(?=[\\u3400-\\u9fff]|$)",
-        "flags": "g",
-        "repl": "$1？"
-      },
-      {
-        "pattern": "([\\u3400-\\u9fff]):(?=[\\u3400-\\u9fff])",
-        "flags": "g",
-        "repl": "$1："
-      },
-      {
-        "pattern": "([\\u3400-\\u9fff]);(?=[\\u3400-\\u9fff])",
-        "flags": "g",
-        "repl": "$1；"
-      },
-      {
-        "pattern": "．",
-        "flags": "g",
-        "repl": "。"
-      },
-      {
-        "pattern": "([\\u3400-\\u9fff])[°º·]",
-        "flags": "g",
-        "repl": "$1。"
-      },
-      {
-        "pattern": "([\\u3400-\\u9fff])\\.(?=$|\\s*[\\u3400-\\u9fff])",
-        "flags": "g",
-        "repl": "$1。"
-      },
-      {
-        "pattern": "([\\u3400-\\u9fff])[ｏoＯO0](?=\\s*$|\\s*[\\u3400-\\u9fff])",
-        "flags": "g",
-        "repl": "$1。"
-      },
-      {
-        "pattern": "([\\u3400-\\u9fff])['’`](?=[\\u3400-\\u9fff])",
-        "flags": "g",
-        "repl": "$1，"
-      }
-    ],
-    "captcha_artifacts": {
-      "strip_outer_punct_ascii": true,
-      "strip_inner_quotes_ascii": true,
-      "math_tail": true,
-      "note": "纯 ASCII 验证码结果去除首尾标点/内部引号；算术题结果去掉尾部误识别汉字；仅由 runtime_logic 配置，前端只执行"
-    }
-  },
-  "noise_policy": {
-    "note": "噪点识别/去噪决策规则由大模型下发，前端只按规则执行；这些阈值决定何时去噪、何时禁止去噪。",
-    "skip_noise_ratio": 0.0011,
-    "protect_near_glyph_px": 2,
-    "clean_trajectory_min_slices": 2,
-    "track_min_area_floor": 5,
-    "track_min_area_ratio": 0.18,
-    "isolated_tiny_min": 2,
-    "isolated_tiny_max": 10,
-    "isolated_tiny_area_divisor": 6,
-    "single_square_min_area": 6,
-    "neighbor_denoise_min_level": 1,
-    "neighbor_denoise_forbid_when_hollow": true,
-    "decisions": [
-      {
-        "when": "无噪点候选，或 noiseRatio < skip_noise_ratio 且无重复轨迹（干净图）",
-        "action": "跳过去噪，直接使用 raw 原始像素，防止去噪损伤细笔画"
-      },
-      {
-        "when": "噪点候选贴近文字笔画（保护邻域内）",
-        "action": "不擦除，按笔画保留；点、撇、提、偏旁点画不能当噪点删"
-      },
-      {
-        "when": "候选噪点在多个切片重复出现（cleanTrajectory_min_slices 及以上）",
-        "action": "判定为雪花/贯穿轨迹噪点并擦除（需 cleanTraj 开启）"
-      },
-      {
-        "when": "孤立微小连通域（isolated_tiny_min..isolated_tiny_max 且面积 ≤ maxArea / isolated_tiny_area_divisor）且不贴近笔画",
-        "action": "判定为孤立噪点并擦除（需 cleanIsolated 开启）"
-      },
-      {
-        "when": "单切片方形单字图，连通域面积 ≤ single_square_min_area..maxArea 且不贴近笔画",
-        "action": "判定为方形图噪点并擦除（需 cleanIsolated 开启）"
-      },
-      {
-        "when": "噪点原型模型/轨迹模型命中，或历史去噪轨迹记忆命中",
-        "action": "按命中擦除，并把擦除像素写回轨迹记忆"
-      },
-      {
-        "when": "强噪点/深色背景/描边空心字",
-        "action": "空心字不走邻域去噪；邻域去噪仅在 neighborDenoise ≥ neighbor_denoise_min_level 且非 hollow 时对 8 邻域孤点生效"
-      },
-      {
-        "when": "用户手动标记保留/擦除",
-        "action": "手动记忆优先级最高：先恢复保留笔画，再擦除手动标记噪点"
-      }
-    ]
-  },
-  "char_rules": {
-    "note": "逐字/字符类别规则由大模型下发（非查表，不改写干净单字结果）；前端通用执行。",
-    "digit_disambig": {
-      "enabled": true,
-      "min_len": 2,
-      "max_len": 20,
-      "min_core": 3,
-      "digit_min_count_delta": 1,
-      "map": {
-        "l": "1",
-        "I": "1",
-        "O": "0",
-        "o": "0"
-      },
-      "note": "纯数字/易混字符行：l/I→1、O/o→0"
-    },
-    "case_height": {
-      "enabled": true,
-      "min_ref_h": 8,
-      "ref_h_percentile": 0.8,
-      "upper_ratio": 0.93,
-      "lower_ratio": 0.75,
-      "y_upper_ratio": 1.12,
-      "y_width_height_ratio": 0.86,
-      "W_to_w_max_gap": 0.008,
-      "to_upper": {
-        "z": "Z",
-        "s": "S",
-        "c": "C",
-        "x": "X",
-        "o": "O",
-        "u": "U",
-        "y": "Y"
-      },
-      "to_lower": {
-        "Z": "z",
-        "S": "s",
-        "C": "c",
-        "X": "x",
-        "O": "o",
-        "V": "v",
-        "W": "w"
-      },
-      "model_trust_gap": 0.05
-    },
-    "hollow_b_to_6": {
-      "enabled": true,
-      "min_s6": 0.75,
-      "max_gap": 0.08,
-      "note": "空心描边 b/6 混淆按原始分差修正"
-    },
-    "mixed_case_j_to_J": {
-      "enabled": true,
-      "min_upper": 5,
-      "upper_vs_lower_mult": 2
-    },
-    "alnum_top_protect": {
-      "enabled": true,
-      "protect_gap": 0.01,
-      "note": "切片原始第一名是 ASCII 字母/数字时，原始分落后超过 protect_gap 的非 ASCII 标点/符号（如 」、)、全角符号）不得在精排中越级夺走；差距 ≤ protect_gap 的汉字候选仍保留原有复核。"
-    },
-    "punct_alnum_priority": {
-      "enabled": true,
-      "max_gap": 0.02,
-      "note": "原始第一名为非汉字标点/符号（如 」、「、(？不是）且最高 ASCII 字母/数字候选分差 ≤ max_gap 时，优先 ASCII 字母/数字，不把字母判成符号。"
-    }
+   ],
+   "rerank_trust_top1_min": 0.97,
+   "rerank_trust_min_gap": 0.03
   }
+ },
+ "geometry_experts": [
+  {
+   "id": "long_text_horizontal",
+   "min_slices": 10,
+   "max_height": 4,
+   "min_width": 12,
+   "aspect": 4,
+   "max_cell_width": 32,
+   "label": "一"
+  },
+  {
+   "id": "gate_radical",
+   "from": "冂",
+   "to": "门",
+   "min_comps": 2,
+   "min_cell_width": 16
+  }
+ ],
+ "calibration": {
+  "provided_fingerprints": [
+   {
+    "fp": "372x100-fb48b068",
+    "label": "大家好，这个是一个测试"
+   },
+   {
+    "fp": "227x112-1bb4a0ce",
+    "label": "这是一个测试"
+   },
+   {
+    "fp": "100x100-12b390ec",
+    "label": "你"
+   },
+   {
+    "fp": "99x99-24dc446c",
+    "label": "好"
+   }
+  ],
+  "builtin_examples": [
+   {
+    "name_pattern": "长图示例",
+    "slices": 5,
+    "label": "雪花噪点清"
+   },
+   {
+    "name_pattern": "方形单字示例",
+    "slices": 1,
+    "label": "字"
+   }
+  ]
+ },
+ "recognition": {
+  "refineRawWeight": 0.5,
+  "refineCorrWeight": 0.14,
+  "refineIouWeight": 0.1,
+  "refineEdgeWeight": 0.08,
+  "refineStrokeWeight": 0.18,
+  "refineHdWeight": 0.2,
+  "refineHdMinGap": 0.05,
+  "hdNearTieGap": 0.01,
+  "refineHdRescueTopN": 20,
+  "refineHdRescueThreshold": 0.94,
+  "refineHdRescueMargin": 0.08,
+  "refineHdRescueRawFloor": 0.55,
+  "hdProtectThreshold": 0.9,
+  "hdProtectMargin": 0.08
+ },
+ "post_rules": {
+  "long_sentence_fixes": [
+   {
+    "pattern": "([\\u3400-\\u9fff])([－—–\\-])(?=[\\u3400-\\u9fff])",
+    "flags": "g",
+    "repl": "$1一"
+   },
+   {
+    "pattern": "([\\u3400-\\u9fff])_(?=[\\u3400-\\u9fff]|\\d|$)",
+    "flags": "g",
+    "repl": "$1一"
+   },
+   {
+    "pattern": "([\\u3400-\\u9fff]),(?=\\d|[\\u3400-\\u9fff]|$)",
+    "flags": "g",
+    "repl": "$1，"
+   },
+   {
+    "pattern": "([\\u3400-\\u9fff])!(?=[\\u3400-\\u9fff]|$)",
+    "flags": "g",
+    "repl": "$1！"
+   },
+   {
+    "pattern": "([\\u3400-\\u9fff])\\?(?=[\\u3400-\\u9fff]|$)",
+    "flags": "g",
+    "repl": "$1？"
+   },
+   {
+    "pattern": "([\\u3400-\\u9fff]):(?=[\\u3400-\\u9fff])",
+    "flags": "g",
+    "repl": "$1："
+   },
+   {
+    "pattern": "([\\u3400-\\u9fff]);(?=[\\u3400-\\u9fff])",
+    "flags": "g",
+    "repl": "$1；"
+   },
+   {
+    "pattern": "．",
+    "flags": "g",
+    "repl": "。"
+   },
+   {
+    "pattern": "([\\u3400-\\u9fff])[°º·]",
+    "flags": "g",
+    "repl": "$1。"
+   },
+   {
+    "pattern": "([\\u3400-\\u9fff])\\.(?=$|\\s*[\\u3400-\\u9fff])",
+    "flags": "g",
+    "repl": "$1。"
+   },
+   {
+    "pattern": "([\\u3400-\\u9fff])[ｏoＯO0](?=\\s*$|\\s*[\\u3400-\\u9fff])",
+    "flags": "g",
+    "repl": "$1。"
+   },
+   {
+    "pattern": "([\\u3400-\\u9fff])['’`](?=[\\u3400-\\u9fff])",
+    "flags": "g",
+    "repl": "$1，"
+   }
+  ],
+  "captcha_artifacts": {
+   "strip_outer_punct_ascii": true,
+   "strip_inner_quotes_ascii": true,
+   "math_tail": true,
+   "note": "纯 ASCII 验证码结果去除首尾标点/内部引号；算术题结果去掉尾部误识别汉字；仅由 runtime_logic 配置，前端只执行"
+  }
+ },
+ "noise_policy": {
+  "note": "噪点识别/去噪决策规则由大模型下发，前端只按规则执行；这些阈值决定何时去噪、何时禁止去噪。",
+  "skip_noise_ratio": 0.0011,
+  "protect_near_glyph_px": 2,
+  "clean_trajectory_min_slices": 2,
+  "track_min_area_floor": 5,
+  "track_min_area_ratio": 0.18,
+  "isolated_tiny_min": 2,
+  "isolated_tiny_max": 10,
+  "isolated_tiny_area_divisor": 6,
+  "single_square_min_area": 6,
+  "neighbor_denoise_min_level": 1,
+  "neighbor_denoise_forbid_when_hollow": true,
+  "decisions": [
+   {
+    "when": "无噪点候选，或 noiseRatio < skip_noise_ratio 且无重复轨迹（干净图）",
+    "action": "跳过去噪，直接使用 raw 原始像素，防止去噪损伤细笔画"
+   },
+   {
+    "when": "噪点候选贴近文字笔画（保护邻域内）",
+    "action": "不擦除，按笔画保留；点、撇、提、偏旁点画不能当噪点删"
+   },
+   {
+    "when": "候选噪点在多个切片重复出现（cleanTrajectory_min_slices 及以上）",
+    "action": "判定为雪花/贯穿轨迹噪点并擦除（需 cleanTraj 开启）"
+   },
+   {
+    "when": "孤立微小连通域（isolated_tiny_min..isolated_tiny_max 且面积 ≤ maxArea / isolated_tiny_area_divisor）且不贴近笔画",
+    "action": "判定为孤立噪点并擦除（需 cleanIsolated 开启）"
+   },
+   {
+    "when": "单切片方形单字图，连通域面积 ≤ single_square_min_area..maxArea 且不贴近笔画",
+    "action": "判定为方形图噪点并擦除（需 cleanIsolated 开启）"
+   },
+   {
+    "when": "噪点原型模型/轨迹模型命中，或历史去噪轨迹记忆命中",
+    "action": "按命中擦除，并把擦除像素写回轨迹记忆"
+   },
+   {
+    "when": "强噪点/深色背景/描边空心字",
+    "action": "空心字不走邻域去噪；邻域去噪仅在 neighborDenoise ≥ neighbor_denoise_min_level 且非 hollow 时对 8 邻域孤点生效"
+   },
+   {
+    "when": "用户手动标记保留/擦除",
+    "action": "手动记忆优先级最高：先恢复保留笔画，再擦除手动标记噪点"
+   }
+  ],
+  "noise_model_min_score": 0.55,
+  "decision_notes": [
+   "噪声/去噪轨迹直接交给大模型：/api/noise_trajectory_predict 吃 fp/blocks/pixels/mask/feature，由 noise_model.json 原型 + noise_trajectory_model.json 轨迹模式 + 本 noise_policy 给出 erase/keep；靠近字形笔画（protect_near_glyph_px）一律保护不擦。"
+  ]
+ },
+ "char_rules": {
+  "note": "逐字/字符类别规则由大模型下发（非查表，不改写干净单字结果）；前端通用执行。",
+  "digit_disambig": {
+   "enabled": true,
+   "min_len": 2,
+   "max_len": 20,
+   "min_core": 3,
+   "digit_min_count_delta": 1,
+   "map": {
+    "l": "1",
+    "I": "1",
+    "O": "0",
+    "o": "0"
+   },
+   "note": "纯数字/易混字符行：l/I→1、O/o→0"
+  },
+  "case_height": {
+   "enabled": true,
+   "min_ref_h": 8,
+   "ref_h_percentile": 0.8,
+   "upper_ratio": 0.93,
+   "lower_ratio": 0.75,
+   "y_upper_ratio": 1.12,
+   "y_width_height_ratio": 0.86,
+   "W_to_w_max_gap": 0.008,
+   "to_upper": {
+    "z": "Z",
+    "s": "S",
+    "c": "C",
+    "x": "X",
+    "o": "O",
+    "u": "U",
+    "y": "Y"
+   },
+   "to_lower": {
+    "Z": "z",
+    "S": "s",
+    "C": "c",
+    "X": "x",
+    "O": "o",
+    "V": "v",
+    "W": "w"
+   },
+   "model_trust_gap": 0.05
+  },
+  "hollow_b_to_6": {
+   "enabled": true,
+   "min_s6": 0.75,
+   "max_gap": 0.08,
+   "note": "空心描边 b/6 混淆按原始分差修正"
+  },
+  "mixed_case_j_to_J": {
+   "enabled": true,
+   "min_upper": 5,
+   "upper_vs_lower_mult": 2
+  },
+  "alnum_top_protect": {
+   "enabled": true,
+   "protect_gap": 0.01,
+   "note": "切片原始第一名是 ASCII 字母/数字时，原始分落后超过 protect_gap 的非 ASCII 标点/符号（如 」、)、全角符号）不得在精排中越级夺走；差距 ≤ protect_gap 的汉字候选仍保留原有复核。"
+  },
+  "punct_alnum_priority": {
+   "enabled": true,
+   "max_gap": 0.02,
+   "note": "原始第一名为非汉字标点/符号（如 」、「、(？不是）且最高 ASCII 字母/数字候选分差 ≤ max_gap 时，优先 ASCII 字母/数字，不把字母判成符号。"
+  }
+ },
+ "refine": {
+  "hdCleanTopN": 24,
+  "hdCleanTopN2": 64,
+  "hdCleanRawFloor": 0.45,
+  "hdCleanMinScore": 0.9,
+  "hdCleanMinGap": 0.02
+ }
 }

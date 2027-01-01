@@ -1,0 +1,1 @@
+{"format":"snow-teacher-offline","version":"1.0","source":"teacher_demo.jsonl","samples":2,"pairs":[{"a":"渍","b":"雪","bias":-1.0,"weight":0.6678},{"a":"花","b":"驼","bias":1.0,"weight":0.6523}],"prototypes":{},"note":"仅构建期由外部教师蒸馏生成；浏览器 file:// 直接加载 web/teacher_model.js，无后端依赖"}

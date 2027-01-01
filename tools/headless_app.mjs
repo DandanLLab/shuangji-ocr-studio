@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+// 无头运行霜迹前端 app.js（Node.js + 轻量 DOM/Canvas 桩，不启动浏览器）
+// 用途：独立跑通用大模型与全部前端规则（切片/去噪/密度阈值/轨迹/后处理规则），供基准与命令行调用。
+import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import vm from 'vm'; import { fileURLToPath } from 'url'; import { createRequire } from 'module';
+const __dirname = path.dirname(fileURLToPath(import.meta.url)); const ROOT = path.dirname(__dirname);
+const require = createRequire(import.meta.url);
+let PNG; try { PNG = require('/opt/vm/preinstall/npm-global/lib/node_modules/pngjs').PNG; } catch(e) { PNG = require('pngjs').PNG; }
+
+const elCache = new Map();
+const DEFAULTS = { thresholdSlider: '128', denoiseSlider: '0', sliceSlider: '0', simSlider: '0.62', areaSlider: '70', modalThresholdSlider: '128', modalDenoiseSlider: '0' };
+const CHECKS = new Set(['cleanTraj','cleanIsolated','skipClean','keepGlyph','rememberTraj']);
+function makeCtx(canvas){
+  const noop = ()=>{};
+  return new Proxy({ canvas, fillStyle:'#000', strokeStyle:'#000', font:'14px sans-serif', textAlign:'left', globalAlpha:1, lineWidth:1, shadowBlur:0, shadowColor:'#000' }, {
+    get(t,k){
+      if (k in t) return t[k];
+      if (k === 'createImageData') return (w,h)=> ({ width:w, height:h, data:new Uint8ClampedArray(w*h*4) });
+      if (k === 'getImageData') return (x,y,w,h)=> ({ width:w, height:h, data:new Uint8ClampedArray(w*h*4) });
+      if (k === 'measureText') return (s)=> ({ width: String(s||'').length * 8 });
+      if (k === 'createLinearGradient' || k === 'createRadialGradient') return ()=> ({ addColorStop:noop });
+      if (k === 'getTransform') return ()=> ({ a:1,b:0,c:0,d:1,e:0,f:0 });
+      return noop;
+    },
+    set(t,k,v){ t[k]=v; return true; }
+  });
+}
+function makeEl(tag='div', id=''){
+  const el = {
+    id, tagName: String(tag||'div').toUpperCase(), nodeName: String(tag||'div').toUpperCase(),
+    value: DEFAULTS[id] != null ? DEFAULTS[id] : '', checked: CHECKS.has(id), disabled:false,
+    textContent:'', innerHTML:'', outerHTML:'', style:{}, dataset:{}, files:[], children:[], parentNode:null,
+    width: 300, height: 150, className:'', href:'', src:'', type:'button', title:'', hidden:false, offsetWidth:300, offsetHeight:150,
+    classList:{ add(){}, remove(){}, toggle(){}, contains(){ return false; } },
+    addEventListener(){}, removeEventListener(){}, appendChild(c){ this.children.push(c); try { if (c && String(c.tagName||'').toUpperCase()==='SCRIPT' && c.src){ const rel = scriptRelFromSrc(c.src); runFile(rel, { required:false }); setTimeout(()=>{ try { if (typeof c.onload === 'function') c.onload(); } catch(e){ console.error('[script-src] onload err', e.message); } }, 0); } } catch(e){ console.error('[script-src] fail', c && c.src, e.message); try { if (typeof c.onerror === 'function') c.onerror(e); } catch(_){} } return c; }, removeChild(c){ const i=this.children.indexOf(c); if(i>=0) this.children.splice(i,1); return c; }, remove(){}, insertBefore(c){ this.children.push(c); return c; },
+    querySelector(sel){ const k='__qs_'+(sel||''); if(!this[k]) this[k]=makeEl('div'); return this[k]; }, querySelectorAll(sel){ if(String(sel||'').includes('canvas')){ if(!this.__canvases) this.__canvases=[makeEl('canvas'),makeEl('canvas')]; return this.__canvases; } return []; }, closest(){ return null; },
+    getContext(){ if(!this.__ctx) this.__ctx = makeCtx(this); return this.__ctx; },
+    getBoundingClientRect(){ return { left:0, top:0, right:this.width, bottom:this.height, width:this.width, height:this.height }; },
+    toDataURL(){ return 'data:image/png;base64,'; },
+    focus(){}, blur(){}, select(){}, click(){}, setAttribute(){}, getAttribute(){ return null; }, removeAttribute(){}, scrollIntoView(){}, contains(){ return false; }, dispatchEvent(){ return true; },
+    getElementsByTagName(){ return []; }, getElementsByClassName(){ return []; }, matches(){ return false; }
+  };
+  return el;
+}
+function scriptRelFromSrc(src){ let pathname=''; try { pathname = decodeURIComponent(new URL(String(src), 'http://127.0.0.1:8796/%E9%9C%9C%E8%BF%B9.html').pathname); } catch(e) { pathname = String(src); } let rel = pathname.replace(/^\/+/, ''); if (!rel.startsWith('web/')) rel = 'web/' + rel.replace(/^\.\//, ''); return rel; }
+function getEl(id){ if(!elCache.has(id)) elCache.set(id, makeEl('div', id)); return elCache.get(id); }
+const documentStub = {
+  getElementById: getEl,
+  createElement: (tag)=> makeEl(tag),
+  querySelector: (sel)=> (String(sel||'').includes('glyph_codec_data') ? { src:'./web/glyph_codec_data.js' } : null), querySelectorAll: ()=> [],
+  addEventListener(){}, removeEventListener(){}, createEvent(){ return { initEvent(){}, initCustomEvent(){} }; },
+  body: makeEl('body'), head: makeEl('head'), documentElement: makeEl('html'),
+  currentScript: null, readyState:'complete', hidden:false, visibilityState:'visible', title:'', cookie:'',
+  execCommand(){ return false; }
+};
+const storeMap = new Map();
+const storageStub = { getItem:k=>storeMap.has(k)?storeMap.get(k):null, setItem:(k,v)=>storeMap.set(k,String(v)), removeItem:k=>storeMap.delete(k), clear:()=>storeMap.clear(), key:i=>Array.from(storeMap.keys())[i]||null, get length(){ return storeMap.size; } };
+const locStub = { protocol:'http:', href:'http://127.0.0.1:8796/%E9%9C%9C%E8%BF%B9.html', search:'', hash:'', origin:'http://127.0.0.1:8796', host:'127.0.0.1:8796', hostname:'127.0.0.1', port:'8796', pathname:'/%E9%9C%9C%E8%BF%B9.html' };
+// 本地文件 fetch 桩：按浏览器 HTTP 模式读取项目内资源（model/noise_model.json、models_manifest.json、web/big_model_data.bin.gz 等），复刻浏览器加载逻辑
+async function fileFetch(url, opts){ const u = String(url||''); if (u.startsWith('/api/') || u.includes('/api/')) throw new Error('headless: backend disabled'); let pathname; try { pathname = decodeURIComponent(new URL(u, 'http://127.0.0.1:8796/%E9%9C%9C%E8%BF%B9.html').pathname); } catch(e) { pathname = u; } const fp = path.join(ROOT, pathname.replace(/^\/+/, '')); try { const st = fs.statSync(fp); if (!st.isFile()) return new Response('', { status:404 }); const buf = fs.readFileSync(fp); return new Response(buf, { status:200, headers:{ 'content-type': fp.endsWith('.json') ? 'application/json' : 'application/octet-stream' } }); } catch(e){ return new Response('', { status:404 }); } }
+const sandbox = {
+  console, document: documentStub, localStorage: storageStub, sessionStorage: storageStub, location: locStub,
+  navigator: { userAgent:'node-headless', language:'zh-CN', languages:['zh-CN'], platform:'linux', clipboard:{ writeText: async()=>{} } },
+  alert: (m)=>{ sandbox.__lastAlert = String(m); }, confirm: ()=>false, prompt: ()=>null,
+  setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, Promise, Uint8Array, Uint8ClampedArray, Uint16Array, Uint32Array, Int8Array, Int16Array, Int32Array, Float32Array, Float64Array, ArrayBuffer, DataView,
+  TextDecoder, TextEncoder, Blob, URL, atob, btoa, AbortSignal, AbortController, performance, crypto,
+  fetch: fileFetch,
+  requestAnimationFrame: (fn)=> setTimeout(fn, 0), cancelAnimationFrame: clearTimeout,
+  ResizeObserver: class { observe(){} unobserve(){} disconnect(){} }, IntersectionObserver: class { observe(){} unobserve(){} disconnect(){} },
+  MutationObserver: class { observe(){} disconnect(){} },
+  FileReader: class { readAsDataURL(){} readAsText(){} }, Image: class {},
+  DecompressionStream: globalThis.DecompressionStream, Response: globalThis.Response,
+  addEventListener(){}, removeEventListener(){}, dispatchEvent(){ return true; }, matchMedia:()=>({ matches:false, addEventListener(){}, removeEventListener(){} }),
+  getComputedStyle:()=>({ getPropertyValue:()=>'', width:'0px', height:'0px' }), scrollTo(){}, resizeTo(){}, innerWidth:1280, innerHeight:800, devicePixelRatio:1,
+  onerror:null, onload:null, name:'', status:'', closed:false,
+};
+sandbox.window = sandbox; sandbox.self = sandbox; sandbox.globalThis = sandbox;
+const ctx = vm.createContext(sandbox);
+
+function runFile(rel, { required=true } = {}){
+  const p = path.join(ROOT, rel);
+  try { vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: rel }); }
+  catch(e){ if (required) throw new Error('load '+rel+': '+(e && e.stack || e)); else console.error('[warn] load '+rel+':', e.message); }
+}
+
+export async function initHeadless({ loadModel = true, quant = 'raw' } = {}){
+  sandbox.__SHUANGJI_BENCH_HONEST__ = true;
+  try { locStub.search = (quant && quant !== 'raw') ? ('?quant=' + encodeURIComponent(quant)) : (quant === 'raw' ? '?quant=raw' : ''); locStub.href = 'http://127.0.0.1:8796/%E9%9C%9C%E8%BF%B9.html' + locStub.search; } catch(e){}
+  const scripts = ['web/big_model_data.js','web/config.js','web/context_model.js','web/targeted_reranker.js','web/custom_model_adapters.js','web/builtin_datasets_data.js','web/glyph_codec.js','web/stroke_codex.js','web/stroke_codex_data.js','web/stroke_brush_data.js','web/dataset_bank.js','web/dataset_bank_data.js','web/font_align_hd_data.js','web/error_brush_specialist_data.js','web/handdrawn_stroke_data.js','web/font_align_hd.js','web/font_stroke_coupling_data.js','web/font_stroke_coupling.js','web/mandatory_gate_status.js','web/provided_vectors.js','web/builtin_sentences_data.js','web/builtin_fonts_data.js'];
+  for (const s of scripts) { const _t=Date.now(); runFile(s, { required: ['web/config.js','web/stroke_codex.js'].includes(s) }); console.error('[script]', s, Date.now()-_t+'ms'); }
+  try { if (sandbox.__SHUANGJI_CONFIG__ && sandbox.__SHUANGJI_CONFIG__.frontend) sandbox.__SHUANGJI_CONFIG__.frontend.autoRecognizeDelayMs = 1000000000; } catch(e){}
+  sandbox.__SJ_LAST_FINAL_TEXT__ = '';
+  if (loadModel){
+    let cached = null;
+    Object.defineProperty(sandbox, '__SHUANGJI_BIG_MODEL__', { configurable:true, get(){ if(!cached){ const gz = fs.readFileSync(path.join(ROOT,'web/big_model_data.bin.gz')); cached = JSON.parse(zlib.gunzipSync(gz).toString('utf8')); } return cached; } });
+  }
+  // 高清字体骨架锚点懒解码是异步的：无头初始化先等它完成，保证第一张干净单字就启用锚点精排
+  try { if (sandbox.__SJ_FONT_ALIGN_HD__ && sandbox.__SJ_FONT_ALIGN_HD__.decode) await sandbox.__SJ_FONT_ALIGN_HD__.decode(); console.error('[hd-align] decoded'); } catch(e) { console.error('[hd-align] decode fail', String(e)); }
+  runFile('web/app.js'); console.error('[script] web/app.js loaded');
+  for (let i=0;i<200;i++){
+    const st = sandbox.__SJ_HEADLESS_STATUS__ ? sandbox.__SJ_HEADLESS_STATUS__() : null;
+    if (i%20===0) console.error('[wait]', i, JSON.stringify(st));
+    if (st && st.big && st.models > 0) return st;
+    await new Promise(r=>setTimeout(r, 50));
+  }
+  return sandbox.__SJ_HEADLESS_STATUS__ ? sandbox.__SJ_HEADLESS_STATUS__() : { error:'app not initialized' };
+}
+
+export function decodePng(file){
+  try {
+    const png = PNG.sync.read(fs.readFileSync(file));
+    return { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data) };
+  } catch (e) {
+    // 兼容扩展名与真实格式不一致（如 .png 实为 WebP）：用 PIL 转成临时 PNG 再读
+    const os = require('node:os'); const cp = require('node:child_process'); const pathm = require('node:path');
+    const tmp = pathm.join(os.tmpdir(), 'sj_headless_' + process.pid + '_' + Date.now() + '.png');
+    cp.execFileSync('python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGBA").save(sys.argv[2])', file, tmp]);
+    try { const png = PNG.sync.read(fs.readFileSync(tmp)); return { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data) }; }
+    finally { try{ fs.unlinkSync(tmp); }catch(_){} }
+  }
+}
+
+export async function recognizeFile(file){
+  const img = decodePng(file);
+  const fn = sandbox.__SJ_HEADLESS_RECOGNIZE__;
+  if (!fn) throw new Error('headless hook absent');
+  const data = new Uint8ClampedArray(img.data); // fresh copy (app may invert in place)
+  return await fn(img.width, img.height, data);
+}
+
+export function getSandbox(){ return sandbox; }
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)){
+  const a = process.argv.slice(2);
+  const st = await initHeadless();
+  console.error('HEADLESS_STATUS', JSON.stringify(st));
+  if (a.length){
+    const t0 = Date.now(); const r = await recognizeFile(a[0]); r.ms = Date.now()-t0;
+    console.log(JSON.stringify(r));
+  }
+  process.exit(0);
+}

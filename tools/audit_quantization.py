@@ -74,9 +74,9 @@ add('未量化原始大模型档位 raw（gzip 直读 + 内嵌回退）', '原�
 # 3 笔画码表 SJS3（8-bit 坐标 + RDP）
 r = open('model/stroke_codex.bin', 'rb').read()
 n = struct.unpack('<I', r[4:8])[0]; h = json.loads(r[8:8+n].decode('utf-8'))
-add('stroke_codex.bin 笔画码表', '8-bit 坐标量化 + RDP 折线', 'model/stroke_codex.bin', '8 bit/坐标 (0..255)',
-    r[:4] == b'SJS3' and h.get('version') == '3.0' and len(h.get('languages') or []) == 11,
-    f"entries={h.get('entries')} unique_chars={h.get('unique_chars')} langs={len(h.get('languages') or [])} grid={h.get('grid')} max_pts={h.get('max_points') or h.get('max_pts_per_stroke')} raw={len(r)}B js={os.path.getsize('web/stroke_codex_data.js')}B")
+add('stroke_codex.bin 笔画码表', '8-bit 坐标量化 + 细化 RDP(eps=1.2) + 轨迹步长加密(<=22/1024) + 每笔最多 32 点 + 全字表字体骨架兜底', 'model/stroke_codex.bin', '8 bit/坐标 (0..255)',
+    r[:4] == b'SJS3' and h.get('version') == '3.1' and h.get('rdp_eps') == 1.2 and h.get('max_points_per_stroke') == 32 and len(h.get('languages') or []) >= 12 and h.get('fallback_language') == 'font-fallback',
+    f"version={h.get('version')} rdp_eps={h.get('rdp_eps')} max_pts={h.get('max_points_per_stroke')} langs={len(h.get('languages') or [])} fallback={h.get('fallback_language')} grid={h.get('grid')} raw={len(r)}B js={os.path.getsize('web/stroke_codex_data.js')}B")
 
 # 4 高清字体对齐（1-bit 骨架位图）
 rep = json.load(open('reports/font_align_hd_report.json', encoding='utf-8'))

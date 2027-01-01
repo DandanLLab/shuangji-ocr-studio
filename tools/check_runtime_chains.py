@@ -43,7 +43,25 @@ magic = raw[:4]
 add('笔画码表 magic=SJS3', magic == b'SJS3', magic.decode('latin1'))
 if magic == b'SJS3':
     hlen = struct.unpack('<I', raw[4:8])[0]; hdr = json.loads(raw[8:8+hlen].decode('utf-8'))
-    add('笔画码表版本 3.0 且 11 语言', str(hdr.get('version')) == '3.0' and len(hdr.get('languages') or []) == 11, f"langs={len(hdr.get('languages') or [])}")
+    add('细化笔画码表版本 3.1 且 ≥12 语言 + 全字表兜底语言', str(hdr.get('version')) == '3.1' and hdr.get('rdp_eps') == 1.2 and hdr.get('max_points_per_stroke') == 32 and len(hdr.get('languages') or []) >= 12 and hdr.get('fallback_language') == 'font-fallback', f"version={hdr.get('version')} rdp_eps={hdr.get('rdp_eps')} max_pts={hdr.get('max_points_per_stroke')} langs={len(hdr.get('languages') or [])} fallback={hdr.get('fallback_language')}")
+    _codex_chars = set()
+    for _L in (hdr.get('languages') or []): _codex_chars.update(_L.get('chars') or '')
+    _big_chars = big.get('charset') or (json.load(open('model/big_model.json', encoding='utf-8')).get('charset') or '')
+    _miss_big = [c for c in _big_chars if c not in _codex_chars]
+    _labels = set()
+    for _fp in glob.glob('dataset/**/dataset.jsonl', recursive=True) + glob.glob('dataset/**/*.jsonl', recursive=True):
+        try:
+            for _line in open(_fp, encoding='utf-8'):
+                _line = _line.strip()
+                if not _line: continue
+                try: _r = json.loads(_line)
+                except Exception: continue
+                for _k in ('label', 'text', 'char'):
+                    _v = _r.get(_k)
+                    if isinstance(_v, str): _labels.update(_v)
+        except Exception: continue
+    _miss_ds = [c for c in _labels if c not in _codex_chars]
+    add('全部字形字符（7165）与全部数据集标签均有细化笔画轨迹', not _miss_big and not _miss_ds and len(_big_chars) >= 7165, f'big_charset={len(_big_chars)} codex_entries={len(_codex_chars)} miss_big={len(_miss_big)} dataset_label_chars={len(_labels)} miss_dataset={len(_miss_ds)}')
 # 6 高清字体对齐与耦合
 rep_hd = json.load(open('reports/font_align_hd_report.json', encoding='utf-8'))
 F = len(rep_hd.get('families') or []); C = rep_hd.get('charset_size') or 0
@@ -62,6 +80,11 @@ qfiles = ['web/' + os.path.basename(v.get('file') or ('web/glyph_codec_data_%s.j
 qmissing = [f for f in qfiles if not os.path.isfile(f)]
 add('全部量化档位 JS 存在（8 档）', len(qfiles) == 8 and not qmissing and os.path.isfile('web/glyph_codec_data.js'), f'files={len(qfiles)} missing={qmissing}')
 add('前端接入量化档位选择器与按需加载', all(k in app for k in ['quantVariantSelect','applyQuantBtn','ensureQuantCodecLoaded','__SJ_QUANT_B64__','quantModels']) and '量化模型档位' in open('web/index.html', encoding='utf-8').read(), f"default={qm.get('default_id')} variants={len(qm.get('variants') or [])}")
+# 6c 前端默认加载 raw（未量化原始大模型），不可用时按顺序回退 8 档 PQ
+_cfg_q = ((json.load(open('config.json', encoding='utf-8')).get('frontend') or {}).get('quantModels') or {})
+_cfg_ids = [v.get('id') for v in (_cfg_q.get('variants') or []) if isinstance(v, dict)]
+_want_ids = ['raw', 'pq8-40', 'pq6-40', 'pq5-40', 'pq4-40', 'pq8-20', 'pq6-20', 'pq5-20', 'pq4-20']
+add('前端默认直接加载未量化通用大模型 raw，不自动回退到其他档位', _cfg_q.get('defaultId') == 'raw' and _cfg_q.get('fallbackOnFailure') is False and _cfg_ids == _want_ids and all(k in app for k in ['tryLoadRawModelResource', 'tryLoadQuantModelById', '_targetId']) and '_loadOrder' not in app, f"defaultId={_cfg_q.get('defaultId')} fallbackOnFailure={_cfg_q.get('fallbackOnFailure')} order={_cfg_ids}")
 # 7 JS 语法（轻量静态：括号不校验，调用 node --check）
 import subprocess
 jsfiles = ['web/app.js','web/glyph_codec.js','web/stroke_codex.js','web/font_align_hd.js','web/font_stroke_coupling.js','web/dataset_bank.js','web/targeted_reranker.js','web/context_model.js','web/custom_model_adapters.js']

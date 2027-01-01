@@ -2,15 +2,15 @@
 /* ============ 顶部 Hero ============ */
 .hero{
   position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;
-  padding:26px 28px;margin-bottom:14px;border-radius:26px;border:1px solid rgba(255,255,255,.22);
-  background:linear-gradient(135deg,#0b1b3a 0%,#12306b 42%,#1d4ed8 100%);
+  padding:28px 30px;margin-bottom:14px;border-radius:26px;border:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(130deg,#081832 0%,#102b60 44%,#1d4ed8 100%);
   color:#f8fbff;box-shadow:0 18px 45px rgba(15,35,80,.32);
 }
 .hero::before{content:'';position:absolute;inset:-40% -10% auto auto;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,rgba(125,211,252,.30),transparent 62%);pointer-events:none}
 .hero::after{content:'';position:absolute;left:-80px;bottom:-140px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.28),transparent 64%);pointer-events:none}
 .hero-main{position:relative;z-index:1;flex:1 1 560px;min-width:0}
 .hero-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.hero-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#60a5fa,#2563eb);display:grid;place-items:center;font-size:22px;box-shadow:0 6px 18px rgba(37,99,235,.45);flex:none}
+.hero-mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#7dd3fc,#3b82f6 55%,#2563eb);display:grid;place-items:center;font-size:22px;box-shadow:0 8px 22px rgba(37,99,235,.5),inset 0 1px 0 rgba(255,255,255,.35);flex:none}
 .eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:#93c5fd;text-transform:uppercase}
 .hero h1{font-size:1.62rem;font-weight:850;letter-spacing:.4px;margin-bottom:8px;line-height:1.25}
 .hero p{color:#c7d7f5;font-size:.92rem;max-width:840px;line-height:1.7}
@@ -80,3 +80,41 @@
 .tag{font-size:.72rem;font-weight:700;color:#1d4ed8;background:var(--blue-soft);border:1px solid #dbeafe;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .hint{font-size:.77rem;color:var(--muted);margin-top:10px;line-height:1.65}
 
+
+/* ============ V37.8 UI 修复与美化 ============ */
+.hero{isolation:isolate}
+.hero-main{max-width:760px}
+.hero h1{text-wrap:balance}
+.hero-actions{gap:8px}
+.btn{box-shadow:0 1px 2px rgba(15,23,42,.04);text-align:center;line-height:1.35;max-width:100%}
+.btn:hover{box-shadow:0 6px 16px rgba(59,130,246,.15)}
+.btn.primary{background:linear-gradient(135deg,#4f8ff7,#2563eb);box-shadow:0 8px 18px rgba(37,99,235,.3)}
+.btn.active{background:linear-gradient(135deg,#e0edff,#e4e8ff);border-color:#7fb0ff;color:#1e40af}
+.upload-area{border-color:#b9c9e2;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(248,251,255,.82));box-shadow:var(--shadow-sm)}
+.upload-area strong{font-size:.95rem;font-weight:760;letter-spacing:.1px}
+.quick-nav{pad:10px 4px}
+.quick-nav a{box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.quick-nav a:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(59,130,246,.14)}
+.panel,.dataset-section,.block>.panel,.block>.dataset-section,.block>.sub-card{box-shadow:0 12px 32px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.03)}
+.sub-card{transition:border-color .18s,box-shadow .18s}
+.sub-card:hover{border-color:#d8e4f5}
+.block-head h2{letter-spacing:.2px;line-height:1.35}
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:'展开';display:inline-flex;align-items:center;margin-left:8px;font-size:.7rem;font-weight:700;color:#64748b;background:#eef2f8;border-radius:999px;padding:1px 8px;vertical-align:middle}
+details[open]>summary::after{content:'收起';color:#1d4ed8;background:#e7efff}
+@media(max-width:680px){
+  .hero{padding:18px 16px;border-radius:20px;gap:14px}
+  .hero-brand{align-items:flex-start;gap:10px}
+  .hero h1{font-size:1.22rem;line-height:1.32;margin-bottom:6px}
+  .hero p{font-size:.82rem;line-height:1.65}
+  .hero-actions{gap:8px}
+  .hero-actions .btn{flex:1 1 calc(50% - 4px);min-height:42px;padding:9px 8px;font-size:.84rem}
+  .upload-area{padding:12px 10px}
+  .upload-area strong{font-size:.88rem;line-height:1.45}
+  .upload-area span{font-size:.75rem;display:block;margin-top:3px}
+  .quick-nav{margin-left:-11px;margin-right:-11px;padding:8px 11px;border-radius:0}
+  .block-head{gap:10px;margin:0 2px 10px}
+  .block-head h2{font-size:1rem}
+  .block-head p{font-size:.77rem;line-height:1.55}
+}

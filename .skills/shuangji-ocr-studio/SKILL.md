@@ -97,9 +97,16 @@
 ## 2027-01-01 弱项专训 / 已合并模型降级专家（V37.1）
 - 弱项专训：`python3 tools/weak_pair_drill.py --pairs "花:雪,噪:雪"` 增量训练 `model/targeted_reranker.json` 字对（当前 81 对），只追加/替换字对，不改 big_model；报告 `reports/weak_pair_drill_report.json`。
 - 已合并模型自动降级为专家：`python3 tools/demote_merged_to_experts.py [--embed]` 把 `weights.sources` 中除基线 `glyph_model.json` 外的 8 个已合并训练模型标注 `role=expert / demoted_to_expert=true / expert_ref`；`tools/auto_merge_models.py` 以后自动合并会把除基线外每个训练模型自动追加为 `prototypes.extra` 专家（`expert_type=demoted_merged`、`priority=40`），并保留已有手工专家。
-- 基准脚本：`run_honest_benchmark.mjs` / `score_subset.py` 去重键为 `dataset|id|image`，空 id 样本不再互相覆盖；V37.6 剩余 21 条专项 **21/21 全部通过**（`reports/error21_check_v375w.json`），全量基准以 `reports/full_benchmark_honest_v375.json` 为准；大模型当前 17 个专家模块。
+- 基准脚本：`run_honest_benchmark.mjs` / `score_subset.py` 去重键为 `dataset|id|image`，空 id 样本不再互相覆盖；V37.6 剩余 21 条专项 **21/21 全部通过**（`reports/error21_check_v375w.json`），全量基准以 `reports/full_benchmark_honest_v375.json` 为准；大模型当前 18 个专家模块。
 
 ## V37.7 量化档位前端选择（2027-01-01）
-- 前端通用大模型卡片新增「量化模型档位」：`#quantVariantSelect` + `#applyQuantBtn`，由 `config.json → frontend.quantModels` 驱动（默认 `pq8-40`，共 8 档 + `raw`）；非默认档按需动态加载同目录 `web/glyph_codec_data_<id>.js`，选中值存 localStorage `shuangji_quant_model`，支持 `?quant=<id>`；`loadBigModel()` 优先解码所选档的 `__SJ_QUANT_B64__[id]`，失败或 raw 档走 `web/big_model_data.bin.gz` / file:// 内嵌回退。
+- 前端通用大模型卡片新增「量化模型档位」：`#quantVariantSelect` + `#applyQuantBtn`，由 `config.json → frontend.quantModels` 驱动（默认 `raw` 未量化原始大模型，共 8 档 + `raw`）；`loadBigModel()` 默认先读 `web/big_model_data.bin.gz` / `model/big_model.json` / file:// 内嵌回退；raw 不可用时按顺序回退 `pq8-40 → pq6-40 → pq5-40 → pq4-40 → pq8-20 → pq6-20 → pq5-20 → pq4-20`，按需动态加载同目录 `web/glyph_codec_data_<id>.js`，选中值存 localStorage `shuangji_quant_model`，支持 `?quant=<id>`。
 - 改 `config.json` 后必须 `python3 tools/sync_config.py`；改 `web/index.html`/`web/app.js`/`web/glyph_codec.js` 后必须 `python3 tools/build_standalone.py`，并跑 `tools/audit_quantization.py` 与 `tools/check_runtime_chains.py`；**全量基准运行期间禁止改 `web/*`、`config.json` 或编码包**。
 - 量化构建/档位表/回退细节见 `.skills/shuangji-model-training/SKILL.md` 的 V37.5 节；量化资产说明见 `发布包与模型说明.md` 第 2.2 节。
+
+## V38.1 当前状态（2027-01-01）
+- 全量 UTF-8 字符库 69,427 字（`tools/expand_utf8_full_charset.py`）；大模型 69,427 字（`model/big_model.json` 260.7 MiB，前端 raw `web/big_model_data.bin.gz` 46.63 MiB / 回退 JS 62.18 MiB）；18 个专家（新增 `model/experts/common_charset_expert.json`，378 字 × 9,888 原型，priority 52）。
+- 笔画代码表 SJS3.1：13 书写系统（`font-ext` 54,700 条，`fill_missing_strokes.py`）、79,910 条、去重 69,707 字符、`model/stroke_codex.bin` 16,701,981 B；拉丁 36 字符细化为 `tools/patch_latin_strokes.py`。
+- `web/app.js` 本轮修复：`idxAll` 过滤 `[\u31C0-\u31EF]`；`case_height` 参考高度 `/[A-Za-z0-9]/`；输出前 `normalizeLatinWidth`；`applyContextPrior` 信任保护跳过全角孪生候选；`runtime_logic.json` `rerank_trust_top1_min=0.97` + 重跑 `embed_big_model.py`。
+- 基准：`reports/codec_v382/bench_943.json` 942/942、`bench_captcha_eval.json` 120/120、`bench_captcha_common.json` 808/808；改代码后必须 fresh 重跑；单路 `--resume --batch 25`。
+- 开源：`开源清单与白名单.md` / `model/open_source_whitelist.json`；默认 raw 不自动回退（`fallbackOnFailure=false`），8 档 PQ 为 V37.8 7,165 字表快照。

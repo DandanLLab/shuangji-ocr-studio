@@ -1,11 +1,12 @@
 {
  "format": "shuangji-mandatory-gate-result",
- "version": "1.0",
- "time": "2027-01-01 08:54:32",
+ "version": "1.1",
+ "method": "headless-node",
+ "time": "2027-01-01 08:26:26",
  "passed": true,
  "manifest": "model/mandatory_benchmark.json",
- "port": 8795,
  "total": 843,
+ "ran": 843,
  "completed": 843,
  "missing": 0,
  "universal": {
@@ -18,7 +19,5 @@
   "ok": 25,
   "failed": []
  },
- "message": "强制基准通过：通用数据集 820/820，易错专项 25/25",
- "universal_failures": [],
- "pitfall_failures": []
+ "message": "强制基准通过（无头 Node 直跑）：通用数据集 820/820，易错专项 25/25"
 }

@@ -100,10 +100,12 @@ def predict_image(img_path, index=None, model_path=None, topk=5):
     if not qs: return {'ok': True, 'text': '', 'candidates': [], 'reason': '未检测到内部码点（空白）'}
     D = index['D']; q = qs[0]
     best = {}
+    wide = max(int(topk), 40)  # 先宽召回，再用后端细化笔画轨迹精排
     for name, cs, mat, norms in index['groups']:
         if mat.shape[1] != D: continue
         scores = (mat @ q) / norms
-        k = min(topk, len(scores))
+        k = min(wide, len(scores))
+        if k <= 0: continue
         idxs = np.argpartition(-scores, k - 1)[:k]
         for ci in idxs:
             ch = cs[int(ci)] if int(ci) < len(cs) else ''
@@ -111,15 +113,46 @@ def predict_image(img_path, index=None, model_path=None, topk=5):
             sc = float(scores[int(ci)])
             if ch not in best or sc > best[ch]['score']:
                 best[ch] = {'char': ch, 'score': round(sc, 4), 'group': name}
-    cands = sorted(best.values(), key=lambda x: -x['score'])[:topk]
-    return {'ok': True, 'text': (cands[0]['char'] if cands else ''), 'candidates': cands, 'feature_dim': D, 'model_groups': len(index['groups'])}
+    cands = sorted(best.values(), key=lambda x: -x['score'])
+    codex_version = ''
+    try:
+        import stroke_trajectory as st
+        codex = st.get_codex(); codex_version = codex.version
+        qgrid = np.asarray(q, np.float32).reshape(n, n)
+        ipts = st.input_points(qgrid, n)
+        refined = []
+        for c in cands[:40]:
+            if codex.has(c['char']):
+                sim = st.similarity_char(codex, c['char'], qgrid, n, ipts=ipts)
+            else:
+                sim = 0.0
+            base = float(c['score'])
+            rc = dict(c); rc['model_score'] = round(base, 4); rc['stroke_sim'] = round(float(sim), 4)
+            rc['score'] = round(0.70 * base + 0.30 * float(sim), 4)
+            refined.append(rc)
+        if refined:
+            cands = refined
+    except Exception:
+        pass
+    cands = sorted(cands, key=lambda x: -x['score'])[:topk]
+    out = {'ok': True, 'text': (cands[0]['char'] if cands else ''), 'candidates': cands, 'feature_dim': D, 'model_groups': len(index['groups'])}
+    if codex_version: out['stroke_codex_version'] = codex_version
+    return out
 
 def main():
     ap = argparse.ArgumentParser(description='霜迹通用大模型文件独立推理（脱离前端）')
     ap.add_argument('image', nargs='?', help='图片路径'); ap.add_argument('--model', default=None, help='模型文件：model/big_model.json 或 web/big_model_data.bin.gz')
     ap.add_argument('--topk', type=int, default=5); ap.add_argument('--json', action='store_true'); ap.add_argument('--self-test', action='store_true', help='用随包数据集抽样自测')
+    ap.add_argument('--trajectory', default='', help='直接吃轨迹 JSON 文件并由后端独立识别（strokes/medians/points/pixels）')
     a = ap.parse_args()
-    t0 = time.time(); m, mp = load_model_file(a.model); idx = build_index(m); idx['path'] = mp
+    t0 = time.time();
+    if a.trajectory:
+        import stroke_trajectory as st
+        payload = json.load(open(a.trajectory, encoding='utf-8'))
+        r = st.recognize_trajectory(payload, topk=a.topk, model_path=a.model)
+        r['seconds'] = round(time.time() - t0, 3)
+        print(json.dumps(r, ensure_ascii=False, indent=1)); return
+    m, mp = load_model_file(a.model); idx = build_index(m); idx['path'] = mp
     if a.self_test:
         import glob
         mpth = os.path.join(ROOT, 'reports/bench_manifest/manifest.json')

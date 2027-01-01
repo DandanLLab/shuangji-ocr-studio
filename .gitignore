@@ -3,19 +3,36 @@ __pycache__/
 *.pyc
 .DS_Store
 
-# 模型二进制与大体积 JSON（保留清单/来源元数据）
+# 模型：已训练好的原始/专家模型随开源代码同步（非量化）；仅排除超过 GitHub 100MB 单文件限制的 model/big_model.json 与量化中间码包
 model/*
+!model/*.json
+!model/*.bin
+!model/*.bin.gz
+!model/experts/
+!model/experts/*.json
 !model/models_manifest.json
 !model/stroke_codex_sources.json
 !model/quant_variants_manifest.json
 !model/runtime_logic.json
 !model/README.md
+# 排除：备份大文件、量化中间码包（原始大模型数据包用 web/big_model_data.bin.gz；model/big_model.json 见 Release 原始大模型资产）
+model/big_model.json
+model/big_model.json.bak
+model/big_model.before_captcha_style.json
+model/glyph_codec.bin
+model/*.bak
+# FST1 原始未压缩合并中间体（约 115MB 超 GitHub 单文件限制，仓库只保留 gzip 版）
+model/font_stroke_trajectories.bin
+reports/fst_parts/
+reports/retest_work/
+reports/quant_bench_work/
 
-# 量化分档 JS 由 tools/build_quant_variants.py 按需生成（完整整合包内置全部 8 档；仓库保留默认 pq8-40）
+# 量化分包（前端可选压缩档位，不是已训练原始模型）：默认不进源码仓库，随发行整合包/本地量化流程生成
+web/glyph_codec_data.js
 web/glyph_codec_data_pq*.js
+web/glyph_codec_data_*.js
 
-# 旧数据包/回退与备份（根目录 霜迹.html 直接引用的前端数据包随仓库提交）
-web/big_model_data_fallback.js
+# 旧数据包/备份；原始大模型回退数据包随源码开源（未量化 raw）
 web/font_align_data.js
 web/font_align.js
 web/glyph_codec_m40.js
@@ -28,8 +45,10 @@ dataset/fonts*/
 dataset/fonts_noto/
 dataset/public_extra/
 dataset/fonts/
-dataset/imported_ddddocr_teacher/
-dataset/imported_llm_synth/
+dataset/imported_ddddocr_teacher/*
+!dataset/imported_ddddocr_teacher/dataset.jsonl
+dataset/imported_llm_synth/*
+!dataset/imported_llm_synth/dataset.jsonl
 dataset/glyph_sets/
 dataset/captcha/*.png
 dataset/captcha/*.jpg
@@ -40,6 +59,24 @@ dataset/**/*.otf
 dataset/**/*.ttc
 dataset/**/*.woff*
 dataset/**/*.jsonl
+# 可开源的数据集标注（纯文本 JSONL，不含大体积训练张量）
+!dataset/universal/dataset.jsonl
+!dataset/imported_ddddocr_teacher/dataset.jsonl
+!dataset/imported_llm_synth/dataset.jsonl
+!dataset/captcha/captcha.jsonl
+!dataset/captcha/general_captcha.jsonl
+!dataset/captcha/special_captcha.jsonl
+!dataset/captcha_bench_random/captcha.jsonl
+!dataset/captcha_bench_random/general_captcha.jsonl
+!dataset/captcha_bench_random/special_captcha.jsonl
+!dataset/builtin_seed/dataset.jsonl
+!dataset/common_sentences/dataset.jsonl
+!dataset/provided_materials/dataset.jsonl
+!dataset/dataset.jsonl
+!dataset/text_samples.jsonl
+!dataset/noise.jsonl
+!dataset/noise_trajectories.jsonl
+!dataset/llm_generated/text_corpus.jsonl
 
 # 基准图片、日志、临时输出
 reports/*
@@ -66,5 +103,7 @@ reports/**/*.pid
 *.tar.gz
 web/glyph_codec_m40.js
 web/targeted_reranker_all.js
-web/big_model_data.bin.gz
 font_align_data.js
+
+# 运行时鉴权密钥（不入库）
+backend/runtime_auth.json

@@ -217,17 +217,17 @@
       </div>
 
       <div class="sub-card">
-        <div class="sub-card-title">通用大模型 <span class="sub">直接加载大模型，无需选择数据集；小模型已全部自动合并进大模型</span></div>
+        <div class="sub-card-title">通用大模型 <span class="sub">默认直接加载未量化通用大模型，不自动回退到其他档位；小模型已全部合并进大模型，量化档位可按需手动切换</span></div>
         <div class="train-bar big-model-bar">
           <button class="btn lg primary" id="loadAllModelsBtn" type="button">加载大模型</button>
-          <span class="train-hint" id="modelStatus">默认自动加载通用大模型 model/big_model.json（全部训练好的模型已合并，直接识别）；不开后端时仅支持霜迹专属模型，第三方原生模型需后端或先离线转换。</span>
-          <label class="train-hint" style="display:inline-flex;align-items:center;gap:6px;margin-top:4px"><input type="checkbox" id="modelFallbackToggle" checked> 环境不支持读取独立模型文件时，自动回退内嵌模型（默认开启；手动取消可关闭；用 Python/Node 等自建服务打开时不会回退）</label>
+          <span class="train-hint" id="modelStatus">默认直接加载未量化通用大模型（web/big_model_data.bin.gz 或 model/big_model.json），不自动回退到其他模型/其他量化档位；全部训练模型与专家已合并，直接识别。</span>
+          <label class="train-hint inline-check"><input type="checkbox" id="modelFallbackToggle" checked> 仅 file:// 等无法读取独立资源的环境，读取同目录内嵌的原始通用大模型（仍是未量化 raw，不会换成其他模型或量化档）</label>
         </div>
         <div class="train-bar quant-model-bar" style="margin-top:6px">
           <label class="train-hint" for="quantVariantSelect">量化模型档位</label>
-          <select id="quantVariantSelect" style="flex:0 1 300px;min-width:0" title="全部量化参数与量化模型可选择"><option value="pq8-40">8-bit · PQ 40×256（默认 · 最高保真）</option></select>
+          <select id="quantVariantSelect" style="flex:0 1 300px;min-width:0" title="全部量化参数与量化模型可选择"><option value="raw">未量化原始大模型（默认 · 绝对保真 · gzip 直读 / 内嵌回退）</option></select>
           <button class="btn sm" id="applyQuantBtn" type="button">切换并加载</button>
-          <span class="train-hint" id="quantModelHint">可选 4/5/6/8-bit × PQ 20/40 共 8 档量化模型，以及未量化原始大模型（gzip 直读）；默认 pq8-40，选择后点击“切换并加载”生效。</span>
+          <span class="train-hint" id="quantModelHint">默认加载未量化原始大模型（绝对保真）；不自动回退到其他档位。需要更小体积时可在上方手动选择量化档位并点“切换并加载”。</span>
         </div>
         <details class="anno-more">
           <summary>高级模型工具（训练/转换大模型、手动加载、卸载）</summary>
@@ -406,6 +406,7 @@
   <script src="./web/glyph_codec_data.js"></script>
   <script src="./web/stroke_codex.js"></script>
   <script src="./web/stroke_codex_data.js"></script>
+  <script src="./web/stroke_brush_data.js"></script>
 <script src="./web/dataset_bank.js"></script>
 <script src="./web/dataset_bank_data.js"></script>
   <script src="./web/font_align_hd_data.js"></script>

@@ -17,7 +17,7 @@ DESC = {
 def main():
     md = os.path.join(ROOT, 'model'); out = []
     for fn in sorted(os.listdir(md)):
-        if not fn.endswith('.json') or fn in ('models_manifest.json', 'metrics.json'): continue
+        if not fn.endswith('.json') or fn in ('models_manifest.json', 'metrics.json', 'open_source_whitelist.json', 'quant_variants_manifest.json', 'mandatory_benchmark.json', 'stroke_brush_profiles.json', 'builtin_dataset_trajectories.json') or '.before' in fn or '.bak' in fn: continue
         p = os.path.join(md, fn)
         try: m = json.load(open(p, encoding='utf-8'))
         except Exception: continue

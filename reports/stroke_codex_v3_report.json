@@ -1,56 +1,56 @@
 {
- "version": "3.0",
+ "version": "3.1",
  "grid": 256,
  "bit_depth": 8,
- "rdp_eps": 3.0,
- "max_points_per_stroke": 16,
- "bytes": 2665668,
- "js_chars": 3554347,
+ "rdp_eps": 1.2,
+ "max_points_per_stroke": 32,
+ "bytes": 9692880,
+ "js_chars": 12923997,
  "total_chars": 25085,
  "languages": {
   "zh-Hans": {
    "n": 11627,
-   "bytes": 1564686
+   "bytes": 4995524
   },
   "zh-Hant": {
    "n": 2184,
-   "bytes": 177854
+   "bytes": 840230
   },
   "ja": {
    "n": 7855,
-   "bytes": 695228
+   "bytes": 3250694
   },
   "ja-Kana": {
    "n": 187,
-   "bytes": 6393
+   "bytes": 27075
   },
   "ko": {
    "n": 728,
-   "bytes": 47012
+   "bytes": 232654
   },
   "ko-Jamo": {
    "n": 77,
-   "bytes": 4282
+   "bytes": 12480
   },
   "zh-Bopomofo": {
    "n": 63,
-   "bytes": 3028
+   "bytes": 8676
   },
   "latin": {
    "n": 810,
-   "bytes": 30963
+   "bytes": 88387
   },
   "greek": {
    "n": 331,
-   "bytes": 16415
+   "bytes": 42759
   },
   "cyrillic": {
    "n": 302,
-   "bytes": 11832
+   "bytes": 33668
   },
   "symbols": {
    "n": 921,
-   "bytes": 30482
+   "bytes": 83200
   }
  }
 }

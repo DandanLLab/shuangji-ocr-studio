@@ -1,7 +1,7 @@
 {
  "format": "snow-stroke-codex",
- "version": "3.0",
- "note": "V35 高清版 SJS3：全部笔画中线/骨架点 RDP eps=3.0、每笔最多16点、8bit 坐标(0..255/grid 256)、最多255笔；11 个语言/书写系统，25,085 条字条（去重 14,882 字符）。与 12 开源字体家族 7165 码点做 32×32 骨架耦合（model/font_stroke_coupling.bin），缺失字回退耦合字体字形。",
+ "version": "3.1",
+ "note": "V38.1 SJS3.1 细化版：全部笔画中线/骨架点 RDP eps=1.2 + 轨迹步长<=22/1024 插值加密、每笔最多 32 点、8bit 坐标(0..255/grid 256)、最多 255 笔；13 个语言/书写系统（font-fallback 全字表字体骨架兜底 125 条 + font-ext 扩展字表兜底 54,700 条），79,910 条字条（去重 69,707 字符）；大模型 69,427 字表、全部数据集标签、24 个专家、28 字体家族 100% 轨迹覆盖。前端 web/stroke_codex.js 与后端 backend/stroke_trajectory.py 共用同一码表。",
  "libraries": [
   {
    "name": "MakeMeAHanzi graphics.txt",
@@ -50,56 +50,102 @@
    "url": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
    "license": "Bitstream Vera / DejaVu 许可",
    "use": "ASCII 英文数字符号骨架补充（91 字符）"
+  },
+  {
+   "name": "GNU Unifont / unifont_upper",
+   "license": "GPL-2.0-or-later with font embedding exception / OFL-1.1",
+   "use": "font-ext 扩展字表兜底骨架（与 FreeSerif、DejaVuSans 按字形覆盖优先选取）"
+  },
+  {
+   "name": "GNU FreeFont (FreeSerif)",
+   "license": "GPL-3.0-or-later with font exception",
+   "use": "font-ext 扩展字表兜底骨架"
+  },
+  {
+   "name": "DejaVuSans.ttf",
+   "license": "Bitstream Vera / DejaVu",
+   "use": "font-ext 扩展字表兜底骨架"
   }
  ],
  "languages": {
-  "version": "2.0",
-  "bytes": 2045076,
-  "total_chars": 25085,
+  "version": "3.1",
+  "bytes": 16701981,
+  "total_chars": 79910,
   "languages": {
    "zh-Hans": {
     "n": 11627,
-    "bytes": 1018114
+    "bytes": 4995524,
+    "name": "简体中文",
+    "chars": ""
    },
    "zh-Hant": {
     "n": 2184,
-    "bytes": 172408
+    "bytes": 840230,
+    "name": "繁体中文",
+    "chars": ""
    },
    "ja": {
     "n": 7855,
-    "bytes": 675050
+    "bytes": 3250694,
+    "name": "日文汉字",
+    "chars": ""
    },
    "ja-Kana": {
     "n": 187,
-    "bytes": 4997
+    "bytes": 27075,
+    "name": "日文假名",
+    "chars": ""
    },
    "ko": {
     "n": 728,
-    "bytes": 45272
+    "bytes": 232654,
+    "name": "韩文汉字",
+    "chars": ""
    },
    "ko-Jamo": {
     "n": 77,
-    "bytes": 2310
+    "bytes": 12480,
+    "name": "韩文谚文字母",
+    "chars": ""
    },
    "zh-Bopomofo": {
     "n": 63,
-    "bytes": 1476
+    "bytes": 8676,
+    "name": "注音符号",
+    "chars": ""
    },
    "latin": {
     "n": 810,
-    "bytes": 16643
+    "bytes": 88387,
+    "name": "拉丁字母/数字",
+    "chars": ""
    },
    "greek": {
     "n": 331,
-    "bytes": 8875
+    "bytes": 42759,
+    "name": "希腊字母",
+    "chars": ""
    },
    "cyrillic": {
     "n": 302,
-    "bytes": 6140
+    "bytes": 33668,
+    "name": "西里尔字母",
+    "chars": ""
    },
    "symbols": {
     "n": 921,
-    "bytes": 16372
+    "bytes": 83200,
+    "name": "其它符号",
+    "chars": ""
+   },
+   "font-fallback": {
+    "name": "全字表字体骨架轨迹",
+    "bytes": 35335,
+    "n": 125
+   },
+   "font-ext": {
+    "name": "扩展字表字体骨架轨迹（UTF-8 全量字符库）",
+    "n": 54700
    }
   }
  },
@@ -124,5 +170,10 @@
   ],
   "runtime": "web/font_stroke_coupling.js",
   "report": "reports/font_stroke_coupling_report.json"
- }
+ },
+ "rdp_eps": 1.2,
+ "max_points_per_stroke": 32,
+ "grid": 256,
+ "bit_depth": 8,
+ "full_charset_fallback": true
 }

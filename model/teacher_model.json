@@ -1,0 +1,1 @@
+{"format":"snow-teacher-offline","version":"1.0","source":"empty_teacher.jsonl","samples":0,"pairs":[],"prototypes":{},"note":"仅构建期由外部教师蒸馏生成；浏览器 file:// 直接加载 web/teacher_model.js，无后端依赖"}

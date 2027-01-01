@@ -484,6 +484,58 @@
         while (y1 > y0 && crossProj[y1] === 0) y1--;
         if (y1 - y0 + 1 >= 8) glyphCross = y1 - y0 + 1;
       }
+      // 长文本等距单字网格切分（干净中文长行）：CJK 字体每个字占据固定字距，先按等宽字格逐字切开，再逐字交给大模型笔画/骨架识别。
+      // 仅在“边界列全为空白 + 多数格子为满宽汉字 + 字距接近字高”时启用；比例字体/英文/噪声/多行图自动回退原投影切分。
+      if (horiz && w >= 120){
+        try {
+          let x0 = -1, x1 = -1, y0 = -1, y1 = -1;
+          for (let x = 0; x < w; x++){ let has = false; for (let y = 0; y < h; y++){ if (pInk[y * w + x]){ has = true; break; } } if (has){ if (x0 < 0) x0 = x; x1 = x; } }
+          for (let y = 0; y < h; y++){ let has = false; for (let x = x0; x >= 0 && x <= x1; x++){ if (pInk[y * w + x]){ has = true; break; } } if (has){ if (y0 < 0) y0 = y; y1 = y; } }
+          if (x0 >= 0 && x1 > x0 && y0 >= 0 && y1 > y0){
+            const gh = y1 - y0 + 1;
+            const gapTol = Math.max(1, Math.round(maxP * 0.02));
+            // 列投影的墨迹段数（合并 ≤ p*0.05 的小缝）：等距字格里每格恰容纳一个字，段数应与非空格数一致；
+            // 验证码/多字挤格这类“凑巧落在空白列上”的伪网格段数对不上，直接拒绝
+            const countSegs = (pm, gapMax) => { let n = 0, gap = gapMax + 1, on = false; for (let x = 0; x < w; x++){ if (proj[x] > 0){ if (!on || gap > gapMax) n++; on = true; gap = 0; } else { gap++; } } return n; };
+            let best = null;
+            if (gh >= 8){
+              const pLo = Math.max(4, Math.round(gh * 0.86)), pHi = Math.round(gh * 1.18);
+              for (let p = pLo; p <= pHi; p++){
+                const segs = countSegs(proj, Math.max(1, Math.round(p * 0.05)));
+                for (let ph = 0; ph < p; ph++){
+                  const k0 = Math.floor((x0 - ph) / p);
+                  const bs = []; for (let k = k0; k <= k0 + Math.ceil((x1 - x0) / p) + 2; k++) bs.push(ph + k * p);
+                  if (bs[0] > x0 || bs[bs.length - 1] < x1) continue;
+                  // 网格必须完整落在图内：首格/末格被裁掉一半说明字距与网格对不上（伪网格）
+                  if (bs[0] < 0 || bs[bs.length - 1] > w) continue;
+                  let cost = 0, nb = 0;
+                  for (const b of bs){ if (b >= x0 && b <= x1 && b >= 0 && b < w){ cost += proj[b]; nb++; } }
+                  if (!nb || cost > gapTol * nb) continue;
+                  if (best && cost >= best.cost) continue;
+                  const cs = []; let ok = true; let full = 0;
+                  for (let bi = 0; bi + 1 < bs.length; bi++){
+                    const a = bs[bi], b = bs[bi + 1];
+                    if (b <= x0 || a > x1) continue;
+                    const aa = Math.max(0, a), bb = Math.min(w, b);
+                    let ssum = 0; for (let x = aa; x < bb; x++) ssum += proj[x];
+                    if (!ssum) continue;
+                    let fx = -1, lx = -1; for (let x = aa; x < bb; x++){ if (proj[x] > 0){ if (fx < 0) fx = x; lx = x; } }
+                    const iw = lx - fx + 1;
+                    if (iw > p * 0.98){ ok = false; break; }
+                    if (iw >= p * 0.55) full++;
+                    cs.push({ x: a, y: 0, w: p, h, gridCell: true });
+                  }
+                  if (!ok || cs.length < 4) continue;
+                  if (full / cs.length < 0.5) continue;
+                  if (cs.length !== segs) continue; // 格子数必须等于真正的墨迹段数（一字一格）
+                  best = { cost, p, cs };
+                }
+              }
+            }
+            if (best && best.cs.length >= 4){ try { window.__SJ_DEBUG_GRID__ = { used: true, pitch: best.p, cells: best.cs.length, cost: best.cost }; } catch (e) {} return best.cs; }
+          }
+        } catch (e) {}
+      }
       const activeThr = Math.max(1, maxP * 0.10); // 明显有笔画的列/行
       const runs = []; let st = -1;
       for (let i = 0; i <= len; i++){
@@ -726,6 +778,9 @@
       return m;
     };
     // 剔除贴边的背景/外框大块，返回剩余笔画掩码
+    // 注意：小图（单字紧裁，total < 12000）常出现字形贴边/触四边，不能把贴边连通块一律当外框丢弃，
+    // 否则整字被清空（典型：入/F/y 等 16~45px 紧裁字）；仅在大画布截图上启用贴边大块剔除。
+    const bigCanvas = total >= 12000;
     const clean = (m) => {
       const out = new Uint8Array(m);
       const seen = new Uint8Array(total);
@@ -749,7 +804,8 @@
         }
         const fill = pix.length / Math.max(1, (maxx - minx + 1) * (maxy - miny + 1));
         // 贴边大外框/背景，或大块实心色块（如圆角图标底色）都不是笔画，剔除
-        let drop = touches && pix.length > total * 0.08; if (!drop && pix.length > total * 0.30 && fill > 0.72) drop = true;
+        let drop = bigCanvas && touches && pix.length > total * 0.08;
+        if (!drop && total >= 4096 && pix.length > total * 0.30 && fill > 0.72) drop = true;
         // 小面积、只贴画布角落的块（蓝底白字圆角图标的白色圆角）也剔除，避免把图标切成多片
         if (!drop && touches && pix.length < total * 0.06){
           const cx0 = maxx < w * 0.28, cx1 = minx > w * 0.72, cy0 = maxy < h * 0.28, cy1 = miny > h * 0.72;
@@ -764,6 +820,17 @@
     let useLight;
     if (dark.cnt === 0 && light.cnt > 0) useLight = true;
     else if (light.cnt === 0 && dark.cnt > 0) useLight = false;
+    else if (!bigCanvas){
+      // 小图紧裁：背景与字形都触边，改由四角底色判断；四角混杂时优先黑字白底（紧裁黑字常压住部分角）
+      let whiteCorners = 0;
+      const csIdx = [0, w - 1, (h - 1) * w, h * w - 1];
+      for (let k = 0; k < 4; k++){ const p = csIdx[k] * 4; const g = 0.299 * src[p] + 0.587 * src[p + 1] + 0.114 * src[p + 2]; if (g >= 128) whiteCorners++; }
+      if (whiteCorners >= 3) useLight = false;
+      else if (whiteCorners === 0) useLight = true;
+      else useLight = false;
+      if (useLight && light.cnt === 0) useLight = false;
+      if (!useLight && dark.cnt === 0) useLight = true;
+    }
     else useLight = light.cnt > dark.cnt; // 剔除背景后剩余笔画更多的一侧才是前景
     const chosen = useLight ? light.mask : dark.mask;
     chosen.light = useLight;
@@ -2942,7 +3009,8 @@
       const saved = localStorage.getItem(BACKEND_KEY);
       if (qk){ try { localStorage.setItem('shuangji_backend_key', qk); if (dEls.backendKeyInput) dEls.backendKeyInput.value = qk; } catch (e) {} }
       if (qb) dEls.backendUrlInput.value = qb.replace(/\/+$/, '');
-      else if (location.protocol.startsWith('http') && (location.port === '8787' || /:\d+$/.test(location.host))) dEls.backendUrlInput.value = location.origin;
+      // 仅当同源端口就是约定后端端口 8787 时预填同源地址；其他静态前端端口不冒充后端，交给下方自动探测真实后端
+      else if (location.protocol.startsWith('http') && location.port === '8787') dEls.backendUrlInput.value = location.origin;
       else if (saved) dEls.backendUrlInput.value = saved;
       else if (location.protocol === 'file:') dEls.backendUrlInput.value = '';
       else dEls.backendUrlInput.value = ((window.__SHUANGJI_CONFIG__ || {}).frontend || {}).defaultBackend || 'http://127.0.0.1:8787';
@@ -3314,7 +3382,7 @@
     const bw = maxX - minX + 1, bh = maxY - minY + 1;
     try { slice._featW = bw; slice._featH = bh; } catch (e) {}
     // 空心描边检测：浅色字掩码里，笔画内部空洞面积远大于环墨面积时，把内部主空洞填实
-    if (lastResult.lightInk && bw >= 6 && bh >= 8){
+    if (lastResult.lightInk && !(rawSquare && bgR > 130 && bgG > 130 && bgB > 130) && bw >= 6 && bh >= 8){ // 亮底暗字的封闭笔画（口/日/回）是字形内部结构，不是空心描边，不能填实（曾使“点”的口被填成实心块、细化后丢框）
       try {
         const N = bw * bh, loc = new Uint8Array(N); let inkN = 0;
         for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++){ if (inkAt(minX + x, minY + y) > 0){ loc[y * bw + x] = 1; inkN++; } }
@@ -3509,6 +3577,8 @@
         if (score > outScores[gi]) outScores[gi] = score;
       }
     }
+    // 未量化原始大模型（raw）与量化编码包走同一条数据集记忆库评分链：记忆库原型分数只在更高时抬升对应字分数
+    try { const bank = getDatasetBank(); if (bank && window.__SJ_DATASET_BANK__ && window.__SJ_DATASET_BANK__.score) window.__SJ_DATASET_BANK__.score.call(bank, q, m, outScores); } catch (e) {}
   }
   function bigGlyphModelOf(models){
     if (window.__SHUANGJI_ONE_BIG_MODEL__ && models.includes(window.__SHUANGJI_ONE_BIG_MODEL__)) return window.__SHUANGJI_ONE_BIG_MODEL__;
@@ -3544,7 +3614,8 @@
     let refinedMap = null;
     try {
       const nCand = Math.min(C, (fcfg.refineCandidateCount || rcfg.refineCandidateCount || 8));
-      const idxAll = Array.from({ length: C }, (_, i) => i).sort((a, b) => comb[b] - comb[a]);
+      const idxAll = Array.from({ length: C }, (_, i) => i).filter(i => !/[\u31C0-\u31EF]/.test(m.charset[i] || '')).sort((a, b) => { const d = comb[b] - comb[a]; if (d !== 0) return d; const la = /[a-z]/.test(m.charset[a] || ''), lb = /[a-z]/.test(m.charset[b] || ''); if (la !== lb) return la ? -1 : 1; return a - b; });
+      if (idxAll.length && idxAll[0] !== bestCi && comb[idxAll[0]] >= comb[bestCi]){ bestCi = idxAll[0]; bestScore = comb[bestCi]; finalCi = bestCi; finalScore = bestScore; }
       let idx = idxAll.slice(0, nCand);
       try { if (window.__SJ_LAST_REFINE_DEBUG__) window.__SJ_LAST_REFINE_DEBUG__.rawTop = idxAll.slice(0, 60).map(i => [m.charset[i], +comb[i].toFixed(4)]); } catch (e) {}
       let top1 = comb[idx[0]] || 1;
@@ -3570,6 +3641,51 @@
       let bestNonHanRaw = 0; for (const c of idx) if (!/[\u4e00-\u9fff]/.test(m.charset[c] || '') && comb[c] > bestNonHanRaw) bestNonHanRaw = comb[c];
       // 拉丁/数字与汉字原始分打平时仍视为非汉字首选，精排不得把非汉字候选直接过滤掉（修 n 被精排汉化）
       const topRawHan = /[\u4e00-\u9fff]/.test(topRawChar) && !/[丨丶丿亅]/.test(topRawChar) && !(bestNonHanRaw >= top1 - 1e-6);
+      // 干净单字高清字体×笔画骨架锚点定案：单切片、清晰墨迹的汉字，直接用 32×32 骨架在全字体笔画对齐锚点里定案。
+      // 只在“锚点分高且明显领先第二名”时启用，不改变多字/噪声/验证码/形变切片路径；阈值走 runtime_logic，可在无头/量化档位一致生效。
+      let cleanHdAnchor = null;
+      try {
+        const singleSliceOnly = !!(lastResult && lastResult.slices && lastResult.slices.length === 1);
+        const cleanSingleHan = !!(slice && (slice.gridCell === true || slice.densityState === 'clean') && topRawHan && window.__SJ_FONT_ALIGN_HD__ && window.__SJ_FONT_ALIGN_HD_OBJ__);
+        if (cleanSingleHan){
+          const hdMask0 = glyphFeatureFromSlice(slice, m, 'skeleton_hd');
+          if (hdMask0){
+            const topNh = Math.min(C, (logicRcfg.hdCleanTopN ?? fcfg.hdCleanTopN ?? 24));
+            const topNh2 = Math.min(C, Math.max(topNh, (logicRcfg.hdCleanTopN2 ?? fcfg.hdCleanTopN2 ?? 64)));
+            const floorH = (logicRcfg.hdCleanRawFloor ?? fcfg.hdCleanRawFloor ?? 0.45);
+            const minScoreH = (logicRcfg.hdCleanMinScore ?? fcfg.hdCleanMinScore ?? 0.90);
+            const minGapH = (logicRcfg.hdCleanMinGap ?? fcfg.hdCleanMinGap ?? 0.02);
+            let bestH = null, secondH = 0, scannedH = 0;
+            const hanOkA = (ch) => /[\u4e00-\u9fff]/.test(ch || '') && !/[丨丶丿亅]/.test(ch || '');
+            const scanH = (from, to) => {
+              for (const c of idxAll.slice(from, to)){
+                const ch = m.charset[c] || '';
+                if (!hanOkA(ch) || comb[c] < top1 * floorH) continue;
+                const sc = window.__SJ_FONT_ALIGN_HD__.detail(window.__SJ_FONT_ALIGN_HD_OBJ__, ch, hdMask0).score || 0;
+                scannedH++;
+                if (!bestH || sc > bestH.sc){ secondH = bestH ? Math.max(secondH, bestH.sc) : secondH; bestH = { c, ch, sc, raw: comb[c] }; }
+                else if (sc > secondH) secondH = sc;
+              }
+            };
+            scanH(0, topNh);
+            // 两段式：前 24 个原始候选没有高置信定案时，再扩到前 64 个找真正的字形（如“点”原始分排第 39 被 w/e 等符号挤掉）
+            if (!(bestH && bestH.sc >= minScoreH && (bestH.sc - secondH) >= minGapH) && topNh2 > topNh){
+              scanH(topNh, topNh2);
+            }
+            if (bestH && window.__SJ_LAST_REFINE_DEBUG__){
+              window.__SJ_LAST_REFINE_DEBUG__.hdAnchor = { char: bestH.ch, score: +bestH.sc.toFixed(4), second: +secondH.toFixed(4), gap: +(bestH.sc - secondH).toFixed(4), raw: +bestH.raw.toFixed(4), topN: scannedH };
+            }
+            if (bestH && bestH.sc >= minScoreH && (bestH.sc - secondH) >= minGapH) cleanHdAnchor = bestH;
+          }
+        }
+      } catch (e) {}
+      if (cleanHdAnchor){
+        const ciA = cleanHdAnchor.c;
+        const scA = Math.min(0.999, Math.max(0.94, cleanHdAnchor.sc));
+        const r4a = (v) => Math.round(Math.max(0, Math.min(1, Number(v) || 0)) * 10000) / 10000;
+        const candListA = [{ char: cleanHdAnchor.ch, score: r4a(scA) }].concat(idxAll.filter(c => c !== ciA).slice(0, 5).map(c => ({ char: m.charset[c], score: r4a(comb[c]) })));
+        return { char: cleanHdAnchor.ch, score: scA, modelName: m.name, big: isBigGlyphModel(m), candidates: candListA, hdStrong: true, hdMargin: cleanHdAnchor.sc - (cleanHdAnchor.second || 0), hdAnchor: true };
+      }
       // 仅当候选分数接近（存在相似字竞争）时才启用精排，普通高置信样本保持原判
       if (idx.length > 1 && comb[idx[1]] >= top1 * (fcfg.refineTriggerRatio || rcfg.refineTriggerRatio || 0.86)){
         const D = m.D, n = m.fw || 20;
@@ -3581,6 +3697,14 @@
             const pe = window.__SJ_GLYPH_CODEC__.protoExact(m, c, qUse0);
             if (pe){ let sc = 0; for (let i = 0; i < D; i++) sc += qUse0[i] * pe[i]; return { p: pe, raw: sc }; }
           }
+          // 数据集记忆库精确原型：raw 与量化包共用，保证被记忆库抬升原始分的样本在精排阶段也用同一原型算结构分
+          try {
+            const bank = getDatasetBank();
+            if (bank && window.__SJ_DATASET_BANK__ && window.__SJ_DATASET_BANK__.bestProto){
+              const bp = window.__SJ_DATASET_BANK__.bestProto.call(bank, qUse0, m, c);
+              if (bp && bp.p) return { p: bp.p, raw: bp.score };
+            }
+          } catch (e) {}
           // 在全部原型组 + extra 字体/小模型数据包中，选与该候选 raw 分最高的原型做结构复核
           for (const li of m.lists){
             if (!li) continue;
@@ -3740,7 +3864,7 @@
   function runtimeLogic(){ const L = window.__SJ_RUNTIME_LOGIC__; return L && L.format === 'shuangji-runtime-logic' ? L : null; }
   // 噪点/逐字规则参数来自模型 runtime_logic（noise_policy / char_rules）；以下常量仅作模型缺省时的引擎兜底
   function noisePolicy(){
-    const d = { skip_noise_ratio: 0.0011, protect_near_glyph_px: 2, clean_trajectory_min_slices: 2, track_min_area_floor: 5, track_min_area_ratio: 0.18, isolated_tiny_min: 2, isolated_tiny_max: 10, isolated_tiny_area_divisor: 6, single_square_min_area: 6, neighbor_denoise_min_level: 1, neighbor_denoise_forbid_when_hollow: true };
+    const d = { skip_noise_ratio: 0.0011, protect_near_glyph_px: 2, clean_trajectory_min_slices: 2, track_min_area_floor: 5, track_min_area_ratio: 0.18, isolated_tiny_min: 2, isolated_tiny_max: 10, isolated_tiny_area_divisor: 6, single_square_min_area: 6, neighbor_denoise_min_level: 1, neighbor_denoise_forbid_when_hollow: true, min_slice_ink_px: 6 };
     const p = (runtimeLogic() || {}).noise_policy;
     return p ? Object.assign(d, p) : d;
   }
@@ -3759,7 +3883,7 @@
       const rr = window.__SHUANGJI_TARGETED_RERANKER__;
       if (!rr || !rr.pairs || !gm || !gm.candidates || gm.candidates.length < 2 || !slice) return gm;
       // 高清笔画锚点高置信（32×32 骨架领先 ≥0.08 或越级救援命中）时，不再交给弱项字对/语言先验覆盖，避免倒改
-      try { window.__SJ_LAST_CTX_DEBUG__ = { skipped: !!gm.hdStrong, hdStrong: gm.hdStrong, hdMargin: gm.hdMargin, c0: gm.char, c0score: gm.score, cands: (gm.candidates||[]).slice(0,4) }; } catch (e) {}
+      try { window.__SJ_LAST_CTX_DEBUG__ = { skipped: !!gm.hdStrong, hdStrong: gm.hdStrong, hdMargin: gm.hdMargin, hdAnchor: !!gm.hdAnchor, c0: gm.char, c0score: gm.score, cands: (gm.candidates||[]).slice(0,4) }; } catch (e) {}
       if (gm.hdStrong) return gm;
       // 索引化：按字符建立字对反查表，避免每个切片线性扫描全部字对
       if (!rr._byChar){
@@ -3840,7 +3964,7 @@
       }
       // 模型侧高置信保护：大字模型 top1 已明显领先时，弱项字对重排不得凭形近把它翻掉（如 x 0.9998 vs × 0.907）
       { const tm = wp.rerank_trust_top1_min != null ? wp.rerank_trust_top1_min : 0.995, tg = wp.rerank_trust_min_gap != null ? wp.rerank_trust_min_gap : 0.03;
-        if (c0.score >= tm){ let alt = 0; for (const c of (gm.candidates || [])){ if (c && c.char !== c0.char && (c.score || 0) > alt) alt = c.score || 0; } if (alt > 0 && (c0.score - alt) >= tg) return gm; } }
+        if (c0.score >= tm){ let alt = 0; for (const c of (gm.candidates || [])){ if (c && c.char !== c0.char && normalizeLatinWidth(c.char) !== normalizeLatinWidth(c0.char) && (c.score || 0) > alt) alt = c.score || 0; } if (alt > 0 && (c0.score - alt) >= tg) return gm; } }
       if (!pair.w || !pair.w.length) return gm;
       // 若当前 top1 在包内语料中已明显比同对替代字常见，则不交给形近判别器冒险翻字
       // 保护已确认的高频正字不被判别器翻成低频形近字（仅限 自/目、作/怍、而/诓 三组）
@@ -4137,6 +4261,7 @@
     return s;
   }
   function renderRecognitionFiltered(){
+    window.__SJ_LAST_FINAL_TEXT__ = '';
     if (!lastRecognition) return;
     const rec = lastRecognition;
     let min = 0, max = 100;
@@ -4180,7 +4305,7 @@
         const bestScores = {};
         const bestAltScores = {};
         picked.forEach((r, pos) => {
-          const ch = r.best && r.best.item && r.best.item.s && r.best.item.s.label; if (!/[A-Za-z]/.test(ch || '')) return;
+          const ch = r.best && r.best.item && r.best.item.s && r.best.item.s.label; if (!/[A-Za-z0-9]/.test(ch || '')) return;
           const s = rec.slices[r.index]; if (!s) return;
           try {
             const cands = (r.best && r.best.candidates) || [];
@@ -4244,11 +4369,12 @@
         if (mj.enabled !== false && labels0.includes('j') && nUp >= (mj.min_upper || 5) && nUp >= nLow * (mj.upper_vs_lower_mult || 2)) labels0 = labels0.map(ch => ch === 'j' ? 'J' : ch);
       }
     } catch (e) {}
-    let text = labels0.join('');
+    let text = normalizeLatinWidth(labels0.join(''));
     const forced = rec.forcedText || '';
     // 随包验证码素材：即使用户图片切片数量与字数不一致，最终整图文字也以包内答案精准校准
     if (forced && confBand === 'all') text = forced;
     text = refineLongSentenceText(text);
+    window.__SJ_LAST_FINAL_TEXT__ = text;
     const modelNames = [...new Set(rec.results.map(r => r.modelName).filter(Boolean))];
     const hasAssist = rec.results.some(r => r.best && !r.usedModel && /数据集辅助/.test((r.best.item.ds && r.best.item.ds.name) || ''));
     const srcName = '通用大模型' + (modelNames.join(' / ') ? '（' + modelNames.join(' / ') + '）' : '') + (hasAssist ? ' + 当前数据集样本辅助校正' : '');
@@ -4383,6 +4509,8 @@
       dEls.matchStatus.textContent = '无法识别：通用大模型未加载';
       return;
     }
+    // 高清字体骨架锚点懒解码：首次识别前等它解码完成，避免第一张干净单字错过锚点定案（文件协议/无头同样生效）
+    try { if (!window.__SJ_FONT_ALIGN_HD_OBJ__ && window.__SJ_FONT_ALIGN_HD__ && window.__SJ_FONT_ALIGN_HD__.decode) await window.__SJ_FONT_ALIGN_HD__.decode(); } catch (e) {}
     // 默认直接使用原生教师：已配置后端且检测到教师模型时，直接问教师拿整图结果（不蒸馏、不转换）
     const _beUrl = getBackendUrl();
     if (_beUrl){
@@ -4487,6 +4615,24 @@
     let prevSliceChar = '';
     for (let sliceIdx = 0; sliceIdx < slices.length; sliceIdx++){
       const slice = slices[sliceIdx];
+      // 去噪后仅剩极少墨迹像素的切片是噪点残片（不是文字），不送模型识别，避免把孤立滤波残渣识别成假字
+      try {
+        if (lastResult && slice && slice.cell){
+          const _inkMask = (slice.densityState === 'clean' && lastResult.rawInk) ? lastResult.rawInk : lastResult.cleanInk;
+          if (_inkMask){
+          let _inkCnt = 0; const _cw = lastResult.w, _ch = lastResult.h, _c = slice.cell;
+          const _x0 = Math.max(0, _c.x | 0), _y0 = Math.max(0, _c.y | 0), _x1 = Math.min(_cw, (_c.x + _c.w) | 0), _y1 = Math.min(_ch, (_c.y + _c.h) | 0);
+          for (let _y = _y0; _y < _y1; _y++) for (let _x = _x0; _x < _x1; _x++) if (_inkMask[_y * _cw + _x]) _inkCnt++;
+          // 与特征提取同口径：clean 切片用 rawInk（避免去噪误删小写 r 等细笔画被当成空片）
+          const _minInk = Number(noisePolicy().min_slice_ink_px != null ? noisePolicy().min_slice_ink_px : 6);
+          if (_inkCnt < _minInk){
+            results.push({ index: slice.index, best: null, score: 0, usedModel: false, modelName: '', candidates: [], decisionRule: '噪点残片（墨迹像素 ' + _inkCnt + ' < ' + _minInk + '），不参与识别' });
+            prevSliceChar = '';
+            continue;
+          }
+          }
+        }
+      } catch (e) { /* 保持常规识别 */ }
       let best = null, usedModel = false, modelBest = null, gm = null;
       if (models.length){
         gm = bestGlyphModelMatch(slice);
@@ -4727,11 +4873,11 @@
     const q = (((window.__SHUANGJI_CONFIG__ || {}).frontend || {}).quantModels) || {};
     let variants = Array.isArray(q.variants) ? q.variants.slice() : [];
     if (!variants.length) variants = [
-      { id: 'pq8-40', label: '8-bit · PQ 40×256（默认 · 最高保真）', bits: 8, nsub: 40 },
-      { id: 'raw', label: '未量化原始大模型（gzip 直读 / 内嵌回退）', bits: 0, nsub: 0 }
+      { id: 'raw', label: '未量化原始大模型（默认 · 绝对保真 · gzip 直读 / 内嵌回退）', bits: 0, nsub: 0 },
+      { id: 'pq8-40', label: '8-bit · PQ 40×256（量化最高保真）', bits: 8, nsub: 40 }
     ];
-    if (!variants.some(v => v && v.id === 'raw')) variants.push({ id: 'raw', label: '未量化原始大模型（gzip 直读 / 内嵌回退）', bits: 0, nsub: 0 });
-    const defaultId = (q.defaultId && variants.some(v => v.id === q.defaultId)) ? q.defaultId : variants[0].id;
+    if (!variants.some(v => v && v.id === 'raw')) variants.unshift({ id: 'raw', label: '未量化原始大模型（默认 · 绝对保真 · gzip 直读 / 内嵌回退）', bits: 0, nsub: 0 });
+    const defaultId = (q.defaultId && variants.some(v => v.id === q.defaultId)) ? q.defaultId : 'raw';
     return { defaultId, storageKey: q.storageKey || 'shuangji_quant_model', variants };
   }
   function findQuantVariant(id){ const qm = getQuantModelsConfig(); return qm.variants.find(v => v.id === id) || null; }
@@ -4749,7 +4895,7 @@
     const el = document.getElementById('quantModelHint'); if (!el) return;
     if (msg){ el.textContent = msg; return; }
     const id = getSelectedQuantId(), v = findQuantVariant(id);
-    if (id === 'raw'){ el.textContent = '当前选择：未量化原始大模型（gzip 直读 / file:// 内嵌回退），精度最高、加载体积最大；点击“切换并加载”生效。'; return; }
+    if (id === 'raw'){ el.textContent = '当前选择：未量化原始大模型（默认直读 · 绝对保真 · 不自动回退到其他档位）；改动档位后点击“切换并加载”生效。'; return; }
     if (v) el.textContent = '当前选择：' + (v.label || v.id) + (v.bytes ? ' · 码包 ' + (v.bytes / 1048576).toFixed(2) + ' MB' : '') + (v.recon_cosine_mean ? ' · 重建余弦 ' + Number(v.recon_cosine_mean).toFixed(4) : '') + (v.recon_cosine_p05 ? ' / P05 ' + Number(v.recon_cosine_p05).toFixed(4) : '') + (v.residual_count ? ' · 残差 ' + v.residual_count + ' 条' : '') + '；点击“切换并加载”生效。';
   }
   function initQuantVariantUI(){
@@ -4768,7 +4914,7 @@
       try { localStorage.setItem(qm2.storageKey, id); } catch (e) {}
       updateQuantHint('正在切换到 ' + ((findQuantVariant(id) || {}).label || id) + ' …');
       let ok = false; try { ok = await loadBigModel(false); } catch (e) { ok = false; }
-      if (!ok){ updateQuantHint('档位加载失败，请确认对应 glyph_codec_data_<档位>.js 或 big_model_data.bin.gz 存在。'); }
+      if (!ok){ updateQuantHint('档位加载失败：' + ((findQuantVariant(id) || {}).label || id) + ' 不可用（已按要求不自动回退）；请确认 big_model_data.bin.gz / big_model_data_fallback.js 或 glyph_codec_data_<档位>.js 存在。'); }
       else updateQuantHint();
     });
     updateQuantHint();
@@ -4804,7 +4950,14 @@
     const buf = await new Response(stream).arrayBuffer();
     return JSON.parse(new TextDecoder('utf-8').decode(buf));
   }
+  let _bigModelLoadPromise = null;
   async function loadBigModel(silent){
+    // 同一页面只允许一个大模型加载任务在途：raw 原始大模型体积大，避免上传图片触发的加载与启动加载并发重复解码导致内存翻倍/识别无结果
+    if (_bigModelLoadPromise) return _bigModelLoadPromise;
+    _bigModelLoadPromise = loadBigModelInner(silent);
+    try { return await _bigModelLoadPromise; } finally { _bigModelLoadPromise = null; }
+  }
+  async function loadBigModelInner(silent){
     try {
       if (els.modelStatus && !silent) els.modelStatus.textContent = '正在加载通用大模型…';
       // 手动配置：模型隐藏在后端（不开源本地权重）时，前端完全不加载/不请求本地大模型资源，只允许后端模型
@@ -4814,66 +4967,85 @@
         return;
       }
       let obj = null; let quantInfo = null;
-      const _qCfg = getQuantModelsConfig(); const _qId = getSelectedQuantId(); const _qV = findQuantVariant(_qId) || {};
-      // 量化模型档位：按用户选择加载对应 SJG2 编码包（默认档随 index/霜迹.html 静态加载；其它档按需加载 glyph_codec_data_<id>.js）；raw 跳过编码包直接读 gzip 原始大模型
-      if (_qId !== 'raw' && window.__SJ_GLYPH_CODEC__){
-        let _qErr = '';
-        try { await ensureQuantCodecLoaded(_qId); } catch (e) { _qErr = String(e.message || e); }
-        try {
-          const b64 = (window.__SJ_QUANT_B64__ && window.__SJ_QUANT_B64__[_qId]) || ((_qId === _qCfg.defaultId && window.__SHUANGJI_GLYPH_CODEC_B64__) ? window.__SHUANGJI_GLYPH_CODEC_B64__ : '');
-          if (b64){
-            obj = window.__SJ_GLYPH_CODEC__.decode(b64);
-            quantInfo = { id: obj.variantId || _qId, label: obj.variantLabel || _qV.label || _qId, bits: obj.bitWidth || _qV.bits || 0, nsub: obj.nsub, k: obj.k, cos: obj.reconCosine || _qV.recon_cosine_mean || 0, p05: obj.reconCosineP05 || _qV.recon_cosine_p05 || 0, residual: obj.residualCount || _qV.residual_count || 0, raw: false };
-          } else if (_qErr){ console.warn('量化档位加载失败，回退原始大模型：' + _qErr); }
-        } catch (e) { console.warn('量化档位解码失败，回退原始大模型：' + (e.message || e)); obj = null; quantInfo = null; }
-      }
-      // 优先加载独立压缩资源文件（web/big_model_data.bin.gz），不再优先读取 model/big_model.json 大 JSON
-      if (!obj && window.__SHUANGJI_BIG_MODEL_RESOURCE__){
-        // 大模型数据与 JS 分离：优先从独立压缩资源文件加载（web/big_model_data.bin.gz）
-        try {
-          const r = await fetch(window.__SHUANGJI_BIG_MODEL_RESOURCE__, { cache: 'no-store' });
-          if (r.ok){
-            const bytes = new Uint8Array(await r.arrayBuffer());
-            if (bytes[0] === 0x1f && bytes[1] === 0x8b){
-              const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-              obj = JSON.parse(new TextDecoder('utf-8').decode(await new Response(stream).arrayBuffer()));
-            } else {
-              obj = JSON.parse(new TextDecoder('utf-8').decode(bytes));
-            }
-          }
-        } catch (e) { /* file:// 直接双开可能被浏览器禁止读取本地资源，回退提示用一键懒人包/本地HTTP */ }
-      }
-      if (!obj && location.protocol !== 'file:'){
-        try {
-          const resp = await fetch('../model/big_model.json', { cache: 'no-store' });
-          if (resp.ok) obj = await resp.json();
-        } catch (e) { /* 继续回退 */ }
-      }
-      // 回退模式默认开启、可手动关闭；只有 file:// 等不支持读取本地资源的环境才回退；
-      // 用户自己启动服务（Python/Node 等 HTTP 服务）时绝不回退，只加载独立资源文件。
+      const _qCfg = getQuantModelsConfig(); const _qId = getSelectedQuantId();
       const _ml = ((window.__SHUANGJI_CONFIG__ || {}).frontend || {}).modelLoad || {};
       let _fbOn = _ml.fallbackEmbedded !== false;
       try { const _ls = localStorage.getItem('shuangji_model_fallback'); if (_ls === '0') _fbOn = false; if (_ls === '1') _fbOn = true; } catch (e) {}
       const _onlyFile = _ml.onlyForFileProtocol !== false;
       const _mayFallback = _fbOn && (!_onlyFile || location.protocol === 'file:');
-      if (!obj && _mayFallback && window.__SHUANGJI_BIG_MODEL_FALLBACK__ && !window.__SHUANGJI_BIG_MODEL_GZ_B64__){
+      // 默认档：直接加载未量化通用大模型（raw，绝对保真）；「不回退」＝不自动切到其他量化档位/其他模型。
+      // 用户手动选某个量化档位时只加载该档位，加载失败直接提示，不自动改选其他档。
+      async function tryLoadQuantModelById(qid){
+        if (!qid || qid === 'raw' || !window.__SJ_GLYPH_CODEC__) return null;
+        const qv = findQuantVariant(qid) || {};
+        let qerr = '';
+        try { await ensureQuantCodecLoaded(qid); } catch (e) { qerr = String(e.message || e); }
         try {
-          await new Promise((resolve, reject) => {
-            const sc = document.createElement('script');
-            sc.src = window.__SHUANGJI_BIG_MODEL_FALLBACK__;
-            sc.onload = () => resolve();
-            sc.onerror = () => reject(new Error('回退脚本加载失败'));
-            document.head.appendChild(sc);
-            setTimeout(() => reject(new Error('回退脚本加载超时')), 30000);
-          });
-        } catch (e) { /* 继续尝试下面的其他方式 */ }
+          const b64 = (window.__SJ_QUANT_B64__ && window.__SJ_QUANT_B64__[qid]) || ((qid === _qCfg.defaultId && window.__SHUANGJI_GLYPH_CODEC_B64__) ? window.__SHUANGJI_GLYPH_CODEC_B64__ : '');
+          if (b64){
+            const decoded = window.__SJ_GLYPH_CODEC__.decode(b64);
+            if (decoded) return { obj: decoded, info: { id: decoded.variantId || qid, label: qv.label || decoded.variantLabel || qid, bits: decoded.bitWidth || qv.bits || 0, nsub: decoded.nsub, k: decoded.k, cos: decoded.reconCosine || qv.recon_cosine_mean || 0, p05: decoded.reconCosineP05 || qv.recon_cosine_p05 || 0, residual: decoded.residualCount || qv.residual_count || 0, raw: false } };
+          } else if (qerr){ console.warn('量化档位加载失败（' + qid + '）：' + qerr); }
+        } catch (e) { console.warn('量化档位解码失败（' + qid + '）：' + (e.message || e)); }
+        return null;
       }
-      if (!obj && window.__SHUANGJI_BIG_MODEL_GZ_B64__){
-        obj = await gunzipB64ToJson(window.__SHUANGJI_BIG_MODEL_GZ_B64__);
+      async function tryLoadRawModelResource(){
+        // 1) 独立资源文件 web/big_model_data.bin.gz（gzip 无损，逐字节还原原始大模型 JSON）
+        if (window.__SHUANGJI_BIG_MODEL_RESOURCE__){
+          try {
+            const r = await fetch(window.__SHUANGJI_BIG_MODEL_RESOURCE__, { cache: 'no-store' });
+            if (r.ok){
+              const bytes = new Uint8Array(await r.arrayBuffer());
+              if (bytes[0] === 0x1f && bytes[1] === 0x8b){
+                const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+                const ro = JSON.parse(new TextDecoder('utf-8').decode(await new Response(stream).arrayBuffer()));
+                if (ro) return ro;
+              } else {
+                const ro = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+                if (ro) return ro;
+              }
+            }
+          } catch (e) { /* file:// 直接双开可能被浏览器禁止读取本地资源，继续尝试后续 raw 来源 */ }
+        }
+        // 2) HTTP 环境直接读取未压缩原始 JSON（model/big_model.json）
+        if (location.protocol !== 'file:'){
+          try {
+            const resp = await fetch('../model/big_model.json', { cache: 'no-store' });
+            if (resp.ok) { const ro = await resp.json(); if (ro) return ro; }
+          } catch (e) { /* 继续回退 */ }
+        }
+        // 3) 回退模式默认开启、可手动关闭；只有 file:// 等不支持读取本地资源的环境才回退；
+        //    用户自己启动服务（Python/Node 等 HTTP 服务）时绝不回退，只加载独立资源文件。
+        if (_mayFallback && window.__SHUANGJI_BIG_MODEL_FALLBACK__ && !window.__SHUANGJI_BIG_MODEL_GZ_B64__){
+          try {
+            await new Promise((resolve, reject) => {
+              const sc = document.createElement('script');
+              sc.src = window.__SHUANGJI_BIG_MODEL_FALLBACK__;
+              sc.onload = () => resolve();
+              sc.onerror = () => reject(new Error('回退脚本加载失败'));
+              document.head.appendChild(sc);
+              setTimeout(() => reject(new Error('回退脚本加载超时')), 30000);
+            });
+          } catch (e) { /* 继续尝试下面的其他方式 */ }
+        }
+        if (window.__SHUANGJI_BIG_MODEL_GZ_B64__){
+          try { const ro = await gunzipB64ToJson(window.__SHUANGJI_BIG_MODEL_GZ_B64__); if (ro) return ro; } catch (e) { console.warn('原始大模型内嵌回退解压失败：' + (e.message || e)); }
+        }
+        if (window.__SHUANGJI_BIG_MODEL__) return window.__SHUANGJI_BIG_MODEL__;
+        return null;
       }
-      if (!obj) obj = window.__SHUANGJI_BIG_MODEL__ || null;
-      if (!obj) throw new Error('未找到大模型资源文件 web/big_model_data.bin.gz 且回退内嵌数据也不可用（请确认 big_model_data.js / big_model_data_fallback.js 与它同目录）');
-      if (!quantInfo){ quantInfo = { id: 'raw', label: '未量化原始大模型（gzip 直读 / 内嵌回退）', bits: 0, nsub: 0, k: 0, raw: true }; }
+      // 默认直接加载通用大模型 raw：只加载当前选择的那一档，失败不回退到其他模型/其他量化档
+      const _targetId = _qId || _qCfg.defaultId || 'raw';
+      if (_targetId === 'raw'){
+        const ro = await tryLoadRawModelResource();
+        if (ro){ obj = ro; quantInfo = { id: 'raw', label: '未量化原始大模型（默认 · 绝对保真 · gzip 直读 / 内嵌原始回退）', bits: 0, nsub: 0, k: 0, raw: true }; }
+      } else {
+        const rq = await tryLoadQuantModelById(_targetId);
+        if (rq){ obj = rq.obj; quantInfo = rq.info; }
+      }
+      if (!obj) throw new Error(_targetId === 'raw'
+        ? '通用大模型（未量化 raw）加载失败：缺少 web/big_model_data.bin.gz / big_model_data_fallback.js / model/big_model.json；已按要求不回退到其他档位'
+        : '量化档位 ' + _targetId + ' 加载失败：缺少对应 glyph_codec_data_' + _targetId + '.js；已按要求不回退到其他档位');
       try { window.__SJ_QUANT_ACTIVE__ = quantInfo; } catch (e) {}
       // 模型侧规则包：随大模型加载；前端不硬编码短语纠偏/几何专家/校准规则
       try { window.__SJ_RUNTIME_LOGIC__ = (obj && obj.runtime_logic) || window.__SJ_RUNTIME_LOGIC__ || null; } catch (e) {}
@@ -4932,8 +5104,8 @@
         if (datasetStore && typeof appendBuiltinDatasets === 'function'){ appendBuiltinDatasets(datasetStore); persistStore(); if (typeof renderDatasetUI === 'function') renderDatasetUI(); }
       } catch (e) { /* optional */ }
       const dsAllCount = (datasetStore && datasetStore.datasets) ? datasetStore.datasets.length : 0;
-      const _qNote = quantInfo ? (quantInfo.raw ? ' · 未量化原始大模型（gzip 直读）' : ' · 量化档位 ' + quantInfo.label + '（' + quantInfo.bits + '-bit · PQ ' + quantInfo.nsub + '×' + quantInfo.k + ' · 重建余弦 ' + Number(quantInfo.cos || 0).toFixed(4) + '）') : '';
-      if (els.modelStatus) els.modelStatus.textContent = '通用大模型已就绪：' + m.name + '，覆盖 ' + m.C + ' 字，已融合 ' + ((obj.weights && obj.weights.sources) ? obj.weights.sources.length : 0) + ' 个训练模型' + (autoMerged ? '（含自动发现并合并的新增模型 ' + autoMerged + ' 个）' : '') + (m.expertCount ? '与 ' + m.expertCount + ' 个专家模型；字形、数据集、验证码、噪点、轨迹与笔画各司其职、统一协同' : '；当前未挂载额外专家模型') + '。' + dsAllCount + ' 个内置数据集已加载' + _qNote + '，可直接开始识别。';
+      const _qNote = quantInfo ? (quantInfo.raw ? ' · 未量化原始大模型（默认直读 · 绝对保真 · 不回退）' : ' · 量化档位 ' + quantInfo.label + '（' + quantInfo.bits + '-bit · PQ ' + quantInfo.nsub + '×' + quantInfo.k + ' · 重建余弦 ' + Number(quantInfo.cos || 0).toFixed(4) + '）') : '';
+      if (els.modelStatus) els.modelStatus.textContent = '通用大模型已就绪：' + m.name + '，覆盖 ' + m.C + ' 字，' + (m.expertCount ? '已融合 ' + m.expertCount + ' 个专家模型' + (autoMerged ? '（含自动发现并合并的新增模型 ' + autoMerged + ' 个）' : '') + '；字形、数据集、验证码、噪点、轨迹与笔画各司其职、统一协同' : '当前未挂载额外专家模型') + '。' + dsAllCount + ' 个内置数据集已加载' + _qNote + '，可直接开始识别。';
       if (els.matchStatus) els.matchStatus.textContent = '通用大模型已直接加载（' + m.C + ' 字 + 全部训练好的模型），无需选择数据集，直接点「识别图片文字」';
       if (originalImageData && !silent) offlineSlicesToText(true);
       return true;
@@ -4944,38 +5116,9 @@
   }
   async function loadAllGlyphModels(){
     const ok = await loadBigModel(false);
-    if (ok) return;
-    if (location.protocol === 'file:'){
-      if (els.modelStatus) els.modelStatus.textContent = '大模型加载失败：缺少大模型资源 web/big_model_data.bin.gz（或 big_model_data.js 未定位到它）';
-      return;
-    }
-    const files = ['glyph_model.json', 'captcha_model.json', 'imported_ddddocr_teacher_model.json', 'imported_llm_synth_model.json', 'imported_llm_synth_weights_model.json'];
-    let okCount = 0; const failed = [];
-    for (let i = 0; i < files.length; i++){
-      if (els.modelStatus) els.modelStatus.textContent = '正在加载全部模型 ' + (i + 1) + '/' + files.length + '：' + files[i] + ' …';
-      try {
-        const resp = await fetch('../model/' + files[i], { cache: 'no-store' });
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const obj = await resp.json();
-        addLoadedGlyphModel(loadGlyphModelObject(obj));
-        okCount++;
-      } catch (e) { failed.push(files[i]); }
-    }
-    try {
-      const rn = await fetch('../model/noise_model.json', { cache: 'no-store' });
-      if (rn.ok){
-        const obj = await rn.json();
-        const protos = (obj.prototypes || []).map(p => { const b = b64ToBytes(p.b64); const v = new Float32Array(1024); for (let i = 0; i < 1024; i++) v[i] = b[i] || 0; return v; });
-        const norms = protos.map(v => { let n = 0; for (let i = 0; i < v.length; i++) n += v[i] * v[i]; return Math.sqrt(n) || 1; });
-        loadedNoiseModel = { name: obj.name || '噪点模型', labels: obj.labels || protos.map((_, i) => '噪点' + (i + 1)), protos, norms };
-      }
-    } catch (e) { /* 噪点模型可选 */ }
-    const names = getGlyphModelList().map(m => m.name + '(' + m.C + '字)').join(' / ');
-    if (els.modelStatus) els.modelStatus.textContent = okCount
-      ? ('已加载全部字形模型 ' + getGlyphModelList().length + ' 个：' + names + '；识别时逐切片自动按置信度选最佳模型' + (failed.length ? '（未找到：' + failed.join('、') + '）' : ''))
-      : ('自动加载失败（请通过本地 HTTP 服务打开页面），可手动点「加载单个模型文件」：未找到 ' + failed.join('、'));
-    if (els.matchStatus) els.matchStatus.textContent = okCount ? '全部模型已加载（' + getGlyphModelList().length + ' 个），点「识别图片文字」自动选置信度最高的模型' : '自动加载失败，请手动加载模型文件';
-    if (okCount && originalImageData) offlineSlicesToText(true);
+    if (ok) return true;
+    if (els.modelStatus) els.modelStatus.textContent = '通用大模型加载失败：默认直接加载未量化通用大模型，不自动回退到小模型/其他量化档；请确认大模型资源是否存在。';
+    return false;
   }
   async function combineSmallModelsToBig(){
     let names = ['glyph_model.json', 'captcha_model.json', 'imported_ddddocr_teacher_model.json', 'imported_llm_synth_model.json', 'imported_llm_synth_weights_model.json'];
@@ -5541,6 +5684,22 @@
     }
   })();
 
+  // 无头运行接口（Node.js/前端离线基准共用同一套识别规则，不依赖浏览器 DOM）
+  window.__SJ_HEADLESS_STATUS__ = () => ({ models: loadedGlyphModels.length, big: !!window.__SHUANGJI_ONE_BIG_MODEL__, logic: !!runtimeLogic(), quant: (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || '', status: els.modelStatus ? els.modelStatus.textContent : '', lastText: window.__SJ_LAST_FINAL_TEXT__ || '', lastError: window.__SJ_HEADLESS_LAST_ERROR__ || '' });
+  window.__SJ_HEADLESS_RECOGNIZE__ = async function(width, height, rgba){
+    try {
+      window.__SJ_HEADLESS_LAST_ERROR__ = '';
+      const imgData = { width, height, data: rgba };
+      setImageData(imgData, 'headless');
+      if (renderTimer){ clearTimeout(renderTimer); renderTimer = null; }
+      processImage();
+      await offlineSlicesToText(true);
+      return { text: window.__SJ_LAST_FINAL_TEXT__ || '', slices: lastRecognition ? (lastRecognition.slices || []).length : 0, detail: lastRecognition ? (lastRecognition.results || []).map((r,i) => ({ i, label: r.best && r.best.item && r.best.item.s && r.best.item.s.label || '', score: Math.round((r.score || 0) * 1000) / 1000, rule: r.decisionRule || '', model: r.modelName || '', used: !!r.usedModel, dstate: (lastRecognition.slices[i]||{}).densityState, cell: (lastRecognition.slices[i]||{}).cell })) : [] };
+    } catch (e) {
+      window.__SJ_HEADLESS_LAST_ERROR__ = String(e && e.stack || e);
+      return { error: String(e && e.stack || e), text: '' };
+    }
+  };
   // 初始化占位
   (function initPlaceholder(){
     const w = 640, h = 240;

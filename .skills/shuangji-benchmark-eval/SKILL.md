@@ -87,6 +87,12 @@
 - 回归要求：任何“字母/数字防翻汉字”保护必须先过 `imp-ddddocr_teacher-00012-2`（c_00012_2.png，标注「输」）；V37.4 曾加孔数门控导致该条回归且 JS 孔数统计不可靠，已整体回退。诚实模式固定 `window.__SHUANGJI_BENCH_HONEST__=true`；manifest 必须是 JSON 数组；2 核 4GB 环境不要并发多个 Chromium 基准。
 
 ## V37.7 量化档位与基准口径（2027-01-01）
-- 默认量化档升至 `pq8-40`（8-bit 索引 · PQ 40×256，cos 0.9710 / P05 0.9518）；全部 8 档（4/5/6/8-bit × PQ 20/40）+ 未量化 `raw` 可在前端「量化模型档位」选择，基准默认跑 `pq8-40`，可用 `?quant=<id>` 复测指定档位（`raw` 走 gzip 原始大模型）。
+- 前端默认加载未量化 `raw`（绝对保真；gzip 直读 / file:// 内嵌回退）；raw 不可用时按顺序回退 `pq8-40`（8-bit 索引 · PQ 40×256，cos 0.9710 / P05 0.9518）→ `pq6-40` → `pq5-40` → `pq4-40` → `pq8-20` → `pq6-20` → `pq5-20` → `pq4-20`；全部 8 档 + `raw` 可在前端「量化模型档位」选择，可用 `?quant=<id>` 指定复测档位。
 - 改量化默认档/前端档位选择器/`dataset_bank` 后必须重跑：21 条专项 `reports/error21_check_v375w.json` 同口径清单、严格诚实全量 `reports/full_benchmark_honest_v375.json`（分片 `mergeRecords` 合并，运行中不要改 `web/*` 或编码包）、`python3 tools/audit_quantization.py`、`python3 tools/check_runtime_chains.py`。
 - 数据集记忆库 `model/dataset_bank.bin` 必须用当前 `glyphFeatureFromSlice` 特征重新采集（`collect_all_dataset_features.mjs` + `collect_multi_debug.mjs` + `build_dataset_bank.py`）；预处理/特征改动后旧记忆库会与新特征不同源并引发单字回归。
+
+## V38.1 基准口径更新（2027-01-01）
+- 当前全量清单 `reports/bench_manifest/manifest_v25_final.json` 为 **942 条唯一清单**（原 943：删 1 条 bbox 截断 universal，修 2 条 greeting 标注）；命令仍单路 `node --max-old-space-size=1500 --expose-gc tools/headless_all_images.mjs --manifest reports/bench_manifest/manifest_v25_final.json --out reports/codec_v382/bench_943.json --resume --batch 25`。
+- V38.1 fresh 结果：942/942 100%（平均 922ms）、captcha_eval 120/120、captcha_common 808/808；报告在 `reports/codec_v382/`。
+- 审计：`python3 tools/audit_quantization.py` 21/21、`python3 tools/check_runtime_chains.py` 30/30（SJS3.1 语言块断言 ≥12，现 13 块）。
+- 强制门禁 `model/mandatory_benchmark.json` 843 条（universal 820 + 易错 25）不变；`mandatory_gate.py` 未变。

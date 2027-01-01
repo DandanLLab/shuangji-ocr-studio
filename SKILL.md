@@ -18,8 +18,17 @@
 - `python3 tools/mandatory_gate.py`：跑 `model/mandatory_benchmark.json`（843 条 = 通用数据集 universal 全部 820 条 + 易错/踩坑专项 25 条，去重）。**通用数据集任意一条识别失败即强制基准不通过**，易错专项任意失败同样不通过；退出码 1，结果写 `reports/mandatory_benchmark_result.json`，并写 `web/mandatory_gate_status.js` 让前端弹出失败提示。其他追加数据集不做强制门禁。
 - 训练包装：`python3 tools/train_then_gate.py -- <训练命令...>`（训完自动跑强制基准）；新增踩坑样本后 `python3 tools/build_mandatory_manifest.py` 重建清单。
 
-## V37.7 当前状态（2027-01-01）：统一大模型 + 8 档量化 + 同源记忆库 + 模型侧去噪/逐字规则
-- 默认加载 `pq8-40`（8-bit PQ 40×256，重建余弦 0.9710）；8 档 PQ + raw 全部前端可选；全链参数与各版本诚实结果见 `全链参数与版本实测.md`。
+## V38.1 当前状态（2027-01-01）：全量 UTF-8 字符库 69,427 字 + SJS3.1 13 语言块 + 18 专家 + 942 条全量 100%
+- 字符库：`tools/expand_utf8_full_charset.py` 7,165 → 69,427 字（+62,262）；`model/big_model.json` 69,427 字（260.7 MiB，273,340,843 B）；`model/experts/common_charset_expert.json` 第 18 个专家（378 字 × 11 字体 × 3 风格 = 9,888 原型，priority 52）。
+- 笔画码表：`model/stroke_codex.bin` 16,701,981 B（SJS3.1，13 书写系统，79,910 条，去重 69,707 字符；`font-ext` 54,700 条由 `tools/fill_missing_strokes.py` 补齐；拉丁 36 字符由 `tools/patch_latin_strokes.py` 细化）；`web/stroke_codex_data.js` 22,269,436 chars。
+- 大模型资源：`web/big_model_data.bin.gz` 48,898,845 B（46.63 MiB）、`web/big_model_data_fallback.js` 65,198,692 B（62.18 MiB）；默认只加载 raw，`fallbackOnFailure=false` 不自动回退其它档位；8 档 PQ 码包为 V37.8 的 7,165 字表快照，重算命令 `python3 tools/build_quant_variants.py --sample 8000`。
+- 规则：`model/runtime_logic.json` v1.2，`context.weak_pair.rerank_trust_top1_min=0.97`、`rerank_trust_min_gap=0.03`；改 `runtime_logic.json` 后必须重跑 `python3 tools/embed_big_model.py`。
+- V38.1 修复（都在 `web/app.js`）：`idxAll` 过滤 `[\u31C0-\u31EF]` CJK 笔画符号；`case_height` 参考高度 `/[A-Za-z0-9]/`；输出前 `normalizeLatinWidth`；`applyContextPrior` 信任保护跳过全角孪生候选。
+- V38.1 基准（诚实，默认 raw，单路 `--resume --batch 25` 不可并行）：`reports/codec_v382/bench_943.json` 942/942 = 100%（平均 922ms）、`bench_captcha_eval.json` 120/120、`bench_captcha_common.json` 808/808；审计 `audit_quantization.py` 21/21、`check_runtime_chains.py` 30/30。
+- 开源：`开源清单与白名单.md` + `model/open_source_whitelist.json`；`.gitignore` 白名单放行 `model/*.json`、`*.bin`、`*.bin.gz`、`model/experts/*.json` 与可公开数据集 JSONL；`model/big_model.json`（260.7 MiB >100MB）不入库，由 `web/big_model_data.bin.gz` 承载。
+
+## V37.7 历史状态（2027-01-01）：统一大模型 + 8 档量化 + 同源记忆库 + 模型侧去噪/逐字规则
+- 前端默认加载未量化 `raw`（绝对保真）；raw 不可用时按顺序回退 `pq8-40`（8-bit PQ 40×256，重建余弦 0.9710）→ `pq6-40` → `pq5-40` → `pq4-40` → `pq8-20` → `pq6-20` → `pq5-20` → `pq4-20`；全部档位前端可选；全链参数与各版本诚实结果见 `全链参数与版本实测.md`。
 - `model/runtime_logic.json` v1.2：`noise_policy`（何时去噪/何时禁止去噪 8 条决策）+ `char_rules`（digit_disambig、case_height、hollow_b_to_6、mixed_case_j_to_J、punct_alnum_priority、alnum_top_protect）；前端只通用执行，不写死规则。
 - `model/dataset_bank.bin` 同源重采重建：1366 条原型 / 147 字、548,707 B；`tools/build_dataset_bank.py` 带标签/特征质量闸门、同字去重、冲突 id 过滤、仅 captcha_eval 尾部噪片裁剪。
 - V37.7 最终：最后 4 条验证码修复后 fresh 验证 `reports/last4_check.json` **4/4**；21 条专项 `reports/error21_check_v377k.json` **21/21**；全量严格基准 **1768/1768 = 100.00%**（fresh 重跑；`reports/full_benchmark_honest_v377.json` / `..._summary.json`），单字 1644/1644=100%，全部数据集 100%（captcha 120/120）。修复点为模型侧高置信保护（`weak_pair.rerank_trust_top1_min=0.995`/`rerank_trust_min_gap=0.03`、`case_height.model_trust_gap=0.05`）。强制基准清单 `model/mandatory_benchmark.json` 843 条（通用 820 + 易错 25），门禁 `python3 tools/mandatory_gate.py`。
@@ -128,4 +137,4 @@
 ## 2027-01-01 弱项专训 / 已合并模型降级专家（V37.1）
 - 弱项专训：`python3 tools/weak_pair_drill.py --pairs "花:雪,噪:雪"` 增量训练 `model/targeted_reranker.json` 字对（当前 81 对），只追加/替换字对，不改 big_model；报告 `reports/weak_pair_drill_report.json`。
 - 已合并模型自动降级为专家：`python3 tools/demote_merged_to_experts.py [--embed]` 把 `weights.sources` 中除基线 `glyph_model.json` 外的 8 个已合并训练模型标注 `role=expert / demoted_to_expert=true / expert_ref`；`tools/auto_merge_models.py` 以后自动合并会把除基线外每个训练模型自动追加为 `prototypes.extra` 专家（`expert_type=demoted_merged`、`priority=40`），并保留已有手工专家。
-- 基准脚本：`run_honest_benchmark.mjs` / `score_subset.py` 去重键为 `dataset|id|image`，空 id 样本不再互相覆盖；V37.6 剩余 21 条专项 **21/21 全部通过**（`reports/error21_check_v375w.json`）；统一大模型当前 17 个专家模块（新增英文数字粗体与验证码风格专家），全量/子集严格诚实基准见 `reports/full_benchmark_honest_v375.json` 与 `模型迭代日志.md`。
+- 基准脚本：`run_honest_benchmark.mjs` / `score_subset.py` 去重键为 `dataset|id|image`，空 id 样本不再互相覆盖；V37.6 剩余 21 条专项 **21/21 全部通过**（`reports/error21_check_v375w.json`）；统一大模型当前 18 个专家模块（新增英文数字粗体与验证码风格专家），全量/子集严格诚实基准见 `reports/full_benchmark_honest_v375.json` 与 `模型迭代日志.md`。

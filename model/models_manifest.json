@@ -1,7 +1,7 @@
 {
   "format": "snow-glyph-models-manifest",
   "version": "2.0",
-  "generated_at": "2027-01-01 05:10:53",
+  "generated_at": "2027-01-01 22:46:31",
   "count": 24,
   "models": [
     {
@@ -10,11 +10,11 @@
       "format": "snow-glyph-prototype-model",
       "name": "通用大模型（全部小模型合并）",
       "description": "默认加载：由全部小模型合并生成的通用大模型",
-      "bytes": 132537657,
+      "bytes": 273340843,
       "metrics": {
         "val_top1_group": null
       },
-      "prototypes": 7165
+      "prototypes": 69427
     },
     {
       "file": "captcha_model.json",
@@ -430,16 +430,16 @@
       "type": "model",
       "format": "shuangji-runtime-logic",
       "name": "runtime_logic.json",
-      "description": "识别后处理规则、阈值与精排权重迁到模型侧，随大模型一起加载；前端只保留通用执行引擎。",
-      "bytes": 4046
+      "description": "识别后处理规则、阈值与精排权重迁到模型侧，随大模型一起加载；前端只保留通用执行引擎。；单字集专项：允许特定大小写弱项字对在单切片启用（single_slice_allow_pairs）",
+      "bytes": 8474
     },
     {
       "file": "stroke_codex_sources.json",
       "type": "model",
       "format": "snow-stroke-codex",
       "name": "stroke_codex_sources.json",
-      "description": "V35 高清版 SJS3：全部笔画中线/骨架点 RDP eps=3.0、每笔最多16点、8bit 坐标(0..255/grid 256)、最多255笔；11 个语言/书写系统，25,085 条字条（去重 14,882 字符）。与 12 开源字体家族 7165 码点做 32×32 骨架耦合（model/font_stroke_coupling.bin），缺失字回退耦合字体字形。",
-      "bytes": 3340
+      "description": "V38.1 SJS3.1 细化版：全部笔画中线/骨架点 RDP eps=1.2 + 轨迹步长<=22/1024 插值加密、每笔最多 32 点、8bit 坐标(0..255/grid 256)、最多 255 笔；13 个语言/书写系统（font-fallback 全字表字体骨架兜底 125 条 + font-ext 扩展字表兜底 54,700 条），79,910 条字条（去重 69,707 字符）；大模型 69,427 字表、全部数据集标签、24 个专家、28 字体家族 100% 轨迹覆盖。前端 web/stroke_codex.js 与后端 backend/stroke_trajectory.py 共用同一码表。",
+      "bytes": 4881
     },
     {
       "file": "targeted_reranker.json",

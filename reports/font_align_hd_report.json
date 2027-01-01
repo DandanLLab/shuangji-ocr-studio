@@ -9,147 +9,147 @@
   {
    "id": "harmonyos",
    "name": "HarmonyOS Sans SC",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "notosans",
    "name": "Noto Sans SC",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "notoserif",
    "name": "Noto Serif SC",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "ukai",
    "name": "AR PL UKai CN",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "misans",
    "name": "MiSans",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "lxgw",
    "name": "LXGW WenKai",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "smiley",
    "name": "Smiley Sans",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "zcool",
    "name": "ZCOOL XiaoWei",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "wqyzenhei",
    "name": "WenQuanYi Zen Hei",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "droidsans",
    "name": "Droid Sans Fallback",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "uming",
    "name": "AR PL UMing CN",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "gkai",
    "name": "AR PL KaitiM GB",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "harmonyos_thin",
    "name": "HarmonyOS Sans SC Thin",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "harmonyos_light",
    "name": "HarmonyOS Sans SC Light",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "harmonyos_medium",
    "name": "HarmonyOS Sans SC Medium",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "harmonyos_semibold",
    "name": "HarmonyOS Sans SC Semibold",
-   "coverage": 6904
+   "coverage": 7165
   },
   {
    "id": "harmonyos_bold",
    "name": "HarmonyOS Sans SC Bold",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "harmonyos_black",
    "name": "HarmonyOS Sans SC Black",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "notosans_bold",
    "name": "Noto Sans SC Bold",
-   "coverage": 6904
+   "coverage": 7165
   },
   {
    "id": "misans_thin",
    "name": "MiSans Thin",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "misans_extralight",
    "name": "MiSans ExtraLight",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "misans_light",
    "name": "MiSans Light",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "misans_normal",
    "name": "MiSans Normal",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "misans_medium",
    "name": "MiSans Medium",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "misans_semibold",
    "name": "MiSans Semibold",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "misans_demibold",
    "name": "MiSans Demibold",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "misans_bold",
    "name": "MiSans Bold",
-   "coverage": 6905
+   "coverage": 7165
   },
   {
    "id": "misans_heavy",
    "name": "MiSans Heavy",
-   "coverage": 6905
+   "coverage": 7165
   }
  ],
  "raw_bytes": 25679360,
- "gzip_bytes": 8723581,
- "js_chars": 11724475,
- "compression_vs_raw": 2.94,
- "elapsed_sec": 12.4
+ "gzip_bytes": 8898051,
+ "js_chars": 11957099,
+ "compression_vs_raw": 2.89,
+ "elapsed_sec": 12.2
 }

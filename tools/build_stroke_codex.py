@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""构建多语言离线笔画码表 v2（SJS2）：全部笔画中线/骨架点做 RDP + 6bit 坐标量化。
+"""构建多语言离线笔画码表 v3.1（SJS3）：全部笔画中线/骨架点做细粒度 RDP + 8bit 坐标量化。
 
 数据源（全部开放许可）：
 1. MakeMeAHanzi graphics.txt（Arphic Public License）：中文简体/繁体常见字 9,574 字基线
@@ -15,6 +15,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TMP = '/tmp'
+RDP_EPS = 1.2      # v3.1 细化：eps 3.0 -> 1.2，保留撇捺钩与转折曲率
+MAX_STROKE_POINTS = 32  # v3.1 细化：每笔最多 16 -> 32 点
+DENSIFY_STEP = 22.0    # v3.1 细化：沿 RDP 折线按 <=22/1024 步长插值加密轨迹采样，直线段也有连续轨迹点
 MMH_SRC = os.path.join(TMP, 'graphics.txt')
 ANIM_DIR = os.path.join(TMP, 'animcjk')
 YOUYIN_DIR = os.path.join(TMP, 'youyin')
@@ -70,8 +73,39 @@ def rdp(points, eps=14.0):
     return [points[0], points[-1]]
 
 
+def densify(points, step=DENSIFY_STEP, max_pts=MAX_STROKE_POINTS):
+    """沿折线按步长插值加密轨迹点（保留端点），超限时按弧长均匀重采样到 max_pts。"""
+    if not points:
+        return points
+    if len(points) == 1:
+        return points
+    out = [points[0]]
+    for i in range(1, len(points)):
+        x0, y0 = points[i - 1]; x1, y1 = points[i]
+        dx = x1 - x0; dy = y1 - y0
+        L = float(np.hypot(dx, dy))
+        n = max(1, int(np.ceil(L / step)))
+        for k in range(1, n + 1):
+            t = k / n
+            pt = (x0 + dx * t, y0 + dy * t)
+            if pt != out[-1]:
+                out.append(pt)
+    if len(out) > max_pts:
+        arr = np.array(out, float)
+        seg = np.linalg.norm(np.diff(arr, axis=0), axis=1)
+        cum = np.concatenate([[0.0], np.cumsum(seg)])
+        total = cum[-1]
+        if total > 0:
+            ts = np.linspace(0.0, total, max_pts)
+            xs = np.interp(ts, cum, arr[:, 0]); ys = np.interp(ts, cum, arr[:, 1])
+            out = [(float(x), float(y)) for x, y in zip(xs, ys)]
+        else:
+            out = out[:max_pts]
+    return out
+
+
 def quantize(medians):
-    """笔画中线 → RDP eps=3.0 高清简化 → 每笔最多 16 点 → 8bit(0..255/grid 256) 坐标，y 轴翻到图像方向。"""
+    """笔画中线 → RDP eps=1.2 细粒度简化 → 轨迹步长加密(<=22/1024) → 每笔最多 32 点 → 8bit(0..255/grid 256) 坐标，y 轴翻到图像方向。"""
     strokes = []
     for st in medians or []:
         if not st:
@@ -79,10 +113,8 @@ def quantize(medians):
         pts = [(float(p[0]), float(p[1])) for p in st if len(p) >= 2]
         if not pts:
             continue
-        p = rdp(pts, 3.0)
-        if len(p) > 16:
-            idx = np.linspace(0, len(p) - 1, 16).round().astype(int)
-            p = [p[i] for i in idx]
+        p = rdp(pts, RDP_EPS)
+        p = densify(p, DENSIFY_STEP, MAX_STROKE_POINTS)
         q = []
         for x, y in p:
             px = min(255, max(0, int(round(x * 255 / 1023))))
@@ -294,17 +326,17 @@ def main():
                              'chars': ''.join(chars), 'n': len(chars), 'offset': off, 'bytes': len(block)})
         stats[it['id']] = {'n': len(chars), 'bytes': len(block)}
         print(it['id'], it['name'], 'chars', len(chars), 'bytes', len(block), flush=True)
-    header = {'format': 'snow-stroke-codex', 'version': '3.0', 'grid': 256, 'bit_depth': 8, 'rdp_eps': 3.0, 'max_points_per_stroke': 16, 'total_chars': sum(x['n'] for x in header_langs),
+    header = {'format': 'snow-stroke-codex', 'version': '3.1', 'grid': 256, 'bit_depth': 8, 'rdp_eps': RDP_EPS, 'max_points_per_stroke': MAX_STROKE_POINTS, 'total_chars': sum(x['n'] for x in header_langs),
               'languages': header_langs,
-              'note': 'HD all strokes quantized: RDP eps=3.0, max 16 points/stroke, 8-bit x/y (0..255, grid 256), max 255 strokes. Sources: MakeMeAHanzi/AnimCJK (Arphic Public License / LGPL-3.0), Youyin (MIT code; upstream data licenses), DejaVu (Bitstream Vera).'}
+              'note': 'HD all strokes quantized: RDP eps=1.2, densified trajectory step<=22/1024, max 32 points/stroke, 8-bit x/y (0..255, grid 256), max 255 strokes. Sources: MakeMeAHanzi/AnimCJK (Arphic Public License / LGPL-3.0), Youyin (MIT code; upstream data licenses), DejaVu (Bitstream Vera).'}
     hb = json.dumps(header, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     payload = b'SJS3' + struct.pack('<I', len(hb)) + hb + bytes(body)
     os.makedirs(os.path.join(ROOT, 'model'), exist_ok=True)
     open(os.path.join(ROOT, 'model/stroke_codex.bin'), 'wb').write(payload)
-    js = '// 多语言笔画码表 SJS3 高清版：%d 种语言/书写系统、%d 字条，全部 RDP eps=3 + 8bit(256 格) 量化，%d 字节\n' % (len(langs), header['total_chars'], len(payload))
+    js = '// 多语言笔画码表 SJS3.1 细化高清版：%d 种语言/书写系统、%d 字条，全部 RDP eps=1.2 + 轨迹步长≤22/1024 加密（每笔最多 32 点）+ 8bit(256 格) 量化，%d 字节\n' % (len(langs), header['total_chars'], len(payload))
     js += 'window.__SHUANGJI_STROKE_CODEX_B64__=%s;\n' % json.dumps(base64.b64encode(payload).decode('ascii'))
     open(os.path.join(ROOT, 'web/stroke_codex_data.js'), 'w', encoding='utf-8').write(js)
-    json.dump({'version': '3.0', 'grid': 256, 'bit_depth': 8, 'rdp_eps': 3.0, 'max_points_per_stroke': 16, 'bytes': len(payload), 'js_chars': len(js), 'total_chars': header['total_chars'], 'languages': stats},
+    json.dump({'version': '3.1', 'grid': 256, 'bit_depth': 8, 'rdp_eps': RDP_EPS, 'max_points_per_stroke': MAX_STROKE_POINTS, 'bytes': len(payload), 'js_chars': len(js), 'total_chars': header['total_chars'], 'languages': stats},
               open(os.path.join(ROOT, 'reports/stroke_codex_v3_report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('WROTE', len(payload), 'bytes; js', len(js), 'chars; langs', len(langs), 'total', header['total_chars'])
 

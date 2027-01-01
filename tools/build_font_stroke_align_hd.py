@@ -42,23 +42,76 @@ def hd_mask(font, ch):
             m[y, x] = bool(bin64[y * 2:y * 2 + 2, x * 2:x * 2 + 2].any())
     return m
 
+
+def hd_soft_mask(font, ch):
+    """实心小图形（如 ◆）细骨架会消失时的兜底：字形裁剪缩放后直接降到 32×32 位图。"""
+    im = Image.new('L', (160, 160), 255)
+    ImageDraw.Draw(im).text((24, 18), ch, font=font, fill=0)
+    a = 255.0 - np.asarray(im, dtype=np.float32)
+    ys, xs = np.where(a > 20)
+    if len(xs) == 0: return None
+    minX, maxX, minY, maxY = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+    bw, bh = maxX - minX + 1, maxY - minY + 1
+    sc = min(HIN / bw, HIN / bh)
+    nw, nh = max(1, int(round(bw * sc))), max(1, int(round(bh * sc)))
+    ox, oy = (HN - nw) // 2, (HN - nh) // 2
+    crop = Image.fromarray(a[minY:maxY + 1, minX:maxX + 1].astype(np.uint8))
+    rs = np.asarray(crop.resize((nw, nh), Image.LANCZOS), dtype=np.float32)
+    hg = np.zeros((HN, HN), dtype=np.float32); hg[oy:oy + nh, ox:ox + nw] = rs
+    m = np.zeros((N, N), dtype=bool)
+    for y in range(N):
+        for x in range(N):
+            m[y, x] = bool((hg[y * 2:y * 2 + 2, x * 2:x * 2 + 2] > 20).any())
+    return m if m.any() else None
+
 def pack_mask(m):
     out = bytearray(BYTES)
     for i in range(BITS):
         if m[i // N, i % N]: out[i >> 3] |= (1 << (i & 7))
     return bytes(out)
 
+FALLBACK_FONT_PATH = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
+
+def _fallback_font():
+    for idx in range(0, 6):
+        try:
+            f = ImageFont.truetype(FALLBACK_FONT_PATH, 110, index=idx)
+            if hd_mask(f, '雪') is not None: return f
+        except Exception:
+            continue
+    return None
+
 def build_family(args):
     fid, name, p, idx, charset = args
     font = ImageFont.truetype(p, 110, index=idx)
+    fb = _fallback_font()
     buf = bytearray(); cov = 0
     for ch in charset:
-        if not (0x3400 <= ord(ch) <= 0x9fff or ord(ch) >= 0xF900 or (ord(ch) < 128 and ch.isalnum())):
-            buf.extend(b'\x00' * BYTES); continue
         m = hd_mask(font, ch)
+        if (m is None or not m.any()) and fb is not None:
+            m = hd_mask(fb, ch)
+        if (m is None or not m.any()) and fb is not None:
+            m = hd_soft_mask(fb, ch)
         if m is None or not m.any(): buf.extend(b'\x00' * BYTES)
         else: cov += 1; buf.extend(pack_mask(m))
     return fid, bytes(buf), cov
+
+def _fill_family_from_fallback(data, charset, fb, mask_cache):
+    """把某字体家族缺失（全零掩码）的码点用开源兜底字体字形骨架补齐，保证 7165 全码点覆盖。"""
+    buf = bytearray(data); cov = 0
+    for i, ch in enumerate(charset):
+        seg = data[i * BYTES:(i + 1) * BYTES]
+        if any(seg):
+            cov += 1; continue
+        if ch not in mask_cache:
+            m = hd_mask(fb, ch) if fb is not None else None
+            if m is None or not m.any():
+                m = hd_soft_mask(fb, ch) if fb is not None else None
+            mask_cache[ch] = pack_mask(m) if (m is not None and m.any()) else None
+        packed = mask_cache[ch]
+        if packed is not None:
+            buf[i * BYTES:(i + 1) * BYTES] = packed; cov += 1
+    return bytes(buf), cov
 
 def main():
     import concurrent.futures as cf
@@ -78,6 +131,16 @@ def main():
         if os.path.isfile(cp) and os.path.isfile(cv) and os.path.getsize(cp) == C * BYTES:
             parts[fid] = open(cp, 'rb').read(); coverage[fid] = int(open(cv).read().strip() or 0)
     print('HD cache hit', len(parts), '/', Nf, 'elapsed %.0fs' % (time.time() - t0), flush=True)
+    # 缓存中也补齐全码点兜底（历史缓存只画了 CJK/ASCII 子集）
+    fb = _fallback_font(); mask_cache = {}
+    if fb is not None:
+        for fid, name, p, idx in fonts:
+            if fid in parts and coverage.get(fid, 0) < C:
+                nd, ncov = _fill_family_from_fallback(parts[fid], charset, fb, mask_cache)
+                parts[fid] = nd; coverage[fid] = ncov
+                cp = os.path.join(cache_dir, fid + '.bin'); cv = os.path.join(cache_dir, fid + '.cov')
+                open(cp, 'wb').write(nd); open(cv, 'w').write(str(ncov))
+                print('HD fallback fill', fid, ncov, '/', C, flush=True)
     pending = [(fid, name, p, idx, charset) for fid, name, p, idx in fonts if fid not in parts]
     if pending:
         workers = min(2, max(1, os.cpu_count() or 1), len(pending))

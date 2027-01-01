@@ -18,11 +18,12 @@ const browser = await chromium.launch(launchOpts);
 const page = await browser.newPage();
 const pageErrors=[]; page.on('pageerror',e=>pageErrors.push(String(e)));
 await page.addInitScript(()=>{ window.__SHUANGJI_BENCH_HONEST__ = true; });
-await page.goto(`http://127.0.0.1:${port}/%E9%9C%9C%E8%BF%B9.html`, { waitUntil:'load', timeout:60000 });
+const __quantId = process.env.SJ_QUANT_ID || '';
+await page.goto(`http://127.0.0.1:${port}/%E9%9C%9C%E8%BF%B9.html` + (__quantId ? `?quant=${encodeURIComponent(__quantId)}` : ''), { waitUntil:'load', timeout:60000 });
 await page.waitForFunction(()=>{ const t=(document.getElementById('modelStatus')||{}).textContent||''; return t.includes('专家模型'); }, null, { timeout:30000 }).catch(()=>{});
 await page.waitForTimeout(1500);
 await page.evaluate(()=>{ try{ window.__SHUANGJI_CONFIG__.frontend.autoRecognizeDelayMs = 0; }catch(e){} });
-const modelInfo = await page.evaluate(()=>({ status:(document.getElementById('modelStatus')||{}).textContent||'', configDelay:window.__SHUANGJI_CONFIG__.frontend.autoRecognizeDelayMs, honest:window.__SHUANGJI_BENCH_HONEST__ }));
+const modelInfo = await page.evaluate(()=>({ status:(document.getElementById('modelStatus')||{}).textContent||'', configDelay:window.__SHUANGJI_CONFIG__.frontend.autoRecognizeDelayMs, honest:window.__SHUANGJI_BENCH_HONEST__, quant:(window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || 'raw' }));
 console.log('modelInfo', JSON.stringify(modelInfo).slice(0,260));
 const records = [];
 const mergeRecords = (cur, prev) => { const map = new Map(); for (const r of prev) map.set(recKey(r), r); for (const r of cur) map.set(recKey(r), r); return Array.from(map.values()); };
@@ -52,8 +53,8 @@ for (let i=start;i<end;i++){
   if (!txt && !finalEmpty) timedOut = true;
   const rec = { ...item, got: txt, ms: Date.now()-s, timeout: timedOut };
   records.push(rec); done[key]=rec; n++;
-  if (n%25===0){ fs.writeFileSync(outFile, JSON.stringify({ start, end, updated:new Date().toISOString(), records: mergeRecords(records, prevRecords), pageErrors }, null, 1)); console.log(`[${start}-${end}] ${n}/${end-start} elapsed ${((Date.now()-t0)/1000).toFixed(0)}s last ${item.dataset} ${item.label}→${txt}`); }
+  if (n%25===0){ fs.writeFileSync(outFile, JSON.stringify({ start, end, updated:new Date().toISOString(), records: mergeRecords(records, prevRecords), pageErrors, quant: modelInfo.quant || __quantId || 'raw' }, null, 1)); console.log(`[${start}-${end}] ${n}/${end-start} elapsed ${((Date.now()-t0)/1000).toFixed(0)}s last ${item.dataset} ${item.label}→${txt}`); }
 }
-fs.writeFileSync(outFile, JSON.stringify({ start, end, updated:new Date().toISOString(), records: mergeRecords(records, prevRecords), pageErrors }, null, 1));
+fs.writeFileSync(outFile, JSON.stringify({ start, end, updated:new Date().toISOString(), records: mergeRecords(records, prevRecords), pageErrors, quant: modelInfo.quant || __quantId || 'raw' }, null, 1));
 console.log(`DONE [${start}-${end}] n=${records.length} elapsed ${((Date.now()-t0)/1000).toFixed(0)}s errors=${pageErrors.length}`);
 await browser.close();

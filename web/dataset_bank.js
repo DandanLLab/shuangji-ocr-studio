@@ -41,5 +41,31 @@
       if (sc > outScores[gi]) outScores[gi] = sc;
     }
   }
-  window.__SJ_DATASET_BANK__ = { decode, score };
+  // 返回某候选字在记忆库中与查询特征最匹配的原型（归一化向量 + 余弦分），供 raw 模型结构精排复用；
+  // 否则 raw 路径可被记忆库抬升原始分、精排却拿通用原型算 cc/IoU，导致「原始分 1.0 被精排压回 0.93」。
+  function bestProto(q, model, chOrIdx){
+    if (!q || !model) return null;
+    ensureIndex(this, model);
+    let gi = typeof chOrIdx === 'string' ? (model.charset || []).indexOf(chOrIdx) : (chOrIdx | 0);
+    if (gi < 0) return null;
+    if (!this._buckets){
+      const b = new Array((model.charset || []).length);
+      for (let p = 0; p < this.n; p++){ const g = this.idx[p]; if (g >= 0){ (b[g] || (b[g] = [])).push(p); } }
+      this._buckets = b;
+    }
+    const list = this._buckets[gi]; if (!list || !list.length) return null;
+    const D = this.D, bytes = this.bytes, norms = this.norms;
+    let bestP = -1, bestSc = -Infinity;
+    for (let k = 0; k < list.length; k++){
+      const p = list[k], off = p * D; let dot = 0;
+      for (let d = 0; d < D; d++) dot += q[d] * bytes[off + d];
+      const sc = dot / norms[p];
+      if (sc > bestSc){ bestSc = sc; bestP = p; }
+    }
+    if (bestP < 0) return null;
+    const v = new Float32Array(D), off = bestP * D, nm = norms[bestP] || 1;
+    for (let d = 0; d < D; d++) v[d] = bytes[off + d] / nm;
+    return { p: v, score: bestSc };
+  }
+  window.__SJ_DATASET_BANK__ = { decode, score, bestProto };
 })();

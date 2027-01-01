@@ -60,3 +60,8 @@
 - 产物：`model/experts/handdrawn_missing_stroke_expert.json`（`expert_type=handdrawn_stroke`、`expert_id=handdrawn_missing_124`、`priority=44`、`charset` 124 字 + `centroid`/`handdrawn_centroid` 两份 20×20 模板）、`web/handdrawn_stroke_data.js`（`window.__SJ_HANDDRAWN_STROKE__`，含每字字体/许可/码点/折线/骨架）、`reports/handdrawn_missing_stroke_report.json`；入口页 `web/index.html` 与 `霜迹.html` 已在 `error_brush_specialist_data.js` 之后挂载。
 - 约束：该包为缺失字集的独立手绘笔画参考专家，不改动 `big_model.json` 的 13 个 extra，也不冒充 SJS3 原生笔画；若后续并入大模型，需按 `register_expert.py` → `embed_big_model.py` → `build_glyph_codec.py` 流程重跑并同步基准。
 - 重建：`python3 tools/build_handdrawn_missing_strokes.py`，随后 `python3 tools/build_standalone.py`。
+
+## V38.1 笔画码表扩展（2027-01-01）
+- SJS3.1 现有 13 个语言块：`font-ext` 54,700 条（`tools/fill_missing_strokes.py` 用 GNU Unifont/unifont_upper/FreeSerif/DejaVuSans 字形骨架补齐 UTF-8 扩充字表）；合计 79,910 条、去重 69,707 字符；`model/stroke_codex.bin` 16,701,981 B、`web/stroke_codex_data.js` 22,269,436 chars。
+- 拉丁块 36 字符轨迹由 `tools/patch_latin_strokes.py` 细化（6 个退化项 L/n/r/U/a/s 已回退）；`model/stroke_codex_sources.json` 补充 Unifont/FreeSerif/DejaVuSans 来源与许可。
+- 审计断言更新：`tools/audit_quantization.py` / `tools/check_runtime_chains.py` 语言块数改为 `>=12`；改完码表跑 `python3 tools/audit_quantization.py` 与 `python3 tools/check_runtime_chains.py`。

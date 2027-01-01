@@ -40,7 +40,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;heigh
 .tool-group-title{font-size:.84rem;font-weight:780;color:var(--ink-2);margin-bottom:9px;display:flex;align-items:center;gap:7px}
 .tool-group-title::before{content:'';width:4px;height:15px;border-radius:4px;background:linear-gradient(180deg,#60a5fa,#2563eb)}
 .memory-bar,.train-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:linear-gradient(180deg,#fbfdff,#f6f9fe);border:1px solid var(--line-soft);border-radius:13px;padding:9px 12px;margin:7px 0}
-.memory-info,.train-hint{font-size:.77rem;color:var(--muted);line-height:1.55}
+.memory-info,.train-hint{font-size:.77rem;color:var(--muted);line-height:1.6;min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .memory-info{margin-left:auto}
 .memory-bar .memory-info:only-child{margin-left:0}
 .train-bar label,.inline-field{font-size:.79rem;font-weight:700;color:var(--ink-2);white-space:nowrap}
@@ -50,3 +50,29 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;heigh
 .train-bar select{max-width:100%}
 .warn-note{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:.76rem;line-height:1.55}
 
+
+/* ============ V37.8 UI 修复：控件可换行、移动端不溢出 ============ */
+.train-bar,.memory-bar{min-width:0;align-items:center}
+.train-bar>* ,.memory-bar>*{min-width:0;max-width:100%}
+.train-bar .train-hint,.memory-bar .memory-info{flex:1 1 240px;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.train-bar .btn,.memory-bar .btn,.dataset-toolbar .btn,.annotate-toolbar .btn{white-space:normal;overflow-wrap:anywhere;line-height:1.35;height:auto}
+.train-bar select,.train-bar input[type=text],.train-bar input[type=password],.train-bar input[type=number]{max-width:100%}
+.inline-check{display:flex;align-items:flex-start;gap:8px;flex:1 1 100%;font-weight:500;color:#5b6b82;line-height:1.55;font-size:.76rem;white-space:normal!important}
+.inline-check input{margin:3px 0 0;flex:none;accent-color:var(--blue-2);width:15px;height:15px}
+.quant-model-bar select{flex:1 1 320px;min-width:0;max-width:100%}
+.train-bar label{white-space:nowrap}
+.train-bar label.train-hint{white-space:normal;font-weight:500}
+.stat{transition:transform .16s,box-shadow .16s}
+.stat:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(15,23,42,.08)}
+.memory-bar:hover,.train-bar:hover{border-color:#d9e6f7}
+canvas.main{max-width:100%}
+@media(max-width:680px){
+  .memory-bar,.train-bar{align-items:stretch;padding:10px;gap:8px}
+  .memory-bar .btn,.train-bar .btn{flex:1 1 100%;width:100%}
+  .train-bar label,.train-bar label.train-hint{flex:1 1 100%;white-space:normal;margin:0}
+  .train-bar input[type=text],.train-bar input[type=password],.train-bar input[type=number],.train-bar select,.quant-model-bar select{flex:1 1 100%!important;width:100%}
+  .controls-grid{grid-template-columns:1fr;gap:13px}
+  .switches{gap:7px}
+  .switch{flex:1 1 100%}
+  .memory-info{margin-left:0}
+}

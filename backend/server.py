@@ -11,6 +11,12 @@
   POST /api/convert                        权重/小模型转换并入大模型（JSON: {"small_model":"xxx.json"} 仅触发合并，或带 dataset 训练转换）
   POST /api/distill_ddddocr                用 ddddocr 教师模型蒸馏数据集（JSON: {"out":"dataset/imported_ddddocr_teacher"}）
   POST /api/run_tool                       白名单工具：{"tool":"auto_merge_models|combine_models|embed_big_model|build_standalone|train_model_weights|ddddocr_bridge","args":[...]}
+  GET  /api/stroke_codex_info              细化笔画轨迹码表（SJS3.1）版本/精度/语言统计
+  POST /api/trajectory_predict             后端独立吃轨迹/识别轨迹（image_base64|strokes|medians|points|pixels|feature）
+  POST /api/trajectory_convert             把各种数据集轨迹转换成霜迹笔画轨迹格式（shuangji-stroke-trajectory）
+  POST /api/noise_trajectory_predict      大模型直接吃噪声轨迹（fp/blocks/pixels/mask/feature）→ 噪声原型分类 + 去噪决策
+  GET  /api/dataset_trajectories           内置全部数据集标签 → 可直接食用的笔画轨迹（?id= 指定数据集）
+  GET  /api/trajectory_coverage            全轨迹覆盖审计（字表/数据集/专家/字体家族）
 """
 import os, sys, json, subprocess, argparse, time, urllib.parse, base64, glob, tempfile, importlib.util
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -418,7 +424,40 @@ class Handler(BaseHTTPRequestHandler):
             md = os.path.join(ROOT, 'model'); dd = os.path.join(ROOT, 'dataset')
             models = len(model_files()) if os.path.isdir(md) else 0
             tcount = len(load_teachers_config())
-            return self._send(200, {'ok': True, 'service': 'shuangji-backend', 'root': ROOT, 'models_files': models, 'datasets': len(os.listdir(dd)) if os.path.isdir(dd) else 0, 'teachers': tcount, 'prefer_teacher_by_default': True, 'time': time.strftime('%Y-%m-%d %H:%M:%S')})
+            scx = ''
+            try:
+                import stroke_trajectory as st
+                scx = st.get_codex().version
+            except Exception: pass
+            return self._send(200, {'ok': True, 'service': 'shuangji-backend', 'root': ROOT, 'models_files': models, 'datasets': len(os.listdir(dd)) if os.path.isdir(dd) else 0, 'teachers': tcount, 'prefer_teacher_by_default': True, 'trajectory_engine': True, 'stroke_codex_version': scx, 'time': time.strftime('%Y-%m-%d %H:%M:%S')})
+        if path == '/api/stroke_codex_info':
+            try:
+                import stroke_trajectory as st
+                info = st.get_codex().info()
+                return self._send(200, {'ok': True, 'trajectory_engine': True, 'codex': info,
+                                        'capabilities': ['image_base64', 'strokes', 'medians', 'trajectory', 'points', 'pixels', 'feature', 'convert']})
+            except Exception as e:
+                return self._send(500, {'ok': False, 'error': '笔画轨迹码表加载失败：' + str(e)})
+        if path == '/api/dataset_trajectories':
+            try:
+                fp = os.path.join(ROOT, 'model', 'builtin_dataset_trajectories.json')
+                d = json.load(open(fp, encoding='utf-8'))
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                did = (q.get('id') or [''])[0]
+                if did:
+                    ds = next((x for x in d.get('datasets') or [] if x.get('id') == did), None)
+                    if not ds: return self._send(404, {'ok': False, 'error': '未找到内置数据集：' + did})
+                    chars = {c: d.get('chars', {}).get(c) for c in ds.get('chars', '') if c in d.get('chars', {})}
+                    return self._send(200, {'ok': True, 'dataset': ds, 'codex_version': d.get('codex_version'), 'chars': chars})
+                return self._send(200, {'ok': True, 'format': d.get('format'), 'codex_version': d.get('codex_version'), 'datasets': d.get('datasets'), 'unique_chars': d.get('unique_chars'), 'coverage': d.get('coverage'), 'direct_use': d.get('direct_use')})
+            except Exception as e:
+                return self._send(500, {'ok': False, 'error': '内置数据集轨迹索引读取失败：' + str(e)})
+        if path == '/api/trajectory_coverage':
+            try:
+                fp = os.path.join(ROOT, 'reports', 'trajectory_coverage_audit.json')
+                return self._send(200, json.load(open(fp, encoding='utf-8')))
+            except Exception as e:
+                return self._send(500, {'ok': False, 'error': '轨迹覆盖审计报告读取失败：' + str(e)})
         if path == '/api/algorithms':
             avail = {}
             for mod, key in [('numpy', 'numpy'), ('torch', 'torch_mlp'), ('tensorflow', 'tensorflow_mlp'), ('sklearn', 'sklearn_logistic')]:
@@ -725,6 +764,41 @@ class Handler(BaseHTTPRequestHandler):
             finally:
                 try: os.unlink(tf.name)
                 except Exception: pass
+        if path == '/api/trajectory_predict':
+            # 后端独立识别轨迹/图片：不经过前端，直接解析细化笔画码表并调用大模型原型
+            try:
+                import stroke_trajectory as st
+                payload = dict(body or {})
+                cand = payload.pop('candidates', None)
+                topk = int(payload.pop('topk', 10) or 10)
+                lang = payload.pop('lang', None)
+                model_path = payload.pop('model_path', None)
+                topn = int(payload.pop('topn', 80) or 80)
+                r = st.recognize_trajectory(payload, candidates=cand if isinstance(cand, list) else None,
+                                            topk=topk, model_path=model_path, lang=lang, topn=topn)
+                return self._send(200 if r.get('ok') else 400, r)
+            except Exception as e:
+                return self._send(500, {'ok': False, 'error': '轨迹识别失败：' + str(e)})
+        if path == '/api/trajectory_convert':
+            try:
+                import stroke_trajectory as st
+                if isinstance(body.get('records'), list):
+                    return self._send(200, {'ok': True, 'records': [st.normalize_trajectory(x) for x in body['records']]})
+                return self._send(200, {'ok': True, 'trajectory': st.normalize_trajectory(body)})
+            except Exception as e:
+                return self._send(500, {'ok': False, 'error': '轨迹转换失败：' + str(e)})
+        if path == '/api/noise_trajectory_predict':
+            # 大模型直接吃噪声/去噪轨迹：噪声原型 + 去噪轨迹模式 + 模型侧 noise_policy 给出擦除/保留决策
+            try:
+                import stroke_trajectory as st
+                payload = dict(body or {})
+                if str(payload.get('kind') or '').lower() == 'noise' and 'noise_trajectory' in payload:
+                    nt = payload.get('noise_trajectory')
+                    payload = nt if isinstance(nt, dict) else payload
+                r = st.noise_trajectory_predict(payload)
+                return self._send(200 if r.get('ok') else 400, r)
+            except Exception as e:
+                return self._send(500, {'ok': False, 'error': '噪声轨迹识别失败：' + str(e)})
         if path == '/api/load_models':
             names = body.get('models')
             loaded, errors = load_model_entries(names if isinstance(names, list) and names else None)

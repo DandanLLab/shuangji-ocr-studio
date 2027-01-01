@@ -1,0 +1,14 @@
+{
+ "format": "snow-watermark-expert",
+ "version": "1.0",
+ "name": "水印专家 · 浅色水印分离（独立阈值校准）",
+ "lightTextThreshold": 205,
+ "darkStrongThreshold": 150,
+ "calibrated": {
+  "dark_p95": 121.0,
+  "watermark_p50": 226.0,
+  "samples": 16
+ },
+ "policy": "切分投影用强墨迹(strong)过滤浅水印；识别用原始墨迹；深色水印超阈值才当文字",
+ "created": "2026-12-31"
+}
