@@ -14,7 +14,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -L --fail --retry 3 -o /tmp/shuangji-src.zip 'https://aka.doubaocdn.com/s/XKr1cWCsft'
+          curl -L --fail --retry 3 -X POST -o /tmp/shuangji-src.zip 'https://temp.sh/KibKo/V37.7.zip'
           rm -rf /tmp/shuangji-src && mkdir -p /tmp/shuangji-src
           unzip -q -o /tmp/shuangji-src.zip -d /tmp/shuangji-src
           git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/repo
