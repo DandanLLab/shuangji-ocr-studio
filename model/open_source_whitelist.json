@@ -460,7 +460,7 @@
     },
     {
       "file": "docs/安装与库调用说明.md",
-      "bytes": 5879,
+      "bytes": 5998,
       "license": "MIT（项目自研）",
       "role": "安装总览（克隆/一键安装/对照/分册导航；分册在 docs/install/）"
     },
@@ -508,7 +508,7 @@
     },
     {
       "file": "tools/github_release_publish.py",
-      "bytes": 11469,
+      "bytes": 12445,
       "license": "MIT（项目自研）",
       "role": "GitHub Release 幂等发布工具（解析滚动标签/原地更新 Release/覆盖上传资产）"
     },
@@ -592,7 +592,7 @@
     },
     {
       "file": "docs/install/01-npm安装与调用.md",
-      "bytes": 5573,
+      "bytes": 5645,
       "license": "MIT（项目自研）",
       "role": "拆分文档分册：01-npm安装与调用.md"
     },
@@ -610,7 +610,7 @@
     },
     {
       "file": "docs/install/04-防重复安装与实测记录.md",
-      "bytes": 4754,
+      "bytes": 4910,
       "license": "MIT（项目自研）",
       "role": "拆分文档分册：04-防重复安装与实测记录.md"
     },
@@ -652,7 +652,7 @@
     },
     {
       "file": "docs/发布包与模型说明.md",
-      "bytes": 28565,
+      "bytes": 28687,
       "license": "MIT（项目自研）",
       "role": "文档：发布包与模型说明.md"
     },
@@ -676,7 +676,7 @@
     },
     {
       "file": "docs/开源清单与白名单.md",
-      "bytes": 12133,
+      "bytes": 12183,
       "license": "MIT（项目自研）",
       "role": "文档：开源清单与白名单.md"
     },

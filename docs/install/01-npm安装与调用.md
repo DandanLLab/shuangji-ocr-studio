@@ -139,7 +139,7 @@ npx shuangji-train --data-dir ./my-ocr-data ddddocr --src ./验证码图片 --na
 
 ## 5. 打包内容与体积
 
-- tarball：`shuangji-ocr-studio-1.1.0.tgz`，**333,103,399 B**（约 318 MB），解压 **525,181,198 B**（约 500.8 MiB），**288 个文件**。
+- tarball：`shuangji-ocr-studio-1.1.0.tgz`，**发布资产 275,613,371 B**（约 263 MiB；本地完整源码树打包 333,309,016 B，约 318 MiB），解压 **525,688,911 B**（约 501.3 MiB），**325 个文件**。
 - 包含：`api/`、`web/`（大模型 raw gzip + 量化码包 + 笔画/字体/数据集内嵌资产 + 离线 Tesseract.js vendor）、`model/`（自有模型/专家）、`tools/`、`shuangji_ocr/`、`docs/`、`examples/`、示例测试图。
 - 不包含：`dataset/`、未压缩 `model/big_model.json`（260 MB）、`model/opensource/**`、备份与缓存。
 - 能力与仓库版一致：9 数据集 / 946 样本 / 4 参数模板 / 9 量化档位（raw + 8 档 PQ）/ 1 统一大模型。
