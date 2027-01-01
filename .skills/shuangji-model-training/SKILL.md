@@ -4,7 +4,7 @@
 训练或更新霜迹专属模型、导入开源权重、把字体文件做成字形原型模型、合并大模型、制作新数据集时。
 
 ## 必读
-根目录 `SKILL.md`、`模块职责说明.md`、`离线训练与开源模型转换.md`、`数据集制作与分类指南.md`、`字体数据集制作说明.md`、`基准测试与评估说明.md`。
+根目录 `SKILL.md`、`docs/模块职责说明.md`、`docs/离线训练与开源模型转换.md`、`docs/数据集制作与分类指南.md`、`docs/字体数据集制作说明.md`、`docs/基准测试与评估说明.md`。
 
 ## 强制基准门禁（每次训练后必跑，不得跳过）
 - 任何训练 / 微调 / 合并 / 量化 / 改识别逻辑之后，**必须**运行 `python3 tools/mandatory_gate.py`；也可用包装器 `python3 tools/train_then_gate.py -- <训练命令...>` 训完自动跑门禁。退出码非 0 即强制基准不通过，禁止合并/发布。
@@ -35,7 +35,7 @@
 - 一键懒人包：`一键启动整合包.py/.sh/.bat` 自动环境检测（缺失依赖自动 pip 安装，`一键环境检测.py --check` 只检测）→ 启动后端 → 自动生成随机 Key（`config.json backend.auth.enabled=true` 默认，`apiKey` 为空时写 `backend/runtime_auth.json`）→ 自动打开浏览器 `?backend=...&key=...`，前端自动填入并清空隐藏地址栏 key；公开服务可改 `enabled:false`。
 - 模型：HarmonyOS 7 字重、MiSans 10 字重逐字重原型；公开字体分字体原型；`web/glyph_codec_data.js` ~18MB（离线优先）、`web/big_model_data.js` ~41MB（回退），`霜迹.html` ~30KB 轻量入口。
 - 全量冒烟（`reports/all_fonts_smoke.json`）：24 字体×7071 字平均 Top-1 99.75%、相似字 99.90%；MiSans/HarmonyOS 各字重 ≥99.7%（Harmony Thin 相似字 97.67%）；站酷小薇 Top-1 96.97%。
-- 完整手册见根目录 `使用说明.md`（十二～十六章：内置模型/数据集/训练/高级操作/AI交接）与 `懒人包说明.md`。
+- 完整手册见根目录 `docs/使用说明.md`（十二～十六章：内置模型/数据集/训练/高级操作/AI交接）与 `docs/懒人包说明.md`。
 
 ## V35 字体×笔画高清对齐（2027-01-01）
 - 新增高清字体×笔画对齐基准：`tools/build_font_stroke_align_hd.py` 生成 `model/font_stroke_align_hd.bin(.gz)`、`web/font_align_hd_data.js`、`web/font_align_hd.js`、`reports/font_align_hd_report.json`：28 个字体家族 × 7165 码点 × 32×32 骨架（1024 bit/字，gzip 懒解码，按 Unicode 码点索引）；构建/对齐/锚点约束见 `.skills/shuangji-font-stroke-align/SKILL.md`。
@@ -69,4 +69,10 @@
 - `tools/expand_utf8_full_charset.py` 扩字表到 69,427 字；`tools/train_common_charset_expert.py` 训练常见字符集专家（378 字 × 11 字体 × 3 风格 = 9,888 原型，第 18 个专家，priority 52），`tools/register_expert.py` 注册。
 - `tools/fill_missing_strokes.py` 用 Unifont/FreeSerif/DejaVuSans 补 `font-ext` 54,700 条；`tools/patch_latin_strokes.py` 细化拉丁 36 字符；改完笔画码表重跑 `tools/build_stroke_codex.py` 兼容检查。
 - `model/big_model.json` 69,427 字 → `tools/embed_big_model.py` 重建 `web/big_model_data.bin.gz`（46.63 MiB）+ fallback（62.18 MiB）；量化重算 `tools/build_quant_variants.py --sample 8000`（当前 8 档仍是 V37.8 7,165 字表快照）。
-- 开源白名单：`开源清单与白名单.md` + `model/open_source_whitelist.json`；自研 `model/*.json`、`*.bin(.gz)`、`model/experts/*.json` 全部入库（big_model.json 除外，超 100MB）。
+- 开源白名单：`docs/开源清单与白名单.md` + `model/open_source_whitelist.json`；自研 `model/*.json`、`*.bin(.gz)`、`model/experts/*.json` 全部入库（big_model.json 除外，超 100MB）。
+
+
+## 安装库与任意目录训练（API v1.1.0，2027-01-02）
+- `shuangji-train paths` 查看运行时根/数据目录/离线教师/LLM Key 配置；`--data-dir DIR` 或 `SHUANGJI_DATA_DIR` 统一写 `DIR/datasets` 与 `DIR/models`（不设时默认 `~/.shuangji-ocr`，仓库开发模式仍用 `dataset/`/`model/`）；训练脚本统一用 `tools/training_paths.py` 解析，支持任意 cwd。
+- 子命令：`ddddocr --src ... --name ...`（ddddocr 离线教师打标→切字数据集+原型模型）、`convert --src ... --name ...`（开源数据集转本包）、`quick`/`quick-js`（字体/JSONL 字形快速训练）、`llm prompt|generate-text|label-images|convert-labels|synthesize`（LLM/VLM 辅助：OpenAI 兼容 `/v1/chat/completions`，`OPENAI_API_KEY`/`OPENAI_BASE_URL`；无 Key 或 `--offline` 用内置语料或导出离线请求 JSONL，不联网也能用）。
+- 后端离线教师（ddddocr/ONNX/PIL/numpy/tesseract CLI/LLM）只做训练辅助，不参与前端运行时；前端不加载这些教师，Tesseract.js 教师默认关闭。改训练脚本/输出目录后要实测 `shuangji-train paths`、`llm prompt`、`llm generate-text --offline`、`llm synthesize`、`ddddocr`（至少小样本）并确认产物落在数据目录。

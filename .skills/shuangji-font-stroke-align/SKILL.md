@@ -22,7 +22,7 @@
 ## 锚点使用约束
 - 对齐分 = `0.55 × chamfer(sigma=2.4) + 0.45 × 1格容差F1`，跨 28 家族取最高（FSC1 `F=28`、每字 30B）。
 - 仅作精排锚点/诊断：形近字（己/已、未/末、土/士）在低分辨率下差距极小，禁止低于 0.06 分差或未经 font/similar 双基准验证就强覆盖。
-- 诚实基准：`window.__SHUANGJI_BENCH_HONEST__=true`；改识别逻辑后必须跑 font 288、similar 114、deform 189、943 全量并追加 `模型迭代日志.md`。
+- 诚实基准：`window.__SHUANGJI_BENCH_HONEST__=true`；改识别逻辑后必须跑 font 288、similar 114、deform 189、943 全量并追加 `docs/模型迭代日志.md`。
 - 文件体积：前后端交付前确认 `font_align_hd_data.js` 为 gzip+base64（约 2–4MB 级），不要把 10MB 原始二进制直接内联进 `霜迹.html`。
 
 ## V35 运行时接入（已启用）
@@ -32,7 +32,7 @@
 - 越级救援：原始 Top-8 之外的候选（`refineHdRescueTopN`，默认 20）若 `hdSim ≥ 0.94` 且高出 Top-8 最高 HD `≥ 0.08`（`refineHdRescueMargin`）且 raw ≥ top1×0.55，则直接采纳并记 `__SJ_LAST_REFINE_DEBUG__.hdRescue`。
 - 高置信保护：`hdStrong =（越级救援命中）或（门控通过且最终候选 hdSim ≥ 0.90、领先次高 ≥ 0.08）`；`hdStrong` 从 `topCharOfModel` → `bestGlyphModelMatch` → `applyContextPrior`，命中时跳过弱项字对/语言先验覆盖，防止把 HD 已纠正的 清、密、证 等再翻回去。
 - 调试：`__SJ_LAST_REFINE_DEBUG__` 的每个候选含 `raw/rawBest/cc/iou/edgeCos/strokeSim/hdSim/hdWeight/hdGap/hdGapOk/refined`，另有 `hdRescue`；`__SJ_LAST_CTX_DEBUG__` 记录上下文先验入口 c0 与是否跳过。
-- 当前基准结果与回归详见 `模型迭代日志.md` 的 V35 段；调参时先重跑 `reports/hd_mix_manifest.json`（12 难例+4 形近字）快速冒烟，再跑全量 font 288 / similar 114。
+- 当前基准结果与回归详见 `docs/模型迭代日志.md` 的 V35 段；调参时先重跑 `reports/hd_mix_manifest.json`（12 难例+4 形近字）快速冒烟，再跑全量 font 288 / similar 114。
 
 ## V35 高清笔画码表 SJS3（已启用）
 - `tools/build_stroke_codex.py` 由 SJS2 升级为 SJS3：笔画中线做 RDP eps=3.0、每笔最多 16 点、8bit 坐标（0..255，grid 256）、最多 255 笔；magic `SJS3`，header `version 3.0 / bit_depth 8 / rdp_eps 3.0 / max_points_per_stroke 16`；块体结构仍为 `ns, np, x, y...`（每坐标 1 字节，与 SJS2 相同）。
@@ -44,13 +44,13 @@
 - 产物：`model/font_stroke_coupling.bin`（121,856 B，magic `FSC1`）、`web/font_stroke_coupling_data.js`（gzip 93,914 B / 125,501 字符）、`reports/font_stroke_coupling_report.json`；7165 码点中 7041 有 SJS3 笔画、124 缺失；80 缺笔画且有字体字形的条目回退字体字形修复；平均最佳对齐 F1 0.9252、中位 0.9776；44 字既无笔画也无字体字形，标记无锚点。
 - 运行时：`web/font_stroke_coupling.js` → `window.__SJ_FONT_CODEX_COUPLING__`，提供 `decode()`、`get(ch)`（返回 28 家族分、最佳家族、repaired/hasCodex/fontAvailable）、`chooseMask(ch, alignModel, codexModel[, lang])`（优先 SJS3 笔画渲染 32×32；修复项返回耦合字体字形 1024-bit 掩码，source=`font`）、`stats()`；`霜迹.html` 与 `web/index.html` 在 `font_align_hd.js` 后引入 `font_stroke_coupling_data.js`、`font_stroke_coupling.js`，加载后自动 `decode()`。
 - 修改顺序：改字体或码表后依次跑 `build_stroke_codex.py` →（字体有变则）`build_font_stroke_align_hd.py` → `couple_font_stroke.py` → `check_stroke_langs.mjs` 与 `smoke_file_protocol.mjs`（file:// 断言 strokeVersion=3.0、coupling 解码、`chooseMask('雪')` 返回 `codex`），再跑 font 288 / similar 114 / deform 189 / 943 全量。
-- 当前基准：SJS3 + 耦合版 font 284/288=98.61%、similar 106/114=92.98%、deform 139/189=73.54%（SJS2 为 140/189；SJS3 仅 deform-0011 花→箅 一条翻转，V34 为 136/189）；详见 `模型迭代日志.md` V35。
+- 当前基准：SJS3 + 耦合版 font 284/288=98.61%、similar 106/114=92.98%、deform 139/189=73.54%（SJS2 为 140/189；SJS3 仅 deform-0011 花→箅 一条翻转，V34 为 136/189）；详见 `docs/模型迭代日志.md` V35。
 
 
 ## V37.4 错误字集自绘笔锋专项（画笔强化）
 - 新增 `tools/build_error_brush_specialist.py`：读取诚实基准失败报告（默认 `reports/full_benchmark_honest_v37.json`），汇总错误样本正确字/混淆字（69 字），从 SJS3 笔画中线自绘「变宽度压力笔锋」（起笔 0.72 / 行笔 1.0 / 收笔 0.62，4× 超采样抗锯齿）→ 20×20 灰度原型（400 B/字）与 32×32 骨架掩码；另手绘 2 个专项变体：带脚小写 l（竖笔+右向底脚）、大写 N 形小写 n（左竖+斜笔+右竖）。
 - 产物：`model/experts/error_brush_specialist.json`（`expert_type=error_brush`、`expert_id=sjs3_brush_err`、`priority=46`）、`web/error_brush_specialist_data.js`（`window.__SJ_ERROR_BRUSH__`，含 `masks32` 与 `hand_drawn_variants`）、`reports/error_brush_specialist_report.json`；入口页 `web/index.html` 与 `霜迹.html` 已挂载该数据脚本。
-- 改字体/码表/错误报告后重跑 `python3 tools/build_error_brush_specialist.py`；当前作为独立画笔专家参考包加载，未并入 big_model 的 extra 列表，不改变已合并权重。该包是参考资产，尚未接入前端打分链路；V37.6 专项 21/21 通过见 `模型迭代日志.md`。
+- 改字体/码表/错误报告后重跑 `python3 tools/build_error_brush_specialist.py`；当前作为独立画笔专家参考包加载，未并入 big_model 的 extra 列表，不改变已合并权重。该包是参考资产，尚未接入前端打分链路；V37.6 专项 21/21 通过见 `docs/模型迭代日志.md`。
 
 
 ## V37.5 缺失字符集手绘笔画（124 字全覆盖）

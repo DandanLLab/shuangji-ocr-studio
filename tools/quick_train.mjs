@@ -4,14 +4,18 @@
 //   node tools/quick_train.mjs dataset/glyph_sets/sans_train.jsonl --out model/glyph_model_sans_quick.json [--limit 20000]
 //   node tools/quick_train.mjs dataset/glyph_sets/sans_train.jsonl dataset/glyph_sets/serif_train.jsonl --val dataset/glyph_sets/val.jsonl --out model/glyph_model_quick.json
 import fs from 'node:fs';
+import path from 'node:path';
 import { trainPrototypes, featureB64ToVec } from './glyph_lib.mjs';
 const args = process.argv.slice(2);
 const getArg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const valPath = getArg('--val', '');
-const outPath = getArg('--out', 'model/glyph_model_quick.json');
+const DATA_ROOT = process.env.SHUANGJI_DATA_DIR || process.env.SHUANGJI_HOME || '';
+const DEFAULT_OUT = DATA_ROOT ? path.join(path.resolve(DATA_ROOT), 'models', 'glyph_model_quick.json') : 'model/glyph_model_quick.json';
+const outPath = getArg('--out', DEFAULT_OUT);
 const limit = Number(getArg('--limit', '0')) || 0;
 const featureSize = Number(getArg('--feature-size', '20')) || 20;
-const trainPaths = args.filter(a => !a.startsWith('--') && a !== valPath && a !== outPath && !/^-?\d+$/.test(a));
+const usedVals = new Set([valPath, outPath, getArg('--limit', ''), getArg('--feature-size', '')].filter(Boolean));
+const trainPaths = args.filter(a => !a.startsWith('--') && !usedVals.has(a) && !/^-?\d+(\.\d+)?$/.test(a));
 if (!trainPaths.length) { console.error('用法: node tools/quick_train.mjs 训练1.jsonl [训练2.jsonl ...] [--val 验证.jsonl] [--out 模型.json] [--limit N]'); process.exit(1); }
 const trainPath = trainPaths.join(',');
 const readJsonl = (p) => fs.readFileSync(p, 'utf8').split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l));

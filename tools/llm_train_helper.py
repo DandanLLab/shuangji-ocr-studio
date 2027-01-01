@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from make_captcha_dataset import LATIN_FONTS, CJK_FONTS, pick_font, ALNUM, DIGITS, CHINESE, add_lines, add_dots, add_snow_specks, light_background, draw_char_layer, finish, distort_wave
 from convert_opensource import convert
+import training_paths as _tp
 
 IMG_EXT = ('.png', '.jpg', '.jpeg', '.bmp', '.webp')
 
@@ -48,8 +49,19 @@ PROMPTS = {
     'llm_review_prompt.md': LLM_REVIEW_PROMPT,
 }
 
+def _ws():
+    return _tp.workspace(create=True)
+
+
+def _resolve_in(p):
+    if not p: return p
+    if os.path.isabs(p): return p
+    q = _tp.resolve_input(p)
+    return q
+
+
 def cmd_prompt(args):
-    out = os.path.join(ROOT, 'dataset', 'llm_templates'); os.makedirs(out, exist_ok=True)
+    out = os.path.join(_ws()['datasets'], 'llm_templates'); os.makedirs(out, exist_ok=True)
     for name, txt in PROMPTS.items():
         open(os.path.join(out, name), 'w', encoding='utf-8').write(txt + '\n')
     schema = {'dataset_jsonl': {'image': '图片路径', 'label': '文字标签', 'bbox': '[x,y,w,h] 可选'},
@@ -63,7 +75,7 @@ def cmd_prompt(args):
                       '把模型返回的 JSONL 保存为 labels.jsonl，执行 convert-labels 转成本包数据集+模型',
                       '造语料用 llm_generate_text_prompt.md，把返回 JSONL 保存为 text_corpus.jsonl 再跑 synthesize']}
     json.dump(pack, open(os.path.join(out, 'prompt_pack.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
-    print('已生成大模型提示词模板：dataset/llm_templates/（vlm_label / llm_generate_text / llm_review / prompt_pack.json）')
+    print('已生成大模型提示词模板：%s（vlm_label / llm_generate_text / llm_review / prompt_pack.json）' % out)
 
 # ---------------- OpenAI 兼容调用 ----------------
 def call_llm(messages, model, api_key, base_url, timeout=90):
@@ -102,7 +114,7 @@ def builtin_corpus(count=160, seed=20261231):
     return rows
 
 def cmd_generate_text(args):
-    out = os.path.join(ROOT, 'dataset', 'llm_generated'); os.makedirs(out, exist_ok=True)
+    out = os.path.join(_ws()['datasets'], 'llm_generated'); os.makedirs(out, exist_ok=True)
     rows = []
     key = os.environ.get(args.api_key_env, '')
     if key and not args.offline:
@@ -125,7 +137,7 @@ def cmd_generate_text(args):
     path = os.path.join(out, 'text_corpus.jsonl')
     with open(path, 'w', encoding='utf-8') as f:
         for r in rows: f.write(json.dumps(r, ensure_ascii=False) + '\n')
-    print(f'已生成语料 {len(rows)} 条：{os.path.relpath(path, ROOT)}')
+    print(f'已生成语料 {len(rows)} 条：{path}')
 
 # ---------------- 图片打标（VLM） ----------------
 def collect_images(src, limit=0):
@@ -135,18 +147,26 @@ def collect_images(src, limit=0):
             for f in sorted(fs):
                 if f.lower().endswith(IMG_EXT): files.append(os.path.join(root, f))
     elif src.endswith('.jsonl'):
+        base = os.path.dirname(os.path.abspath(src))
         for line in open(src, encoding='utf-8'):
             if line.strip():
                 r = json.loads(line); p = r.get('image') or r.get('path')
                 if p:
-                    files.append(p if os.path.isabs(p) else os.path.join(ROOT, p))
+                    if os.path.isabs(p):
+                        files.append(p)
+                    elif os.path.exists(os.path.join(base, p)):
+                        files.append(os.path.join(base, p))
+                    elif os.path.exists(p):
+                        files.append(os.path.abspath(p))
+                    else:
+                        files.append(os.path.join(ROOT, p))
     return files[:limit] if limit else files
 
 def cmd_label_images(args):
-    src = args.src if os.path.isabs(args.src) else os.path.join(ROOT, args.src)
+    src = _resolve_in(args.src)
     files = collect_images(src, args.limit)
     if not files: raise SystemExit('没有找到图片：' + src)
-    out_dir = os.path.join(ROOT, 'dataset', 'llm_generated'); os.makedirs(out_dir, exist_ok=True)
+    out_dir = os.path.join(_ws()['datasets'], 'llm_generated'); os.makedirs(out_dir, exist_ok=True)
     key = os.environ.get(args.api_key_env, '')
     if args.dry_run or not key:
         # 导出请求 JSONL（可直接发给大模型/批处理）
@@ -158,7 +178,7 @@ def cmd_label_images(args):
                     {'role': 'user', 'content': [{'type': 'text', 'text': '请识别这张图并只输出一行 JSON。'},
                                                   {'type': 'image_url', 'image_url': {'url': data_url_for(p)}}]}]}
                 f.write(json.dumps({'image': p, 'request': msg}, ensure_ascii=False) + '\n')
-        print(f'未联网打标：已导出 {len(files)} 条大模型请求到 {os.path.relpath(req_path, ROOT)}（配置 {args.api_key_env} 后去掉 --dry-run 可直接调用）')
+        print(f'未联网打标：已导出 {len(files)} 条大模型请求到 {req_path}（配置 {args.api_key_env} 后去掉 --dry-run 可直接调用）')
         return
     labels = []
     for i, p in enumerate(files):
@@ -176,12 +196,12 @@ def cmd_label_images(args):
     lp = os.path.join(out_dir, 'labels_from_vlm.jsonl')
     with open(lp, 'w', encoding='utf-8') as f:
         for r in labels: f.write(json.dumps(r, ensure_ascii=False) + '\n')
-    print(f'已生成标签 {len(labels)} 条：{os.path.relpath(lp, ROOT)}')
+    print(f'已生成标签 {len(labels)} 条：{lp}')
     if args.convert and labels:
         cmd_convert_labels(argparse.Namespace(labels=lp, name=args.name, split_multichar=True, split_mode=args.split_mode, no_web=False, limit=args.limit))
 
 def cmd_convert_labels(args):
-    lp = args.labels if os.path.isabs(args.labels) else os.path.join(ROOT, args.labels)
+    lp = _resolve_in(args.labels)
     tmp_rows = []
     for line in open(lp, encoding='utf-8'):
         line = line.strip()
@@ -191,7 +211,14 @@ def cmd_convert_labels(args):
         ip = r.get('image') or r.get('path')
         lb = r.get('label') or r.get('text') or ''
         if not ip or not lb: continue
-        p = ip if os.path.isabs(ip) else (os.path.join(ROOT, ip) if os.path.exists(os.path.join(ROOT, ip)) else None)
+        if os.path.isabs(ip):
+            p = ip
+        elif os.path.exists(ip):
+            p = os.path.abspath(ip)
+        elif os.path.exists(os.path.join(ROOT, ip)):
+            p = os.path.join(ROOT, ip)
+        else:
+            p = None
         if not p: continue
         tmp_rows.append({'image': p, 'label': lb})
     if not tmp_rows: raise SystemExit('标签文件里没有可用记录（需要 image/label）')
@@ -204,7 +231,7 @@ def cmd_convert_labels(args):
 
 # ---------------- 语料合成字形数据 + 训练 ----------------
 def cmd_synthesize(args):
-    tp = args.text if os.path.isabs(args.text) else os.path.join(ROOT, args.text)
+    tp = _resolve_in(args.text) if args.text else os.path.join(_ws()['datasets'], 'llm_generated', 'text_corpus.jsonl')
     rows = [json.loads(l) for l in open(tp, encoding='utf-8') if l.strip()]
     chars = []
     for r in rows:
@@ -249,7 +276,7 @@ def cmd_synthesize(args):
     out_dir, model_info = convert(csvp, args.name, fmt='csv', mode='both', web_json=True,
                                   split_multichar=False, split_mode='slot')
     shutil.rmtree(tmpdir, ignore_errors=True)
-    print(f'大模型语料合成完成：{len(chars)} 个字符 × {per} = {idx} 张样本 → {os.path.relpath(out_dir, ROOT)}')
+    print(f'大模型语料合成完成：{len(chars)} 个字符 × {per} = {idx} 张样本 → {out_dir}')
 
 def main():
     ap = argparse.ArgumentParser(description='大模型（LLM/VLM）辅助训练工具')
@@ -270,7 +297,7 @@ def main():
     p.add_argument('--split-multichar', action='store_true', default=True); p.add_argument('--split-mode', default='slot', choices=['slot', 'auto'])
     p.add_argument('--no-web', action='store_true'); p.add_argument('--limit', type=int, default=0); p.set_defaults(func=cmd_convert_labels)
     p = sub.add_parser('synthesize')
-    p.add_argument('--text', default='dataset/llm_generated/text_corpus.jsonl'); p.add_argument('--name', default='llm_synth')
+    p.add_argument('--text', default=''); p.add_argument('--name', default='llm_synth')
     p.add_argument('--per-char', type=int, default=4); p.add_argument('--max-chars', type=int, default=0)
     p.add_argument('--snow', action='store_true'); p.add_argument('--seed', type=int, default=20261231); p.set_defaults(func=cmd_synthesize)
     a = ap.parse_args()

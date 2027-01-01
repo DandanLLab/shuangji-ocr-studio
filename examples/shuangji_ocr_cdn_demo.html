@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>霜迹轻量 SDK · CDN 引入演示</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; margin: 0; padding: 24px; color: #1f2937; background: #f8fafc; }
+  .card { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px 22px; box-shadow: 0 2px 12px rgba(15, 23, 42, .06); }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { font-size: 13px; line-height: 1.7; color: #475569; margin: 6px 0; }
+  label { display: block; font-size: 12px; color: #334155; margin: 12px 0 4px; }
+  input[type="text"] { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button { padding: 8px 14px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 13px; cursor: pointer; }
+  button.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  #status { margin-top: 12px; font-size: 12px; color: #0f766e; white-space: pre-wrap; }
+  #preview { max-width: 100%; max-height: 240px; margin-top: 12px; border: 1px dashed #cbd5e1; border-radius: 8px; display: none; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; font-size: 12px; overflow: auto; white-space: pre-wrap; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>霜迹轻量 SDK · CDN 引入演示</h1>
+  <p>本页从 GitHub 托管的公共 CDN（jsDelivr 官方 + Fastly/Gcore/TestingCF + 国内镜像）依次回退加载轻量 SDK <code>web/shuangji_ocr_api.js</code>；<strong>全量 SDK 不托管 CDN</strong>。</p>
+  <p>引擎页地址（<code>engineUrl</code>）默认指向同仓库的 <code>../web/index.html?embed=1</code>；如果本页不在仓库目录内，请改成你部署的引擎页地址（需包含完整 <code>web/</code> 资源）。</p>
+
+  <label for="engineUrl">引擎页地址 engineUrl</label>
+  <input type="text" id="engineUrl" placeholder="https://你的站点/shuangji/web/index.html?embed=1">
+
+  <div class="row">
+    <button class="primary" id="loadCdnBtn" type="button">1. 从 CDN 加载轻量 SDK</button>
+    <input type="file" id="fileInput" accept="image/*" style="display:none">
+    <button id="pickBtn" type="button" disabled>2. 选择图片</button>
+    <button id="runBtn" type="button" disabled>3. 识别</button>
+  </div>
+  <img id="preview" alt="预览">
+  <div id="status">尚未加载 SDK。</div>
+  <pre id="result"></pre>
+</div>
+
+<script src="./shuangji_ocr_cdn_loader.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var statusEl = $('status'), resultEl = $('result');
+  var engineInput = $('engineUrl');
+  var loadBtn = $('loadCdnBtn'), pickBtn = $('pickBtn'), runBtn = $('runBtn');
+  var fileInput = $('fileInput'), preview = $('preview');
+  var ocr = null, pickedFile = null;
+
+  try {
+    engineInput.value = new URL('../web/index.html?embed=1', location.href).href;
+  } catch (e) {
+    engineInput.value = '../web/index.html?embed=1';
+  }
+
+  function setStatus(s) { statusEl.textContent = s; }
+
+  loadBtn.addEventListener('click', function () {
+    loadBtn.disabled = true;
+    setStatus('正在依次尝试 CDN 节点...');
+    ShuangjiCDN.load().then(function (info) {
+      setStatus('轻量 SDK 已加载：' + info.url + '\n尝试记录：' + info.tried.join(' -> '));
+      pickBtn.disabled = false;
+      return true;
+    }).catch(function (err) {
+      setStatus('CDN 加载失败：' + (err && err.message ? err.message : err));
+      loadBtn.disabled = false;
+    });
+  });
+
+  pickBtn.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () {
+    pickedFile = fileInput.files && fileInput.files[0];
+    if (!pickedFile) return;
+    preview.src = URL.createObjectURL(pickedFile);
+    preview.style.display = 'block';
+    runBtn.disabled = false;
+    resultEl.textContent = '';
+    setStatus('已选择图片：' + pickedFile.name + '，点击「识别」。');
+  });
+
+  runBtn.addEventListener('click', function () {
+    if (!pickedFile || !window.ShuangjiOCR) return;
+    runBtn.disabled = true;
+    setStatus('正在创建引擎并识别（首次加载通用大模型可能需要数秒）...');
+    (async function () {
+      try {
+        if (ocr) { try { await ocr.destroy(); } catch (e) {} ocr = null; }
+        var engineUrl = engineInput.value.trim();
+        ocr = ShuangjiOCR.create(engineUrl ? { engineUrl: engineUrl } : {});
+        var r = await ocr.recognize(pickedFile);
+        resultEl.textContent = JSON.stringify({ text: r.text, slices: r.slices, ms: r.ms, summary: r.summary }, null, 2);
+        setStatus('识别完成。');
+      } catch (err) {
+        resultEl.textContent = String(err && err.stack ? err.stack : err);
+        setStatus('识别失败：' + (err && err.message ? err.message : err));
+      } finally {
+        runBtn.disabled = false;
+      }
+    })();
+  });
+})();
+</script>
+</body>
+</html>

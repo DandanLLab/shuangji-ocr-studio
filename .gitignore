@@ -107,3 +107,8 @@ font_align_data.js
 
 # 运行时鉴权密钥（不入库）
 backend/runtime_auth.json
+# 构建临时产物（pip wheel / setuptools 生成，不入库）
+build/
+*.egg-info/
+shuangji_ocr/_install_config.py
+dist/

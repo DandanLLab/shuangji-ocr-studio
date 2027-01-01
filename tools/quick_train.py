@@ -24,7 +24,7 @@ def main():
     ap.add_argument('--limit', type=int, default=0, help='最多取多少个字')
     ap.add_argument('--fonts', default='', help='字体序号，逗号分隔，如 0,1,5；默认全部')
     ap.add_argument('--font-group', default='', choices=['', 'sans', 'serif', 'kai'], help='只选某一类字体')
-    ap.add_argument('--out', default='model/quick_model.json')
+    ap.add_argument('--out', default='', help='输出模型路径（默认：仓库 model/quick_model.json；设置 SHUANGJI_DATA_DIR 时为 <DATA_DIR>/models/quick_model.json）')
     ap.add_argument('--name', default='快速训练 · 自定义字形模型')
     ap.add_argument('--no-val', action='store_true')
     a = ap.parse_args()
@@ -103,8 +103,21 @@ def main():
         'metrics': {'charset_size': C, 'fonts': len(fonts), 'val_samples': tot, 'val_top1_centroid': round(acc_c / tot, 4) if tot else None, 'val_top1_group': round(acc_g / tot, 4) if tot else None},
         'created_at': time.strftime('%Y-%m-%d')
     }
-    out = a.out if os.path.isabs(a.out) else os.path.join(core.ROOT, a.out)
-    os.makedirs(os.path.dirname(out), exist_ok=True)
+    try:
+        import training_paths as _tp
+        _ws = _tp.workspace(create=True)
+        _env_mode = _ws.get('mode') == 'data_dir'
+    except Exception:
+        _ws = {'models': os.path.join(core.ROOT, 'model')}; _env_mode = False
+    if not a.out:
+        out = os.path.join(_ws['models'], 'quick_model.json')
+    elif os.path.isabs(a.out):
+        out = a.out
+    elif _env_mode:
+        out = os.path.join(os.getcwd(), a.out)
+    else:
+        out = os.path.join(core.ROOT, a.out)
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     json.dump(model, open(out, 'w', encoding='utf-8'), ensure_ascii=False)
     print(f'快速训练完成：{C} 字 / {len(fonts)} 字体 → {out} · {time.time()-t0:.1f}s' + (f' · 自检 Top-1={max(acc_c,acc_g)/tot:.1%}' if tot else ''))
 if __name__ == '__main__':

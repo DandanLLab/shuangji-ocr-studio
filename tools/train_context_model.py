@@ -4,7 +4,7 @@
 仅用于候选分数接近时的先验重排，不查表、不自动改写原文、不读取测试标注。"""
 import os, json, collections, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = ['README.md','使用说明.md','web/app.js','dataset/common_sentences/dataset.jsonl'] + glob.glob('dataset/**/*.md', recursive=True) + glob.glob('dataset/context_corpus/*.txt')
+SRC = ['README.md','docs/使用说明.md','web/app.js','dataset/common_sentences/dataset.jsonl'] + glob.glob('dataset/**/*.md', recursive=True) + glob.glob('dataset/context_corpus/*.txt')
 def main():
     s = ''
     for rel in SRC:

@@ -13,10 +13,25 @@
 - `字体数据集制作说明.md`：项目/系统/公开字体 → 字体数据集、cmap 优先、无码表手动校正、同名校验、后端全量扫描。
 - `数据集制作与分类指南.md`、`目录分类说明.md`：数据集分类与独立模块约定（含常见句子校对数据集）。
 - `离线训练与开源模型转换.md`：离线训练与第三方模型转换。
+- `docs/轻量推理接口与调用说明.md`：双轨 API v1.1.0（全量 43 方法 + 轻量 API；浏览器 SDK / Node / CLI / Python / 9 参数 / postMessage 协议）。
+- `docs/安装与库调用说明.md`：npm 包 `shuangji-ocr-studio` 与 pip 包 `shuangji-ocr` 的全部安装方式、数据/模型目录、任意目录训练、ddddocr/ONNX/LLM 辅助训练、运行时定位与防重复检测。
 
 ## 强制基准门禁（2027-01-01，每次训练/改模型后必跑）
 - `python3 tools/mandatory_gate.py`：跑 `model/mandatory_benchmark.json`（843 条 = 通用数据集 universal 全部 820 条 + 易错/踩坑专项 25 条，去重）。**通用数据集任意一条识别失败即强制基准不通过**，易错专项任意失败同样不通过；退出码 1，结果写 `reports/mandatory_benchmark_result.json`，并写 `web/mandatory_gate_status.js` 让前端弹出失败提示。其他追加数据集不做强制门禁。
 - 训练包装：`python3 tools/train_then_gate.py -- <训练命令...>`（训完自动跑强制基准）；新增踩坑样本后 `python3 tools/build_mandatory_manifest.py` 重建清单。
+
+## API v1.1.0 双轨接口与可安装库（2027-01-02，引擎 V38.3，模型权重/主判定规则未变）
+
+- **双轨 API**：全量 API（`tier:'full'`，43 个与完整前端同能力核心方法 + `runtimeInfo/dataPaths/ensureDataDirs/importDatasetFile/exportDatasetsToFile`）与轻量 API（`tier:'light'`，只有推理 + `status/capabilities` + 运行时信息）。9 个识别参数（`threshold/denoise/sliceCount/simThreshold/maxArea/cleanTraj/cleanIsolated/skipClean/keepGlyph`）全端统一校验、返回 `{text,slices,detail,summary,options,engine,ms,apiMs}`。
+- **三端入口**：浏览器全量 `web/shuangji_full_api.js`（UMD `ShuangjiFull`，`hasDirect()` 以 `__shuangjiFullEngine` 区分宿主页 SDK 与引擎）、轻量 `web/shuangji_ocr_api.js`（UMD `ShuangjiOCR`，v1.1.0）；Node `api/shuangji_full.mjs`/`api/shuangji_ocr.mjs`(+CLI)；Python `shuangji_ocr/`（`ShuangjiOCR`/`ShuangjiFull`/`create_ocr`/`create_full`，`shuangji-ocr` CLI）。JSON-Lines 桥 `api/shuangji_bridge.mjs`（light 仅推理、full 透传；`runtimeInfo` 在模型加载前可用）。
+- **安装成库**：
+  - npm `package.json` `shuangji-ocr-studio@1.1.0`：支持 `npm install shuangji-ocr-studio` / `github:DandanLLab/shuangji-ocr-studio` / 本地目录 / tarball / `-g` / `npx` / yarn / pnpm；exports `.`（light）、`./full`、`./bridge`、`./runtime`、`./browser`、`./browser/full`；bin `shuangji-ocr`、`shuangji-train`（`tools/train_cli.mjs`）。`files` 打包 `api/ tools/ web/ model/ shuangji_ocr/ docs/`，排除 `model/big_model.json`、`model/opensource/**`、`*.bak*`、`__pycache__`；实测 `npm pack` 约 318MB tarball / 解压约 502MB，离线安装包消费端导入轻量/全量均识别「雪」avg 0.965。
+  - pip `pyproject.toml` + `setup.py` `shuangji-ocr@1.1.0`：`pip install .`/`-e .`/`pip wheel`/`--target`；`setup.py` 构建时生成 `shuangji_ocr/_install_config.py`（写入本机运行时根），wheel 约 34KB（只含 `shuangji_ocr/`，不复制模型）；console scripts `shuangji-ocr`、`shuangji-train`；实测从 `/tmp` 导入轻量/全量均识别「雪」。
+- **运行时定位与防重复**：`api/shuangji_runtime.mjs` + `shuangji_ocr/_runtime.py` 顺序 `SHUANGJI_ROOT` → 包根/包父目录 → 注册表 `~/.shuangji-ocr/runtime.json` → cwd 祖先/node_modules → pip `_install_config.py` → 全局 npm；`runtimeInfo()` 返回 `ok/source/root/packageRoot/alreadyInstalled/installedCopies/reuseExisting/dataPaths`，检测到已有安装直接复用不重复下载/复制。`dataPaths()`：`SHUANGJI_DATA_DIR`/`SHUANGJI_HOME` → `~/.shuangji-ocr/{datasets,models,exports,cache}`；仓库开发模式未设环境变量仍用 `dataset/` 与 `model/`（`tools/training_paths.py` 同口径）。
+- **任意目录训练**：`shuangji-train paths|ddddocr|convert|quick|quick-js|llm`（npm bin 或 pip console script，任意 cwd，`--data-dir` 或 `SHUANGJI_DATA_DIR` 写数据集到 `datasets/`、模型到 `models/`）。后端离线教师：ddddocr、ONNX/PaddleOCR/ddddocr 桥、tesseract 命令行、**LLM/VLM 大语言模型辅助训练**（`tools/llm_train_helper.py`：prompt/generate-text/label-images/convert-labels/synthesize，OpenAI 兼容 `/v1/chat/completions`，`OPENAI_API_KEY`/`OPENAI_BASE_URL`，无 Key/`--offline` 内置语料或离线请求 JSONL）。**这些仅训练辅助、不参与前端运行时；前端没有 ddddocr/ONNX 教师；Tesseract.js 教师默认关闭且仅浏览器显式开启时反哺训练**。实测：`ddddocr` 2 图 → 2 字模型；LLM 离线语料 10 条 + 请求 JSONL 2 条 + 合成 3 字 → 模型。
+- **必跑自测（改 API/包/文档后）**：`node tools/ocr_api_selftest.mjs`、`node tools/full_api_selftest.mjs`、`python3 tools/python_api_selftest.py`、`python3 tools/dual_api_browser_selftest.py`、`node tools/tesseract_teacher_selftest.mjs`、`python3 -m compileall -q tools backend shuangji_ocr`、`python3 tools/build_standalone.py`。安装回归：`npm pack` → 临时目录 `npm install <tgz>` → 消费端 import/bin 识别；`pip wheel` → `pip install --target` → 异目录 import 识别；`shuangji-train paths`/`llm`/`ddddocr` 离线实测。
+- **一键安装全链**：仓库根 `一键安装全链.py`（+ `.sh`/`.bat`）两种方法——方法 A `python3 一键安装全链.py` 同时装 Python 库 + Node 库（Python 依赖检测→`pip install -e .`→`npm install -g .`→验证；已装跳过）；方法 B `python3 一键安装全链.py --node-only` 不装 Python 库，只执行 `npm install -g .`。其它开关 `--dry-run/--core-only/--skip-npm/--skip-pip/--force`。改安装逻辑必须同步 README、`docs/安装与库调用说明.md`、`使用说明.md` 与 `开源清单与白名单.md`/机器白名单。
+- **发布状态**：本轮改动未提交/未推送（推送用本地 git 直接 push，不推 `.github`；当前环境 `npm whoami` 未登录、PyPI 未上传）。
 
 ## V38.3 当前状态（2027-01-02）：Tesseract.js 教师模型（默认关闭，只反哺训练）+ 轻量推理接口（浏览器单文件 SDK / Node API / CLI）
 

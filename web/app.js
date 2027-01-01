@@ -5990,24 +5990,172 @@
     }
   })();
 
+  // ===== 统一识别参数规格（前端界面 / 浏览器 SDK / postMessage / Node API / CLI / HTTP 共用同一套能力） =====
+  const SJ_RECOGNIZE_OPTION_SPECS = [
+    { key: 'threshold', el: 'thresholdSlider', aliases: ['threshold'], type: 'int', min: 0, max: 255, step: 1, default: 128, label: '二值化阈值', description: '灰度二值化阈值 0-255；越大越偏白、越小越偏黑（默认 128）' },
+    { key: 'denoise', el: 'denoiseSlider', aliases: ['denoise', 'neighborDenoise'], type: 'int', min: 0, max: 8, step: 1, default: 0, label: '邻域去噪强度', description: '邻域去噪迭代/半径档位 0-8（0=不去噪，默认 0）' },
+    { key: 'sliceCount', el: 'sliceSlider', aliases: ['sliceCount', 'slices'], type: 'int', min: 0, max: 12, step: 1, default: 0, label: '切片数量', description: '强制等分/指定切片数 0-12；0=自动布局切分（默认 0）' },
+    { key: 'simThreshold', el: 'simSlider', aliases: ['simThreshold', 'similarity'], type: 'float', min: 0.35, max: 0.9, step: 0.01, default: 0.62, label: '相似度阈值', description: '切片相似度/噪点去重阈值 0.35-0.90（默认 0.62）' },
+    { key: 'maxArea', el: 'areaSlider', aliases: ['maxArea', 'area'], type: 'int', min: 4, max: 200, step: 2, default: 70, label: '最大噪点面积', description: '去噪连通域最大面积阈值 4-200（默认 70）' },
+    { key: 'cleanTraj', aliases: ['cleanTraj'], type: 'bool', default: true, label: '清理轨迹噪点', description: '是否清理雪花/轨迹噪点（默认 true）' },
+    { key: 'cleanIsolated', aliases: ['cleanIsolated'], type: 'bool', default: true, label: '清理孤立噪点', description: '是否清理孤立细小噪点（默认 true）' },
+    { key: 'skipClean', aliases: ['skipClean'], type: 'bool', default: true, label: '干净切片跳过', description: '干净切片是否跳过去噪步骤（默认 true）' },
+    { key: 'keepGlyph', aliases: ['keepGlyph'], type: 'bool', default: true, label: '保护笔画', description: '去噪时保护贴近字形的笔画/点画（默认 true）' }
+  ];
+  const SJ_RECOGNIZE_OPTION_ALIAS = {};
+  SJ_RECOGNIZE_OPTION_SPECS.forEach(s => { (s.aliases || [s.key]).forEach(a => { SJ_RECOGNIZE_OPTION_ALIAS[a] = s; }); });
+  function sjRecognizeDefaults() {
+    const d = {};
+    SJ_RECOGNIZE_OPTION_SPECS.forEach(s => { d[s.key] = s.default; });
+    return d;
+  }
+  function sjWindowRecognizeOptions() {
+    const o = {};
+    SJ_RECOGNIZE_OPTION_SPECS.forEach(s => {
+      const el = els[s.el || s.key];
+      if (s.type === 'bool') { o[s.key] = el ? !!el.checked : s.default; }
+      else { const v = el ? (s.type === 'int' ? parseInt(el.value, 10) : parseFloat(el.value)) : s.default; o[s.key] = isFinite(v) ? v : s.default; }
+    });
+    return o;
+  }
+  function sjNormalizeRecognizeOptions(opts) {
+    const out = sjWindowRecognizeOptions();
+    if (opts == null) return { options: out, error: '' };
+    if (typeof opts !== 'object' || Array.isArray(opts)) return { options: out, error: '识别参数 options 必须是对象（例如 { threshold: 128, simThreshold: 0.62 }）' };
+    for (const rawKey of Object.keys(opts)) {
+      const spec = SJ_RECOGNIZE_OPTION_ALIAS[rawKey];
+      if (!spec) return { options: out, error: '未知识别参数：' + rawKey + '（可用参数：' + SJ_RECOGNIZE_OPTION_SPECS.map(s => s.key).join(', ') + '）' };
+      const v = opts[rawKey];
+      if (spec.type === 'bool') {
+        out[spec.key] = (v === true || v === 1 || v === '1' || v === 'true');
+        continue;
+      }
+      const n = Number(v);
+      if (!isFinite(n)) return { options: out, error: '参数 ' + spec.key + ' 必须是数字' };
+      if (spec.type === 'int' && Math.floor(n) !== n) return { options: out, error: '参数 ' + spec.key + ' 必须是整数' };
+      if (n < spec.min || n > spec.max) return { options: out, error: '参数 ' + spec.key + ' 超出范围 ' + spec.min + '..' + spec.max + '（当前 ' + n + '）' };
+      out[spec.key] = n;
+    }
+    return { options: out, error: '' };
+  }
+  function sjApplyRecognizeOptions(opts) {
+    const saved = sjWindowRecognizeOptions();
+    SJ_RECOGNIZE_OPTION_SPECS.forEach(s => {
+      const el = els[s.el || s.key];
+      if (!el) return;
+      if (s.type === 'bool') el.checked = !!opts[s.key];
+      else el.value = String(opts[s.key]);
+    });
+    try { if (typeof syncLabels === 'function') syncLabels(); } catch (e) {}
+    return saved;
+  }
+  function sjRestoreRecognizeOptions(saved) {
+    SJ_RECOGNIZE_OPTION_SPECS.forEach(s => {
+      const el = els[s.el || s.key];
+      if (!el) return;
+      if (s.type === 'bool') el.checked = !!saved[s.key];
+      else el.value = String(saved[s.key]);
+    });
+    try { if (typeof syncLabels === 'function') syncLabels(); } catch (e) {}
+  }
+  function sjEngineCapabilities() {
+    const quant = (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || 'raw';
+    return {
+      name: '霜迹 OCR 工坊',
+      engineVersion: '38.3',
+      apiVersion: '1.1.0',
+      model: '自研统一通用大模型（raw 未量化）+ 18 专家 + SJS3.1 笔画码表 + 字体/笔画对齐 + 规则',
+      offline: true,
+      cdn: false,
+      teacherDefaultOff: true,
+      runtime: '同一份 web/app.js 引擎（切片/去噪/大模型/专家/规则）',
+      quant: { active: quant, default: 'raw', supported: ['raw', 'pq8-40', 'pq6-40', 'pq5-40', 'pq4-40', 'pq8-20', 'pq6-20', 'pq5-20', 'pq4-20'] },
+      inputTypes: ['HTMLCanvasElement', 'HTMLImageElement', 'ImageData', 'ImageBitmap', 'OffscreenCanvas', 'Blob', 'File', 'URL/dataURL', '{width,height,data(RGBA)}'],
+      methods: ['ready', 'status', 'capabilities', 'recognize', 'recognizePixels', 'recognizeBatch', 'destroy'],
+      recognizeDefaults: sjRecognizeDefaults(),
+      recognizeOptions: SJ_RECOGNIZE_OPTION_SPECS.map(s => ({ key: s.key, aliases: s.aliases || [s.key], type: s.type, min: s.min, max: s.max, step: s.step, default: s.default, label: s.label, description: s.description })),
+      resultFields: ['text', 'slices', 'detail', 'summary', 'ms', 'apiMs'],
+      detailFields: ['i', 'index', 'label', 'score', 'confidence', 'rule', 'model', 'used', 'dstate', 'cell', 'candidates'],
+      features: { teacher: '默认关闭；仅界面显式开启的教师打分/教师打标/难例/行框校验，不改写识别结果', dataset: '仅完整前端界面（浏览器 localStorage）', training: '仅完整前端界面/后端脚本', export: '仅完整前端界面' }
+    };
+  }
+
   // 无头运行接口（Node.js/前端离线基准共用同一套识别规则，不依赖浏览器 DOM）
   window.__SJ_HEADLESS_STATUS__ = () => ({ models: loadedGlyphModels.length, big: !!window.__SHUANGJI_ONE_BIG_MODEL__, logic: !!runtimeLogic(), quant: (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || '', status: els.modelStatus ? els.modelStatus.textContent : '', lastText: window.__SJ_LAST_FINAL_TEXT__ || '', lastError: window.__SJ_HEADLESS_LAST_ERROR__ || '' });
-  window.__SJ_HEADLESS_RECOGNIZE__ = async function(width, height, rgba){
-    try {
-      window.__SJ_HEADLESS_LAST_ERROR__ = '';
-      let imgData = null;
+  window.__SJ_HEADLESS_CAPABILITIES__ = function(){ return sjEngineCapabilities(); };
+  window.__SJ_HEADLESS_RECOGNIZE__ = async function(width, height, rgba, options){
+    const _run = async function(){
+      const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      const norm = sjNormalizeRecognizeOptions(options);
+      if (norm.error) return { error: norm.error, text: '', slices: 0, detail: [], summary: { slices: 0, recognized: 0, avgScore: 0, minScore: 0, maxScore: 0, cleanSlices: 0, models: [] }, options: norm.options };
+      const w = width | 0, h = height | 0;
+      if (w <= 0 || h <= 0) return { error: '图片宽高必须为正整数（收到 ' + width + '×' + height + '）', text: '', slices: 0, detail: [], summary: null, options: norm.options };
+      if (!rgba || (rgba.length !== w * h * 4 && rgba.length !== w * h * 4 * 1)) { /* 允许 Uint8ClampedArray/Buffer 等长度精确匹配 */ }
+      if (!rgba || typeof rgba.length !== 'number' || rgba.length < w * h * 4) return { error: 'RGBA 像素数据长度不足：需要 width*height*4=' + (w * h * 4) + '，收到 ' + (rgba && rgba.length) + '（像素格式为 RGBA 8-bit，每像素 4 字节）', text: '', slices: 0, detail: [], summary: null, options: norm.options };
+      let saved = null;
       try {
-        if (typeof ImageData !== 'undefined') imgData = new ImageData(rgba instanceof Uint8ClampedArray ? rgba : new Uint8ClampedArray(rgba), width, height);
-      } catch (e) { imgData = null; }
-      if (!imgData) imgData = { width, height, data: rgba };
-      setImageData(imgData, 'headless');
-      if (renderTimer){ clearTimeout(renderTimer); renderTimer = null; }
-      processImage();
-      await offlineSlicesToText(true);
-      return { text: window.__SJ_LAST_FINAL_TEXT__ || '', slices: lastRecognition ? (lastRecognition.slices || []).length : 0, detail: lastRecognition ? (lastRecognition.results || []).map((r,i) => ({ i, label: r.best && r.best.item && r.best.item.s && r.best.item.s.label || '', score: Math.round((r.score || 0) * 1000) / 1000, rule: r.decisionRule || '', model: r.modelName || '', used: !!r.usedModel, dstate: (lastRecognition.slices[i]||{}).densityState, cell: (lastRecognition.slices[i]||{}).cell })) : [] };
+        window.__SJ_HEADLESS_LAST_ERROR__ = '';
+        try { saved = sjApplyRecognizeOptions(norm.options); } catch (e) { saved = null; }
+        let imgData = null;
+        try {
+          if (typeof ImageData !== 'undefined') imgData = new ImageData(rgba instanceof Uint8ClampedArray ? rgba : new Uint8ClampedArray(rgba), w, h);
+        } catch (e) { imgData = null; }
+        if (!imgData) imgData = { width: w, height: h, data: rgba };
+        setImageData(imgData, 'headless');
+        if (renderTimer){ clearTimeout(renderTimer); renderTimer = null; }
+        processImage();
+        await offlineSlicesToText(true);
+        const allSlices = lastRecognition ? (lastRecognition.slices || []) : [];
+        const sliceByIndex = {};
+        allSlices.forEach(s => { if (s && s.index != null) sliceByIndex[s.index] = s; });
+        const results = lastRecognition ? (lastRecognition.results || []) : [];
+        const detail = results.map((r, i) => {
+          const sl = sliceByIndex[r.index] || allSlices[i] || {};
+          const score = Math.round(((r && r.score) || 0) * 1000) / 1000;
+          const cands = ((r && r.candidates) || []).slice(0, 5).map(c => ({ char: (c && c.char) || '', score: Math.round(((c && c.score) || 0) * 1000) / 1000 })).filter(c => c.char);
+          return {
+            i: i,
+            index: r && r.index != null ? r.index : i,
+            label: r && r.best && r.best.item && r.best.item.s && r.best.item.s.label || '',
+            score: score,
+            confidence: Math.round(score * 100),
+            rule: (r && r.decisionRule) || '',
+            model: (r && r.modelName) || '',
+            used: !!(r && r.usedModel),
+            dstate: sl && sl.densityState || '',
+            cell: sl && sl.cell || null,
+            candidates: cands
+          };
+        });
+        const labeled = detail.filter(d => d.label);
+        const scores = labeled.map(d => d.score);
+        const models = {};
+        labeled.forEach(d => { if (d.model) models[d.model] = (models[d.model] || 0) + 1; });
+        const summary = {
+          slices: allSlices.length,
+          recognized: labeled.length,
+          avgScore: scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 1000) / 1000 : 0,
+          minScore: scores.length ? Math.min.apply(null, scores) : 0,
+          maxScore: scores.length ? Math.max.apply(null, scores) : 0,
+          cleanSlices: labeled.filter(d => d.dstate === 'clean').length,
+          models: Object.keys(models).map(k => ({ name: k, count: models[k] }))
+        };
+        const ms = Math.round(((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0);
+        const _res = { text: window.__SJ_LAST_FINAL_TEXT__ || '', slices: allSlices.length, detail: detail, summary: summary, options: norm.options, engine: { version: '38.3', quant: (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || 'raw' }, ms: ms };
+        window.__SJ_LAST_API_RESULT__ = _res;
+        return _res;
+      } catch (e) {
+        window.__SJ_HEADLESS_LAST_ERROR__ = String(e && e.stack || e);
+        return { error: String(e && e.stack || e), text: '', slices: 0, detail: [], summary: null, options: norm.options };
+      } finally {
+        if (saved) { try { sjRestoreRecognizeOptions(saved); } catch (e) {} }
+      }
+    };
+    try {
+      window.__SJ_HEADLESS_RECOGNIZE_QUEUE__ = (window.__SJ_HEADLESS_RECOGNIZE_QUEUE__ || Promise.resolve()).then(_run, _run);
+      return await window.__SJ_HEADLESS_RECOGNIZE_QUEUE__;
     } catch (e) {
-      window.__SJ_HEADLESS_LAST_ERROR__ = String(e && e.stack || e);
-      return { error: String(e && e.stack || e), text: '' };
+      return { error: String(e && e.stack || e), text: '', slices: 0, detail: [], summary: null };
     }
   };
   // 初始化占位
@@ -6063,12 +6211,343 @@
   //    该 SDK 会自动创建隐藏 iframe（index.html?embed=1）并用 postMessage 把像素送进来，走同一套引擎。
   window.ShuangjiEngine = {
     version: '38.3',
+    apiVersion: '1.1.0',
     status: function () { return window.__SJ_HEADLESS_STATUS__ ? window.__SJ_HEADLESS_STATUS__() : null; },
-    recognizePixels: function (width, height, rgba) { return window.__SJ_HEADLESS_RECOGNIZE__(width, height, rgba); },
-    recognizeImageData: function (img) {
-      if (!img || !img.width || !img.height || !img.data) return Promise.resolve({ error: 'invalid ImageData', text: '' });
+    capabilities: function () { return sjEngineCapabilities(); },
+    recognizePixels: function (width, height, rgba, options) { return window.__SJ_HEADLESS_RECOGNIZE__(width, height, rgba, options); },
+    recognizeImageData: function (img, options) {
+      if (!img || !img.width || !img.height || !img.data) return Promise.resolve({ error: 'invalid ImageData（需要 {width,height,data} RGBA）', text: '', slices: 0, detail: [] });
       var data = (img.data instanceof Uint8ClampedArray) ? img.data : new Uint8ClampedArray(img.data);
-      return window.__SJ_HEADLESS_RECOGNIZE__(img.width, img.height, data);
+      return window.__SJ_HEADLESS_RECOGNIZE__(img.width, img.height, data, options);
+    }
+  };
+  // ===== 全量 API（V38.3 / v1.1.0）：与完整前端界面同能力的浏览器内/无头接口 =====
+  // 覆盖：识别（全部参数/批量/上次结果）、模型（状态/列表/量化档位/重载）、参数与去噪模板、
+  //       数据集（列表/导入/导出/载入图片/保存样本/删除）、训练（当前数据集快速训练/导出权重/小模型）、
+  //       教师（开关默认关闭，仅打分/打标/难例/行框校验，不改识别结果）、后端地址与调用。
+  // 轻量推理接口（window.ShuangjiEngine + web/shuangji_ocr_api.js + api/shuangji_ocr.mjs）只有推理。
+  function sjClone(obj){ try { return obj == null ? obj : JSON.parse(JSON.stringify(obj)); } catch (e) { return obj; } }
+  function sjDatasetSummary(ds, activeId){
+    const samples = (ds && ds.samples) || [];
+    return { id: ds.id, name: ds.name || '', description: ds.description || '', builtin: !!ds._builtin, active: ds.id === activeId,
+      samples: samples.length, textSamples: samples.filter(x => (x.kind || 'text') === 'text').length, noiseSamples: samples.filter(x => x.kind === 'noise').length,
+      images: ((ds && ds.images) || []).length };
+  }
+  function sjSampleMeta(s, includeThumb){
+    const o = { id: s.id, imageId: s.imageId, label: s.label, kind: s.kind || 'text', x: s.x, y: s.y, w: s.w, h: s.h, tags: s.tags || '', note: s.note || '', created: s.created, user: !!s._user };
+    if (includeThumb && s.thumb) o.thumb = s.thumb;
+    return o;
+  }
+  async function sjCaptureAlert(fn){
+    const orig = window.alert; let msg = '';
+    try {
+      window.alert = function (m) { msg = String(m == null ? '' : m); };
+      const value = await fn();
+      return { value: value, alert: msg };
+    } finally { window.alert = orig; }
+  }
+  function sjLoadImageElement(src, crossOrigin){
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      if (crossOrigin) img.crossOrigin = 'anonymous';
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('图片加载失败：' + String(src).slice(0, 80))); };
+      img.src = src;
+    });
+  }
+  async function sjImageDataFromInput(input){
+    if (!input) throw new Error('需要图片输入（canvas / img / ImageData / ImageBitmap / OffscreenCanvas / Blob / File / URL / dataURL）');
+    if (input.data && input.width && input.height) {
+      var d0 = input.data; var cp = new Uint8ClampedArray(d0.length); cp.set(d0);
+      return { width: input.width | 0, height: input.height | 0, data: cp };
+    }
+    if (typeof HTMLCanvasElement !== 'undefined' && input instanceof HTMLCanvasElement) {
+      var id0 = input.getContext('2d').getImageData(0, 0, input.width, input.height);
+      return { width: id0.width, height: id0.height, data: new Uint8ClampedArray(id0.data) };
+    }
+    if (typeof OffscreenCanvas !== 'undefined' && input instanceof OffscreenCanvas) {
+      var id1 = input.getContext('2d').getImageData(0, 0, input.width, input.height);
+      return { width: id1.width, height: id1.height, data: new Uint8ClampedArray(id1.data) };
+    }
+    var img = input; var revoke = null;
+    if (typeof Blob !== 'undefined' && input instanceof Blob) { revoke = URL.createObjectURL(input); img = await sjLoadImageElement(revoke, false); }
+    else if (typeof input === 'string') { img = await sjLoadImageElement(input, /^https?:\/\//i.test(input)); }
+    else if (typeof ImageBitmap !== 'undefined' && input instanceof ImageBitmap) { /* draw directly */ }
+    else if (typeof HTMLImageElement !== 'undefined' && input instanceof HTMLImageElement) { if (!img.complete || !img.naturalWidth) img = await sjLoadImageElement(img.src, false); }
+    else throw new Error('不支持的图片输入类型');
+    try {
+      var w = img.width || img.naturalWidth || 0, h = img.height || img.naturalHeight || 0;
+      if (!w || !h) throw new Error('图片尺寸为 0');
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      var c2 = cv.getContext('2d'); c2.drawImage(img, 0, 0);
+      var id2;
+      try { id2 = c2.getImageData(0, 0, w, h); } catch (e) { throw new Error('读取图片像素失败（可能是跨域图片未开 CORS）：请给图片加 crossOrigin="anonymous" 或改用 Blob/File/canvas'); }
+      return { width: w, height: h, data: new Uint8ClampedArray(id2.data) };
+    } finally { if (revoke) { try { URL.revokeObjectURL(revoke); } catch (e) {} } }
+  }
+  function sjTeacherAvailable(){ return typeof window.Worker !== 'undefined' && typeof WebAssembly !== 'undefined'; }
+  window.ShuangjiFull = {
+    version: '38.3', apiVersion: '1.1.0', tier: 'full', __shuangjiFullEngine: true,
+    status: function () { return window.__SJ_HEADLESS_STATUS__ ? sjClone(window.__SJ_HEADLESS_STATUS__()) : null; },
+    capabilities: function () {
+      var base = sjEngineCapabilities();
+      return Object.assign({}, base, {
+        tier: 'full', apiVersion: '1.1.0',
+        methods: ['status', 'capabilities', 'getParams', 'setParams', 'resetParams', 'listDenoiseTemplates', 'applyDenoiseTemplate',
+          'getQuantConfig', 'switchQuant', 'listModels', 'reloadModels', 'loadAllGlyphModels',
+          'recognizePixels', 'recognizeImageData', 'recognizeInput', 'recognizeBatch', 'getLastRecognition', 'getCurrentImage', 'loadImagePixels', 'loadImage',
+          'listDatasets', 'getActiveDataset', 'setActiveDataset', 'listSamples', 'importDatasetText', 'exportDatasets', 'datasetCounts', 'saveSample', 'saveRecognitionAsSamples', 'removeSample',
+          'trainActiveDataset', 'trainAndExportModel', 'trainSmallModel',
+          'getTeacherConfig', 'setTeacherEnabled', 'teacherScore', 'teacherLabel', 'getTeacherHardCases', 'getTeacherHardCasesJsonl', 'clearTeacherHardCases',
+          'getBackendUrl', 'setBackendUrl', 'backendCall'],
+        teacher: { defaultEnabled: false, available: sjTeacherAvailable(), note: '教师默认关闭；仅设置开关后做教师打分/打标保存样本/难例/行框校验，不改写识别结果；Node 无 Worker/WASM 时不可用' },
+        fullFeatures: { recognition: true, modelManagement: true, paramsAndTemplates: true, datasetStore: true, datasetTraining: true, teacher: sjTeacherAvailable(), backendBridge: true }
+      });
+    },
+    // --- 参数 / 去噪模板 ---
+    getParams: function () { return sjWindowRecognizeOptions(); },
+    setParams: function (partial) {
+      var cur = sjWindowRecognizeOptions();
+      var merged = Object.assign({}, cur, partial || {});
+      var norm = sjNormalizeRecognizeOptions(merged);
+      if (norm.error) return { ok: false, error: norm.error, options: cur };
+      var saved = sjApplyRecognizeOptions(norm.options);
+      return { ok: true, options: norm.options, previous: saved };
+    },
+    resetParams: function () {
+      var d = sjRecognizeDefaults();
+      sjApplyRecognizeOptions(d);
+      return { ok: true, options: d };
+    },
+    listDenoiseTemplates: function () { try { return sjClone(allDenoiseTemplates()); } catch (e) { return []; } },
+    applyDenoiseTemplate: function (id) {
+      var t = allDenoiseTemplates().find(function (x) { return x.id === id; });
+      if (!t) return { ok: false, error: '未找到去噪模板：' + id };
+      applyDenoiseTemplate(id);
+      return { ok: true, id: id, options: sjWindowRecognizeOptions() };
+    },
+    // --- 模型 / 量化档位 ---
+    getQuantConfig: function () {
+      var qm = getQuantModelsConfig();
+      return { active: getSelectedQuantId(), current: (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || 'raw', default: qm.defaultId, storageKey: qm.storageKey,
+        variants: qm.variants.map(function (v) { return { id: v.id, label: v.label || v.id, bits: v.bits, nsub: v.nsub, bytes: v.bytes || 0 }; }) };
+    },
+    switchQuant: async function (id) {
+      var qm = getQuantModelsConfig();
+      if (!qm.variants.some(function (v) { return v.id === id; })) return { ok: false, error: '未知量化档位：' + id + '（可选：' + qm.variants.map(function (v) { return v.id; }).join(', ') + '）' };
+      try { localStorage.setItem(qm.storageKey, id); } catch (e) {}
+      var ok = false; try { ok = await loadBigModel(false); } catch (e) { ok = false; }
+      return { ok: !!ok, activeId: id, current: (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || '', status: this.status() };
+    },
+    listModels: function () {
+      var out = [];
+      try { (loadedGlyphModels || []).forEach(function (m) { out.push({ name: (m && m.name) || '', big: !!(window.__SJ_HEADLESS_STATUS__ && isBigGlyphModel && isBigGlyphModel(m)), charset: m && m.charset ? (m.charset.length || 0) : 0, source: (m && (m.source || m.format)) || '' }); }); } catch (e) {}
+      return { count: out.length, models: out, big: !!(window.__SHUANGJI_ONE_BIG_MODEL__), quant: (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || 'raw' };
+    },
+    reloadModels: async function () {
+      var ok = false; try { ok = await loadBigModel(false); } catch (e) { ok = false; }
+      return { ok: !!ok, status: this.status() };
+    },
+    loadAllGlyphModels: async function () {
+      try { await loadAllGlyphModels(); return { ok: true, status: this.status() }; } catch (e) { return { ok: false, error: String((e && e.message) || e), status: this.status() }; }
+    },
+    // --- 识别 ---
+    recognizePixels: function (width, height, rgba, options) { return window.__SJ_HEADLESS_RECOGNIZE__(width, height, rgba, options); },
+    recognizeImageData: function (img, options) {
+      if (!img || !img.width || !img.height || !img.data) return Promise.resolve({ error: 'invalid ImageData（需要 {width,height,data} RGBA）', text: '', slices: 0, detail: [] });
+      return window.__SJ_HEADLESS_RECOGNIZE__(img.width | 0, img.height | 0, img.data, options);
+    },
+    recognizeInput: async function (input, options) {
+      var img = await sjImageDataFromInput(input);
+      return window.__SJ_HEADLESS_RECOGNIZE__(img.width, img.height, img.data, options);
+    },
+    recognizeBatch: async function (inputs, options) {
+      if (!Array.isArray(inputs)) throw new Error('recognizeBatch(inputs) 需要数组');
+      var out = [];
+      for (var i = 0; i < inputs.length; i++) {
+        try { out.push(await this.recognizeInput(inputs[i], options)); }
+        catch (e) { out.push({ error: String((e && e.message) || e), text: '', slices: 0, detail: [], inputIndex: i }); }
+      }
+      return out;
+    },
+    getLastRecognition: function () { return sjClone(window.__SJ_LAST_API_RESULT__ || null); },
+    getCurrentImage: function () {
+      var ds = datasetStore ? activeDataset() : null;
+      return { hasImage: !!originalImageData, name: currentImageName || '', width: originalImageData ? originalImageData.width : 0, height: originalImageData ? originalImageData.height : 0, datasetId: ds ? ds.id : '' };
+    },
+    loadImagePixels: function (width, height, rgba, opts) {
+      opts = opts || {};
+      var w = width | 0, h = height | 0;
+      if (w <= 0 || h <= 0) return { ok: false, error: '图片宽高必须为正整数' };
+      if (!rgba || rgba.length < w * h * 4) return { ok: false, error: 'RGBA 像素长度不足：需要 width*height*4=' + (w * h * 4) };
+      var imgData = null;
+      try { if (typeof ImageData !== 'undefined') imgData = new ImageData(rgba instanceof Uint8ClampedArray ? rgba : new Uint8ClampedArray(rgba), w, h); } catch (e) { imgData = null; }
+      if (!imgData) imgData = { width: w, height: h, data: rgba instanceof Uint8ClampedArray ? rgba : new Uint8ClampedArray(rgba) };
+      setImageData(imgData, opts.name || 'api-image');
+      if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
+      processImage();
+      return { ok: true, width: originalImageData ? originalImageData.width : w, height: originalImageData ? originalImageData.height : h, name: opts.name || 'api-image', slices: lastResult && lastResult.slices ? lastResult.slices.length : 0 };
+    },
+    loadImage: async function (input, opts) {
+      var img = await sjImageDataFromInput(input);
+      return this.loadImagePixels(img.width, img.height, img.data, opts || {});
+    },
+    // --- 数据集 ---
+    listDatasets: function () {
+      if (!datasetStore) datasetStore = loadDatasetStore();
+      var st = datasetStore; var act = st.activeDatasetId;
+      return { activeDatasetId: act, total: st.datasets.length, datasets: st.datasets.map(function (d) { return sjDatasetSummary(d, act); }) };
+    },
+    getActiveDataset: function () {
+      if (!datasetStore) datasetStore = loadDatasetStore();
+      var ds = activeDataset(); return ds ? sjDatasetSummary(ds, ds.id) : null;
+    },
+    setActiveDataset: function (id) {
+      if (!datasetStore) datasetStore = loadDatasetStore();
+      var ds = datasetStore.datasets.find(function (d) { return d.id === id; });
+      if (!ds) return { ok: false, error: '未找到数据集：' + id };
+      datasetStore.activeDatasetId = id; persistStore(); renderDatasetUI();
+      return { ok: true, dataset: sjDatasetSummary(ds, id) };
+    },
+    listSamples: function (opts) {
+      opts = opts || {};
+      if (!datasetStore) datasetStore = loadDatasetStore();
+      var ds = opts.datasetId ? datasetStore.datasets.find(function (d) { return d.id === opts.datasetId; }) : activeDataset();
+      if (!ds) return { ok: false, error: '未找到数据集', samples: [] };
+      var all = (ds.samples || []).map(function (s) { return sjSampleMeta(s, !!opts.includeThumb); });
+      var offset = Math.max(0, opts.offset | 0 || 0), limit = opts.limit == null ? all.length : Math.max(0, opts.limit | 0);
+      return { ok: true, datasetId: ds.id, total: all.length, offset: offset, limit: limit, samples: all.slice(offset, offset + limit) };
+    },
+    importDatasetText: function (text, fileName) {
+      if (!datasetStore) datasetStore = loadDatasetStore();
+      try {
+        var incoming = parseDatasetFileText(String(text || ''), fileName || 'api-import.json');
+        incoming.forEach(function (ds) { datasetStore.datasets.push(ds); });
+        var last = incoming[incoming.length - 1];
+        datasetStore.activeDatasetId = last.id; try { sampleMaskCache.clear(); } catch (e) {}
+        persistStore(); renderDatasetUI();
+        return { ok: true, imported: incoming.map(function (d) { return sjDatasetSummary(d, datasetStore.activeDatasetId); }), activeDatasetId: last.id };
+      } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+    },
+    exportDatasets: function (level) {
+      if (!datasetStore) datasetStore = loadDatasetStore();
+      var lv = (level == null) ? 0 : Math.max(0, Math.min(2, level | 0));
+      return { ok: true, level: lv, data: buildPersistPayload(lv) };
+    },
+    datasetCounts: function () { try { return { text: datasetsCountText() }; } catch (e) { return { text: '' }; } },
+    saveSample: function (spec) {
+      spec = spec || {};
+      if (!originalImageData) return { ok: false, error: '请先通过 loadImage/loadImagePixels 载入图片' };
+      if (!datasetStore) datasetStore = loadDatasetStore();
+      var ds = spec.datasetId ? datasetStore.datasets.find(function (d) { return d.id === spec.datasetId; }) : activeDataset();
+      if (!ds) return { ok: false, error: '未找到数据集' };
+      var label = String(spec.label || '').trim();
+      if (!label) return { ok: false, error: 'saveSample 需要 label' };
+      var box = (spec.x != null && spec.y != null && spec.w != null && spec.h != null) ? { x: spec.x | 0, y: spec.y | 0, w: spec.w | 0, h: spec.h | 0 } : (currentSelection ? { x: currentSelection.x, y: currentSelection.y, w: currentSelection.w, h: currentSelection.h } : { x: 0, y: 0, w: originalImageData.width, h: originalImageData.height });
+      if (box.w <= 0 || box.h <= 0) return { ok: false, error: '样本框 w/h 必须大于 0' };
+      var rec = ensureCurrentImageInDataset(ds);
+      if (!rec) return { ok: false, error: '当前图片无法写入数据集' };
+      var sample = { id: uid('s'), imageId: rec.id, x: box.x, y: box.y, w: box.w, h: box.h, label: label, kind: spec.kind === 'noise' ? 'noise' : 'text', tags: spec.tags || '', note: spec.note || '', thumb: makeThumbFromImageData(originalImageData, box), created: Date.now(), _user: true };
+      ds.samples = ds.samples || []; ds.samples.push(sample); try { sampleMaskCache.clear(); } catch (e) {}
+      persistStore(); renderDatasetUI(); drawOverlay(); updateSelectionInfo();
+      return { ok: true, datasetId: ds.id, sample: sjSampleMeta(sample, false), dataset: sjDatasetSummary(ds, datasetStore.activeDatasetId) };
+    },
+    saveRecognitionAsSamples: async function (text, opts) {
+      opts = opts || {};
+      if (!originalImageData) return { ok: false, error: '请先载入图片' };
+      if (!datasetStore) datasetStore = loadDatasetStore();
+      if (opts.datasetId) { var r0 = this.setActiveDataset(opts.datasetId); if (!r0.ok) return r0; }
+      var ds = activeDataset();
+      if (!ds) return { ok: false, error: '未找到当前数据集' };
+      if (!lastResult || lastResult.w !== originalImageData.width || lastResult.h !== originalImageData.height) processImage();
+      var before = (ds.samples || []).length;
+      var raw = String(text == null ? (window.__SJ_LAST_FINAL_TEXT__ || '') : text);
+      if (dEls.labelInput) dEls.labelInput.value = raw;
+      var cap = await sjCaptureAlert(function () { return saveContinuousText(); });
+      var after = (ds.samples || []).length;
+      if (cap.alert) return { ok: false, error: cap.alert, saved: 0, datasetId: ds.id, samples: after };
+      return { ok: true, saved: Math.max(0, after - before), datasetId: ds.id, samples: after, text: raw.replace(/\s+/g, '') };
+    },
+    removeSample: function (id, opts) {
+      opts = opts || {};
+      if (!datasetStore) datasetStore = loadDatasetStore();
+      var ds = opts.datasetId ? datasetStore.datasets.find(function (d) { return d.id === opts.datasetId; }) : activeDataset();
+      if (!ds) return { ok: false, error: '未找到数据集' };
+      var before = (ds.samples || []).length;
+      ds.samples = (ds.samples || []).filter(function (s) { return s.id !== id; });
+      var removed = before - ds.samples.length;
+      if (!removed) return { ok: false, error: '未找到样本：' + id };
+      try { sampleMaskCache.clear(); } catch (e) {}
+      persistStore(); renderDatasetUI(); drawOverlay();
+      return { ok: true, removed: removed, datasetId: ds.id, samples: ds.samples.length };
+    },
+    // --- 训练（沿用前端同一套快速训练/小模型/权重导出流程） ---
+    trainActiveDataset: async function () {
+      if (!datasetStore) datasetStore = loadDatasetStore();
+      var ds = activeDataset(); var beforeCount = ds ? (ds.samples || []).length : 0;
+      var cap = await sjCaptureAlert(function () { return trainCurrentDataset(); });
+      if (cap.alert) return { ok: false, error: cap.alert };
+      var q = (typeof quickModels !== 'undefined' && quickModels) ? quickModels : null;
+      function msum(m){ return m ? { labels: (m.labels || []).length, acc: m.acc } : null; }
+      return { ok: !!(q && q.dsId), datasetId: ds ? ds.id : '', samples: beforeCount, hint: dEls.trainHint ? dEls.trainHint.textContent : '', models: q ? { dsId: q.dsId, text: msum(q.text), noise: msum(q.noise) } : null };
+    },
+    trainAndExportModel: async function () {
+      var cap = await sjCaptureAlert(function () { return trainAndExportWeights(); });
+      if (cap.alert) return { ok: false, error: cap.alert };
+      var lm = this.listModels();
+      return { ok: true, models: lm, status: dEls.matchStatus ? dEls.matchStatus.textContent : '' };
+    },
+    trainSmallModel: async function (opts) {
+      opts = opts || {};
+      if (dEls.smallModelDatasetSelect && opts.datasetId) dEls.smallModelDatasetSelect.value = opts.datasetId;
+      if (dEls.smallModelRangeStart && opts.start != null) dEls.smallModelRangeStart.value = String(opts.start);
+      if (dEls.smallModelRangeEnd && opts.end != null) dEls.smallModelRangeEnd.value = String(opts.end);
+      var cap = await sjCaptureAlert(function () { return trainSmallModelFromDataset(); });
+      if (cap.alert) return { ok: false, error: cap.alert };
+      return { ok: true, hint: dEls.smallModelHint ? dEls.smallModelHint.textContent : '', models: this.listModels() };
+    },
+    // --- 教师模型（默认关闭，只反哺训练，不改写识别结果） ---
+    getTeacherConfig: function () {
+      var cfg = tesseractAuxCfg();
+      return { enabled: tesseractTeacherSwitchedOn(), ready: tesseractTeacherEnabled(), available: sjTeacherAvailable(), config: sjClone(cfg), hardCases: readTeacherHardCases().length };
+    },
+    setTeacherEnabled: function (on) {
+      try { localStorage.setItem('shuangji_tesseract_teacher', on ? '1' : '0'); } catch (e) {}
+      try { updateTessTeacherUI(); } catch (e) {}
+      return { ok: true, enabled: tesseractTeacherSwitchedOn(), ready: tesseractTeacherEnabled(), available: sjTeacherAvailable() };
+    },
+    teacherScore: async function () {
+      if (!sjTeacherAvailable()) return { ok: false, error: 'Tesseract 教师模型仅在浏览器前端可用（需要 Worker/WebAssembly）' };
+      if (!tesseractTeacherEnabled()) return { ok: false, error: '教师模型未开启（默认关闭）；先调用 setTeacherEnabled(true) 并等教师资源就绪' };
+      window.__SJ_TESSERACT_TEACHER_LAST__ = null;
+      var cap = await sjCaptureAlert(function () { return runTesseractTeacherScore(); });
+      var last = window.__SJ_TESSERACT_TEACHER_LAST__ || null;
+      return { ok: !cap.alert && !!last && last.used !== false, error: cap.alert || undefined, report: dEls.tessTeacherReport ? dEls.tessTeacherReport.textContent : '', result: sjClone(last) };
+    },
+    teacherLabel: async function () {
+      if (!sjTeacherAvailable()) return { ok: false, error: 'Tesseract 教师模型仅在浏览器前端可用（需要 Worker/WebAssembly）' };
+      if (!tesseractTeacherEnabled()) return { ok: false, error: '教师模型未开启（默认关闭）；先调用 setTeacherEnabled(true) 并等教师资源就绪' };
+      var ds = datasetStore ? activeDataset() : null; var before = ds ? (ds.samples || []).length : 0;
+      window.__SJ_TESSERACT_TEACHER_LAST__ = null;
+      var cap = await sjCaptureAlert(function () { return runTesseractTeacherLabel(); });
+      var last = window.__SJ_TESSERACT_TEACHER_LAST__ || null;
+      var after = ds ? (ds.samples || []).length : 0;
+      return { ok: !cap.alert && !!(last && last.kind === 'label'), error: cap.alert || undefined, report: dEls.tessTeacherReport ? dEls.tessTeacherReport.textContent : '', saved: Math.max(0, after - before), result: sjClone(last) };
+    },
+    getTeacherHardCases: function () { return sjClone(readTeacherHardCases()); },
+    getTeacherHardCasesJsonl: function () { return readTeacherHardCases().map(function (x) { return JSON.stringify(x); }).join('\n'); },
+    clearTeacherHardCases: function () { clearTeacherHardCases(); return { ok: true, hardCases: readTeacherHardCases().length }; },
+    // --- 后端联动（可选） ---
+    getBackendUrl: function () { try { return getBackendUrl(); } catch (e) { return ''; } },
+    setBackendUrl: function (url) {
+      var u = String(url || '').trim().replace(/\/+$/, '');
+      try { if (dEls.backendUrlInput) dEls.backendUrlInput.value = u; } catch (e) {}
+      try { if (u) { localStorage.setItem('shuangji_backend_url', u); localStorage.setItem('shuangji_backend_manual', '1'); } else { localStorage.removeItem('shuangji_backend_url'); } } catch (e) {}
+      return { ok: true, url: u };
+    },
+    backendCall: async function (path, body) {
+      try { var data = await backendApi(String(path || ''), body); return data == null ? { ok: false, error: (dEls.backendStatus ? dEls.backendStatus.textContent : '后端请求失败') } : { ok: true, data: data }; }
+      catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
     }
   };
   (function initEmbedBridge(){
@@ -6092,12 +6571,30 @@
           reply(ev, id, { ok: true, result: window.ShuangjiEngine.status() });
           return;
         }
+        if (method === 'capabilities') {
+          reply(ev, id, { ok: true, result: window.ShuangjiEngine.capabilities() });
+          return;
+        }
+        if (method === 'full') {
+          try {
+            var fname = d.name;
+            var ffn = window.ShuangjiFull && window.ShuangjiFull[fname];
+            if (typeof ffn !== 'function') { reply(ev, id, { ok: false, error: 'unknown full method: ' + fname }); return; }
+            var fargs = Array.isArray(d.args) ? d.args : [];
+            Promise.resolve(ffn.apply(window.ShuangjiFull, fargs)).then(function (r) {
+              reply(ev, id, { ok: true, result: r });
+            }).catch(function (e) {
+              reply(ev, id, { ok: false, error: String((e && e.message) || e) });
+            });
+          } catch (e) { reply(ev, id, { ok: false, error: String((e && e.message) || e) }); }
+          return;
+        }
         if (method === 'recognize') {
           var data = d.rgba;
           if (data instanceof ArrayBuffer) data = new Uint8ClampedArray(data);
           else if (Array.isArray(data)) data = new Uint8ClampedArray(data);
           else if (data && data.buffer instanceof ArrayBuffer) data = new Uint8ClampedArray(data.buffer);
-          Promise.resolve(window.ShuangjiEngine.recognizePixels(d.width | 0, d.height | 0, new Uint8ClampedArray(data))).then(function (r) {
+          Promise.resolve(window.ShuangjiEngine.recognizePixels(d.width | 0, d.height | 0, new Uint8ClampedArray(data), d.options || undefined)).then(function (r) {
             reply(ev, id, { ok: true, result: r });
           }).catch(function (e) {
             reply(ev, id, { ok: false, error: String((e && e.message) || e) });

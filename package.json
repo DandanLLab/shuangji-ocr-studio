@@ -1,0 +1,70 @@
+{
+  "name": "shuangji-ocr-studio",
+  "version": "1.1.0",
+  "description": "霜迹 OCR 工坊：自研离线 OCR 库（通用大模型 + 18 专家 + SJS3.1 笔画码表），提供轻量推理 API、全量 API、浏览器 SDK 与 Node/Python 训练入口",
+  "license": "MIT",
+  "author": "DandanLLab",
+  "homepage": "https://github.com/DandanLLab/shuangji-ocr-studio",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DandanLLab/shuangji-ocr-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/DandanLLab/shuangji-ocr-studio/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./api/shuangji_ocr.mjs",
+  "module": "./api/shuangji_ocr.mjs",
+  "exports": {
+    ".": {
+      "import": "./api/shuangji_ocr.mjs",
+      "default": "./api/shuangji_ocr.mjs"
+    },
+    "./light": "./api/shuangji_ocr.mjs",
+    "./full": "./api/shuangji_full.mjs",
+    "./bridge": "./api/shuangji_bridge.mjs",
+    "./runtime": "./api/shuangji_runtime.mjs",
+    "./browser": "./web/shuangji_ocr_api.js",
+    "./browser/full": "./web/shuangji_full_api.js",
+    "./python": "./shuangji_ocr/__init__.py",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "shuangji-ocr": "./api/shuangji_ocr.mjs",
+    "shuangji-train": "./tools/train_cli.mjs"
+  },
+  "scripts": {
+    "selftest": "node tools/ocr_api_selftest.mjs",
+    "selftest:full": "node tools/full_api_selftest.mjs",
+    "selftest:python": "python3 tools/python_api_selftest.py",
+    "selftest:browser": "python3 tools/dual_api_browser_selftest.py",
+    "test": "node tools/ocr_api_selftest.mjs"
+  },
+  "files": [
+    "api/",
+    "tools/",
+    "web/",
+    "model/",
+    "shuangji_ocr/",
+    "examples/",
+    "docs/",
+    "README.md",
+    "LICENSE",
+    "docs/THIRD_PARTY_NOTICES.md",
+    "reports/bench_manifest/crops/builtin_seed_00000.png",
+    "!web/*.bak*",
+    "!web/**/*.bak*",
+    "!model/*.bak*",
+    "!model/*.before*",
+    "!model/opensource/**",
+    "!model/big_model.json",
+    "!model/big_model.before*",
+    "!model/big_model.json.bak*",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
+    "!shuangji_ocr/_install_config.py",
+    "!tools/*.bak*"
+  ]
+}

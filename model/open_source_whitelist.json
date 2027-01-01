@@ -1,316 +1,769 @@
 {
- "format": "shuangji-open-source-whitelist",
- "version": "1.0",
- "updated": "2027-01-02",
- "policy": "自己训练/自研的模型与可公开的公开数据全部开源（白名单位于 .gitignore 的 !/排除规则）；仅排除超过 GitHub 100MB 单文件限制的 model/big_model.json（由 web/big_model_data.bin.gz 46.63MiB 无损 gzip 与 web/big_model_data_fallback.js 62.18MiB file:// 回退承载）、未压缩中间体、备份与量化中间码包、第三方权重（model/opensource/ddddocr ONNX，仅保留来源说明）、以及图片/字体等第三方大文件。",
- "models_whitelisted": [
-  {
-   "file": "model/captcha_model.json",
-   "bytes": 230562,
-   "license": "MIT（项目自研）"
+  "format": "shuangji-open-source-whitelist",
+  "version": "1.1",
+  "updated": "2027-01-02",
+  "policy": "自己训练/自研的模型与可公开的公开数据全部开源（白名单位于 .gitignore 的 !/排除规则）；仅排除超过 GitHub 100MB 单文件限制的 model/big_model.json（由 web/big_model_data.bin.gz 46.63MiB 无损 gzip 与 web/big_model_data_fallback.js 62.18MiB file:// 回退承载）、未压缩中间体、备份与量化中间码包、第三方权重（model/opensource/ddddocr ONNX，仅保留来源说明）、以及图片/字体等第三方大文件。；npm 包（shuangji-ocr-studio@1.1.0）与 pip 包（shuangji-ocr@1.1.0）元数据/入口/自测工具纳入 packages_and_install_whitelisted，第三方权重与未压缩大模型仍排除。",
+  "models_whitelisted": [
+    {
+      "file": "model/captcha_model.json",
+      "bytes": 230562,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/context_model.json",
+      "bytes": 6238,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/experts/alnum_bold_expert.json",
+      "bytes": 34003,
+      "license": "MIT（项目自研专家）"
+    },
+    {
+      "file": "model/experts/alnum_captcha_style_expert.json",
+      "bytes": 594612,
+      "license": "MIT（项目自研专家）"
+    },
+    {
+      "file": "model/experts/common_charset_expert.json",
+      "bytes": 5349896,
+      "license": "MIT（项目自研专家）"
+    },
+    {
+      "file": "model/experts/error_brush_specialist.json",
+      "bytes": 37822,
+      "license": "MIT（项目自研专家）"
+    },
+    {
+      "file": "model/experts/handdrawn_missing_stroke_expert.json",
+      "bytes": 134522,
+      "license": "MIT（项目自研专家）"
+    },
+    {
+      "file": "model/experts/long_text_small_font.json",
+      "bytes": 15533180,
+      "license": "MIT（项目自研专家）"
+    },
+    {
+      "file": "model/experts/stroke_render_expert.json",
+      "bytes": 3816364,
+      "license": "MIT（项目自研专家）"
+    },
+    {
+      "file": "model/extra_public_fonts_model.json",
+      "bytes": 22473,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/glyph_model.json",
+      "bytes": 15505915,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/glyph_model_kai.json",
+      "bytes": 7767733,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/glyph_model_sans.json",
+      "bytes": 7767736,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/glyph_model_serif.json",
+      "bytes": 7767739,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/harmonyos_font_model.json",
+      "bytes": 3884547,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/imported_ddddocr_teacher_model.json",
+      "bytes": 183029,
+      "license": "MIT（由开源 teacher/合成数据蒸馏训练）"
+    },
+    {
+      "file": "model/imported_llm_synth_model.json",
+      "bytes": 172183,
+      "license": "MIT（由开源 teacher/合成数据蒸馏训练）"
+    },
+    {
+      "file": "model/imported_llm_synth_weights_model.json",
+      "bytes": 43787,
+      "license": "MIT（由开源 teacher/合成数据蒸馏训练）"
+    },
+    {
+      "file": "model/noise_model.json",
+      "bytes": 6506,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/noise_trajectory_model.json",
+      "bytes": 2509,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/noto_font_model.json",
+      "bytes": 3883894,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/opensource_font_model.json",
+      "bytes": 3884021,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/targeted_reranker_all.json",
+      "bytes": 1704229,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/targeted_reranker.json",
+      "bytes": 243831,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/teacher_model_demo.json",
+      "bytes": 337,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/teacher_model.json",
+      "bytes": 240,
+      "license": "MIT（项目自研）"
+    },
+    {
+      "file": "model/watermark_expert.json",
+      "bytes": 417,
+      "license": "MIT（项目自研）"
+    }
+  ],
+  "data_assets_whitelisted": [
+    {
+      "file": "model/builtin_dataset_trajectories.json",
+      "bytes": 135192
+    },
+    {
+      "file": "model/dataset_bank.bin",
+      "bytes": 548707
+    },
+    {
+      "file": "model/font_brush_profiles.bin",
+      "bytes": 3235934
+    },
+    {
+      "file": "model/font_stroke_align_hd.bin",
+      "bytes": 25679360
+    },
+    {
+      "file": "model/font_stroke_align_hd.bin.gz",
+      "bytes": 8898051
+    },
+    {
+      "file": "model/font_stroke_coupling.bin",
+      "bytes": 236768
+    },
+    {
+      "file": "model/font_stroke_trajectories.bin.gz",
+      "bytes": 58919072
+    },
+    {
+      "file": "model/mandatory_benchmark.json",
+      "bytes": 292003
+    },
+    {
+      "file": "model/stroke_brush_profiles.json",
+      "bytes": 1728219
+    },
+    {
+      "file": "model/stroke_codex.bin",
+      "bytes": 16701981
+    }
+  ],
+  "metadata_whitelisted": [
+    {
+      "file": "model/categories.json",
+      "bytes": 716
+    },
+    {
+      "file": "model/metrics.json",
+      "bytes": 9993
+    },
+    {
+      "file": "model/models_manifest.json",
+      "bytes": 13717
+    },
+    {
+      "file": "model/quant_variants_manifest.json",
+      "bytes": 5634
+    },
+    {
+      "file": "model/README.md",
+      "bytes": 941
+    },
+    {
+      "file": "model/runtime_logic.json",
+      "bytes": 8474
+    },
+    {
+      "file": "model/stroke_codex_sources.json",
+      "bytes": 4881
+    }
+  ],
+  "web_data_packages": [
+    {
+      "file": "web/big_model_data.bin.gz",
+      "bytes": 48898845,
+      "note": "统一大模型 raw 原始数据包（gzip JSON，默认加载）"
+    },
+    {
+      "file": "web/big_model_data_fallback.js",
+      "bytes": 65198692,
+      "note": "file:// 内嵌回退（同源 raw）"
+    },
+    {
+      "file": "web/stroke_codex_data.js",
+      "bytes": 22269436,
+      "note": "SJS3.1 笔画码表 JS"
+    },
+    {
+      "file": "web/font_align_hd_data.js",
+      "bytes": 11957152,
+      "note": "32×32 字体×笔画对齐"
+    },
+    {
+      "file": "web/font_stroke_coupling_data.js",
+      "bytes": 253371,
+      "note": "FSC1 耦合表"
+    },
+    {
+      "file": "web/dataset_bank_data.js",
+      "bytes": 731754,
+      "note": "SJB1 数据集记忆库"
+    },
+    {
+      "file": "web/stroke_brush_data.js",
+      "bytes": 1728387,
+      "note": "笔锋画像"
+    },
+    {
+      "file": "web/builtin_datasets_data.js",
+      "bytes": 7671680,
+      "note": "10 个内置数据集"
+    }
+  ],
+  "excluded": [
+    "model/big_model.json（260.7MiB，>100MB 限制；由 web/big_model_data.bin.gz 无损承载）",
+    "model/*.bak、model/big_model.before_captcha_style.json 等备份",
+    "model/font_stroke_trajectories.bin（115MB 原始未压缩中间体，保留 .bin.gz）",
+    "model/glyph_codec.bin 与 web/glyph_codec_data*.js（量化码包中间产物，由 tools/build_quant_variants.py 生成）",
+    "model/opensource/ 与第三方 ddddocr ONNX 权重（保留来源说明，不重新分发）",
+    "reports/ 基准图片/中间日志、dataset/ 图片与字体二进制、dataset/glyph_sets 训练张量（JSONL 标注已单独白名单）"
+  ],
+  "third_party_bundled": {
+    "note": "随仓库内置的第三方源码镜像与 Tesseract.js 教师模型（Apache-2.0，默认关闭，只反哺训练不改结果；保留上游许可，非项目自研）",
+    "upstream_tesseract_js": {
+      "repo": "https://github.com/naptha/tesseract.js",
+      "commit": "a1ca80d9e31c34512d0ded75ff8821ddcf3f2f91",
+      "license": "Apache-2.0",
+      "dir": "third_party/tesseract.js",
+      "files": 106,
+      "bytes": 39379817
+    },
+    "runtime_vendor": {
+      "dir": "web/vendor/tesseract",
+      "component": "tesseract.js 7.0.0 + tesseract.js-core 7.0.0 + @tesseract.js-data chi_sim/eng 4.0.0_best_int",
+      "license": "Apache-2.0",
+      "files": 10,
+      "bytes": 24792851,
+      "cdn": "无（默认 CDN 占位已替换为本地不可达地址，调用始终传本地路径/内嵌包）"
+    },
+    "files": [
+      {
+        "file": "web/tesseract_aux.js",
+        "bytes": 38531,
+        "license": "MIT（项目自研）",
+        "note": "Tesseract.js 教师模型 v2.0（默认关闭、只反哺训练不改结果：教师打分/逐片打标/难例/行框校验，v2.0）"
+      },
+      {
+        "file": "web/vendor/tesseract/offline_bundle.js",
+        "bytes": 8222507,
+        "license": "Apache-2.0（上游资产内嵌，脚本自研）",
+        "note": "Tesseract.js 离线内嵌资源包（worker + lstm 内核 + chi_sim/eng）"
+      },
+      {
+        "file": "tools/build_tesseract_offline_bundle.py",
+        "bytes": 3049,
+        "license": "MIT（项目自研）",
+        "note": "离线内嵌资源包生成脚本"
+      },
+      {
+        "file": "web/shuangji_ocr_api.js",
+        "bytes": 12298,
+        "license": "MIT（项目自研）",
+        "note": "浏览器单文件轻量推理 SDK v1.0.0（hidden iframe + postMessage，同页直连，跨域/CDN/file:// 可用）"
+      },
+      {
+        "file": "api/shuangji_ocr.mjs",
+        "bytes": 4666,
+        "license": "MIT（项目自研）",
+        "note": "Node 轻量推理 API 与 CLI（包装 tools/headless_app.mjs 同源引擎）"
+      }
+    ]
   },
-  {
-   "file": "model/context_model.json",
-   "bytes": 6238,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/experts/alnum_bold_expert.json",
-   "bytes": 34003,
-   "license": "MIT（项目自研专家）"
-  },
-  {
-   "file": "model/experts/alnum_captcha_style_expert.json",
-   "bytes": 594612,
-   "license": "MIT（项目自研专家）"
-  },
-  {
-   "file": "model/experts/common_charset_expert.json",
-   "bytes": 5349896,
-   "license": "MIT（项目自研专家）"
-  },
-  {
-   "file": "model/experts/error_brush_specialist.json",
-   "bytes": 37822,
-   "license": "MIT（项目自研专家）"
-  },
-  {
-   "file": "model/experts/handdrawn_missing_stroke_expert.json",
-   "bytes": 134522,
-   "license": "MIT（项目自研专家）"
-  },
-  {
-   "file": "model/experts/long_text_small_font.json",
-   "bytes": 15533180,
-   "license": "MIT（项目自研专家）"
-  },
-  {
-   "file": "model/experts/stroke_render_expert.json",
-   "bytes": 3816364,
-   "license": "MIT（项目自研专家）"
-  },
-  {
-   "file": "model/extra_public_fonts_model.json",
-   "bytes": 22473,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/glyph_model.json",
-   "bytes": 15505915,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/glyph_model_kai.json",
-   "bytes": 7767733,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/glyph_model_sans.json",
-   "bytes": 7767736,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/glyph_model_serif.json",
-   "bytes": 7767739,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/harmonyos_font_model.json",
-   "bytes": 3884547,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/imported_ddddocr_teacher_model.json",
-   "bytes": 183029,
-   "license": "MIT（由开源 teacher/合成数据蒸馏训练）"
-  },
-  {
-   "file": "model/imported_llm_synth_model.json",
-   "bytes": 172183,
-   "license": "MIT（由开源 teacher/合成数据蒸馏训练）"
-  },
-  {
-   "file": "model/imported_llm_synth_weights_model.json",
-   "bytes": 43787,
-   "license": "MIT（由开源 teacher/合成数据蒸馏训练）"
-  },
-  {
-   "file": "model/noise_model.json",
-   "bytes": 6506,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/noise_trajectory_model.json",
-   "bytes": 2509,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/noto_font_model.json",
-   "bytes": 3883894,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/opensource_font_model.json",
-   "bytes": 3884021,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/targeted_reranker_all.json",
-   "bytes": 1704229,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/targeted_reranker.json",
-   "bytes": 243831,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/teacher_model_demo.json",
-   "bytes": 337,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/teacher_model.json",
-   "bytes": 240,
-   "license": "MIT（项目自研）"
-  },
-  {
-   "file": "model/watermark_expert.json",
-   "bytes": 417,
-   "license": "MIT（项目自研）"
-  }
- ],
- "data_assets_whitelisted": [
-  {
-   "file": "model/builtin_dataset_trajectories.json",
-   "bytes": 135192
-  },
-  {
-   "file": "model/dataset_bank.bin",
-   "bytes": 548707
-  },
-  {
-   "file": "model/font_brush_profiles.bin",
-   "bytes": 3235934
-  },
-  {
-   "file": "model/font_stroke_align_hd.bin",
-   "bytes": 25679360
-  },
-  {
-   "file": "model/font_stroke_align_hd.bin.gz",
-   "bytes": 8898051
-  },
-  {
-   "file": "model/font_stroke_coupling.bin",
-   "bytes": 236768
-  },
-  {
-   "file": "model/font_stroke_trajectories.bin.gz",
-   "bytes": 58919072
-  },
-  {
-   "file": "model/mandatory_benchmark.json",
-   "bytes": 292003
-  },
-  {
-   "file": "model/stroke_brush_profiles.json",
-   "bytes": 1728219
-  },
-  {
-   "file": "model/stroke_codex.bin",
-   "bytes": 16701981
-  }
- ],
- "metadata_whitelisted": [
-  {
-   "file": "model/categories.json",
-   "bytes": 716
-  },
-  {
-   "file": "model/metrics.json",
-   "bytes": 9993
-  },
-  {
-   "file": "model/models_manifest.json",
-   "bytes": 13420
-  },
-  {
-   "file": "model/quant_variants_manifest.json",
-   "bytes": 5634
-  },
-  {
-   "file": "model/README.md",
-   "bytes": 941
-  },
-  {
-   "file": "model/runtime_logic.json",
-   "bytes": 8474
-  },
-  {
-   "file": "model/stroke_codex_sources.json",
-   "bytes": 4690
-  }
- ],
- "web_data_packages": [
-  {
-   "file": "web/big_model_data.bin.gz",
-   "bytes": 48898845,
-   "note": "统一大模型 raw 原始数据包（gzip JSON，默认加载）"
-  },
-  {
-   "file": "web/big_model_data_fallback.js",
-   "bytes": 65198692,
-   "note": "file:// 内嵌回退（同源 raw）"
-  },
-  {
-   "file": "web/stroke_codex_data.js",
-   "bytes": 22269436,
-   "note": "SJS3.1 笔画码表 JS"
-  },
-  {
-   "file": "web/font_align_hd_data.js",
-   "bytes": 11957152,
-   "note": "32×32 字体×笔画对齐"
-  },
-  {
-   "file": "web/font_stroke_coupling_data.js",
-   "bytes": 253371,
-   "note": "FSC1 耦合表"
-  },
-  {
-   "file": "web/dataset_bank_data.js",
-   "bytes": 731754,
-   "note": "SJB1 数据集记忆库"
-  },
-  {
-   "file": "web/stroke_brush_data.js",
-   "bytes": 175685,
-   "note": "笔锋画像"
-  },
-  {
-   "file": "web/builtin_datasets_data.js",
-   "bytes": 7671680,
-   "note": "10 个内置数据集"
-  }
- ],
- "excluded": [
-  "model/big_model.json（260.7MiB，>100MB 限制；由 web/big_model_data.bin.gz 无损承载）",
-  "model/*.bak、model/big_model.before_captcha_style.json 等备份",
-  "model/font_stroke_trajectories.bin（115MB 原始未压缩中间体，保留 .bin.gz）",
-  "model/glyph_codec.bin 与 web/glyph_codec_data*.js（量化码包中间产物，由 tools/build_quant_variants.py 生成）",
-  "model/opensource/ 与第三方 ddddocr ONNX 权重（保留来源说明，不重新分发）",
-  "reports/ 基准图片/中间日志、dataset/ 图片与字体二进制、dataset/glyph_sets 训练张量（JSONL 标注已单独白名单）"
- ],
- "third_party_bundled": {
-  "note": "随仓库内置的第三方源码镜像与 Tesseract.js 教师模型（Apache-2.0，默认关闭，只反哺训练不改结果；保留上游许可，非项目自研）",
-  "upstream_tesseract_js": {
-   "repo": "https://github.com/naptha/tesseract.js",
-   "commit": "a1ca80d9e31c34512d0ded75ff8821ddcf3f2f91",
-   "license": "Apache-2.0",
-   "dir": "third_party/tesseract.js",
-   "files": 106,
-   "bytes": 39379817
-  },
-  "runtime_vendor": {
-   "dir": "web/vendor/tesseract",
-   "component": "tesseract.js 7.0.0 + tesseract.js-core 7.0.0 + @tesseract.js-data chi_sim/eng 4.0.0_best_int",
-   "license": "Apache-2.0",
-   "files": 10,
-   "bytes": 24792851,
-   "cdn": "无（默认 CDN 占位已替换为本地不可达地址，调用始终传本地路径/内嵌包）"
-  },
-  "files": [
-   {
-    "file": "web/tesseract_aux.js",
-    "bytes": 38531,
-    "license": "MIT（项目自研）",
-    "note": "Tesseract.js 教师模型 v2.0（默认关闭、只反哺训练不改结果：教师打分/逐片打标/难例/行框校验，v2.0）"
-   },
-   {
-    "file": "web/vendor/tesseract/offline_bundle.js",
-    "bytes": 8222507,
-    "license": "Apache-2.0（上游资产内嵌，脚本自研）",
-    "note": "Tesseract.js 离线内嵌资源包（worker + lstm 内核 + chi_sim/eng）"
-   },
-   {
-    "file": "tools/build_tesseract_offline_bundle.py",
-    "bytes": 3049,
-    "license": "MIT（项目自研）",
-    "note": "离线内嵌资源包生成脚本"
-   },
-   {
-    "file": "web/shuangji_ocr_api.js",
-    "bytes": 12298,
-    "license": "MIT（项目自研）",
-    "note": "浏览器单文件轻量推理 SDK v1.0.0（hidden iframe + postMessage，同页直连，跨域/CDN/file:// 可用）"
-   },
-   {
-    "file": "api/shuangji_ocr.mjs",
-    "bytes": 4666,
-    "license": "MIT（项目自研）",
-    "note": "Node 轻量推理 API 与 CLI（包装 tools/headless_app.mjs 同源引擎）"
-   }
+  "packages_and_install_whitelisted": [
+    {
+      "file": "package.json",
+      "bytes": 2136,
+      "license": "MIT（项目自研）",
+      "role": "npm 包元数据/入口/打包白名单（shuangji-ocr-studio@1.1.0）"
+    },
+    {
+      "file": "pyproject.toml",
+      "bytes": 931,
+      "license": "MIT（项目自研）",
+      "role": "Python 打包元数据（shuangji-ocr@1.1.0，console scripts shuangji-ocr/shuangji-train）"
+    },
+    {
+      "file": "setup.py",
+      "bytes": 1081,
+      "license": "MIT（项目自研）",
+      "role": "Python 构建脚本（生成 _install_config.py 写入本机运行时根）"
+    },
+    {
+      "file": "api/shuangji_ocr.mjs",
+      "bytes": 16470,
+      "license": "MIT（项目自研）",
+      "role": "Node 轻量 API + CLI v1.1.0"
+    },
+    {
+      "file": "api/shuangji_full.mjs",
+      "bytes": 14464,
+      "license": "MIT（项目自研）",
+      "role": "Node 全量 API v1.1.0（43 方法 + 导入导出/运行时方法）"
+    },
+    {
+      "file": "api/shuangji_bridge.mjs",
+      "bytes": 4518,
+      "license": "MIT（项目自研）",
+      "role": "JSON-Lines 持久 Node 桥（light/full）"
+    },
+    {
+      "file": "api/shuangji_runtime.mjs",
+      "bytes": 7454,
+      "license": "MIT（项目自研）",
+      "role": "运行时定位器（findRuntimeRoot/runtimeInfo/dataPaths/registerRuntimeRoot）"
+    },
+    {
+      "file": "web/shuangji_ocr_api.js",
+      "bytes": 14723,
+      "license": "MIT（项目自研）",
+      "role": "浏览器轻量 SDK v1.1.0（UMD ShuangjiOCR）"
+    },
+    {
+      "file": "web/shuangji_full_api.js",
+      "bytes": 15973,
+      "license": "MIT（项目自研）",
+      "role": "浏览器全量 SDK v1.1.0（UMD ShuangjiFull）"
+    },
+    {
+      "file": "shuangji_ocr/__init__.py",
+      "bytes": 1502,
+      "license": "MIT（项目自研）",
+      "role": "Python 包入口（导出类与运行时方法）"
+    },
+    {
+      "file": "shuangji_ocr/ocr.py",
+      "bytes": 6791,
+      "license": "MIT（项目自研）",
+      "role": "Python 轻量 API"
+    },
+    {
+      "file": "shuangji_ocr/full.py",
+      "bytes": 9138,
+      "license": "MIT（项目自研）",
+      "role": "Python 全量 API"
+    },
+    {
+      "file": "shuangji_ocr/_bridge.py",
+      "bytes": 9101,
+      "license": "MIT（项目自研）",
+      "role": "Python Node 桥客户端"
+    },
+    {
+      "file": "shuangji_ocr/_runtime.py",
+      "bytes": 7602,
+      "license": "MIT（项目自研）",
+      "role": "Python 运行时定位/数据目录/防重复检测"
+    },
+    {
+      "file": "shuangji_ocr/cli.py",
+      "bytes": 4033,
+      "license": "MIT（项目自研）",
+      "role": "shuangji-ocr 命令行"
+    },
+    {
+      "file": "shuangji_ocr/__main__.py",
+      "bytes": 81,
+      "license": "MIT（项目自研）",
+      "role": "python -m shuangji_ocr 入口"
+    },
+    {
+      "file": "shuangji_ocr/train.py",
+      "bytes": 11534,
+      "license": "MIT（项目自研）",
+      "role": "shuangji-train 训练入口（paths/ddddocr/convert/quick/quick-js/llm）"
+    },
+    {
+      "file": "tools/train_cli.mjs",
+      "bytes": 1130,
+      "license": "MIT（项目自研）",
+      "role": "npm bin shuangji-train 转发器"
+    },
+    {
+      "file": "tools/training_paths.py",
+      "bytes": 1749,
+      "license": "MIT（项目自研）",
+      "role": "训练工作区路径解析（SHUANGJI_DATA_DIR/任意目录）"
+    },
+    {
+      "file": "tools/llm_train_helper.py",
+      "bytes": 20297,
+      "license": "MIT（项目自研）",
+      "role": "LLM/VLM 辅助训练工具（OpenAI 兼容；离线回退）"
+    },
+    {
+      "file": "tools/ocr_api_selftest.mjs",
+      "bytes": 3678,
+      "license": "MIT（项目自研）",
+      "role": "Node 轻量 API 自测"
+    },
+    {
+      "file": "tools/full_api_selftest.mjs",
+      "bytes": 3862,
+      "license": "MIT（项目自研）",
+      "role": "Node 全量 API 自测"
+    },
+    {
+      "file": "tools/python_api_selftest.py",
+      "bytes": 5166,
+      "license": "MIT（项目自研）",
+      "role": "Python 双轨 API 自测"
+    },
+    {
+      "file": "tools/dual_api_browser_selftest.py",
+      "bytes": 6627,
+      "license": "MIT（项目自研）",
+      "role": "浏览器双轨 SDK E2E 自测"
+    },
+    {
+      "file": "docs/安装与库调用说明.md",
+      "bytes": 5879,
+      "license": "MIT（项目自研）",
+      "role": "安装总览（克隆/一键安装/对照/分册导航；分册在 docs/install/）"
+    },
+    {
+      "file": "docs/轻量推理接口与调用说明.md",
+      "bytes": 3676,
+      "license": "MIT（项目自研）",
+      "role": "双轨 API 总览与分册导航（分册在 docs/api/）"
+    },
+    {
+      "file": "docs/Tesseract.js融合说明.md",
+      "bytes": 8721,
+      "license": "MIT（项目自研）",
+      "role": "Tesseract.js 教师融合说明（默认关闭只反哺训练）"
+    },
+    {
+      "file": "examples/shuangji_ocr_api_demo.html",
+      "bytes": 4463,
+      "license": "MIT（项目自研）",
+      "role": "浏览器 SDK 示例页"
+    },
+    {
+      "file": "一键安装全链.py",
+      "bytes": 13640,
+      "license": "MIT（项目自研）",
+      "role": "一键安装全链（方法 A 全链 / 方法 B --node-only 只装 npm 库；已装检测防重复）"
+    },
+    {
+      "file": "一键安装全链.sh",
+      "bytes": 190,
+      "license": "MIT（项目自研）",
+      "role": "一键安装全链 Linux/macOS 包装"
+    },
+    {
+      "file": "一键安装全链.bat",
+      "bytes": 155,
+      "license": "MIT（项目自研）",
+      "role": "一键安装全链 Windows 包装"
+    },
+    {
+      "file": "VERSION",
+      "bytes": 6,
+      "license": "MIT（项目自研）",
+      "role": "发布版本号来源（当前 V38.3；工作流标签自动更新读取此文件）"
+    },
+    {
+      "file": "tools/github_release_publish.py",
+      "bytes": 11469,
+      "license": "MIT（项目自研）",
+      "role": "GitHub Release 幂等发布工具（解析滚动标签/原地更新 Release/覆盖上传资产）"
+    },
+    {
+      "file": ".github/workflows/auto-quantize.yml",
+      "bytes": 9003,
+      "license": "MIT（项目自研）",
+      "role": "Auto Build and Release 工作流（任意 master 推送自动构建并更新标签/Release）"
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "bytes": 9578,
+      "license": "MIT（项目自研）",
+      "role": "Release Package 工作流（tag/手动触发，幂等更新标签/Release）"
+    },
+    {
+      "file": "docs/CDN与托管导入说明.md",
+      "bytes": 6056,
+      "license": "MIT（项目自研）",
+      "role": "轻量 SDK 的 GitHub CDN 引入、国内镜像节点与自动回退说明"
+    },
+    {
+      "file": "docs/发布工作流与自动标签.md",
+      "bytes": 3344,
+      "license": "MIT（项目自研）",
+      "role": "发布工作流、标签自动更新与 Release 幂等说明"
+    },
+    {
+      "file": "docs/模型清单与发布包速览.md",
+      "bytes": 9100,
+      "license": "MIT（项目自研）",
+      "role": "发布包已训练模型与量化资产速览（自 README 拆出）"
+    },
+    {
+      "file": "docs/实测结果与基准门禁.md",
+      "bytes": 4692,
+      "license": "MIT（项目自研）",
+      "role": "当前诚实实测结果与强制基准门禁（自 README 拆出）"
+    },
+    {
+      "file": "examples/shuangji_ocr_cdn_loader.js",
+      "bytes": 2916,
+      "license": "MIT（项目自研）",
+      "role": "轻量 SDK CDN 多节点自动回退加载器"
+    },
+    {
+      "file": "examples/shuangji_ocr_cdn_demo.html",
+      "bytes": 5350,
+      "license": "MIT（项目自研）",
+      "role": "轻量 SDK CDN 引入演示页"
+    },
+    {
+      "file": "docs/api/01-识别参数与返回结构.md",
+      "bytes": 4967,
+      "license": "MIT（项目自研）",
+      "role": "拆分文档分册：01-识别参数与返回结构.md"
+    },
+    {
+      "file": "docs/api/02-浏览器SDK.md",
+      "bytes": 13184,
+      "license": "MIT（项目自研）",
+      "role": "拆分文档分册：02-浏览器SDK.md"
+    },
+    {
+      "file": "docs/api/03-Node与CLI.md",
+      "bytes": 8121,
+      "license": "MIT（项目自研）",
+      "role": "拆分文档分册：03-Node与CLI.md"
+    },
+    {
+      "file": "docs/api/04-Python库.md",
+      "bytes": 12463,
+      "license": "MIT（项目自研）",
+      "role": "拆分文档分册：04-Python库.md"
+    },
+    {
+      "file": "docs/api/05-跨窗口协议能力矩阵与自测.md",
+      "bytes": 8060,
+      "license": "MIT（项目自研）",
+      "role": "拆分文档分册：05-跨窗口协议能力矩阵与自测.md"
+    },
+    {
+      "file": "docs/install/01-npm安装与调用.md",
+      "bytes": 5573,
+      "license": "MIT（项目自研）",
+      "role": "拆分文档分册：01-npm安装与调用.md"
+    },
+    {
+      "file": "docs/install/02-Python安装与调用.md",
+      "bytes": 3957,
+      "license": "MIT（项目自研）",
+      "role": "拆分文档分册：02-Python安装与调用.md"
+    },
+    {
+      "file": "docs/install/03-数据目录与任意目录训练.md",
+      "bytes": 5200,
+      "license": "MIT（项目自研）",
+      "role": "拆分文档分册：03-数据目录与任意目录训练.md"
+    },
+    {
+      "file": "docs/install/04-防重复安装与实测记录.md",
+      "bytes": 4754,
+      "license": "MIT（项目自研）",
+      "role": "拆分文档分册：04-防重复安装与实测记录.md"
+    },
+    {
+      "file": "README.md",
+      "bytes": 2983,
+      "license": "MIT（项目自研）",
+      "role": "文档：README.md"
+    },
+    {
+      "file": "docs/SKILL.md",
+      "bytes": 38118,
+      "license": "MIT（项目自研）",
+      "role": "文档：SKILL.md"
+    },
+    {
+      "file": "docs/THIRD_PARTY_NOTICES.md",
+      "bytes": 3848,
+      "license": "MIT（项目自研）",
+      "role": "文档：THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "file": "docs/专家模型说明.md",
+      "bytes": 8416,
+      "license": "MIT（项目自研）",
+      "role": "文档：专家模型说明.md"
+    },
+    {
+      "file": "docs/使用说明.md",
+      "bytes": 62694,
+      "license": "MIT（项目自研）",
+      "role": "文档：使用说明.md"
+    },
+    {
+      "file": "docs/全链参数与版本实测.md",
+      "bytes": 23897,
+      "license": "MIT（项目自研）",
+      "role": "文档：全链参数与版本实测.md"
+    },
+    {
+      "file": "docs/发布包与模型说明.md",
+      "bytes": 28565,
+      "license": "MIT（项目自研）",
+      "role": "文档：发布包与模型说明.md"
+    },
+    {
+      "file": "docs/基准测试与评估说明.md",
+      "bytes": 32519,
+      "license": "MIT（项目自研）",
+      "role": "文档：基准测试与评估说明.md"
+    },
+    {
+      "file": "docs/字体数据集制作说明.md",
+      "bytes": 5346,
+      "license": "MIT（项目自研）",
+      "role": "文档：字体数据集制作说明.md"
+    },
+    {
+      "file": "docs/工具与专家扩展说明.md",
+      "bytes": 3114,
+      "license": "MIT（项目自研）",
+      "role": "文档：工具与专家扩展说明.md"
+    },
+    {
+      "file": "docs/开源清单与白名单.md",
+      "bytes": 12133,
+      "license": "MIT（项目自研）",
+      "role": "文档：开源清单与白名单.md"
+    },
+    {
+      "file": "docs/开源项目与模型转换.md",
+      "bytes": 10100,
+      "license": "MIT（项目自研）",
+      "role": "文档：开源项目与模型转换.md"
+    },
+    {
+      "file": "docs/懒人包说明.md",
+      "bytes": 8897,
+      "license": "MIT（项目自研）",
+      "role": "文档：懒人包说明.md"
+    },
+    {
+      "file": "docs/技术栈与架构总览.md",
+      "bytes": 21302,
+      "license": "MIT（项目自研）",
+      "role": "文档：技术栈与架构总览.md"
+    },
+    {
+      "file": "docs/数据集制作与分类指南.md",
+      "bytes": 7478,
+      "license": "MIT（项目自研）",
+      "role": "文档：数据集制作与分类指南.md"
+    },
+    {
+      "file": "docs/架构与设计思路.md",
+      "bytes": 31911,
+      "license": "MIT（项目自研）",
+      "role": "文档：架构与设计思路.md"
+    },
+    {
+      "file": "docs/模块职责说明.md",
+      "bytes": 18604,
+      "license": "MIT（项目自研）",
+      "role": "文档：模块职责说明.md"
+    },
+    {
+      "file": "docs/模型迭代日志.md",
+      "bytes": 115620,
+      "license": "MIT（项目自研）",
+      "role": "文档：模型迭代日志.md"
+    },
+    {
+      "file": "docs/独立模型文件推理说明.md",
+      "bytes": 2132,
+      "license": "MIT（项目自研）",
+      "role": "文档：独立模型文件推理说明.md"
+    },
+    {
+      "file": "docs/目录分类说明.md",
+      "bytes": 3241,
+      "license": "MIT（项目自研）",
+      "role": "文档：目录分类说明.md"
+    },
+    {
+      "file": "docs/离线训练与开源模型转换.md",
+      "bytes": 6676,
+      "license": "MIT（项目自研）",
+      "role": "文档：离线训练与开源模型转换.md"
+    },
+    {
+      "file": "docs/踩坑与修复记录.md",
+      "bytes": 26973,
+      "license": "MIT（项目自研）",
+      "role": "文档：踩坑与修复记录.md"
+    },
+    {
+      "file": "docs/项目概览与文档导航.md",
+      "bytes": 7953,
+      "license": "MIT（项目自研）",
+      "role": "文档：项目概览与文档导航.md"
+    },
+    {
+      "file": "docs/项目详细说明与实现足迹.md",
+      "bytes": 26591,
+      "license": "MIT（项目自研）",
+      "role": "文档：项目详细说明与实现足迹.md"
+    }
+  ],
+  "package_excluded": [
+    "model/big_model.json（260.7MiB 未压缩体；npm 包用 web/big_model_data.bin.gz 承载）",
+    "model/opensource/**（第三方 ddddocr ONNX 等权重，不重新分发）",
+    "model/*.bak*、model/*.before*、web/*.bak*、web/**/*.bak*、tools/*.bak*、**/__pycache__/**、*.pyc",
+    "dataset/（npm 包不包含仓库开发数据集目录；内置数据集由 web/builtin_datasets_data.js 提供，用户数据写 SHUANGJI_DATA_DIR 或 ~/.shuangji-ocr）",
+    "shuangji_ocr/_install_config.py（pip 构建时生成，不入库/不入 npm 包）"
   ]
- }
 }

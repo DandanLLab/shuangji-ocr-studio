@@ -4,7 +4,7 @@
 修改 `web/` 前端源码、数据集、字体库、后端接口、构建打包或交付前。
 
 ## 必读
-根目录 `SKILL.md`、`模块职责说明.md`、`使用说明.md`、`基准测试与评估说明.md`、`.skills/shuangji-benchmark-eval/SKILL.md`。
+根目录 `SKILL.md`、`docs/模块职责说明.md`、`docs/使用说明.md`、`docs/基准测试与评估说明.md`、`.skills/shuangji-benchmark-eval/SKILL.md`。
 
 ## 架构与关键函数
 - 入口：`霜迹.html`（`tools/build_standalone.py` 内嵌四份 CSS、app.js、builtin_datasets_data.js、builtin_fonts_data.js、builtin_sentences_data.js、provided_vectors.js、模型数据）。
@@ -19,6 +19,14 @@
 - 框选兼容：`boxOverlay` pointer 事件 + `setPointerCapture` + window 级 `pointerup`/`pointercancel` 兜底；拖动时 `preventDefault()` 阻止触摸滚动；`touch-action:none`；移动/缩放后 `persistStore()`；`pagehide`/`visibilitychange` 强制落盘。
 - 存储：用户独立数据保存在 localStorage 键 `shuangji_ocr_studio_store_v2`（`persistStore` 三级精简），清除浏览器数据才会清空。
 - 离线自检：`runOfflineSelfCheck`（按钮 `#offlineSelfCheckBtn`，结果显示 `#offlineSelfCheckResult`），8 项全部 PASS 才算通过。
+
+## 双轨 API / 可安装库（API v1.1.0，2027-01-02）
+- 全量 API 与轻量 API 共享 9 参数规格与返回结构；改 `web/app.js` 识别参数/返回结构时，必须同步 `web/shuangji_ocr_api.js`、`web/shuangji_full_api.js`、`api/shuangji_ocr.mjs`、`api/shuangji_full.mjs`、`api/shuangji_bridge.mjs`、`shuangji_ocr/` 与两份 docs，并重跑 `node tools/ocr_api_selftest.mjs`、`node tools/full_api_selftest.mjs`、`python3 tools/python_api_selftest.py`、`python3 tools/dual_api_browser_selftest.py`。
+- npm 包 `package.json` 的 `files` 必须排除 `model/big_model.json`、`model/opensource/**`（第三方权重不重新分发）、备份与 `__pycache__`；改打包清单/入口后 `npm pack` 到临时目录，`npm install <tgz>` 后从消费端导入轻量/全量并跑 bin（CLI 入口用 `fs.realpathSync` 判定 symlink）。
+- pip 包 `pyproject.toml`/`setup.py` 只装 `shuangji_ocr/`，`setup.py` 构建时生成 `_install_config.py` 写入运行时根；改 `shuangji_ocr/` 后 `python -m pip wheel --no-build-isolation --no-deps . -w dist/`，从 `/tmp` 用 `pip install --target` 测试异目录导入与 `shuangji-ocr`/`shuangji-train` 命令。
+- 运行时定位/数据目录：`api/shuangji_runtime.mjs` 与 `shuangji_ocr/_runtime.py`、`tools/training_paths.py` 三处必须同口径（`SHUANGJI_ROOT`、`SHUANGJI_DATA_DIR`/`SHUANGJI_HOME`、默认 `~/.shuangji-ocr/{datasets,models,exports,cache}`）；检测到已有安装直接复用，不复制模型/数据。改训练脚本必须继续用 `training_paths.workspace()/resolve_input()`，保证任意目录可训练。
+- 教师策略：前端无 ddddocr/ONNX 教师；Tesseract.js 教师默认关闭；ddddocr/ONNX/tesseract/LLM（`tools/llm_train_helper.py`，OpenAI 兼容，无 Key 离线回退）只作后端训练辅助，不改写运行时识别。
+- 说明文档：`docs/安装与库调用说明.md`、`docs/轻量推理接口与调用说明.md`、`README.md`、`docs/技术栈与架构总览.md`、`docs/模块职责说明.md`、`docs/开源清单与白名单.md`、`model/open_source_whitelist.json` 同步；更新记录只写 `docs/模型迭代日志.md`，踩坑写 `docs/踩坑与修复记录.md`。
 
 ## 前端 UI 约定
 - CSS 分文件：`web/css/base.css`（变量/重置）、`layout.css`（Hero/导航/区块/面板/按钮）、`preview.css`（画布/统计/表单/去噪）、`recognize.css`（识别/打标/样本/切片/弹窗/响应式/触摸屏）。禁止合并回单一 `styles.css`。
@@ -35,7 +43,7 @@
 - 一键懒人包：`一键启动整合包.py/.sh/.bat` 自动环境检测（缺失依赖自动 pip 安装，`一键环境检测.py --check` 只检测）→ 启动后端 → 自动生成随机 Key（`config.json backend.auth.enabled=true` 默认，`apiKey` 为空时写 `backend/runtime_auth.json`）→ 自动打开浏览器 `?backend=...&key=...`，前端自动填入并清空隐藏地址栏 key；公开服务可改 `enabled:false`。
 - 模型：HarmonyOS 7 字重、MiSans 10 字重逐字重原型；公开字体分字体原型；`web/glyph_codec_data.js` ~18MB（离线优先）、`web/big_model_data.js` ~41MB（回退），`霜迹.html` ~30KB 轻量入口。
 - 全量冒烟（`reports/all_fonts_smoke.json`）：24 字体×7071 字平均 Top-1 99.75%、相似字 99.90%；MiSans/HarmonyOS 各字重 ≥99.7%（Harmony Thin 相似字 97.67%）；站酷小薇 Top-1 96.97%。
-- 完整手册见根目录 `使用说明.md`（十二～十六章：内置模型/数据集/训练/高级操作/AI交接）与 `懒人包说明.md`。
+- 完整手册见根目录 `docs/使用说明.md`（十二～十六章：内置模型/数据集/训练/高级操作/AI交接）与 `docs/懒人包说明.md`。
 
 ## 2026-12-31 诚实基准补充（必读）
 - 必须用 `window.__SHUANGJI_BENCH_HONEST__=true` 关闭查表校准；旧查表 100% 不作数。
@@ -45,11 +53,11 @@
 - 当前基线：2068 条严格 24.18%、归一化 27.37%、字级 40.13%、单字 26.89%；字体 24×7071 平均 Top-1 99.75%。未解决薄弱项：极小带噪图/内置单字/重噪验证码，需同源重训或后端教师，禁止虚报全对。
 
 ## 2026-12-31 弱项修复专家 / 模型迭代日志 / 独立模型文件推理（必须同步）
-- 每次改模型或识别逻辑，都要在 `模型迭代日志.md` 追加版本与诚实基准真实数字，并同步《基准测试与评估说明.md》《使用说明.md》《踩坑与修复记录.md》与随包 Skills；查表 100% 不算能力。
+- 每次改模型或识别逻辑，都要在 `docs/模型迭代日志.md` 追加版本与诚实基准真实数字，并同步《docs/基准测试与评估说明.md》《docs/使用说明.md》《docs/踩坑与修复记录.md》与随包 Skills；查表 100% 不算能力。
 - 弱项修复专家：`弱项修复专家 · 极小带噪单字（同源特征）`（571 条）与 `弱项修复专家 · 合成字形（同源特征）`（237 条），用前端 `glyphFeatureFromSlice` 同源 400 维特征；旧“内置数据集样本原型”同名组必须删掉防污染。
 - 识别逻辑：最长边 ≤80px 的极小图按“小图单字”单格整图（`computeSlices`），`glyphFeatureFromSlice` 的 `_sq` 对 ≤80px 放开宽高比，`rawSquare` 灰度图统一用 rawMask 原图前景取墨；禁止对灰度单字做贴边外框泛洪清理（会把贴边字整字清空），只有彩色卡片白字才剔边界白框。
 - 同源特征采集必须等 `__SJ_BENCH_DEBUG__().pid === id` 再取 `feat`，否则读到上一张图；采集时设 `window.__SJ_BENCH_DEBUG_FAST__=true` 跳过模型仲裁加速。
-- 脱离前端的通用大模型文件推理：`backend/model_file_engine.py` 直接加载 `model/big_model.json` 或 `web/big_model_data.bin.gz`；后端 POST `/api/model_file_predict`，环境变量 `SHUANGJI_MODEL_FILE` 可配模型文件；详见《独立模型文件推理说明.md》。
+- 脱离前端的通用大模型文件推理：`backend/model_file_engine.py` 直接加载 `model/big_model.json` 或 `web/big_model_data.bin.gz`；后端 POST `/api/model_file_predict`，环境变量 `SHUANGJI_MODEL_FILE` 可配模型文件；详见《docs/独立模型文件推理说明.md》。
 - 后台日志写 `reports/logs/`，不要写 `/tmp`（环境重启会清空并杀后台进程）；基准脚本每 25 条落盘可断点续跑。
 
 ## 2026-12-31 V5 默认诚实与长句修复
@@ -64,12 +72,12 @@
 - 专家独立按 name 管理：`tools/register_expert.py list/extract/add/merge`，写前备份、只替换同名专家、可 --embed。
 - 长文本小字专家重训：`tools/train_small_font_expert.py`；水印专家：`tools/train_watermark_expert.py`（16 张奇形水印 → `model/watermark_expert.json`）。
 - 切分投影用强墨迹 strong 过滤浅水印；识别用 rawInk。长句实测序列相似度 90.27%（严格逐位 50/56=89.3%），不夸大。
-- 文档同步：《专家模型说明.md》《工具与专家扩展说明.md》《模型迭代日志.md》V9 等。
+- 文档同步：《docs/专家模型说明.md》《docs/工具与专家扩展说明.md》《docs/模型迭代日志.md》V9 等。
 
 
 ## V10 严格逐字达标
 - 长图扁长横条几何专家把 24px「一」定为「一」；分片专家合并被拆开的同一字窄片（门 8px+16px）。
-- 小说长句 56 字严格按位 53/56=94.64%，输出等长，difflib 94.64%；剩余 旧→佃、门→冂、再→甫，已如实记入《模型迭代日志.md》V10。
+- 小说长句 56 字严格按位 53/56=94.64%，输出等长，difflib 94.64%；剩余 旧→佃、门→冂、再→甫，已如实记入《docs/模型迭代日志.md》V10。
 
 
 ## V11 补充
@@ -102,11 +110,11 @@
 ## V37.7 量化档位前端选择（2027-01-01）
 - 前端通用大模型卡片新增「量化模型档位」：`#quantVariantSelect` + `#applyQuantBtn`，由 `config.json → frontend.quantModels` 驱动（默认 `raw` 未量化原始大模型，共 8 档 + `raw`）；`loadBigModel()` 默认先读 `web/big_model_data.bin.gz` / `model/big_model.json` / file:// 内嵌回退；raw 不可用时按顺序回退 `pq8-40 → pq6-40 → pq5-40 → pq4-40 → pq8-20 → pq6-20 → pq5-20 → pq4-20`，按需动态加载同目录 `web/glyph_codec_data_<id>.js`，选中值存 localStorage `shuangji_quant_model`，支持 `?quant=<id>`。
 - 改 `config.json` 后必须 `python3 tools/sync_config.py`；改 `web/index.html`/`web/app.js`/`web/glyph_codec.js` 后必须 `python3 tools/build_standalone.py`，并跑 `tools/audit_quantization.py` 与 `tools/check_runtime_chains.py`；**全量基准运行期间禁止改 `web/*`、`config.json` 或编码包**。
-- 量化构建/档位表/回退细节见 `.skills/shuangji-model-training/SKILL.md` 的 V37.5 节；量化资产说明见 `发布包与模型说明.md` 第 2.2 节。
+- 量化构建/档位表/回退细节见 `.skills/shuangji-model-training/SKILL.md` 的 V37.5 节；量化资产说明见 `docs/发布包与模型说明.md` 第 2.2 节。
 
 ## V38.1 当前状态（2027-01-01）
 - 全量 UTF-8 字符库 69,427 字（`tools/expand_utf8_full_charset.py`）；大模型 69,427 字（`model/big_model.json` 260.7 MiB，前端 raw `web/big_model_data.bin.gz` 46.63 MiB / 回退 JS 62.18 MiB）；18 个专家（新增 `model/experts/common_charset_expert.json`，378 字 × 9,888 原型，priority 52）。
 - 笔画代码表 SJS3.1：13 书写系统（`font-ext` 54,700 条，`fill_missing_strokes.py`）、79,910 条、去重 69,707 字符、`model/stroke_codex.bin` 16,701,981 B；拉丁 36 字符细化为 `tools/patch_latin_strokes.py`。
 - `web/app.js` 本轮修复：`idxAll` 过滤 `[\u31C0-\u31EF]`；`case_height` 参考高度 `/[A-Za-z0-9]/`；输出前 `normalizeLatinWidth`；`applyContextPrior` 信任保护跳过全角孪生候选；`runtime_logic.json` `rerank_trust_top1_min=0.97` + 重跑 `embed_big_model.py`。
 - 基准：`reports/codec_v382/bench_943.json` 942/942、`bench_captcha_eval.json` 120/120、`bench_captcha_common.json` 808/808；改代码后必须 fresh 重跑；单路 `--resume --batch 25`。
-- 开源：`开源清单与白名单.md` / `model/open_source_whitelist.json`；默认 raw 不自动回退（`fallbackOnFailure=false`），8 档 PQ 为 V37.8 7,165 字表快照。
+- 开源：`docs/开源清单与白名单.md` / `model/open_source_whitelist.json`；默认 raw 不自动回退（`fallbackOnFailure=false`），8 档 PQ 为 V37.8 7,165 字表快照。

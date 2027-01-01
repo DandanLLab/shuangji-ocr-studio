@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag（为空则使用 v37.7-<run_number>）'
+        description: 'Release tag（留空自动复用当前版本最新标签 v<版本>-<序号> 并更新该标签与 Release）'
         required: false
         default: ''
         type: string
@@ -18,6 +18,7 @@ on:
       - 'v*'
 
 # 本仓库禁止第三方 Actions：全部使用 run shell 步骤，不引用 actions/*。
+# 发布可重复运行：标签自动跟随本次构建提交，Release 已存在则原地更新标题/说明并覆盖上传资产。
 permissions:
   contents: write
 
@@ -25,13 +26,24 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout master (shell only)
+      - name: Checkout target (shell only)
         env:
           GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
+          set -e
           git init -q
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --depth 1 origin master
+          TARGET="refs/heads/master"
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            TARGET="refs/tags/${GITHUB_REF_NAME}"
+          elif [ -n "$INPUT_TAG" ]; then
+            if git ls-remote --exit-code --tags origin "$INPUT_TAG" >/dev/null 2>&1; then
+              TARGET="refs/tags/$INPUT_TAG"
+            fi
+          fi
+          echo "fetch $TARGET"
+          git fetch --depth 1 origin "$TARGET"
           git checkout -q -B master FETCH_HEAD
 
       - name: Build package
@@ -39,6 +51,8 @@ jobs:
           RUN_GATE: ${{ inputs.run_gate || 'true' }}
         run: |
           set -e
+          VER="$(tr -d ' \r\n\t' < VERSION 2>/dev/null | sed 's/^[Vv]//')"
+          if [ -z "$VER" ]; then VER="38.3"; fi
           if [ -f model/big_model.json ] && [ -f model/glyph_codec.bin ]; then
             python3 -m pip install -q -r requirements.txt
             npm install -g playwright
@@ -46,32 +60,141 @@ jobs:
             export NODE_PATH="$(npm root -g)"
             GATE_FLAG=""
             if [ "$RUN_GATE" = "false" ]; then GATE_FLAG="--no-gate"; fi
-            python3 tools/auto_quantize_publish.py --sample 8000 $GATE_FLAG --package --zip-out dist/霜迹文字识别工坊.zip
+            mkdir -p dist
+            python3 tools/auto_quantize_publish.py --sample 8000 $GATE_FLAG --package --zip-out "dist/shuangji-ocr-studio_V${VER}_full.zip"
           else
-            python3 -m compileall -q tools backend
+            python3 -m compileall -q tools backend shuangji_ocr
             node --check web/app.js
+            for f in api/shuangji_ocr.mjs api/shuangji_full.mjs api/shuangji_bridge.mjs api/shuangji_runtime.mjs web/shuangji_ocr_api.js web/shuangji_full_api.js tools/headless_app.mjs tools/train_cli.mjs; do
+              if [ -f "$f" ]; then node --check "$f"; fi
+            done
             python3 -m pip install -q -r requirements.txt
             python3 tools/sync_config.py
             python3 tools/build_standalone.py
-            mkdir -p dist
-            git archive --format=zip --prefix=shuangji-ocr-studio/ -o "dist/霜迹源码包_V37.7.zip" HEAD
           fi
 
       - name: Resolve release tag
-        id: tag
-        run: |
-          TAG="${{ inputs.tag }}"
-          if [ -z "$TAG" ]; then TAG="${GITHUB_REF_NAME:-}"; fi
-          case "$TAG" in v*) ;; *) TAG="v37.7-${GITHUB_RUN_NUMBER}" ;; esac
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-
-      - name: Publish GitHub Release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          TAG="${{ steps.tag.outputs.tag }}"
-          if [ -f "dist/霜迹文字识别工坊.zip" ]; then ASSET="dist/霜迹文字识别工坊.zip"; else ASSET="dist/霜迹源码包_V37.7.zip"; fi
-          NOTES="霜迹 OCR 工坊 V37.7 自动发布包：源码 + 模型/量化/门禁资产（仓库含完整模型时自动执行 8 档量化与 843 条强制门禁）。"
-          gh release create "$TAG" "$ASSET" reports/release_manifest.json reports/mandatory_benchmark_result.json model/quant_variants_manifest.json \
-            --title "霜迹 OCR 工坊 V37.7 发布包" --notes "$NOTES" 2>/dev/null || \
-          gh release create "$TAG" "$ASSET" --title "霜迹 OCR 工坊 V37.7 发布包" --notes "$NOTES"
+          set -e
+          VER="$(tr -d ' \r\n\t' < VERSION 2>/dev/null | sed 's/^[Vv]//')"
+          if [ -z "$VER" ]; then VER="38.3"; fi
+          TAG="$INPUT_TAG"
+          if [ -z "$TAG" ] && [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then TAG="${GITHUB_REF_NAME:-}"; fi
+          if [ -n "$TAG" ] && [ "${TAG#v}" = "$TAG" ]; then TAG="v${TAG}"; fi
+          if [ -z "$TAG" ]; then
+            TAG="$(python3 tools/github_release_publish.py --resolve-tag --version "$VER")"
+            if [ -z "$TAG" ]; then TAG="v${VER}-1"; fi
+          fi
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=V${VER} tag=${TAG}"
+
+      - name: Commit build outputs and package source tree
+        env:
+          VER: ${{ steps.release.outputs.ver }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git reset -q -- dist 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: auto build outputs [skip ci]"
+            git push origin HEAD:master || echo "warning: master push rejected; continuing with release commit"
+          else
+            echo "no tracked build changes to commit"
+          fi
+          if [ ! -f model/big_model.json ] || [ ! -f model/glyph_codec.bin ]; then
+            mkdir -p dist
+            rm -f "dist/shuangji-ocr-studio_V${VER}_source.zip"
+            git archive --format=zip --prefix=shuangji-ocr-studio/ -o "dist/shuangji-ocr-studio_V${VER}_source.zip" HEAD
+            ls -la "dist/shuangji-ocr-studio_V${VER}_source.zip"
+          fi
+
+      - name: Pack npm tarball and Python wheel (optional release assets)
+        run: |
+          set -e
+          mkdir -p dist
+          if [ -f package.json ]; then
+            npm pack --pack-destination dist >/dev/null 2>&1 || echo "npm pack skipped/failed"
+          fi
+          python3 -m pip install -q --upgrade setuptools wheel >/dev/null 2>&1 || true
+          if [ -f pyproject.toml ] || [ -f setup.py ]; then
+            python3 -m pip wheel --no-build-isolation --no-deps . -w dist >/dev/null 2>&1 || echo "pip wheel skipped/failed"
+          fi
+          ls -lh dist | head -30
+
+      - name: Write release manifest
+        env:
+          VER: ${{ steps.release.outputs.ver }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          python3 - <<'PY'
+          import os, json, hashlib, time, subprocess
+          ver = os.environ.get('VER', '38.3')
+          tag = os.environ.get('TAG', 'v%s-1' % ver)
+          def sha256(p):
+              h = hashlib.sha256()
+              with open(p, 'rb') as f:
+                  for b in iter(lambda: f.read(1 << 20), b''):
+                      h.update(b)
+              return h.hexdigest()
+          names = sorted(os.listdir('dist')) if os.path.isdir('dist') else []
+          artifacts = {}
+          for n in names:
+              p = os.path.join('dist', n)
+              if os.path.isfile(p) and (n.endswith(('.zip', '.tgz', '.whl')) or n == 'release_manifest.json'):
+                  artifacts[n] = {'bytes': os.path.getsize(p), 'sha256': sha256(p)}
+          full = 'shuangji-ocr-studio_V%s_full.zip' % ver
+          source = 'shuangji-ocr-studio_V%s_source.zip' % ver
+          primary = full if full in artifacts else (source if source in artifacts else (next(iter(artifacts), '')))
+          mode = 'full-model-quantized' if primary == full else 'source-tree'
+          sha = subprocess.check_output(['git', 'rev-parse', 'HEAD']).decode().strip()
+          pkg = {'path': primary, 'bytes': artifacts.get(primary, {}).get('bytes', 0), 'sha256': artifacts.get(primary, {}).get('sha256', '')}
+          man = {
+              'format': 'shuangji-release-manifest',
+              'version': 'V%s' % ver,
+              'tag': tag,
+              'time': time.strftime('%Y-%m-%d %H:%M:%S'),
+              'mode': mode,
+              'commit': sha,
+              'package': pkg,
+              'artifacts': artifacts,
+              'steps': ['compileall+node-check', 'sync_config', 'build_standalone', 'source-tree-package', 'npm-pack', 'pip-wheel'],
+              'notes': 'V%s 发布包：源码树 + 轻量/全量双轨 API v1.1.0 + npm/pip 可安装库 + Tesseract.js 离线教师（默认关闭，仅反哺训练）；标签随发布提交自动更新。' % ver,
+          }
+          os.makedirs('dist', exist_ok=True)
+          json.dump(man, open('dist/release_manifest.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+          print('manifest written', mode, sha[:7], primary, pkg['bytes'])
+          PY
+
+      - name: Update tag and publish GitHub Release (idempotent)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.release.outputs.ver }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -e
+          # 标签自动跟随本次构建提交：已存在则强制移动，不存在则创建；不会因标签/Release 已存在而失败
+          git tag -f "$TAG" HEAD
+          git push -f origin "refs/tags/$TAG"
+          TITLE="霜迹 OCR 工坊 V${VER} 发布包"
+          SHORT="$(git rev-parse --short HEAD)"
+          NOTES="$(cat <<EOF
+          霜迹 OCR 工坊 V${VER} 发布包（标签 ${TAG}，提交 ${SHORT}）。
+          本仓库为轻量源码树（大模型二进制未入库，由 web/big_model_data.bin.gz 承载）；工作流执行 compileall / node --check / sync_config / build_standalone 后打包源码 zip，并附带 npm tarball 与 Python wheel（如构建成功）。
+          包含：轻量 API 与全量 API 双轨 SDK（浏览器 / Node / CLI / Python）、Tesseract.js 离线教师（默认关闭，仅作为教师反哺训练）、一键安装全链脚本与库安装文档。
+          标签与 Release 资产随发布自动更新，可重复运行。
+          EOF
+          )"
+          ASSETS=()
+          for f in dist/*.zip dist/*.tgz dist/*.whl dist/release_manifest.json model/quant_variants_manifest.json reports/mandatory_benchmark_result.json; do
+            if [ -f "$f" ]; then ASSETS+=("$f"); fi
+          done
+          if [ "${#ASSETS[@]}" -eq 0 ]; then echo "no release assets found"; exit 1; fi
+          python3 tools/github_release_publish.py --tag "$TAG" --version "$VER" --title "$TITLE" --notes "$NOTES" --assets "${ASSETS[@]}"
+          echo "published ${TAG} with ${#ASSETS[@]} assets"

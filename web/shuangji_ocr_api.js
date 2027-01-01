@@ -1,26 +1,32 @@
-/* 霜迹 OCR 工坊 · 轻量对外推理接口 SDK（v1.0.0，单文件，可直接 <script> 引入）
+/* 霜迹 OCR 工坊 · 轻量对外推理接口 SDK（v1.1.0，单文件，可直接 <script> 引入）
  *
  * 用法（任意前端/页面）：
  *   <script src="https://你的站点/.../web/shuangji_ocr_api.js"></script>
  *   <script>
- *     const r = await ShuangjiOCR.recognize(canvasOrImageOrImageDataOrBlob);
- *     console.log(r.text, r.slices, r.detail, r.ms);
+ *     const r = await ShuangjiOCR.recognize(canvasOrImageOrImageDataOrBlob, { threshold: 128, simThreshold: 0.62 });
+ *     console.log(r.text, r.slices, r.detail, r.summary, r.ms);
+ *     const caps = await ShuangjiOCR.capabilities();   // 全部参数/默认值/范围/输入输出类型
  *   </script>
  *
  * 原理：SDK 自动创建一个隐藏 iframe 指向同目录 web/index.html?embed=1（或 options.engineUrl 指定的地址），
- *       用 postMessage 把图片像素送进引擎、把识别结果送回来；同源/跨域/CDN/file:// 都可用。
+ *       用 postMessage 把图片像素与识别参数送进引擎、把结果送回来；同源/跨域/CDN/file:// 都可用。
  *       如果当前页面本身就加载了霜迹引擎（window.ShuangjiEngine），则直接同页调用，不建 iframe。
  *       纯本地推理：模型与数据来自引擎页面，不调用任何在线 OCR；Tesseract 教师模型默认关闭不加载。
+ *       与完整前端界面共用同一套引擎（切片/去噪/大模型/专家/规则），识别参数与界面滑杆一一对应。
  *
- * 高级：const ocr = ShuangjiOCR.create({ engineUrl: 'https://cdn.example.com/shuangji/web/index.html?embed=1', timeoutMs: 120000 });
- *       await ocr.recognize(img); await ocr.destroy();
+ * 高级：const ocr = ShuangjiOCR.create({
+ *         engineUrl: 'https://cdn.example.com/shuangji/web/index.html?embed=1',
+ *         timeoutMs: 120000, modelLoadTimeoutMs: 180000,
+ *         quant: 'raw', defaultOptions: { threshold: 128, cleanTraj: true }
+ *       });
+ *       await ocr.recognize(img); const b = await ocr.recognizeBatch([img1, img2]); await ocr.destroy();
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(root);
   else root.ShuangjiOCR = factory(root);
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function (root) {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   function scriptBase() {
     try {
       var cs = (typeof document !== 'undefined') ? document.currentScript : null;
@@ -30,14 +36,32 @@
   }
   var DEFAULT_BASE = scriptBase();
   function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
-
+  function buildEngineUrl(options) {
+    var url;
+    if (options.engineUrl) url = String(options.engineUrl);
+    else if (options.baseUrl) url = String(options.baseUrl).replace(/\/?$/, '/') + (options.entry || 'web/index.html');
+    else url = DEFAULT_BASE + (options.entry || 'index.html');
+    if (options.quant) {
+      var q = 'quant=' + encodeURIComponent(options.quant);
+      if (!new RegExp('[?&]' + q + '(?:&|$)').test(url)) url += (url.indexOf('?') >= 0 ? '&' : '?') + q;
+    }
+    if (!/(?:\?|&)embed=1(?:&|$)/.test(url)) url += (url.indexOf('?') >= 0 ? '&' : '?') + 'embed=1';
+    return url;
+  }
+  function mergeOptions(base, extra) {
+    var out = {};
+    if (base) for (var k in base) out[k] = base[k];
+    if (extra) for (var k2 in extra) out[k2] = extra[k2];
+    return out;
+  }
   function create(options) {
     options = options || {};
     var timeoutMs = options.timeoutMs || 120000;
     var modelTimeoutMs = options.modelLoadTimeoutMs || 180000;
     var pollMs = options.pollMs || 250;
-    var engineUrl = options.engineUrl || (options.baseUrl ? String(options.baseUrl).replace(/\/?$/, '/') + (options.entry || 'web/index.html') : DEFAULT_BASE + 'index.html') + (/\?/.test(options.engineUrl || options.baseUrl || '') ? '&' : '?') + 'embed=1';
-    var state = { iframe: null, ready: false, status: null, pending: {}, seq: 0, readyPromise: null, readyResolve: null, pingTimer: null, drivenReady: false, destroyed: false };
+    var defaultOptions = mergeOptions(options.defaultOptions || options.recognizeDefaults || {}, {});
+    var engineUrl = buildEngineUrl(options);
+    var state = { iframe: null, ready: false, status: null, pending: {}, seq: 0, readyPromise: null, readyResolve: null, pingTimer: null, destroyed: false };
 
     function hasDirectEngine() {
       return !!(root && root.ShuangjiEngine && typeof root.ShuangjiEngine.recognizeImageData === 'function' && typeof root.ShuangjiEngine.status === 'function');
@@ -104,6 +128,11 @@
       if (hasDirectEngine()) return Promise.resolve(directStatus());
       return request('status');
     }
+    async function capabilities() {
+      var c = (hasDirectEngine() && typeof root.ShuangjiEngine.capabilities === 'function') ? await root.ShuangjiEngine.capabilities() : await request('capabilities');
+      if (c && typeof c === 'object') c.tier = 'light';
+      return c;
+    }
     async function waitModelReady() {
       var t0 = Date.now();
       while (Date.now() - t0 < modelTimeoutMs) {
@@ -161,7 +190,7 @@
       } else if (typeof HTMLImageElement !== 'undefined' && input instanceof HTMLImageElement) {
         if (!img.complete || !img.naturalWidth) img = await loadImageElement(img.src, false);
       } else {
-        throw new Error('ShuangjiOCR 不支持的输入类型');
+        throw new Error('ShuangjiOCR 不支持的输入类型（支持 canvas / img / ImageData / ImageBitmap / OffscreenCanvas / Blob / File / URL / dataURL）');
       }
       try {
         var w = img.width || img.naturalWidth || 0, h = img.height || img.naturalHeight || 0;
@@ -177,31 +206,45 @@
       }
     }
     async function recognize(input, recOptions) {
-      recOptions = recOptions || {};
+      var opts = mergeOptions(defaultOptions, recOptions);
       var t0 = Date.now();
       await ready();
       var img = await toImageData(input);
       var res;
       if (hasDirectEngine()) {
-        res = await root.ShuangjiEngine.recognizeImageData({ width: img.width, height: img.height, data: img.data });
+        res = await root.ShuangjiEngine.recognizeImageData({ width: img.width, height: img.height, data: img.data }, opts);
       } else {
         var buf = img.data.buffer;
-        res = await request('recognize', { width: img.width, height: img.height, rgba: buf }, [buf]);
+        res = await request('recognize', { width: img.width, height: img.height, rgba: buf, options: opts }, [buf]);
       }
       if (res && typeof res === 'object') { try { if (res.ms == null) res.ms = Date.now() - t0; res.apiMs = Date.now() - t0; } catch (e) {} }
       return res;
     }
     async function recognizePixels(width, height, rgba, recOptions) {
+      var opts = mergeOptions(defaultOptions, recOptions);
       var t0 = Date.now();
       await ready();
       var res;
-      if (hasDirectEngine()) res = await root.ShuangjiEngine.recognizePixels(width | 0, height | 0, rgba);
+      if (hasDirectEngine()) res = await root.ShuangjiEngine.recognizePixels(width | 0, height | 0, rgba, opts);
       else {
         var copy = new Uint8ClampedArray(rgba.length); copy.set(rgba);
-        res = await request('recognize', { width: width | 0, height: height | 0, rgba: copy.buffer }, [copy.buffer]);
+        res = await request('recognize', { width: width | 0, height: height | 0, rgba: copy.buffer, options: opts }, [copy.buffer]);
       }
       if (res && typeof res === 'object') { try { if (res.ms == null) res.ms = Date.now() - t0; res.apiMs = Date.now() - t0; } catch (e) {} }
       return res;
+    }
+    async function recognizeBatch(inputs, recOptions) {
+      if (!Array.isArray(inputs)) throw new Error('recognizeBatch(inputs) 需要数组：[canvas/img/ImageData/Blob/URL/dataURL, ...]');
+      var out = [];
+      for (var i = 0; i < inputs.length; i++) {
+        try {
+          var r = await recognize(inputs[i], recOptions);
+          out.push(r);
+        } catch (e) {
+          out.push({ error: String((e && e.message) || e), text: '', slices: 0, detail: [], inputIndex: i });
+        }
+      }
+      return out;
     }
     function destroy() {
       state.destroyed = true;
@@ -212,7 +255,7 @@
       for (var k in state.pending) { try { state.pending[k].reject(new Error('ShuangjiOCR 实例已销毁')); } catch (e) {} }
       state.pending = {};
     }
-    return { version: VERSION, engineUrl: engineUrl, ready: ready, status: status, recognize: recognize, recognizePixels: recognizePixels, toImageData: toImageData, destroy: destroy };
+    return { version: VERSION, engineUrl: engineUrl, ready: ready, status: status, capabilities: capabilities, recognize: recognize, recognizePixels: recognizePixels, recognizeBatch: recognizeBatch, toImageData: toImageData, destroy: destroy };
   }
 
   var defaultInstance = null;
@@ -222,8 +265,10 @@
     create: create,
     ready: function () { return getDefault().ready(); },
     status: function () { return getDefault().status(); },
+    capabilities: function () { return getDefault().capabilities(); },
     recognize: function (input, opts) { return getDefault().recognize(input, opts); },
     recognizePixels: function (w, h, d, opts) { return getDefault().recognizePixels(w, h, d, opts); },
+    recognizeBatch: function (inputs, opts) { return getDefault().recognizeBatch(inputs, opts); },
     destroy: function () { if (defaultInstance) { defaultInstance.destroy(); defaultInstance = null; } }
   };
 });

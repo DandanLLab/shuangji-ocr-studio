@@ -64,7 +64,7 @@ def run_test(ocr, jsonl, out_json, out_md):
     return report
 
 
-def run_export(ocr, src, name, limit=0, split_mode='slot', no_web=False):
+def run_export(ocr, src, name, limit=0, split_mode='slot', no_web=False, out_root=None, model_root=None):
     from convert_opensource import convert
     rows = []
     if os.path.isdir(src):
@@ -95,30 +95,44 @@ def run_export(ocr, src, name, limit=0, split_mode='slot', no_web=False):
     tmp.close()
     print(f'ddddocr 教师已标注 {len(rows)} 张图片 → 转换单字数据集与模型 ...')
     out_dir, model_info = convert(tmp.name, name, fmt='jsonl', mode='both', web_json=not no_web,
-                                  split_multichar=True, split_mode=split_mode)
+                                  split_multichar=True, split_mode=split_mode,
+                                  out_root=out_root or None, model_root=model_root or None)
     os.remove(tmp.name)
     return out_dir, model_info
 
 
 def main():
-    ap = argparse.ArgumentParser(description='ddddocr 开源模型桥接：测试 / 教师蒸馏转换')
+    try:
+        sys.path.insert(0, HERE)
+        import training_paths as _tp
+        _ws = _tp.workspace(create=True)
+        _resolve = _tp.resolve_input
+    except Exception:
+        _ws = {'datasets': os.path.join(ROOT, 'dataset'), 'models': os.path.join(ROOT, 'model')}
+        _resolve = lambda p: p if os.path.isabs(p) else os.path.join(ROOT, p)
+    ap = argparse.ArgumentParser(description='ddddocr 开源模型桥接：测试 / 教师蒸馏转换（离线教师仅后端训练辅助，不参与前端运行时）')
     ap.add_argument('--test-jsonl', default='', help='用 ddddocr 跑本包 JSONL 测试素材并生成对照报告')
-    ap.add_argument('--out-json', default=os.path.join(ROOT, 'dataset', 'captcha', 'eval_report_ddddocr.json'))
-    ap.add_argument('--out-md', default=os.path.join(ROOT, 'dataset', 'captcha', '测试报告_ddddocr.md'))
+    ap.add_argument('--out-json', default=os.path.join(_ws['datasets'], 'captcha', 'eval_report_ddddocr.json'))
+    ap.add_argument('--out-md', default=os.path.join(_ws['datasets'], 'captcha', '测试报告_ddddocr.md'))
     ap.add_argument('--export-src', default='', help='图片目录或 JSONL：用 ddddocr 打标签后转换成本包数据集/模型')
     ap.add_argument('--name', default='ddddocr_teacher')
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--split-mode', default='slot', choices=['slot', 'auto'])
     ap.add_argument('--no-web', action='store_true')
+    ap.add_argument('--out-root', default='', help='数据集输出根目录（默认使用训练工作区 datasets/）')
+    ap.add_argument('--model-root', default='', help='模型输出文件路径（默认使用训练工作区 models/imported_<name>_model.json）')
     a = ap.parse_args()
     if not a.test_jsonl and not a.export_src:
         ap.print_help(); return
     ocr = get_ocr()
     if a.test_jsonl:
-        run_test(ocr, a.test_jsonl if os.path.isabs(a.test_jsonl) else os.path.join(ROOT, a.test_jsonl), a.out_json, a.out_md)
+        for _p in (a.out_json, a.out_md):
+            try: os.makedirs(os.path.dirname(os.path.abspath(_p)), exist_ok=True)
+            except Exception: pass
+        run_test(ocr, _resolve(a.test_jsonl), a.out_json, a.out_md)
     if a.export_src:
-        src = a.export_src if os.path.isabs(a.export_src) else os.path.join(ROOT, a.export_src)
-        run_export(ocr, src, a.name, a.limit, a.split_mode, a.no_web)
+        src = _resolve(a.export_src)
+        run_export(ocr, src, a.name, a.limit, a.split_mode, a.no_web, a.out_root, a.model_root)
 
 if __name__ == '__main__':
     main()

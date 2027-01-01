@@ -427,7 +427,12 @@ def convert(src, name, fmt='auto', max_n=0, out_root=None, model_root=None,
         raise SystemExit(f'没有找到可转换的样本（格式 {fmt}），请检查输入目录/标签文件。')
 
     safe = ''.join(c if c.isalnum() or c in '-_' else '_' for c in name) or 'openpack'
-    out_dir = os.path.join(out_root or os.path.join(ROOT, 'dataset'), 'imported_' + safe)
+    try:
+        import training_paths as _tp
+        _ws = _tp.workspace(create=True)
+    except Exception:
+        _ws = {'datasets': os.path.join(ROOT, 'dataset'), 'models': os.path.join(ROOT, 'model')}
+    out_dir = os.path.join(out_root or _ws['datasets'], 'imported_' + safe)
     if os.path.exists(out_dir): shutil.rmtree(out_dir)
     images_dir = os.path.join(out_dir, 'images'); crops_dir = os.path.join(out_dir, 'crops')
     os.makedirs(images_dir); os.makedirs(crops_dir)
@@ -539,9 +544,10 @@ def convert(src, name, fmt='auto', max_n=0, out_root=None, model_root=None,
                                  'description': f'由 tools/convert_opensource.py 从 {fmt} 格式开源数据包转换，可直接框选查看/重新训练。',
                                  'created': created, 'images': imgs, 'samples': samples}]}
         json.dump(web_obj, open(os.path.join(out_dir, 'web_import.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-    model_out = model_root or os.path.join(ROOT, 'model', 'imported_' + safe + '_model.json')
+    model_out = model_root or os.path.join(_ws['models'], 'imported_' + safe + '_model.json')
     model_info = None
     if mode in ('both', 'model', 'only-model'):
+        os.makedirs(os.path.dirname(model_out), exist_ok=True)
         model_info = train_model_from_records(records, out_dir, crops_dir, name, model_out, min_count=min_count)
     manifest = {
         'format': 'snow-glyph-imported-package', 'version': '1.0', 'name': name,

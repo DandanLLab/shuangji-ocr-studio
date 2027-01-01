@@ -16,8 +16,8 @@
   <!-- ===== 顶部：标题与导入 ===== -->
   <header class="hero">
     <div class="hero-main">
-      <div class="hero-brand"><div class="hero-mark" aria-hidden="true">❄</div><div><div class="eyebrow">独立实验模块 · 纯浏览器本地处理 · 不依赖在线 OCR</div><h1>霜迹 · 噪点文字识别与模型工坊</h1></div></div>
-      <p>上传图片自动切片并识别雪花噪点，用轨迹去噪、手动微调和参数模板把图清干净；再框选打标或加载已训练模型，直接用自有数据识别图片里的文字。</p>
+      <div class="hero-brand"><div class="hero-mark" aria-hidden="true">❄</div><div><div class="eyebrow">纯浏览器本地处理 · 离线可用 · 双轨 API（全量/轻量）· npm / pip 可安装</div><h1>霜迹 · 噪点文字识别与模型工坊</h1></div></div>
+      <p>上传图片或点示例：自动切片去噪并识别雪花噪点、水印、验证码、长图与单字；全部本地运行，图片不上传。快速使用：选择图片 / 示例 → 开始去噪处理 → 识别图片文字；安装成库与 CDN 引入见 README。</p>
     </div>
     <div class="hero-actions">
       <button class="btn primary" id="pickBtn" type="button">选择图片</button>
@@ -333,14 +333,14 @@
         <div class="train-bar">
           <button class="btn sm primary" id="downloadLlmPromptBtn" type="button">下载大模型提示词模板</button>
           <button class="btn sm" id="importLlmDatasetBtn" type="button">导入大模型生成的数据集 JSON</button>
-          <span class="train-hint">模板与工具已内置：<code>tools/llm_train_helper.py</code>、<code>dataset/llm_templates/</code>、<code>dataset/llm_generated/</code>；详细步骤见 使用说明.md「大模型辅助训练」。</span>
+          <span class="train-hint">仓库克隆：<code>git clone https://github.com/DandanLLab/shuangji-ocr-studio.git</code>（GitHub：DandanLLab/shuangji-ocr-studio）；模板与工具已内置：<code>tools/llm_train_helper.py</code>、<code>dataset/llm_templates/</code>、<code>dataset/llm_generated/</code>；克隆后可一键安装：方法 A 同时装 Python 库 + Node 库 <code>python3 一键安装全链.py</code>，方法 B 不装 Python 库只装 Node.js 库 <code>python3 一键安装全链.py --node-only</code>（或 Python 安装 <code>pip install .</code>、npm 安装 <code>npm install shuangji-ocr-studio</code>）；安装成库后可在任意目录运行 <code>shuangji-train llm prompt|generate-text|label-images|convert-labels|synthesize</code>（OpenAI 兼容接口；无 Key 或 <code>--offline</code> 用内置语料/离线请求 JSONL）。LLM/VLM 只作后端训练辅助，不参与前端识别；详见 <code>docs/安装与库调用说明.md</code> 与 docs/使用说明.md「大模型辅助训练」。</span>
         </div>
         <div class="inline-note">流程：大模型生成文字语料 → 合成字形样本 / 大模型给图片打标 → <code>convert-labels</code> 转成本包数据集与 20×20 模型 → 网页「加载模型文件」直接识别。无 API Key 也能离线用内置语料与提示词模板。</div>
       </div>
 
       <details class="dataset-manage">
         <summary>数据集管理（切换 / 新建 / 导入导出）</summary>
-        <div class="inline-note">包内已写全通用数据集：通用字表 7165 字（6763 汉字 + 94 英文数字符号 + 62 全角字母数字 + 30 中文标点 + 47 常见符号 + 169 日文假名）× 29 种常见字体，按黑体 / 宋体 / 楷体分组存放于 dataset/glyph_sets/；已训练模型在 model/（全量 glyph_model.json、分风格 sans/serif/kai、噪点 noise_model.json、去噪轨迹 noise_trajectory_model.json），详细步骤见 使用说明.md。</div>
+        <div class="inline-note">包内已写全通用数据集：通用字表 7165 字（6763 汉字 + 94 英文数字符号 + 62 全角字母数字 + 30 中文标点 + 47 常见符号 + 169 日文假名）× 29 种常见字体，按黑体 / 宋体 / 楷体分组存放于 dataset/glyph_sets/；已训练模型在 model/（全量 glyph_model.json、分风格 sans/serif/kai、噪点 noise_model.json、去噪轨迹 noise_trajectory_model.json），详细步骤见 docs/使用说明.md。</div>
         <div class="dataset-toolbar">
           <label for="datasetSelect">当前数据集</label>
           <select id="datasetSelect"></select>
@@ -376,7 +376,7 @@
     </div>
   </section>
 
-  <footer>纯浏览器本地处理 · 所有计算都在当前页面完成 · 可导出清理后的 PNG · 详细训练说明见包内 使用说明.md</footer>
+  <footer>纯浏览器本地处理 · 所有计算都在当前页面完成 · 可导出清理后的 PNG · 详细训练说明见包内 docs/使用说明.md</footer>
 </div>
 
 <!-- ===== 去噪参数弹窗（两个核心数值） ===== -->

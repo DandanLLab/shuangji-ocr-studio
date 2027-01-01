@@ -2,7 +2,10 @@
 // 无头运行霜迹前端 app.js（Node.js + 轻量 DOM/Canvas 桩，不启动浏览器）
 // 用途：独立跑通用大模型与全部前端规则（切片/去噪/密度阈值/轨迹/后处理规则），供基准与命令行调用。
 import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import vm from 'vm'; import { fileURLToPath } from 'url'; import { createRequire } from 'module';
-const __dirname = path.dirname(fileURLToPath(import.meta.url)); const ROOT = path.dirname(__dirname);
+import { findRuntimeRoot } from '../api/shuangji_runtime.mjs';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const _RUNTIME_HIT = findRuntimeRoot();
+const ROOT = (_RUNTIME_HIT && _RUNTIME_HIT.root) || path.dirname(__dirname);
 const require = createRequire(import.meta.url);
 let PNG = null; try { PNG = require('/opt/vm/preinstall/npm-global/lib/node_modules/pngjs').PNG; } catch(e) { try { PNG = require('pngjs').PNG; } catch(e2) { PNG = null; /* 没有 pngjs 时 decodePng 自动回退 PIL */ } }
 
@@ -106,25 +109,35 @@ export async function initHeadless({ loadModel = true, quant = 'raw' } = {}){
 }
 
 export function decodePng(file){
+  return decodeImageBuffer(fs.readFileSync(file), file);
+}
+
+// 从内存字节解码图片（PNG 优先 pngjs；其它格式或缺失 pngjs 时回退 python3+PIL 转 RGBA）
+export function decodeImageBuffer(buf, filenameHint='image.png'){
+  if (PNG){ try { const png = PNG.sync.read(Buffer.from(buf)); return { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data) }; } catch(e){} }
+  const os = require('node:os'); const cp = require('node:child_process'); const pathm = require('node:path');
+  const ext = pathm.extname(String(filenameHint || '')) || '.img';
+  const inTmp = pathm.join(os.tmpdir(), 'sj_headless_in_' + process.pid + '_' + Date.now() + ext);
+  const rawTmp = pathm.join(os.tmpdir(), 'sj_headless_raw_' + process.pid + '_' + Date.now() + '.rgba');
+  fs.writeFileSync(inTmp, buf);
   try {
-    const png = PNG.sync.read(fs.readFileSync(file));
-    return { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data) };
-  } catch (e) {
-    // 兼容扩展名与真实格式不一致（如 .png 实为 WebP）：用 PIL 转成临时 PNG 再读
-    const os = require('node:os'); const cp = require('node:child_process'); const pathm = require('node:path');
-    const tmp = pathm.join(os.tmpdir(), 'sj_headless_' + process.pid + '_' + Date.now() + '.png');
-    cp.execFileSync('python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGBA").save(sys.argv[2])', file, tmp]);
-    try { const png = PNG.sync.read(fs.readFileSync(tmp)); return { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data) }; }
-    finally { try{ fs.unlinkSync(tmp); }catch(_){} }
+    const py = 'import sys;from PIL import Image\nim=Image.open(sys.argv[1]).convert("RGBA")\nopen(sys.argv[2],"wb").write(im.tobytes())\nsys.stdout.write("%d %d"%(im.width,im.height))';
+    const out = cp.execFileSync('python3', ['-c', py, inTmp, rawTmp]).toString().trim().split(/\s+/);
+    const w = parseInt(out[0], 10), h = parseInt(out[1], 10);
+    if (!(w > 0) || !(h > 0)) throw new Error('PIL 解码失败：尺寸无效');
+    return { width: w, height: h, data: new Uint8ClampedArray(fs.readFileSync(rawTmp)) };
+  } finally {
+    try{ fs.unlinkSync(inTmp); }catch(_){}
+    try{ fs.unlinkSync(rawTmp); }catch(_){}
   }
 }
 
-export async function recognizeFile(file){
+export async function recognizeFile(file, options){
   const img = decodePng(file);
   const fn = sandbox.__SJ_HEADLESS_RECOGNIZE__;
   if (!fn) throw new Error('headless hook absent');
   const data = new Uint8ClampedArray(img.data); // fresh copy (app may invert in place)
-  return await fn(img.width, img.height, data);
+  return await fn(img.width, img.height, data, options || undefined);
 }
 
 export function getSandbox(){ return sandbox; }
