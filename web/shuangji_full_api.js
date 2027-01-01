@@ -149,7 +149,8 @@
       else if (typeof HTMLImageElement !== 'undefined' && input instanceof HTMLImageElement) { if (!img.complete || !img.naturalWidth) img = await loadImageElement(img.src, false); }
       else throw new Error('不支持的图片输入类型');
       try {
-        var w = img.width || img.naturalWidth || 0, h = img.height || img.naturalHeight || 0;
+        // HTMLImageElement 在页面被 CSS 缩放时 img.width 是布局宽度，必须优先用 naturalWidth/naturalHeight 取原图像素
+        var w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
         if (!w || !h) throw new Error('图片尺寸为 0');
         var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
         var c2 = cv.getContext('2d'); c2.drawImage(img, 0, 0);

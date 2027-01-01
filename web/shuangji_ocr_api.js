@@ -193,7 +193,8 @@
         throw new Error('ShuangjiOCR 不支持的输入类型（支持 canvas / img / ImageData / ImageBitmap / OffscreenCanvas / Blob / File / URL / dataURL）');
       }
       try {
-        var w = img.width || img.naturalWidth || 0, h = img.height || img.naturalHeight || 0;
+        // HTMLImageElement 在页面被 CSS 缩放时 img.width 是布局宽度，必须优先用 naturalWidth/naturalHeight 取原图像素
+        var w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
         if (!w || !h) throw new Error('图片尺寸为 0');
         var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
         var c2 = cv.getContext('2d'); c2.drawImage(img, 0, 0);
