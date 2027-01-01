@@ -24,11 +24,11 @@
 <body>
 <div class="card">
   <h1>霜迹轻量 SDK · CDN 引入演示</h1>
-  <p>本页从 GitHub 托管的公共 CDN（jsDelivr 官方 + Fastly/Gcore/TestingCF + 国内镜像）依次回退加载轻量 SDK <code>web/shuangji_ocr_api.js</code>；<strong>全量 SDK 不托管 CDN</strong>。</p>
-  <p>引擎页地址（<code>engineUrl</code>）默认指向同仓库的 <code>../web/index.html?embed=1</code>；如果本页不在仓库目录内，请改成你部署的引擎页地址（需包含完整 <code>web/</code> 资源）。</p>
+  <p>本页从 GitHub 托管的公共 CDN（jsDelivr 官方 + Fastly/Gcore/TestingCF + 国内镜像）依次回退加载轻量 SDK <code>web/shuangji_ocr_api.js</code>；<strong>模型大文件不走公共 CDN</strong>，由 GitHub Pages 托管完整引擎与预训练模型。</p>
+  <p>引擎页地址（<code>engineUrl</code>）默认指向同仓库的 <code>../web/index.html?embed=1</code>；也可以直接填 <code>https://dandanllab.github.io/shuangji-ocr-studio/web/index.html?embed=1</code>（第三方站点零部署，用我们已训练好的模型），或填你自己部署的引擎页地址。</p>
 
   <label for="engineUrl">引擎页地址 engineUrl</label>
-  <input type="text" id="engineUrl" placeholder="https://你的站点/shuangji/web/index.html?embed=1">
+  <input type="text" id="engineUrl" placeholder="https://dandanllab.github.io/shuangji-ocr-studio/web/index.html?embed=1">
 
   <div class="row">
     <button class="primary" id="loadCdnBtn" type="button">1. 从 CDN 加载轻量 SDK</button>

@@ -57,6 +57,23 @@ pip install .
 
 > Windows 用 `一键安装全链.bat`；Linux/macOS 也可用 `bash 一键安装全链.sh`。脚本自动检测并跳过已安装的包；`--dry-run` 只预览，`--core-only` 不装 ddddocr/onnxruntime。
 
+### 3. 网页直接引入（用仓库预训练模型，无需自己训练、无需自己部署）
+
+任意站点引入 CDN 轻量 SDK，`engineUrl` 指向 GitHub Pages 托管的完整引擎与预训练模型即可识别（复制即用）：
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@c8f7965/web/shuangji_ocr_api.js"></script>
+<script>
+  const ocr = ShuangjiOCR.create({
+    engineUrl: 'https://dandanllab.github.io/shuangji-ocr-studio/web/index.html?embed=1'
+  });
+  const r = await ocr.recognize(图片元素或Canvas或Blob);
+  console.log(r.text, r.slices, r.ms);
+</script>
+```
+
+默认加载仓库内置预训练模型（通用大模型 + 专家/笔画/字库），训练只用于扩展自定义数据；国内镜像、大文件托管与限制见 [`docs/CDN与托管导入说明.md`](docs/CDN与托管导入说明.md)。
+
 ---
 
 ## 文档入口

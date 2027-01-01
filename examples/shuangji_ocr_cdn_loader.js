@@ -12,12 +12,12 @@
  *
  * 说明：只加载轻量 SDK `web/shuangji_ocr_api.js`；全量 SDK 不托管 CDN。
  *       引擎页地址（engineUrl）需能访问完整 web/ 静态资源；同源时可省略。
- *       默认把轻量 SDK 钉在已验证提交 c1d86e6（v1.1.0，6 个 CDN 节点实测均返回新版 14,723 B）；
+ *       默认把轻量 SDK 钉在已验证提交 c8f7965（v1.1.0，6 个 CDN 节点实测均返回新版 14,865 B）；
  *       这样不受 jsDelivr @master 边缘缓存滞后影响。升级 SDK 时把该提交号替换为最新提交即可。
  */
 (function (root) {
   'use strict';
-  var FILE_PATH = 'DandanLLab/shuangji-ocr-studio@c1d86e6/web/shuangji_ocr_api.js';
+  var FILE_PATH = 'DandanLLab/shuangji-ocr-studio@c8f7965/web/shuangji_ocr_api.js';
   var CDN_LIST = [
     'https://cdn.jsdelivr.net/gh/' + FILE_PATH,
     'https://fastly.jsdelivr.net/gh/' + FILE_PATH,
