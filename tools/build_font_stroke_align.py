@@ -25,6 +25,23 @@ FAMS = [
     ('droidsans', 'Droid Sans Fallback', '/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf', 0),
     ('uming', 'AR PL UMing CN', '/usr/share/fonts/truetype/arphic/uming.ttc', 0),
     ('gkai', 'AR PL KaitiM GB', '/usr/share/fonts/truetype/arphic-gkai00mp/gkai00mp.ttf', 0),
+    # V36：补齐内置 24 套基准字体的全部字重，避免仅 Regular 参与高清对齐导致 Thin/Bold/Oblique 锚点偏移
+    ('harmonyos_thin', 'HarmonyOS Sans SC Thin', 'dataset/fonts/harmonyos/HarmonyOS_SansSC_Thin.ttf', 0),
+    ('harmonyos_light', 'HarmonyOS Sans SC Light', 'dataset/fonts/harmonyos/HarmonyOS_SansSC_Light.ttf', 0),
+    ('harmonyos_medium', 'HarmonyOS Sans SC Medium', 'dataset/fonts/harmonyos/HarmonyOS_SansSC_Medium.ttf', 0),
+    ('harmonyos_semibold', 'HarmonyOS Sans SC Semibold', 'dataset/fonts/harmonyos/HarmonyOS_SansSC_Semibold.ttf', 0),
+    ('harmonyos_bold', 'HarmonyOS Sans SC Bold', 'dataset/fonts/harmonyos/HarmonyOS_SansSC_Bold.ttf', 0),
+    ('harmonyos_black', 'HarmonyOS Sans SC Black', 'dataset/fonts/harmonyos/HarmonyOS_SansSC_Black.ttf', 0),
+    ('notosans_bold', 'Noto Sans SC Bold', '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc', 2),
+    ('misans_thin', 'MiSans Thin', 'dataset/fonts/public_extra/MiSans-Thin.ttf', 0),
+    ('misans_extralight', 'MiSans ExtraLight', 'dataset/fonts/public_extra/MiSans-ExtraLight.ttf', 0),
+    ('misans_light', 'MiSans Light', 'dataset/fonts/public_extra/MiSans-Light.ttf', 0),
+    ('misans_normal', 'MiSans Normal', 'dataset/fonts/public_extra/MiSans-Normal.ttf', 0),
+    ('misans_medium', 'MiSans Medium', 'dataset/fonts/public_extra/MiSans-Medium.ttf', 0),
+    ('misans_semibold', 'MiSans Semibold', 'dataset/fonts/public_extra/MiSans-Semibold.ttf', 0),
+    ('misans_demibold', 'MiSans Demibold', 'dataset/fonts/public_extra/MiSans-Demibold.ttf', 0),
+    ('misans_bold', 'MiSans Bold', 'dataset/fonts/public_extra/MiSans-Bold.ttf', 0),
+    ('misans_heavy', 'MiSans Heavy', 'dataset/fonts/public_extra/MiSans-Heavy.ttf', 0),
 ]
 
 def thin20(binimg):

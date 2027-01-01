@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Common Glyph Font-Trajectory Training Sample (JSONL)",
+  "type": "object",
+  "required": ["id", "text", "label", "type", "category", "font", "font_group", "charset_index", "feature_size", "feature_b64", "split"],
+  "properties": {
+    "id": {"type": "string"},
+    "dataset": {"type": "string"},
+    "text": {"type": "string", "description": "单个汉字标签"},
+    "label": {"type": "string"},
+    "type": {"const": "text"},
+    "category": {"const": "common_glyph"},
+    "font": {"type": "string", "description": "字体标识"},
+    "font_name": {"type": "string"},
+    "font_group": {"enum": ["sans", "serif", "kai"]},
+    "charset_index": {"type": "integer", "minimum": 1},
+    "variant": {"enum": ["base", "trajectory"]},
+    "angle": {"type": "number"},
+    "dx": {"type": "integer"},
+    "dy": {"type": "integer"},
+    "feature_size": {"const": 20},
+    "feature_b64": {"type": "string", "description": "20×20 灰度墨迹特征（400 字节，按行优先），Base64 编码；匹配前做 L2 归一化"},
+    "split": {"enum": ["train", "val"]},
+    "created": {"type": "integer"}
+  }
+}

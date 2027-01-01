@@ -62,7 +62,11 @@ def main():
     ap.add_argument('--out-js', default=os.path.join(ROOT, 'web/glyph_codec_data.js'))
     ap.add_argument('--nsub', type=int, default=20)
     ap.add_argument('--k', type=int, default=256)
+    ap.add_argument('--bits', type=int, default=8, help='索引比特位宽：8=原 256 码字；6/5/4 为低比特量化（K=2^bits，按位打包）')
     ap.add_argument('--sample', type=int, default=12000)
+    ap.add_argument('--variant-id', default='', help='量化档位 ID（默认 pq{bits}-{nsub}）')
+    ap.add_argument('--variant-label', default='', help='量化档位显示名')
+    ap.add_argument('--meta-out', default='', help='可选：写出该档位元数据 JSON')
     args = ap.parse_args()
 
     t0 = time.time()
@@ -75,7 +79,13 @@ def main():
         raise SystemExit('nsub 必须整除 400')
     M = args.nsub
     sd = D // M
-    K = args.k
+    bits = int(args.bits)
+    if bits not in (4, 5, 6, 8):
+        raise SystemExit('bits 只支持 4/5/6/8')
+    K = args.k if bits == 8 else (1 << bits)
+    code_bits = bits
+    variant_id = args.variant_id or f'pq{bits}-{M}'
+    variant_label = args.variant_label or f'{bits}-bit · PQ {M}×{K}'
 
     rng = np.random.default_rng(20261231)
     all_arr = np.concatenate([x['arr'] for x in lists], axis=0)
@@ -167,8 +177,10 @@ def main():
             qtraj['patterns'].append({'fp': p.get('fp'), 'w': p.get('w'), 'h': p.get('h'), 'blocks': qb})
     header = {
         'format': 'snow-glyph-codec', 'version': '1.0', 'name': big.get('name', '大模型'),
+        'variant_id': variant_id, 'variant_label': variant_label, 'bit_width': code_bits,
+        'quant_sample': int(args.sample),
         'charset': big['charset'], 'fw': 20, 'fh': 20, 'D': D,
-        'nsub': M, 'k': K, 'subdim': sd,
+        'nsub': M, 'k': K, 'subdim': sd, 'code_bits': code_bits,
         'lists': [], 'noise_model': big.get('noise_model'), 'trajectory_model_q': qtraj,
         'weights': big.get('weights'), 'metrics': big.get('metrics'),
         'source_bytes': int(total_vecs * D), 'n_vectors': int(total_vecs),
@@ -176,6 +188,14 @@ def main():
     }
     blobs = []
     gmap = {ch: i for i, ch in enumerate(big['charset'])}
+    def pack_codes(codes, b):
+        if b == 8:
+            return codes.tobytes()
+        flat = codes.reshape(-1)  # m-major 顺序：m*C+c
+        bitarr = np.unpackbits(flat[:, None], axis=1, bitorder='little')[:, :b].reshape(-1)
+        return np.packbits(bitarr, bitorder='little').tobytes()
+    meta_code_bytes = int((M * code_bits + 7) // 8)
+    header['code_bytes_per_vector'] = meta_code_bytes
     for item, codes in zip(lists, encoded):
         meta = dict(item['meta'])
         meta.update({'name': item['name'], 'C': int(codes.shape[1])})
@@ -184,8 +204,11 @@ def main():
             idx = np.array([gmap.get(ch, -1) for ch in item['chars']], dtype=np.int32)
             meta['idxs'] = base64.b64encode(idx.astype('<i4').tobytes()).decode('ascii')
         header['lists'].append(meta)
-        blobs.append(codes.tobytes())
+        blobs.append(pack_codes(codes, code_bits))
     header['codebook_bytes'] = int(codebooks.size)
+    logic_p = os.path.join(ROOT, 'model/runtime_logic.json')
+    if os.path.isfile(logic_p):
+        header['runtime_logic'] = json.load(open(logic_p, encoding='utf-8'))
     header['residual_count'] = len(res_vecs)
     header['residual_idx_b64'] = base64.b64encode(np.array(res_idx, dtype='<u2').tobytes()).decode('ascii')
     hb = json.dumps(header, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
@@ -193,10 +216,23 @@ def main():
     os.makedirs(os.path.dirname(args.out_bin), exist_ok=True)
     open(args.out_bin, 'wb').write(payload)
     b64 = base64.b64encode(payload).decode('ascii')
-    js = '// 字形编码：子码本 + 索引（%d 条原型，原始 %d 字节，码包 %d 字节，重建余弦均值 %.4f）\n' % (
-        total_vecs, total_vecs * D, len(payload), cs.mean())
-    js += 'window.__SHUANGJI_GLYPH_CODEC_B64__=%s;\n' % json.dumps(b64)
+    js = '// 字形编码：%s · %d-bit 比特量化子码本 + 索引（%d 条原型，原始 %d 字节，码包 %d 字节，重建余弦均值 %.4f）\n' % (
+        variant_label, code_bits, total_vecs, total_vecs * D, len(payload), cs.mean())
+    js += 'window.__SJ_QUANT_B64__ = window.__SJ_QUANT_B64__ || {};\n'
+    js += 'window.__SJ_QUANT_B64__[%s] = %s;\n' % (json.dumps(variant_id), json.dumps(b64))
+    js += 'window.__SHUANGJI_GLYPH_CODEC_B64__ = window.__SJ_QUANT_B64__[%s];\n' % json.dumps(variant_id)
     open(args.out_js, 'w', encoding='utf-8').write(js)
+    meta = {
+        'id': variant_id, 'label': variant_label, 'bits': code_bits, 'nsub': int(M), 'k': int(K),
+        'subdim': int(sd), 'sample': int(args.sample), 'n_vectors': int(total_vecs),
+        'bytes': int(len(payload)), 'js_bytes': int(len(js.encode('utf-8'))),
+        'residual_count': int(len(res_vecs)), 'recon_cosine_mean': float(cs.mean()),
+        'recon_cosine_p05': float(np.percentile(cs, 5)), 'source_bytes': int(total_vecs * D),
+        'out_bin': os.path.relpath(args.out_bin, ROOT), 'out_js': os.path.relpath(args.out_js, ROOT),
+    }
+    if args.meta_out:
+        os.makedirs(os.path.dirname(os.path.abspath(args.meta_out)), exist_ok=True)
+        json.dump(meta, open(args.meta_out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('WROTE', args.out_bin, len(payload), 'bytes;', args.out_js, len(js), 'chars; total %.1fs' % (time.time() - t0))
     print('ratio %.1fx vs raw prototype bytes' % (total_vecs * D / len(payload)))
 

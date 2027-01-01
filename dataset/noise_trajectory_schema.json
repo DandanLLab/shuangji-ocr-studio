@@ -1,0 +1,20 @@
+{
+  "format": "snow-noise-trajectory-dataset",
+  "version": "1.0",
+  "type": "noise_trajectory",
+  "description": "去噪轨迹数据集：网页端「导出去噪轨迹数据集 JSONL」或 tools/noise_traj_tool.py --build-sample 生成，可用于训练去噪轨迹模型。",
+  "fields": {
+    "id": "记录 ID",
+    "fp": "图片指纹（宽x高-16x16采样灰度哈希）",
+    "w": "原图宽",
+    "h": "原图高",
+    "trajectory_count": "跨切片雪花轨迹条数",
+    "pixel_count": "被判定为噪点并清除的像素数",
+    "pixels": "扁平坐标数组 [x0,y0,x1,y1,...]（原图像素坐标）",
+    "blocks": "归一化轨迹块 [{x,y,w,h}]（0~1 相对原图坐标），用于轨迹模型匹配",
+    "manual_erase_pixels": "手动擦除噪点的像素坐标 [x0,y0,...]（可选）",
+    "manual_keep_pixels": "手动恢复笔画的像素坐标 [x0,y0,...]（可选）",
+    "manual_blocks": "手动笔画形成的归一化轨迹块 [{x,y,w,h}]（可选）",
+    "updated": "更新时间戳(ms)"
+  }
+}

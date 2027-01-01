@@ -1,0 +1,88 @@
+{
+  "format": "snow-glyph-dataset-jsonl",
+  "version": "1.0",
+  "total_samples": 18,
+  "text_samples": 6,
+  "noise_samples": 12,
+  "images": 2,
+  "datasets": [
+    {
+      "id": "ds-long",
+      "name": "长图切片 · 雪花噪点（内置）",
+      "text": 5,
+      "noise": 8
+    },
+    {
+      "id": "ds-square",
+      "name": "方形单字 · 噪点（内置）",
+      "text": 1,
+      "noise": 4
+    }
+  ],
+  "labels_text": [
+    "噪",
+    "字",
+    "清",
+    "点",
+    "花",
+    "雪"
+  ],
+  "image_files": [
+    "images/img-seed-long.png",
+    "images/img-seed-square.png"
+  ],
+  "created_at": "2026-12-31",
+  "common_glyph_dataset": {
+    "dataset": "通用字体码表 · 常见文字与标点（默认训练集）",
+    "charset_size": 7165,
+    "charset_source": "font-cmap-intersection",
+    "charset_counts": {
+      "cjk_common": 6763,
+      "ascii": 94,
+      "fullwidth_alnum": 62,
+      "cjk_punctuation": 30,
+      "common_symbols": 47,
+      "japanese_kana": 169,
+      "total": 7165,
+      "core_fonts": [
+        "arphic-kaiti",
+        "arphic-sungti",
+        "arphic-uming",
+        "droid-sans-fallback",
+        "noto-sans-bold",
+        "noto-sans-medium",
+        "noto-sans-regular",
+        "noto-serif-bold",
+        "noto-serif-regular",
+        "wenquanyi-zenhei"
+      ],
+      "cjk_punctuation_chars": "，。、；：？！（）【】《》「」『』〔〕～￥％＋－＝．［］｛｝",
+      "common_symbol_chars": "°±×÷≈≠≤≥∞√∝∵∴∈∪∩→←↑↓↔※★☆○●◎◇◆□■△▲▽▼′″℃℉№§¶†‡•‰〒",
+      "fullwidth_chars": "０１２３４５６７８９ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ"
+    },
+    "fonts": 29,
+    "train_samples": 202499,
+    "val_samples": 7165,
+    "train_files": [
+      "glyph_sets/sans_train.jsonl",
+      "glyph_sets/serif_train.jsonl",
+      "glyph_sets/kai_train.jsonl"
+    ],
+    "val_file": "glyph_sets/val.jsonl",
+    "font_manifest": "glyph_sets/font_manifest.json",
+    "feature": "20x20 gray, aspect preserved, ink-centroid aligned, L2 normalized",
+    "val_top1_centroid": 0.8375436147941382,
+    "val_top1_group": 0.9462665736217725,
+    "elapsed_sec": 611.4,
+    "model": "../model/glyph_model.json",
+    "style_models": [
+      "../model/glyph_model_sans.json",
+      "../model/glyph_model_serif.json",
+      "../model/glyph_model_kai.json"
+    ],
+    "noise_model": "../model/noise_model.json",
+    "noise_trajectory_model": "../model/noise_trajectory_model.json"
+  },
+  "noise_trajectory_samples": 2,
+  "updated_at": "2026-12-31 11:07:52"
+}

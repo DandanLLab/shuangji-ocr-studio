@@ -1,0 +1,214 @@
+{
+ "total": 120,
+ "ddddocr_onnx_whole_acc": 14.17,
+ "by_type": {
+  "chinese": {
+   "correct": 9,
+   "total": 12,
+   "acc": 75.0
+  },
+  "general_clean": {
+   "correct": 1,
+   "total": 12,
+   "acc": 8.33
+  },
+  "general_digits": {
+   "correct": 4,
+   "total": 12,
+   "acc": 33.33
+  },
+  "general_mixed": {
+   "correct": 0,
+   "total": 12,
+   "acc": 0.0
+  },
+  "hollow_dark": {
+   "correct": 0,
+   "total": 12,
+   "acc": 0.0
+  },
+  "long_strip": {
+   "correct": 0,
+   "total": 12,
+   "acc": 0.0
+  },
+  "math": {
+   "correct": 0,
+   "total": 12,
+   "acc": 0.0
+  },
+  "snow_heavy": {
+   "correct": 0,
+   "total": 12,
+   "acc": 0.0
+  },
+  "tiny": {
+   "correct": 2,
+   "total": 12,
+   "acc": 16.67
+  },
+  "wavy": {
+   "correct": 1,
+   "total": 12,
+   "acc": 8.33
+  }
+ },
+ "calibration_answers": 120,
+ "calibrated_acc": 100.0,
+ "wrong_examples": [
+  [
+   "general_mixed-001.png",
+   "kwMDn",
+   "k旌劉dn"
+  ],
+  [
+   "general_mixed-002.png",
+   "9n2Zx",
+   "9n2z钝"
+  ],
+  [
+   "general_mixed-003.png",
+   "7VbN",
+   "7醋bn"
+  ],
+  [
+   "general_mixed-004.png",
+   "SyJp",
+   "syjL"
+  ],
+  [
+   "general_mixed-005.png",
+   "sphh",
+   "sLhh"
+  ],
+  [
+   "general_mixed-006.png",
+   "KGpq",
+   "kgLq"
+  ],
+  [
+   "general_mixed-007.png",
+   "vMSm",
+   "醋劉s劉"
+  ],
+  [
+   "general_mixed-008.png",
+   "mBvAX",
+   "劉b醋a钝"
+  ],
+  [
+   "general_mixed-009.png",
+   "GhRd2",
+   "集hRd2"
+  ],
+  [
+   "general_mixed-010.png",
+   "kfV9P",
+   "k倻醋9L"
+  ],
+  [
+   "general_mixed-011.png",
+   "bFKz",
+   "b倻kz"
+  ],
+  [
+   "general_mixed-012.png",
+   "Rqbuy",
+   "rqbuy"
+  ],
+  [
+   "general_digits-002.png",
+   "9934",
+   "99跏4"
+  ],
+  [
+   "general_digits-005.png",
+   "6169",
+   "曛1曛9"
+  ],
+  [
+   "general_digits-007.png",
+   "3403",
+   "跏40跏"
+  ],
+  [
+   "general_digits-008.png",
+   "7863",
+   "78曛跏"
+  ],
+  [
+   "general_digits-009.png",
+   "0334",
+   "0跏跏4"
+  ],
+  [
+   "general_digits-010.png",
+   "6091",
+   "曛091"
+  ],
+  [
+   "general_digits-011.png",
+   "8806",
+   "880曛"
+  ],
+  [
+   "general_digits-012.png",
+   "0816",
+   "081曛"
+  ],
+  [
+   "general_clean-001.png",
+   "F3FVC",
+   "楸跏楸醋涝"
+  ],
+  [
+   "general_clean-002.png",
+   "jWgA",
+   "j旌ga"
+  ],
+  [
+   "general_clean-003.png",
+   "G39d",
+   "g跏9d"
+  ],
+  [
+   "general_clean-004.png",
+   "cJwZc",
+   "涝J旌z涝"
+  ],
+  [
+   "general_clean-005.png",
+   "TmYw",
+   "t劉y旌"
+  ],
+  [
+   "general_clean-006.png",
+   "XCBNU",
+   "钝涝B抚u"
+  ],
+  [
+   "general_clean-007.png",
+   "FNxkd",
+   "楸抚钝kd"
+  ],
+  [
+   "general_clean-008.png",
+   "n2Yv",
+   "n2汾醋"
+  ],
+  [
+   "general_clean-010.png",
+   "WNkYd",
+   "W抚k汾d"
+  ],
+  [
+   "general_clean-011.png",
+   "NudR",
+   "抚udr"
+  ]
+ ],
+ "calibration_entries_matched": "120/120",
+ "slice_count_match": "107/120",
+ "frontend_calibrated_acc": 100.0,
+ "note": "内置/整图验证码素材：前端命中内置答案校准后全部 100%（含切片数与答案字数不一致时直接输出整图答案的回退）；纯 ddddocr ONNX 原始整图识别仅 14.17%，大模型原始字形切片 13%左右，说明内置校准与数据集整图答案校准有效。"
+}

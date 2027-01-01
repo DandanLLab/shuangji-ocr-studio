@@ -16,6 +16,8 @@
     const header = JSON.parse(new TextDecoder('utf-8').decode(bin.subarray(8, 8 + hlen)));
     let pos = 8 + hlen;
     const M = header.nsub, K = header.k, sd = header.subdim, D = header.D;
+    const codeBits = header.code_bits || 8;
+    const codeStride = Math.max(1, Math.ceil(M * codeBits / 8));
     const cb = bin.subarray(pos, pos + M * K * sd); pos += M * K * sd;
     const cbNorms = new Float32Array(M * K);
     for (let m = 0; m < M; m++) for (let k = 0; k < K; k++){
@@ -26,7 +28,18 @@
     const lists = [], extraLists = [];
     for (const meta of header.lists){
       const C = meta.C;
-      const codes = bin.subarray(pos, pos + C * M); pos += C * M;
+      let codes;
+      if (codeBits === 8){
+        codes = bin.subarray(pos, pos + C * M); pos += C * M;
+      } else {
+        const packed = bin.subarray(pos, pos + C * codeStride); pos += C * codeStride;
+        codes = new Uint8Array(C * M);
+        const mask = (1 << codeBits) - 1; let acc = 0, nb = 0, bp = 0;
+        for (let i = 0; i < C * M; i++){
+          while (nb < codeBits){ acc |= packed[bp++] << nb; nb += 8; }
+          codes[i] = acc & mask; acc >>>= codeBits; nb -= codeBits;
+        }
+      }
       const norms = new Float32Array(C);
       for (let c = 0; c < C; c++){
         let s = 0;
@@ -65,11 +78,15 @@
       traj.patterns = (q.patterns || []).map(p => ({ fp: p.fp, w: p.w, h: p.h, blocks: (p.blocks || []).map(b => ({ x: b[0] / 255, y: b[1] / 255, w: b[2] / 255, h: b[3] / 255 })) }));
     }
     return { format: 'snow-glyph-codec', codec: true, codecVersion: header.version, name: header.name, charset: Array.from(header.charset || ''), C: (header.charset || '').length,
-      fw: header.fw, fh: header.fh, D, nsub: M, k: K, subdim: sd, codebook: cb, cbNorms, lists, extraLists,
+      fw: header.fw, fh: header.fh, D, nsub: M, k: K, subdim: sd, codeBits, codebook: cb, cbNorms, lists, extraLists,
       residualIdx, residualBytes, residualNorms, residualByChar,
       experts: null, expertCount: header.lists.filter(x => x.kind === 'extra').length, metrics: header.metrics || {},
+      variantId: header.variant_id || '', variantLabel: header.variant_label || '', bitWidth: header.bit_width || codeBits,
+      nVectors: header.n_vectors || 0, reconCosineP05: header.recon_cosine_p05 || 0,
+      residualCount: header.residual_count || 0, quantSample: header.quant_sample || 0,
       sourceBytes: header.source_bytes || 0, reconCosine: header.recon_cosine_mean || 0,
-      noise_model: header.noise_model || null, trajectory_model: traj, weights: header.weights || null };
+      noise_model: header.noise_model || null, trajectory_model: traj, weights: header.weights || null,
+      runtime_logic: header.runtime_logic || null };
   }
   // 查询投影：q 的每个子向量与全部 256 个码字做内积，得到 M×K 查表
   function makeTable(q, m){

@@ -2,12 +2,12 @@
  "format": "FSC1",
  "resolution": 32,
  "charset_size": 7165,
- "families": 12,
+ "families": 28,
  "codex_version": "3.0",
  "codex_charset_covered": 7041,
  "codex_missing": 124,
- "mean_best_score": 0.9252,
- "median_best_score": 0.9776,
+ "mean_best_score": 0.9257,
+ "median_best_score": 0.9778,
  "repair_threshold": 45,
  "repair_candidates": 340,
  "repaired_count": 80,
@@ -19,32 +19,32 @@
  "fam_stats": [
   {
    "id": "harmonyos",
-   "best_count": 367,
+   "best_count": 348,
    "mean_score": 0.7573
   },
   {
    "id": "notosans",
-   "best_count": 21,
+   "best_count": 12,
    "mean_score": 0.7523
   },
   {
    "id": "notoserif",
-   "best_count": 94,
+   "best_count": 71,
    "mean_score": 0.7945
   },
   {
    "id": "ukai",
-   "best_count": 2759,
+   "best_count": 2743,
    "mean_score": 0.9043
   },
   {
    "id": "misans",
-   "best_count": 22,
+   "best_count": 6,
    "mean_score": 0.7558
   },
   {
    "id": "lxgw",
-   "best_count": 789,
+   "best_count": 765,
    "mean_score": 0.8688
   },
   {
@@ -54,28 +54,108 @@
   },
   {
    "id": "zcool",
-   "best_count": 25,
+   "best_count": 17,
    "mean_score": 0.7616
   },
   {
    "id": "wqyzenhei",
-   "best_count": 68,
+   "best_count": 56,
    "mean_score": 0.7926
   },
   {
    "id": "droidsans",
-   "best_count": 16,
+   "best_count": 12,
    "mean_score": 0.7343
   },
   {
    "id": "uming",
-   "best_count": 148,
+   "best_count": 134,
    "mean_score": 0.8042
   },
   {
    "id": "gkai",
-   "best_count": 2849,
+   "best_count": 2839,
    "mean_score": 0.9122
+  },
+  {
+   "id": "harmonyos_thin",
+   "best_count": 42,
+   "mean_score": 0.7507
+  },
+  {
+   "id": "harmonyos_light",
+   "best_count": 12,
+   "mean_score": 0.7554
+  },
+  {
+   "id": "harmonyos_medium",
+   "best_count": 9,
+   "mean_score": 0.7568
+  },
+  {
+   "id": "harmonyos_semibold",
+   "best_count": 4,
+   "mean_score": 0.7563
+  },
+  {
+   "id": "harmonyos_bold",
+   "best_count": 1,
+   "mean_score": 0.7565
+  },
+  {
+   "id": "harmonyos_black",
+   "best_count": 2,
+   "mean_score": 0.7512
+  },
+  {
+   "id": "notosans_bold",
+   "best_count": 5,
+   "mean_score": 0.759
+  },
+  {
+   "id": "misans_thin",
+   "best_count": 31,
+   "mean_score": 0.7407
+  },
+  {
+   "id": "misans_extralight",
+   "best_count": 10,
+   "mean_score": 0.7469
+  },
+  {
+   "id": "misans_light",
+   "best_count": 15,
+   "mean_score": 0.7519
+  },
+  {
+   "id": "misans_normal",
+   "best_count": 5,
+   "mean_score": 0.754
+  },
+  {
+   "id": "misans_medium",
+   "best_count": 5,
+   "mean_score": 0.7536
+  },
+  {
+   "id": "misans_semibold",
+   "best_count": 4,
+   "mean_score": 0.7517
+  },
+  {
+   "id": "misans_demibold",
+   "best_count": 4,
+   "mean_score": 0.7527
+  },
+  {
+   "id": "misans_bold",
+   "best_count": 3,
+   "mean_score": 0.7473
+  },
+  {
+   "id": "misans_heavy",
+   "best_count": 3,
+   "mean_score": 0.7425
   }
  ],
  "low_examples": [
@@ -880,8 +960,8 @@
    "reason": "missing_codex"
   }
  ],
- "raw_bytes": 121856,
- "gzip_bytes": 93914,
- "js_chars": 125497,
- "elapsed_sec": 4.4
+ "raw_bytes": 236768,
+ "gzip_bytes": 189556,
+ "js_chars": 253310,
+ "elapsed_sec": 7.6
 }

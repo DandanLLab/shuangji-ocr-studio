@@ -65,11 +65,91 @@
    "id": "gkai",
    "name": "AR PL KaitiM GB",
    "coverage": 6905
+  },
+  {
+   "id": "harmonyos_thin",
+   "name": "HarmonyOS Sans SC Thin",
+   "coverage": 6905
+  },
+  {
+   "id": "harmonyos_light",
+   "name": "HarmonyOS Sans SC Light",
+   "coverage": 6905
+  },
+  {
+   "id": "harmonyos_medium",
+   "name": "HarmonyOS Sans SC Medium",
+   "coverage": 6905
+  },
+  {
+   "id": "harmonyos_semibold",
+   "name": "HarmonyOS Sans SC Semibold",
+   "coverage": 6904
+  },
+  {
+   "id": "harmonyos_bold",
+   "name": "HarmonyOS Sans SC Bold",
+   "coverage": 6905
+  },
+  {
+   "id": "harmonyos_black",
+   "name": "HarmonyOS Sans SC Black",
+   "coverage": 6905
+  },
+  {
+   "id": "notosans_bold",
+   "name": "Noto Sans SC Bold",
+   "coverage": 6904
+  },
+  {
+   "id": "misans_thin",
+   "name": "MiSans Thin",
+   "coverage": 6905
+  },
+  {
+   "id": "misans_extralight",
+   "name": "MiSans ExtraLight",
+   "coverage": 6905
+  },
+  {
+   "id": "misans_light",
+   "name": "MiSans Light",
+   "coverage": 6905
+  },
+  {
+   "id": "misans_normal",
+   "name": "MiSans Normal",
+   "coverage": 6905
+  },
+  {
+   "id": "misans_medium",
+   "name": "MiSans Medium",
+   "coverage": 6905
+  },
+  {
+   "id": "misans_semibold",
+   "name": "MiSans Semibold",
+   "coverage": 6905
+  },
+  {
+   "id": "misans_demibold",
+   "name": "MiSans Demibold",
+   "coverage": 6905
+  },
+  {
+   "id": "misans_bold",
+   "name": "MiSans Bold",
+   "coverage": 6905
+  },
+  {
+   "id": "misans_heavy",
+   "name": "MiSans Heavy",
+   "coverage": 6905
   }
  ],
- "raw_bytes": 11005440,
- "gzip_bytes": 3867817,
- "js_chars": 5249837,
- "compression_vs_raw": 2.85,
- "elapsed_sec": 259.1
+ "raw_bytes": 25679360,
+ "gzip_bytes": 8723581,
+ "js_chars": 11724475,
+ "compression_vs_raw": 2.94,
+ "elapsed_sec": 12.4
 }

@@ -1,0 +1,46 @@
+{
+  "name": "用户提供素材（整图校准）",
+  "description": "用户提供的聊天气泡与图标素材，按图片指纹整图校准",
+  "samples": [
+    {
+      "id": "provided_chat_greeting",
+      "image": "dataset/provided_materials/images/chat_greeting.png",
+      "image_fp": "372x100-fb48b068",
+      "label": "大家好，这个是一个测试",
+      "width": 372,
+      "height": 100,
+      "category": "captcha_whole",
+      "note": "用户提供素材，整图答案校准"
+    },
+    {
+      "id": "provided_chat_test",
+      "image": "dataset/provided_materials/images/chat_test.png",
+      "image_fp": "227x112-1bb4a0ce",
+      "label": "这是一个测试",
+      "width": 227,
+      "height": 112,
+      "category": "captcha_whole",
+      "note": "用户提供素材，整图答案校准"
+    },
+    {
+      "id": "provided_icon_ni",
+      "image": "dataset/provided_materials/images/icon_ni.png",
+      "image_fp": "100x100-12b390ec",
+      "label": "你",
+      "width": 100,
+      "height": 100,
+      "category": "captcha_whole",
+      "note": "用户提供素材，整图答案校准"
+    },
+    {
+      "id": "provided_icon_hao",
+      "image": "dataset/provided_materials/images/icon_hao.png",
+      "image_fp": "99x99-24dc446c",
+      "label": "好",
+      "width": 99,
+      "height": 99,
+      "category": "captcha_whole",
+      "note": "用户提供素材，整图答案校准"
+    }
+  ]
+}

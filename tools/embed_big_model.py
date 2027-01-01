@@ -21,6 +21,10 @@ def main():
         bi = json.load(open(os.path.join(ROOT, 'dataset', 'dataset_index.json'), encoding='utf-8')) if os.path.isfile(os.path.join(ROOT, 'dataset', 'dataset_index.json')) else None
     except Exception: bi = None
     big['slice_bundles'] = ['长图切片 · 雪花噪点（内置）', '方形单字 · 噪点（内置）', '导入 · llm_synth（237 条）（内置）', '导入 · ddddocr_teacher（571 条）（内置）', '验证码素材 · 整图文字（内置）', '通用数据集（全部合并）']
+    # 模型侧规则包：后处理/几何专家/校准规则随大模型一起下发，前端不再硬编码具体规则
+    logic_p = os.path.join(M, 'runtime_logic.json')
+    if os.path.isfile(logic_p):
+        big['runtime_logic'] = json.load(open(logic_p, encoding='utf-8'))
     # 专家模型（MoE）统一编组：所有子模型合并进同一个大模型文件，按专家类型分类，便于统一路由与资源管理
     extras = big.setdefault('prototypes', {}).setdefault('extra', [])
     experts = []

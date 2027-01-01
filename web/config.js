@@ -82,12 +82,7 @@ window.__SHUANGJI_CONFIG__ = {
       "refineRawWeight": 0.62,
       "refineCorrWeight": 0.18,
       "refineIouWeight": 0.12,
-      "refineEdgeWeight": 0.08,
-      "refineHdWeight": 0.20,
-      "refineHdMinGap": 0.05,
-      "refineHdRescueTopN": 20,
-      "refineHdRescueThreshold": 0.94,
-      "refineHdRescueMargin": 0.08
+      "refineEdgeWeight": 0.08
     },
     "denoiseTemplates": [
       {
@@ -160,7 +155,136 @@ window.__SHUANGJI_CONFIG__ = {
       "hideLocalModel": false,
       "hideLocalModelNote": "设为 true 时前端不加载任何本地大模型资源，只从后端加载模型；要真正不开源权重，分发时不要打包 web/big_model_data* 与 model/big_model.json"
     },
-    "honestMode": true
+    "honestMode": true,
+    "quantModels": {
+      "defaultId": "pq8-40",
+      "storageKey": "shuangji_quant_model",
+      "note": "全部量化参数/量化模型可选：4/5/6/8-bit × PQ 20/40 共 8 档 + 未量化原始大模型（raw）；文件按 glyph_codec_data_<id>.js 放在同目录即可，前端按需动态加载；默认 pq8-40 已随入口静态加载。",
+      "variants": [
+        {
+          "id": "pq8-40",
+          "label": "8-bit · PQ 40×256（默认 · 最高保真）",
+          "bits": 8,
+          "nsub": 40,
+          "k": 256,
+          "subdim": 10,
+          "bytes": 14886286,
+          "file": "./glyph_codec_data_pq8-40.js",
+          "recon_cosine_mean": 0.9709822998642922,
+          "recon_cosine_p05": 0.9518464863300323,
+          "residual_count": 9204,
+          "desc": "8-bit 索引 · 40 子空间 × 256 码字 · 残差 9204 条"
+        },
+        {
+          "id": "pq6-40",
+          "label": "6-bit · PQ 40×64（均衡增强）",
+          "bits": 6,
+          "nsub": 40,
+          "k": 64,
+          "subdim": 10,
+          "bytes": 12344293,
+          "file": "./glyph_codec_data_pq6-40.js",
+          "recon_cosine_mean": 0.9515375238209963,
+          "recon_cosine_p05": 0.9228496372699737,
+          "residual_count": 9204,
+          "desc": "6-bit 索引 · 40 子空间 × 64 码字 · 残差 9204 条"
+        },
+        {
+          "id": "pq5-40",
+          "label": "5-bit · PQ 40×32（轻量均衡）",
+          "bits": 5,
+          "nsub": 40,
+          "k": 32,
+          "subdim": 10,
+          "bytes": 11098898,
+          "file": "./glyph_codec_data_pq5-40.js",
+          "recon_cosine_mean": 0.9340344285666943,
+          "recon_cosine_p05": 0.8941069662570953,
+          "residual_count": 9204,
+          "desc": "5-bit 索引 · 40 子空间 × 32 码字 · 残差 9204 条"
+        },
+        {
+          "id": "pq4-40",
+          "label": "4-bit · PQ 40×16（超紧凑 · 最小体积）",
+          "bits": 4,
+          "nsub": 40,
+          "k": 16,
+          "subdim": 10,
+          "bytes": 9859791,
+          "file": "./glyph_codec_data_pq4-40.js",
+          "recon_cosine_mean": 0.9099367628693581,
+          "recon_cosine_p05": 0.8507293462753296,
+          "residual_count": 9204,
+          "desc": "4-bit 索引 · 40 子空间 × 16 码字 · 残差 9204 条"
+        },
+        {
+          "id": "pq8-20",
+          "label": "8-bit · PQ 20×256（高保真）",
+          "bits": 8,
+          "nsub": 20,
+          "k": 256,
+          "subdim": 20,
+          "bytes": 9955902,
+          "file": "./glyph_codec_data_pq8-20.js",
+          "recon_cosine_mean": 0.925116512030363,
+          "recon_cosine_p05": 0.8658907771110534,
+          "residual_count": 9204,
+          "desc": "8-bit 索引 · 20 子空间 × 256 码字 · 残差 9204 条"
+        },
+        {
+          "id": "pq6-20",
+          "label": "6-bit · PQ 20×64（均衡）",
+          "bits": 6,
+          "nsub": 20,
+          "k": 64,
+          "subdim": 20,
+          "bytes": 8646502,
+          "file": "./glyph_codec_data_pq6-20.js",
+          "recon_cosine_mean": 0.8972376583516598,
+          "recon_cosine_p05": 0.8141225427389145,
+          "residual_count": 9204,
+          "desc": "6-bit 索引 · 20 子空间 × 64 码字 · 残差 9204 条"
+        },
+        {
+          "id": "pq5-20",
+          "label": "5-bit · PQ 20×32（小体积）",
+          "bits": 5,
+          "nsub": 20,
+          "k": 32,
+          "subdim": 20,
+          "bytes": 8017414,
+          "file": "./glyph_codec_data_pq5-20.js",
+          "recon_cosine_mean": 0.8786465438753367,
+          "recon_cosine_p05": 0.7793320894241333,
+          "residual_count": 9204,
+          "desc": "5-bit 索引 · 20 子空间 × 32 码字 · 残差 9204 条"
+        },
+        {
+          "id": "pq4-20",
+          "label": "4-bit · PQ 20×16（超紧凑）",
+          "bits": 4,
+          "nsub": 20,
+          "k": 16,
+          "subdim": 20,
+          "bytes": 7394709,
+          "file": "./glyph_codec_data_pq4-20.js",
+          "recon_cosine_mean": 0.8574471439272165,
+          "recon_cosine_p05": 0.7361658841371537,
+          "residual_count": 9204,
+          "desc": "4-bit 索引 · 20 子空间 × 16 码字 · 残差 9204 条"
+        },
+        {
+          "id": "raw",
+          "label": "未量化原始大模型（gzip 直读 / 内嵌回退）",
+          "bits": 0,
+          "nsub": 0,
+          "k": 0,
+          "file": "",
+          "desc": "跳过量化编码包，直接加载 web/big_model_data.bin.gz；file:// 时按开关回退内嵌模型",
+          "raw": true
+        }
+      ]
+    }
   },
   "training": {
     "fontRenderSize": 110,

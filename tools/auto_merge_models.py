@@ -50,6 +50,14 @@ def run_once(verbose=True):
         except Exception: pass
     seen = set(); charset = []; centroid = []; stats = []
     group_maps = {}; extras = []
+    # 保留已有手工专家（按 name 唯一），避免重建大模型时丢失
+    old_extras = []
+    try:
+        oldp = os.path.join(MODEL_DIR, 'big_model.json')
+        if os.path.isfile(oldp):
+            old = json.load(open(oldp, encoding='utf-8'))
+            old_extras = list((old.get('prototypes') or {}).get('extra') or [])
+    except Exception: old_extras = []
     for fn in sources:
         p = os.path.join(MODEL_DIR, fn)
         if not os.path.isfile(p): continue
@@ -62,15 +70,25 @@ def run_once(verbose=True):
         for i, ch in enumerate(chars):
             if ch in seen or i >= len(cents): continue
             seen.add(ch); charset.append(ch); centroid.append(cents[i]); added += 1
-        if fn != 'glyph_model.json' and not fn.startswith('glyph_model_') and cents:
-            # 额外保留各小模型的原始字符集原型，网页匹配时只在它自己的字符范围内竞争，不占 7165 全表空间
-            extras.append({'name': fn, 'charset': ''.join(chars), 'centroid': cents[:len(chars)]})
+        if fn != 'glyph_model.json' and cents:
+            # 训练好并合并进大模型的小模型自动降级为专家模型：保留原始字符集原型，只在自己的字符范围内竞争
+            extras.append({'name': fn, 'charset': ''.join(chars), 'centroid': cents[:len(chars)],
+                           'expert_type': 'demoted_merged', 'priority': 40, 'auto_demoted': True, 'source_file': fn})
         for gname, arr in (prots.get('by_group') or {}).items():
             gm = group_maps.setdefault(gname, {})
             for i, ch in enumerate(chars):
                 if i < len(arr) and ch not in gm: gm[ch] = arr[i]
         stats.append({'file': fn, 'name': obj.get('name', fn), 'chars': len(chars), 'added': added})
     if not charset: raise SystemExit('model/ 下没有可用的小模型')
+    # 合并/保留手工专家（不覆盖同名自动降级专家）
+    have = {e.get('name') for e in extras}
+    for oe in old_extras:
+        if oe.get('name') not in have: extras.append(oe); have.add(oe.get('name'))
+    # weights.sources 中已合并的训练模型自动标注为专家角色（基线 glyph_model.json 保留 base）
+    for st in stats:
+        fn = st.get('file', '')
+        st['role'] = 'base' if fn == 'glyph_model.json' else 'expert'
+        st['demoted_to_expert'] = (fn != 'glyph_model.json')
     # 保留分风格原型组（by_group），每个字符缺失的组用质心原型补齐，识别准确率更高
     by_group = {}
     for gname, gm in group_maps.items():
@@ -82,7 +100,7 @@ def run_once(verbose=True):
         'feature': {'width': 20, 'height': 20},
         'charset': ''.join(charset),
         'prototypes': {'centroid': centroid, **({'by_group': by_group} if by_group else {}), **({'extra': extras} if extras else {})},
-        'weights': {'type': 'merged-small-models', 'sources': stats, 'labels': len(charset), 'auto_merged_at': time.strftime('%Y-%m-%d %H:%M:%S')},
+        'weights': {'type': 'merged-small-models', 'demotion_policy': 'trained-merged-models-auto-expert', 'sources': stats, 'labels': len(charset), 'auto_merged_at': time.strftime('%Y-%m-%d %H:%M:%S')},
         'metrics': {'val_top1_group': None},
         'created_at': time.strftime('%Y-%m-%d'),
     }

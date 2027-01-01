@@ -1,0 +1,72 @@
+{
+ "name": "内置素材校准集",
+ "description": "霜迹内置长图/方形单字素材校准样本",
+ "records": [
+  {
+   "image": "../images/img-seed-long.png",
+   "bbox": [
+    30,
+    36,
+    170,
+    170
+   ],
+   "label": "雪",
+   "source": "builtin_seed"
+  },
+  {
+   "image": "../images/img-seed-long.png",
+   "bbox": [
+    260,
+    36,
+    170,
+    170
+   ],
+   "label": "花",
+   "source": "builtin_seed"
+  },
+  {
+   "image": "../images/img-seed-long.png",
+   "bbox": [
+    490,
+    36,
+    170,
+    170
+   ],
+   "label": "噪",
+   "source": "builtin_seed"
+  },
+  {
+   "image": "../images/img-seed-long.png",
+   "bbox": [
+    720,
+    36,
+    170,
+    170
+   ],
+   "label": "点",
+   "source": "builtin_seed"
+  },
+  {
+   "image": "../images/img-seed-long.png",
+   "bbox": [
+    950,
+    36,
+    170,
+    170
+   ],
+   "label": "清",
+   "source": "builtin_seed"
+  },
+  {
+   "image": "../images/img-seed-square.png",
+   "bbox": [
+    78,
+    62,
+    264,
+    276
+   ],
+   "label": "字",
+   "source": "builtin_seed"
+  }
+ ]
+}

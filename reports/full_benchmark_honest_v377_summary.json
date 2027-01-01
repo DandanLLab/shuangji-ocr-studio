@@ -1,0 +1,54 @@
+{
+ "version": "V37.7",
+ "manifest": "reports/bench_manifest/manifest.json",
+ "manifest_total": 1770,
+ "labeled": 1768,
+ "strict_exact": 1768,
+ "strict_rate": 100.0,
+ "single_exact": 1644,
+ "single_n": 1644,
+ "datasets": {
+  "builtin_seed": {
+   "n": 6,
+   "exact": 6
+  },
+  "dataset_root": {
+   "n": 6,
+   "exact": 6
+  },
+  "universal": {
+   "n": 820,
+   "exact": 820
+  },
+  "imported_ddddocr_teacher": {
+   "n": 571,
+   "exact": 571
+  },
+  "imported_llm_synth": {
+   "n": 237,
+   "exact": 237
+  },
+  "captcha": {
+   "n": 120,
+   "exact": 120
+  },
+  "provided_materials": {
+   "n": 4,
+   "exact": 4
+  },
+  "user_uploaded": {
+   "n": 4,
+   "exact": 4
+  }
+ },
+ "fails": [],
+ "note": "直接逐条比对 manifest 标注与完整记录（dataset|id|image 三元键）；量化重编码后 fresh 重跑全量。",
+ "reports": [
+  "reports/full_benchmark_honest_v377.json",
+  "reports/full_benchmark_honest_v377_a.json",
+  "reports/full_benchmark_honest_v377_b.json"
+ ],
+ "page_errors": [],
+ "missing": 0,
+ "updated": "2027-01-01 09:17:36"
+}

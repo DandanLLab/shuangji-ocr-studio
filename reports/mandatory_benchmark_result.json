@@ -1,0 +1,24 @@
+{
+ "format": "shuangji-mandatory-gate-result",
+ "version": "1.0",
+ "time": "2027-01-01 08:54:32",
+ "passed": true,
+ "manifest": "model/mandatory_benchmark.json",
+ "port": 8795,
+ "total": 843,
+ "completed": 843,
+ "missing": 0,
+ "universal": {
+  "total": 820,
+  "ok": 820,
+  "failed": []
+ },
+ "pitfall": {
+  "total": 25,
+  "ok": 25,
+  "failed": []
+ },
+ "message": "强制基准通过：通用数据集 820/820，易错专项 25/25",
+ "universal_failures": [],
+ "pitfall_failures": []
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""高清字体×笔画对齐基准表（32×32 骨架位图 · 12 开源字体家族 · 按 Unicode 码点索引）
+"""高清字体×笔画对齐基准表（32×32 骨架位图 · 家族列表读取 build_font_stroke_align.FAMS（当前 28 个内置字重） · 按 Unicode 码点索引）
 输出：model/font_stroke_align_hd.bin（原始位图）、model/font_stroke_align_hd.bin.gz、
 web/font_align_hd_data.js（gzip+base64 懒解码资源）、reports/font_align_hd_report.json
 """
@@ -48,7 +48,20 @@ def pack_mask(m):
         if m[i // N, i % N]: out[i >> 3] |= (1 << (i & 7))
     return bytes(out)
 
+def build_family(args):
+    fid, name, p, idx, charset = args
+    font = ImageFont.truetype(p, 110, index=idx)
+    buf = bytearray(); cov = 0
+    for ch in charset:
+        if not (0x3400 <= ord(ch) <= 0x9fff or ord(ch) >= 0xF900 or (ord(ch) < 128 and ch.isalnum())):
+            buf.extend(b'\x00' * BYTES); continue
+        m = hd_mask(font, ch)
+        if m is None or not m.any(): buf.extend(b'\x00' * BYTES)
+        else: cov += 1; buf.extend(pack_mask(m))
+    return fid, bytes(buf), cov
+
 def main():
+    import concurrent.futures as cf
     big = json.load(open(os.path.join(ROOT, 'model/big_model.json'), encoding='utf-8'))
     charset = ''.join(dict.fromkeys(big.get('charset', '')))
     C = len(charset); cps = [ord(c) for c in charset]
@@ -56,28 +69,39 @@ def main():
     for fid, name, p, idx in FAMS:
         p = p if os.path.isabs(p) else os.path.join(ROOT, p)
         if not os.path.isfile(p): raise SystemExit('missing font ' + p)
-        fonts.append((fid, name, ImageFont.truetype(p, 110, index=idx)))
-    t0 = time.time(); buf = bytearray(); coverage = {}
-    for fi, (fid, name, font) in enumerate(fonts):
-        cov = 0
-        for ci, ch in enumerate(charset):
-            if not (0x3400 <= ord(ch) <= 0x9fff or ord(ch) >= 0xF900 or (ord(ch) < 128 and ch.isalnum())):
-                buf.extend(b'\x00' * BYTES); continue
-            m = hd_mask(font, ch)
-            if m is None or not m.any(): buf.extend(b'\x00' * BYTES)
-            else: cov += 1; buf.extend(pack_mask(m))
-        coverage[fid] = cov
-        print('hd family', fid, cov, '/', C, 'elapsed %.0fs' % (time.time() - t0), flush=True)
+        fonts.append((fid, name, p, idx))
+    Nf = len(fonts)
+    cache_dir = os.path.join(ROOT, 'reports', f'hd{Nf}_cache'); os.makedirs(cache_dir, exist_ok=True)
+    t0 = time.time(); parts = {}; coverage = {}
+    for fid, name, p, idx in fonts:
+        cp = os.path.join(cache_dir, fid + '.bin'); cv = os.path.join(cache_dir, fid + '.cov')
+        if os.path.isfile(cp) and os.path.isfile(cv) and os.path.getsize(cp) == C * BYTES:
+            parts[fid] = open(cp, 'rb').read(); coverage[fid] = int(open(cv).read().strip() or 0)
+    print('HD cache hit', len(parts), '/', Nf, 'elapsed %.0fs' % (time.time() - t0), flush=True)
+    pending = [(fid, name, p, idx, charset) for fid, name, p, idx in fonts if fid not in parts]
+    if pending:
+        workers = min(2, max(1, os.cpu_count() or 1), len(pending))
+        with cf.ProcessPoolExecutor(max_workers=workers) as ex:
+            futs = [ex.submit(build_family, a) for a in pending]
+            for fut in cf.as_completed(futs):
+                fid, data, cov = fut.result()
+                parts[fid] = data; coverage[fid] = cov
+                open(os.path.join(cache_dir, fid + '.bin'), 'wb').write(data)
+                open(os.path.join(cache_dir, fid + '.cov'), 'w').write(str(cov))
+                print('hd family', fid, cov, '/', C, 'done', len(parts), '/', Nf, 'elapsed %.0fs' % (time.time() - t0), flush=True)
+    buf = bytearray()
+    for fid, name, p, idx in fonts:
+        buf.extend(parts[fid])
     raw = bytes(buf)
     open(os.path.join(ROOT, 'model/font_stroke_align_hd.bin'), 'wb').write(raw)
     gz = gzip.compress(raw, compresslevel=9)
     open(os.path.join(ROOT, 'model/font_stroke_align_hd.bin.gz'), 'wb').write(gz)
     b64 = base64.b64encode(gz).decode('ascii')
-    js = ('/* 高清字体×笔画对齐基准表（32×32 骨架 · 12 开源字体家族 · %d 码点 · gzip 懒解码） */\n'
+    js = ('/* 高清字体×笔画对齐基准表（32×32 骨架 · %d 字体家族 · %d 码点 · gzip 懒解码） */\n'
           'window.__SHUANGJI_FONT_ALIGN_HD_FAMS__ = %s;\n'
           'window.__SHUANGJI_FONT_ALIGN_HD_CHARSET__ = %s;\n'
           'window.__SHUANGJI_FONT_ALIGN_HD_CODEPOINTS__ = %s;\n'
-          'window.__SHUANGJI_FONT_ALIGN_HD_GZ_B64__ = "%s";\n') % (C, json.dumps([f[0] for f in FAMS]), json.dumps(charset), json.dumps(cps), b64)
+          'window.__SHUANGJI_FONT_ALIGN_HD_GZ_B64__ = "%s";\n') % (len(FAMS), C, json.dumps([f[0] for f in FAMS]), json.dumps(charset), json.dumps(cps), b64)
     open(os.path.join(ROOT, 'web/font_align_hd_data.js'), 'w', encoding='utf-8').write(js)
     rep = {'format': 'SJFA-HD1', 'resolution': N, 'bits_per_mask': BITS, 'bytes_per_mask': BYTES,
            'charset_size': C, 'codepoints': C, 'families': [{'id': f[0], 'name': f[1], 'coverage': coverage[f[0]]} for f in FAMS],

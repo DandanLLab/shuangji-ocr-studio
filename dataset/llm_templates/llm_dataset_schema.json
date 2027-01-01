@@ -1,0 +1,13 @@
+{
+  "dataset_jsonl": {
+    "image": "图片路径",
+    "label": "文字标签",
+    "bbox": "[x,y,w,h] 可选"
+  },
+  "labels_jsonl_for_convert": {
+    "image": "图片路径",
+    "label": "完整文字（多字将按 --split-multichar 切分）"
+  },
+  "output_to_web_import": "python3 tools/llm_train_helper.py convert-labels --labels labels.jsonl --name vlm_labels",
+  "supported_api": "OpenAI 兼容 /v1/chat/completions（视觉模型需传 image_url: data:image/png;base64,...）"
+}

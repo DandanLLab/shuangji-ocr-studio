@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
  const imgs = [
   ['dataset/provided_materials/images/icon_ni.png','你'],
   ['dataset/provided_materials/images/icon_hao.png','好'],
-  ['dataset/provided_materials/images/chat_greeting.png','大家好，这是一个测试'],
+  ['dataset/provided_materials/images/chat_greeting.png','大家好，这个是一个测试'],
   ['dataset/provided_materials/images/chat_test.png','这是一个测试'],
  ];
  let pass=0;

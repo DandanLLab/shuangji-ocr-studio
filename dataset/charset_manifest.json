@@ -1,0 +1,28 @@
+{
+  "source": "font-cmap-intersection",
+  "counts": {
+    "cjk_common": 6763,
+    "ascii": 94,
+    "fullwidth_alnum": 62,
+    "cjk_punctuation": 30,
+    "common_symbols": 47,
+    "japanese_kana": 169,
+    "total": 7165,
+    "core_fonts": [
+      "arphic-kaiti",
+      "arphic-sungti",
+      "arphic-uming",
+      "droid-sans-fallback",
+      "noto-sans-bold",
+      "noto-sans-medium",
+      "noto-sans-regular",
+      "noto-serif-bold",
+      "noto-serif-regular",
+      "wenquanyi-zenhei"
+    ],
+    "cjk_punctuation_chars": "，。、；：？！（）【】《》「」『』〔〕～￥％＋－＝．［］｛｝",
+    "common_symbol_chars": "°±×÷≈≠≤≥∞√∝∵∴∈∪∩→←↑↓↔※★☆○●◎◇◆□■△▲▽▼′″℃℉№§¶†‡•‰〒",
+    "fullwidth_chars": "０１２３４５６７８９ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ"
+  },
+  "charset_file": "common_chars_fontcmap.txt"
+}

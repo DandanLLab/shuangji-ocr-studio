@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Snow Glyph / Noise Dataset Sample Record (JSONL)",
+  "type": "object",
+  "required": [
+    "id",
+    "image",
+    "image_width",
+    "image_height",
+    "bbox",
+    "label",
+    "type",
+    "category",
+    "mask32_b64"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "image": {
+      "type": "string",
+      "description": "Relative path from dataset/ directory"
+    },
+    "image_id": {
+      "type": "string"
+    },
+    "image_width": {
+      "type": "integer"
+    },
+    "image_height": {
+      "type": "integer"
+    },
+    "bbox": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "[x,y,width,height] in pixels"
+    },
+    "bbox_format": {
+      "const": "xywh"
+    },
+    "text": {
+      "type": "string",
+      "description": "Recognized text for text samples; empty string for noise samples"
+    },
+    "label": {
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "text",
+        "noise"
+      ]
+    },
+    "category": {
+      "enum": [
+        "text_sample",
+        "noise_sample"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "note": {
+      "type": "string"
+    },
+    "crop": {
+      "type": "string",
+      "description": "Relative path from dataset/ directory"
+    },
+    "mask32_b64": {
+      "type": "string",
+      "description": "Base64 of 1024-bit (128-byte) row-major 32x32 binary glyph/noise mask for similarity matching"
+    },
+    "mask32_size": {
+      "const": 32
+    },
+    "mask32_nonzero": {
+      "type": "integer"
+    },
+    "split": {
+      "type": "string"
+    },
+    "created": {
+      "type": "integer"
+    }
+  }
+}

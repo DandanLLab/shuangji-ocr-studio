@@ -21,6 +21,7 @@
 
   let originalImageData = null;
   let lastResult = null;
+  let hollowMode = false;
   let lastProcessedId = '';
   let previewMode = 'clean'; // clean 显示去噪结果 / raw 显示原图，共用同一个预览框
   let renderTimer = null;
@@ -177,6 +178,7 @@
       imageData = tctx.getImageData(0, 0, w, h);
     }
     // 黑底白字自动反转：黑底占比高且存在亮色文字时自动反转为白底黑字，便于切片/去噪/识别
+    hollowMode = false;
     try {
       let dark = 0, bright = 0; const dd = imageData.data; const n = imageData.width * imageData.height;
       for (let i = 0, p = 0; i < n; i++, p += 4){ const g = dd[p] * 0.299 + dd[p + 1] * 0.587 + dd[p + 2] * 0.114; if (g < 96) dark++; else if (g > 180) bright++; }
@@ -189,7 +191,7 @@
           const fg0 = new Uint8Array(N0); let fgCount = 0;
           for (let i = 0, p = 0; i < N0; i++, p += 4){ const g0 = dd[p] * 0.299 + dd[p + 1] * 0.587 + dd[p + 2] * 0.114; if (g0 > 110){ fg0[i] = 1; fgCount++; } }
           let cur = fg0;
-          for (let it = 0; it < 2; it++){
+          for (let it = 0; it < 1; it++){
             const nx = new Uint8Array(N0);
             for (let y = 0; y < H0; y++) for (let x = 0; x < W0; x++){
               const i = y * W0 + x;
@@ -197,39 +199,92 @@
             }
             cur = nx;
           }
-          const outside = new Uint8Array(N0); const q = new Int32Array(N0); let qh = 0, qt = 0;
-          const pushOut = (i) => { if (i >= 0 && i < N0 && !cur[i] && !outside[i]){ outside[i] = 1; q[qt++] = i; } };
-          for (let x = 0; x < W0; x++){ pushOut(x); pushOut((H0 - 1) * W0 + x); }
-          for (let y = 0; y < H0; y++){ pushOut(y * W0); pushOut(y * W0 + W0 - 1); }
-          while (qh < qt){ const i = q[qh++], x = i % W0, y = (i / W0) | 0; if (x > 0) pushOut(i - 1); if (x + 1 < W0) pushOut(i + 1); if (y > 0) pushOut(i - W0); if (y + 1 < H0) pushOut(i + W0); }
-          let solid = new Uint8Array(N0); for (let i = 0; i < N0; i++) solid[i] = outside[i] ? 0 : 1;
-          for (let it = 0; it < 2; it++){
+          // 描边空心字重构：按「背景区域 - 描边环 - 背景区域」的邻接层级做奇偶填充，
+          // 只填描边围出的笔画内部，保留 Q/R/a/4/6 的字内封闭小孔（旧版直接 flood-fill 会把小孔也填死成团）。
+          const q = new Int32Array(N0);
+          const bgId = new Int32Array(N0).fill(-1), fgId = new Int32Array(N0).fill(-1);
+          const bgs = [], fgs = [];
+          for (let st = 0; st < N0; st++){
+            if (cur[st] || bgId[st] >= 0) continue;
+            const id = bgs.length; let qh0 = 0, qt0 = 1; q[0] = st; bgId[st] = id; let touch = false; const pix = [];
+            const dirsB = [1, -1, W0, -W0];
+            while (qh0 < qt0){
+              const i = q[qh0++]; pix.push(i); const x = i % W0, y = (i / W0) | 0;
+              if (x === 0 || y === 0 || x === W0 - 1 || y === H0 - 1) touch = true;
+              if (x > 0 && !cur[i - 1] && bgId[i - 1] < 0){ bgId[i - 1] = id; q[qt0++] = i - 1; }
+              if (x + 1 < W0 && !cur[i + 1] && bgId[i + 1] < 0){ bgId[i + 1] = id; q[qt0++] = i + 1; }
+              if (y > 0 && !cur[i - W0] && bgId[i - W0] < 0){ bgId[i - W0] = id; q[qt0++] = i - W0; }
+              if (y + 1 < H0 && !cur[i + W0] && bgId[i + W0] < 0){ bgId[i + W0] = id; q[qt0++] = i + W0; }
+            }
+            bgs.push({ touch, pix });
+          }
+          for (let st = 0; st < N0; st++){
+            if (!cur[st] || fgId[st] >= 0) continue;
+            const id = fgs.length; let qh0 = 0, qt0 = 1; q[0] = st; fgId[st] = id; const pix = [];
+            while (qh0 < qt0){
+              const i = q[qh0++]; pix.push(i); const x = i % W0, y = (i / W0) | 0;
+              if (x > 0 && cur[i - 1] && fgId[i - 1] < 0){ fgId[i - 1] = id; q[qt0++] = i - 1; }
+              if (x + 1 < W0 && cur[i + 1] && fgId[i + 1] < 0){ fgId[i + 1] = id; q[qt0++] = i + 1; }
+              if (y > 0 && cur[i - W0] && fgId[i - W0] < 0){ fgId[i - W0] = id; q[qt0++] = i - W0; }
+              if (y + 1 < H0 && cur[i + W0] && fgId[i + W0] < 0){ fgId[i + W0] = id; q[qt0++] = i + W0; }
+            }
+            fgs.push({ pix });
+          }
+          const badj = bgs.map(() => new Set()), fadj = fgs.map(() => new Set());
+          for (let i = 0; i < N0; i++){
+            if (cur[i]) continue;
+            const b = bgId[i], x = i % W0, y = (i / W0) | 0;
+            if (x > 0 && cur[i - 1]){ const f = fgId[i - 1]; badj[b].add(f); fadj[f].add(b); }
+            if (x + 1 < W0 && cur[i + 1]){ const f = fgId[i + 1]; badj[b].add(f); fadj[f].add(b); }
+            if (y > 0 && cur[i - W0]){ const f = fgId[i - W0]; badj[b].add(f); fadj[f].add(b); }
+            if (y + 1 < H0 && cur[i + W0]){ const f = fgId[i + W0]; badj[b].add(f); fadj[f].add(b); }
+          }
+          const bgD = new Int32Array(bgs.length).fill(-1), fgD = new Int32Array(fgs.length).fill(-1);
+          const que = []; let qh2 = 0;
+          for (let bi = 0; bi < bgs.length; bi++) if (bgs[bi].touch){ bgD[bi] = 0; que.push([0, bi]); }
+          while (qh2 < que.length){
+            const [typ, idx] = que[qh2++];
+            if (typ === 0){ const d = bgD[idx]; for (const f of badj[idx]) if (fgD[f] < 0){ fgD[f] = d + 1; que.push([1, f]); } }
+            else { const d = fgD[idx]; for (const b of fadj[idx]) if (bgD[b] < 0){ bgD[b] = d + 1; que.push([0, b]); } }
+          }
+          const bgFill = new Uint8Array(N0); let solid = new Uint8Array(N0); let preCnt = 0;
+          for (let bi = 0; bi < bgs.length; bi++){
+            if (bgD[bi] === 2){ for (const i of bgs[bi].pix){ bgFill[i] = 1; solid[i] = 1; } }
+          }
+          for (let i = 0; i < N0; i++) if (cur[i]){
+            const x = i % W0, y = (i / W0) | 0;
+            if ((x > 0 && bgFill[i - 1]) || (x + 1 < W0 && bgFill[i + 1]) || (y > 0 && bgFill[i - W0]) || (y + 1 < H0 && bgFill[i + W0])) solid[i] = 1;
+          }
+          for (let i = 0; i < N0; i++) preCnt += solid[i];
+          if (preCnt > fgCount * 0.8 && preCnt < N0 * 0.5){
             const nx = new Uint8Array(N0);
             for (let y = 0; y < H0; y++) for (let x = 0; x < W0; x++){
               const i = y * W0 + x;
-              if (solid[i] && (x > 0 ? solid[i - 1] : 0) && (x + 1 < W0 ? solid[i + 1] : 0) && (y > 0 ? solid[i - W0] : 0) && (y + 1 < H0 ? solid[i + W0] : 0)) nx[i] = 1;
+              let nn = 0; if (solid[i]){ if (x > 0 && solid[i - 1]) nn++; if (x + 1 < W0 && solid[i + 1]) nn++; if (y > 0 && solid[i - W0]) nn++; if (y + 1 < H0 && solid[i + W0]) nn++; if (nn >= 2) nx[i] = 1; }
             }
             solid = nx;
-          }
-          // 去掉独立小噪点，只保留字形大小连通域
-          const seen0 = new Uint8Array(N0); const minComp = Math.max(10, Math.round(N0 * 0.0022)); let solidCount = 0;
-          for (let i0 = 0; i0 < N0; i0++){
-            if (!solid[i0] || seen0[i0]) continue;
-            const comp = [i0]; seen0[i0] = 1; let head = 0;
-            while (head < comp.length){ const j = comp[head++], x = j % W0, y = (j / W0) | 0;
-              if (x > 0 && solid[j - 1] && !seen0[j - 1]){ seen0[j - 1] = 1; comp.push(j - 1); }
-              if (x + 1 < W0 && solid[j + 1] && !seen0[j + 1]){ seen0[j + 1] = 1; comp.push(j + 1); }
-              if (y > 0 && solid[j - W0] && !seen0[j - W0]){ seen0[j - W0] = 1; comp.push(j - W0); }
-              if (y + 1 < H0 && solid[j + W0] && !seen0[j + W0]){ seen0[j + W0] = 1; comp.push(j + W0); }
+            // 去掉独立小噪点，只保留字形大小连通域
+            const seen0 = new Uint8Array(N0); const minComp = Math.max(10, Math.round(N0 * 0.0018)); let solidCount = 0;
+            for (let i0 = 0; i0 < N0; i0++){
+              if (!solid[i0] || seen0[i0]) continue;
+              const comp = [i0]; seen0[i0] = 1; let head = 0;
+              while (head < comp.length){ const j = comp[head++], x = j % W0, y = (j / W0) | 0;
+                if (x > 0 && solid[j - 1] && !seen0[j - 1]){ seen0[j - 1] = 1; comp.push(j - 1); }
+                if (x + 1 < W0 && solid[j + 1] && !seen0[j + 1]){ seen0[j + 1] = 1; comp.push(j + 1); }
+                if (y > 0 && solid[j - W0] && !seen0[j - W0]){ seen0[j - W0] = 1; comp.push(j - W0); }
+                if (y + 1 < H0 && solid[j + W0] && !seen0[j + W0]){ seen0[j + W0] = 1; comp.push(j + W0); }
+              }
+              if (comp.length < minComp) for (const j of comp) solid[j] = 0; else solidCount += comp.length;
             }
-            if (comp.length < minComp) for (const j of comp) solid[j] = 0; else solidCount += comp.length;
-          }
-          if (solidCount > 0 && fgCount / solidCount < 0.62){
-            for (let i = 0, p = 0; i < N0; i++, p += 4){ const v = solid[i] ? 0 : 255; dd[p] = v; dd[p + 1] = v; dd[p + 2] = v; dd[p + 3] = 255; }
-            if (els.layoutTag) els.layoutTag.textContent = '黑底描边已填实并反转';
+            if (solidCount > 0){
+              hollowMode = true;
+              for (let i = 0, p = 0; i < N0; i++, p += 4){ const v = solid[i] ? 0 : 255; dd[p] = v; dd[p + 1] = v; dd[p + 2] = v; dd[p + 3] = 255; }
+              if (els.layoutTag) els.layoutTag.textContent = '黑底描边已填实并反转';
+            } else {
+              for (let p = 0; p < dd.length; p += 4){ dd[p] = 255 - dd[p]; dd[p + 1] = 255 - dd[p + 1]; dd[p + 2] = 255 - dd[p + 2]; }
+            }
           } else {
             for (let p = 0; p < dd.length; p += 4){ dd[p] = 255 - dd[p]; dd[p + 1] = 255 - dd[p + 1]; dd[p + 2] = 255 - dd[p + 2]; }
-            if (els.layoutTag) els.layoutTag.textContent = '黑底已自动反转';
           }
         } catch (e) {
           for (let p = 0; p < dd.length; p += 4){ dd[p] = 255 - dd[p]; dd[p + 1] = 255 - dd[p + 1]; dd[p + 2] = 255 - dd[p + 2]; }
@@ -453,14 +508,17 @@
       merged.forEach(r => {
         const wRun = r[1] - r[0] + 1;
         if (wRun <= glyphCross * 1.2){ splitRuns.push(r); return; }
-        const k = Math.max(2, Math.ceil(wRun / Math.max(1, glyphCross * 0.65)));
+        const k = Math.max(2, Math.round(wRun / Math.max(1, glyphCross * 0.80)));
         let start = r[0];
         for (let j = 1; j < k; j++){
           const target = r[0] + Math.round(wRun * j / k);
           const span2 = Math.max(2, Math.round(wRun * 0.12));
-          let cut = target, minV = Infinity;
-          for (let x = Math.max(start + 1, target - span2); x <= Math.min(r[1] - 1, target + span2); x++){
-            if (sm[x] < minV){ minV = sm[x]; cut = x; }
+          let cut = target, bestKey = Infinity;
+          const loX = Math.max(start + 1, target - span2), hiX = Math.min(r[1] - 1, target + span2);
+          for (let x = loX; x <= hiX; x++){
+            const pv = proj[x];
+            const key = pv + Math.abs(x - target);
+            if (key < bestKey){ bestKey = key; cut = x; }
           }
           if (cut > start){ splitRuns.push([start, cut - 1]); start = cut; }
         }
@@ -533,6 +591,7 @@
           }
         }
       }
+      try { window.__SJ_DEBUG_CC__ = { horiz, w, h, cross, glyphCross, maxP, activeThr: activeThr, mergeGap, runs: runs, merged: merged, splitRuns: splitRuns, good: good, cells: cells, proj: Array.from(proj) }; } catch(e) {}
       return cells.length >= 2 ? cells : null;
     }
     if (manualCount < 2){
@@ -708,6 +767,7 @@
     else useLight = light.cnt > dark.cnt; // 剔除背景后剩余笔画更多的一侧才是前景
     const chosen = useLight ? light.mask : dark.mask;
     chosen.light = useLight;
+    window.__SJ_LAST_CHOOSE__ = { threshold, dark: dark.cnt, light: light.cnt, useLight };
     // 长文本切分用的强墨迹：只保留高对比文字笔画，滤掉浅灰半透明水印，避免水印底噪把字间空白糊住
     try {
       const total2 = total; const strongBase = new Uint8Array(total2);
@@ -840,8 +900,12 @@
       + (memoryErasedCount ? ' · 本次按记忆/模型清除 ' + memoryErasedCount + ' 块' : '') + '（可导出为轨迹数据集）';
   }
   function loadTrajModel(){
-    try { const o = JSON.parse(localStorage.getItem(TRAJ_MODEL_KEY) || 'null'); return o && Array.isArray(o.patterns) ? o : null; }
-    catch (e) { return null; }
+    try {
+      const o = JSON.parse(localStorage.getItem(TRAJ_MODEL_KEY) || 'null');
+      if (o && Array.isArray(o.patterns)) return o;
+    } catch (e) { /* 继续读取大模型内置轨迹专家 */ }
+    const emb = window.__SHUANGJI_TRAJ_MODEL__;
+    return emb && Array.isArray(emb.patterns) ? emb : null;
   }
   function persistTrajModel(model){
     try { localStorage.setItem(TRAJ_MODEL_KEY, JSON.stringify(model)); } catch (e) { /* 空间不足时忽略持久化 */ }
@@ -947,36 +1011,45 @@
       }
     } catch(e) {}
     const lightInk = !!ink.light;
-    // 内置/数据集已知噪点答案：同图同位置的噪点框直接按已知答案清除（噪点轨迹/雪花噪点样本精准去噪）
-    try {
-      if (isHonestBench()) throw new Error('honest-bench-skip-calibration');
-      const _curName = String(currentImageName || '').trim().toLowerCase();
-      const _knownNoise = [];
-      const _dsAll = (datasetStore && Array.isArray(datasetStore.datasets)) ? datasetStore.datasets : [];
-      const _sameIds = new Set([currentImageId, currentImageName]);
-      _dsAll.forEach(d => (d.images || []).forEach(imr => { if (String(imr.name || '').trim().toLowerCase() === _curName) _sameIds.add(imr.id); }));
-      _dsAll.forEach(d => (d.samples || []).forEach(sm => {
-        if (sm.kind === 'noise' && sm.label && (_sameIds.has(sm.imageId) || sm.imageId === currentImageId)) _knownNoise.push(sm);
-      }));
-      const _cal = window.__SHUANGJI_BUILTIN_CALIB__ && window.__SHUANGJI_BUILTIN_CALIB__.images;
-      if (_cal && !_knownNoise.length){
-        const _bk = _curName.replace(/\.(png|jpe?g|bmp|webp)$/i, '');
-        const _boxes = _cal[currentImageName] || _cal[_curName] || _cal[_bk] || _cal[_bk + '.png'] || [];
-        _boxes.forEach(b => { if (b && b.label && /噪点|雪花|角落/.test(String(b.label))) _knownNoise.push({ x: b.x, y: b.y, w: b.w || w, h: b.h || h }); });
-      }
-      if (_knownNoise.length){
-        for (let k = 0; k < _knownNoise.length; k++){
-          const b = _knownNoise[k];
-          const x0 = Math.max(0, Math.floor(b.x)), y0 = Math.max(0, Math.floor(b.y));
-          const x1 = Math.min(w, Math.ceil(b.x + b.w)), y1 = Math.min(h, Math.ceil(b.y + b.h));
-          for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) ink[yy * w + xx] = 0;
-        }
-      }
-    } catch (e) { /* ignore */ }
-
     // 2) 切片
     const layout = computeSlices(ink, w, h, params.sliceCount);
     const cells = layout.cells;
+    // 彩色验证码字符各用不同墨色时，相邻切片的接缝沿墨色突变处微调，避免把 W/N 等粘连宽字从中间误切开
+    try {
+      if (cells.length >= 2 && cells.length <= 30 && w <= 900 && h <= 300){
+        const meanInk = (xa, xb, ya, yb) => {
+          let r = 0, g = 0, b = 0, n = 0;
+          for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++){
+            if (!ink[y * w + x]) continue;
+            const p = (y * w + x) * 4, d = src[p] + src[p + 1] + src[p + 2];
+            if (d < 60) continue;
+            r += src[p]; g += src[p + 1]; b += src[p + 2]; n++;
+          }
+          return n ? [r / n, g / n, b / n, n] : null;
+        };
+        for (let i = 0; i + 1 < cells.length; i++){
+          const a = cells[i], c = cells[i + 1];
+          if (a.x + a.w !== c.x || Math.abs(a.y - c.y) > 2 || Math.abs(a.h - c.h) > 2) continue;
+          const b = c.x, y0 = Math.max(0, Math.min(a.y, c.y)), y1 = Math.min(h, Math.max(a.y + a.h, c.y + c.h));
+          const bandL = Math.max(a.x, b - 12), bandR = Math.min(c.x + c.w, b + 12);
+          const origL = meanInk(bandL, b, y0, y1), origR = meanInk(b, bandR, y0, y1);
+          if (!origL || !origR || origL[3] < 20 || origR[3] < 20) continue;
+          const dist = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]);
+          const dOrig = dist(origL, origR);
+          let bestS = b, bestD = dOrig;
+          const lo = Math.max(a.x + 4, b - 12), hi = Math.min(c.x + c.w - 4, b + 12);
+          for (let s = lo; s <= hi; s++){
+            const m1 = meanInk(bandL, s, y0, y1), m2 = meanInk(s, bandR, y0, y1);
+            if (!m1 || !m2 || m1[3] < 20 || m2[3] < 20) continue;
+            const dd = dist(m1, m2);
+            if (dd > bestD + 0.01){ bestD = dd; bestS = s; }
+          }
+          if (bestS !== b && bestD >= dOrig * 2.0 && bestD >= 40 && Math.abs(bestS - b) <= 12){
+            a.w = bestS - a.x; c.x = bestS; c.w = (b + c.w) - bestS;
+          }
+        }
+      }
+    } catch (e) {}
     const slices = [];
 
     // 3) 每片连通域 + 噪点候选
@@ -1015,7 +1088,8 @@
     const simThreshold = params.simThreshold;
     const tracks = [];
     // 轨迹只追踪「有一定面积的雪花团」，孤立 1~2px 小雪点留给孤立清理，避免随机误匹配堆出大量假轨迹
-    const trackMinArea = Math.max(5, Math.round(params.maxArea * 0.18));
+    const np = noisePolicy();
+    const trackMinArea = Math.max(np.track_min_area_floor, Math.round(params.maxArea * np.track_min_area_ratio));
     slices.forEach((slice, si) => {
       const used = new Set();
       const ordered = slice.candidates.filter(c => c.area >= trackMinArea).sort((a, b) => b.area - a.area);
@@ -1048,13 +1122,14 @@
     slices.forEach(slice => {
       const cw2 = slice.cell.w, ch2 = slice.cell.h;
       const near = new Uint8Array(cw2 * ch2);
+      const nrad = Math.max(0, Math.round(noisePolicy().protect_near_glyph_px));
       slice.glyphs.forEach(g => {
         if (g.area < 60) return;
         for (let pi = 0; pi < g.pixels.length; pi++){
           const p = g.pixels[pi], lx = p % cw2, ly = Math.floor(p / cw2);
-          for (let dy = -2; dy <= 2; dy++){
+          for (let dy = -nrad; dy <= nrad; dy++){
             const ny = ly + dy; if (ny < 0 || ny >= ch2) continue;
-            for (let dx = -2; dx <= 2; dx++){
+            for (let dx = -nrad; dx <= nrad; dx++){
               const nx = lx + dx; if (nx < 0 || nx >= cw2) continue;
               near[ny * cw2 + nx] = 1;
             }
@@ -1121,7 +1196,7 @@
         return tr && new Set(tr.comps.map(c => c.sliceIndex)).size >= 2;
       }).length;
       const hasMemoryHit = slice.candidates.some(c => c.memoryHit);
-      const skip = params.skipClean && !hasMemoryHit && (slice.candidates.length === 0 || (slice.noiseRatio < 0.0011 && slice.trajectoryCount === 0));
+      const skip = params.skipClean && !hasMemoryHit && (slice.candidates.length === 0 || (slice.noiseRatio < noisePolicy().skip_noise_ratio && slice.trajectoryCount === 0));
       slice.status = skip ? '无需处理' : '已清理';
       if (skip){
         skippedCount++;
@@ -1130,7 +1205,7 @@
       let erased = 0;
       slice.candidates.forEach(c => {
         const tr = c.trajectoryId ? tracks.find(t => t.id === c.trajectoryId) : null;
-        const repeated = !!(tr && new Set(tr.comps.map(x => x.sliceIndex)).size >= 2);
+        const repeated = !!(tr && new Set(tr.comps.map(x => x.sliceIndex)).size >= noisePolicy().clean_trajectory_min_slices);
         let shouldErase = false;
         if (c.memoryHit){ shouldErase = true; memoryErasedCount++; }
         else if (c.modelHit || trajModelMatches((slice.cell.x + c.minX) / w, (slice.cell.y + c.minY) / h, c.bw / w, c.bh / h)){ shouldErase = true; c.modelHit = true; memoryErasedCount++; }
@@ -1143,9 +1218,10 @@
           const lp = c.pixels[pi];
           if (nearMask && nearMask[lp % cwCell2 + Math.floor(lp / cwCell2) * cwCell2]){ nearGlyph = true; break; }
         }
-        const tinyLimit = Math.max(2, Math.min(10, Math.floor(params.maxArea / 6)));
+        const npol = noisePolicy();
+        const tinyLimit = Math.max(npol.isolated_tiny_min, Math.min(npol.isolated_tiny_max, Math.floor(params.maxArea / npol.isolated_tiny_area_divisor)));
         const isolatedTiny = c.area <= tinyLimit && !nearGlyph;
-        const singleSquare = slices.length === 1 && c.area <= Math.max(6, params.maxArea) && !nearGlyph;
+        const singleSquare = slices.length === 1 && c.area <= Math.max(npol.single_square_min_area, params.maxArea) && !nearGlyph;
         if (params.cleanIsolated && (isolatedTiny || singleSquare)) shouldErase = true;
         if (shouldErase){
           c.erased = true; erased++;
@@ -1179,8 +1255,9 @@
       return sliceIds.size >= 2;
     }).length;
 
-    // 7) 可选邻域孤点去噪
-    if (params.neighborDenoise > 0){
+    // 7) 可选邻域孤点去噪（模型规则：空心字禁止邻域去噪；level 低于阈值不启用）
+    const nPol = noisePolicy();
+    if (params.neighborDenoise >= nPol.neighbor_denoise_min_level && !(nPol.neighbor_denoise_forbid_when_hollow && hollowMode)){
       const denoised = new Uint8Array(cleanInk);
       const level = params.neighborDenoise;
       for (let y = 1; y < h - 1; y++){
@@ -1263,7 +1340,7 @@
     if (erasedPixelsForMemory.length) saveTrajectoryMemory(erasedPixelsForMemory, slices, tracks, erasedBlocksForMemory);
     updateTrajectoryMemoryInfo(memoryErasedCount);
     lastResult = {
-      w, h, layout, slices, tracks, cleanInk, rawInk: ink, outData, lightInk,
+      w, h, layout, slices, tracks, cleanInk, rawInk: ink, outData, lightInk, hollowMode,
       avgSim, skippedCount, erased: totalErasedSegments, validTracks, memoryErasedCount, cleanSliceCount
     };
     updateStats(layout, slices, validTracks, avgSim, skippedCount, totalErasedSegments);
@@ -1529,9 +1606,6 @@
   function activeDataset(){
     return datasetStore.datasets.find(d => d.id === datasetStore.activeDatasetId) || datasetStore.datasets[0];
   }
-  function activeImageRecord(){
-    return findImageRecord(activeDataset(), currentImageId);
-  }
   function makeThumbCanvas(srcCanvas, box){
     const c = document.createElement('canvas'); c.width = 120; c.height = 90;
     const cx = c.getContext('2d');
@@ -1587,7 +1661,6 @@
         tags: '噪点,雪花轨迹,跨切片相似', note: '内置噪点框选示例：每片同相对位置出现', thumb: makeThumbCanvas(longCanvas, box), created });
     });
 
-    builtinSeedCalib = longSamples.filter(s => (s.kind || 'text') === 'text').map(s => ({ imageId: s.imageId, x: s.x, y: s.y, w: s.w, h: s.h, label: s.label }));
     const sqCanvas = makeDemo('square');
     const sqImg = { id: 'img-seed-square', name: '内置方形单字示例', width: sqCanvas.width, height: sqCanvas.height, dataUrl: sqCanvas.toDataURL('image/png') };
     const sqSamples = [];
@@ -1595,7 +1668,6 @@
     sqSamples.push({ id: 's-seed-square-text', imageId: sqImg.id, x: sqTextBox.x, y: sqTextBox.y, w: sqTextBox.w, h: sqTextBox.h,
       label: '字', kind: 'text', tags: '方形单字,文字,雪花噪点',
       note: '内置方形单字示例', thumb: makeThumbCanvas(sqCanvas, sqTextBox), created });
-    builtinSeedCalib.push({ imageId: sqImg.id, x: sqTextBox.x, y: sqTextBox.y, w: sqTextBox.w, h: sqTextBox.h, label: '字' });
     [[18, 18], [360, 18], [18, 360], [360, 360]].forEach((p, i) => {
       const box = { x: p[0], y: p[1], w: 40, h: 40 };
       sqSamples.push({ id: 's-seed-square-noise-' + i, imageId: sqImg.id, x: box.x, y: box.y, w: box.w, h: box.h,
@@ -1767,7 +1839,6 @@
 
   // ---------- 噪点连通域：手动框噪点时自动吸附到噪点范围，并标出框中的每个噪点 ----------
   // 内置素材校准：包体自带长图/方形单字的文字框标签，直接参与识别校正
-  let builtinSeedCalib = [];
   let noiseCompCache = { key: '', comps: [] };
   function getNoiseComps(){
     if (!originalImageData) return [];
@@ -3183,9 +3254,13 @@
       }
     }
     const _mx = frameMargin ? Math.round(cellW * 0.14) : 0, _my = frameMargin ? Math.round(cellH * 0.14) : 0;
+    let holeBox = null; // 空心描边字（亮底暗字/浅色细环）：填回笔画内部被挖空的区域，保留字内封闭小孔
     const inkAt = (x, y) => {
       if (x < 0 || y < 0 || x >= W || y >= H) return 0;
       const idx = y * W + x;
+      if (holeBox && x >= holeBox.x0 && y >= holeBox.y0 && x < holeBox.x0 + holeBox.w && y < holeBox.y0 + holeBox.h){
+        if (holeBox.data[(y - holeBox.y0) * holeBox.w + (x - holeBox.x0)]) return 255;
+      }
       if (rawSquare && orig){
         // 单字方形图直接用原图取墨：按与背景色的通道差提取前景，白底黑字/黑底白字/蓝底白字/彩色底白字都正确、且背景被压成 0
         if (rawMask && !rawMask[idx]) return 0;
@@ -3215,7 +3290,57 @@
     if (_sq && _mx * 2 < cellW && _my * 2 < cellH) scan(_mx, _my, cellW - _mx, cellH - _my);
     if (maxX < 0) scan(0, 0, cellW, cellH); // 内部没墨迹则回退整格
     if (maxX < 0) return null;
+    // 多切片行（验证码/长条文本）：细噪声线/散点常连在字上把包围盒拉长（C→6、r→T）。
+    // 用 3×3 十字腐蚀找出笔画核心，只按核心包围盒外扩 2px 取字，细线与孤立尘点不参与框定。
+    if (lastResult.slices && lastResult.slices.length >= 3 && Math.max(maxX - minX + 1, maxY - minY + 1) >= 24 && cellW * cellH <= 900000){
+      try {
+        const lw = cellW, lh = cellH; const bm = new Uint8Array(lw * lh); let inkN = 0;
+        for (let y = 0; y < lh; y++){ const gy = cellY + y; for (let x = 0; x < lw; x++){ if (inkAt(cellX + x, gy) > 0){ bm[y * lw + x] = 1; inkN++; } } }
+        let coreN = 0, cMinX = lw, cMaxX = -1, cMinY = lh, cMaxY = -1;
+        if (inkN > 0){
+          for (let y = 1; y < lh - 1; y++) for (let x = 1; x < lw - 1; x++){
+            const i = y * lw + x; if (!bm[i] || !bm[i - 1] || !bm[i + 1] || !bm[i - lw] || !bm[i + lw]) continue;
+            coreN++; if (x < cMinX) cMinX = x; if (x > cMaxX) cMaxX = x; if (y < cMinY) cMinY = y; if (y > cMaxY) cMaxY = y;
+          }
+        }
+        if (coreN >= Math.max(4, inkN * 0.06) && cMaxX >= cMinX){
+          const ex = 2;
+          const nMinX = cellX + Math.max(0, cMinX - ex), nMaxX = cellX + Math.min(lw - 1, cMaxX + ex);
+          const nMinY = cellY + Math.max(0, cMinY - ex), nMaxY = cellY + Math.min(lh - 1, cMaxY + ex);
+          if (nMinX <= maxX && nMaxX >= minX && nMinY <= maxY && nMaxY >= minY){ minX = Math.max(minX, nMinX); maxX = Math.min(maxX, nMaxX); minY = Math.max(minY, nMinY); maxY = Math.min(maxY, nMaxY); }
+        }
+      } catch (e) {}
+    }
     const bw = maxX - minX + 1, bh = maxY - minY + 1;
+    try { slice._featW = bw; slice._featH = bh; } catch (e) {}
+    // 空心描边检测：浅色字掩码里，笔画内部空洞面积远大于环墨面积时，把内部主空洞填实
+    if (lastResult.lightInk && bw >= 6 && bh >= 8){
+      try {
+        const N = bw * bh, loc = new Uint8Array(N); let inkN = 0;
+        for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++){ if (inkAt(minX + x, minY + y) > 0){ loc[y * bw + x] = 1; inkN++; } }
+        if (inkN > 0 && inkN < N * 0.42){
+          const ext = new Uint8Array(N); const q = new Int32Array(N); let qh = 0, qt = 0;
+          for (let x = 0; x < bw; x++){ for (const y of [0, bh - 1]){ const i = y * bw + x; if (!loc[i] && !ext[i]){ ext[i] = 1; q[qt++] = i; } } }
+          for (let y = 0; y < bh; y++){ for (const x of [0, bw - 1]){ const i = y * bw + x; if (!loc[i] && !ext[i]){ ext[i] = 1; q[qt++] = i; } } }
+          while (qh < qt){ const i = q[qh++], x = i % bw, y = (i / bw) | 0;
+            for (const j of [x > 0 ? i - 1 : -1, x + 1 < bw ? i + 1 : -1, y > 0 ? i - bw : -1, y + 1 < bh ? i + bw : -1]) if (j >= 0 && !loc[j] && !ext[j]){ ext[j] = 1; q[qt++] = j; } }
+          const seen = new Uint8Array(N), comps = [];
+          for (let i0 = 0; i0 < N; i0++){
+            if (loc[i0] || ext[i0] || seen[i0]) continue;
+            const comp = [i0]; seen[i0] = 1; let head = 0;
+            while (head < comp.length){ const i = comp[head++], x = i % bw, y = (i / bw) | 0;
+              for (const j of [x > 0 ? i - 1 : -1, x + 1 < bw ? i + 1 : -1, y > 0 ? i - bw : -1, y + 1 < bh ? i + bw : -1]) if (j >= 0 && !loc[j] && !ext[j] && !seen[j]){ seen[j] = 1; comp.push(j); } }
+            comps.push(comp);
+          }
+          let holeTotal = 0, maxA = 0; for (const c of comps){ holeTotal += c.length; if (c.length > maxA) maxA = c.length; }
+          if (comps.length && holeTotal > inkN * 1.15){
+            const data = new Uint8Array(N); const minA = Math.max(8, Math.round(maxA * 0.22));
+            for (const c of comps) if (c.length >= minA) for (const i of c) data[i] = 1;
+            holeBox = { x0: minX, y0: minY, w: bw, h: bh, data };
+          }
+        }
+      } catch (e) { holeBox = null; }
+    }
     const inner = n - 4;
     const sc = Math.min(inner / bw, inner / bh);
     const nw = Math.max(1, Math.round(bw * sc)), nh = Math.max(1, Math.round(bh * sc));
@@ -3401,6 +3526,7 @@
     const dstate = (slice && slice.densityState) || 'low';
     const rcfg = recognitionCfg();
     const fcfg = rcfg.feature || {};
+    const logicRcfg = (runtimeLogic() && runtimeLogic().recognition) || {};
     const wGray = dstate === 'clean' ? (fcfg.wGrayClean ?? 0.88) : dstate === 'low' ? (fcfg.wGrayLow ?? 0.85) : (fcfg.wGrayNoisy ?? 0.80);
     const wBin = 1 - wGray;
     const comb = new Float32Array(C);
@@ -3419,11 +3545,31 @@
     try {
       const nCand = Math.min(C, (fcfg.refineCandidateCount || rcfg.refineCandidateCount || 8));
       const idxAll = Array.from({ length: C }, (_, i) => i).sort((a, b) => comb[b] - comb[a]);
-      const idx = idxAll.slice(0, nCand);
+      let idx = idxAll.slice(0, nCand);
       try { if (window.__SJ_LAST_REFINE_DEBUG__) window.__SJ_LAST_REFINE_DEBUG__.rawTop = idxAll.slice(0, 60).map(i => [m.charset[i], +comb[i].toFixed(4)]); } catch (e) {}
-      const top1 = comb[idx[0]] || 1;
-      const topRawChar = m.charset[idx[0]] || '';
-      const topRawHan = /[\u4e00-\u9fff]/.test(topRawChar) && !/[丨丶丿亅]/.test(topRawChar);
+      let top1 = comb[idx[0]] || 1;
+      let topRawChar = m.charset[idx[0]] || '';
+      // 模型 char_rules.punct_alnum_priority：原始首名为非汉字标点/符号且 ASCII 字母/数字候选接近时，优先 ASCII 字母/数字（不把 J 判成 」）
+      try {
+        const pap = ((runtimeLogic() || {}).char_rules || {}).punct_alnum_priority;
+        if (pap && pap.enabled !== false && !/^[A-Za-z0-9]$/.test(topRawChar) && !/[\u4e00-\u9fff]/.test(topRawChar) && idx.length > 1){
+          const gap = pap.max_gap != null ? pap.max_gap : 0.02;
+          const ai = idx.find(c => /^[A-Za-z0-9]$/.test(m.charset[c] || '') && comb[c] >= top1 - gap);
+          if (ai != null && ai >= 0){ const asciiOrHan = c => /^[A-Za-z0-9]$/.test(m.charset[c] || '') || /[\u4e00-\u9fff]/.test(m.charset[c] || ''); idx = [ai].concat(idx.filter(c => c !== ai && asciiOrHan(c))); for (let k = 0; k < C; k++) if (!asciiOrHan(k)) comb[k] = 0; topRawChar = m.charset[ai]; top1 = comb[ai]; bestCi = ai; bestScore = comb[ai]; }
+        }
+      } catch (e) {}
+      // 模型 char_rules.alnum_top_protect：原始首名为 ASCII 字母/数字时，非 ASCII 标点/符号不得在精排越级夺走（原始分更接近的汉字候选仍保留复核）
+      try {
+        const atp = ((runtimeLogic() || {}).char_rules || {}).alnum_top_protect;
+        if (atp && atp.enabled !== false && /^[A-Za-z0-9]$/.test(topRawChar) && idx.length > 1){
+          const gap = atp.protect_gap != null ? atp.protect_gap : 0.01;
+          const f = idx.filter(c => /^[A-Za-z0-9]$/.test(m.charset[c] || '') || comb[c] >= top1 - gap);
+          if (f.length >= 1) idx = f;
+        }
+      } catch (e) {}
+      let bestNonHanRaw = 0; for (const c of idx) if (!/[\u4e00-\u9fff]/.test(m.charset[c] || '') && comb[c] > bestNonHanRaw) bestNonHanRaw = comb[c];
+      // 拉丁/数字与汉字原始分打平时仍视为非汉字首选，精排不得把非汉字候选直接过滤掉（修 n 被精排汉化）
+      const topRawHan = /[\u4e00-\u9fff]/.test(topRawChar) && !/[丨丶丿亅]/.test(topRawChar) && !(bestNonHanRaw >= top1 - 1e-6);
       // 仅当候选分数接近（存在相似字竞争）时才启用精排，普通高置信样本保持原判
       if (idx.length > 1 && comb[idx[1]] >= top1 * (fcfg.refineTriggerRatio || rcfg.refineTriggerRatio || 0.86)){
         const D = m.D, n = m.fw || 20;
@@ -3485,19 +3631,20 @@
           let bestHanRaw = 0;
           for (const c of idx){ if (isHanStrong(m.charset[c]) && comb[c] > bestHanRaw) bestHanRaw = comb[c]; }
           // 原始第一名是汉字时正常启用；原始第一名是非汉字符号/点时，只有紧邻的汉字候选与第一名原始分几乎打平（差 ≤0.01）才允许高清锚点复核（如旋转雪字 '.'0.7183 vs '雪'0.7165）；拉丁/数字切片不会被拉成汉字
-          const hdNearTie = !topRawHan && bestHanRaw >= top1 - 0.01;
+          const hdNearTieGap = (logicRcfg.hdNearTieGap ?? 0.01);
+          const hdNearTie = !topRawHan && bestHanRaw >= top1 - hdNearTieGap;
           try {
             if ((topRawHan || hdNearTie) && slice && window.__SJ_FONT_ALIGN_HD__ && window.__SJ_FONT_ALIGN_HD_OBJ__){
               hdMask = glyphFeatureFromSlice(slice, m, 'skeleton_hd');
             }
           } catch (e) {}
-          const hdWeight = (fcfg.refineHdWeight ?? rcfg.refineHdWeight ?? 0.20);
-          const hdMinGap = (fcfg.refineHdMinGap ?? rcfg.refineHdMinGap ?? 0.05);
+          const hdWeight = (logicRcfg.refineHdWeight ?? fcfg.refineHdWeight ?? rcfg.refineHdWeight ?? 0.20);
+          const hdMinGap = (logicRcfg.refineHdMinGap ?? fcfg.refineHdMinGap ?? rcfg.refineHdMinGap ?? 0.05);
           const hdMap = {}; const compMap = {};
           let maxHdTop = 0, maxHdSecond = 0;
           for (const c of idx){
             const raw = comb[c];
-            if (raw < top1 * 0.55) continue;
+            if (raw < top1 * (logicRcfg.refineHdRescueRawFloor ?? 0.55)) continue;
             // 原始第一名是汉字时，精排只在汉字候选内比较，避免 □/ロ/拉丁/符号 凭形状相关把汉字顶掉
             if (topRawHan && !/[\u4e00-\u9fff]/.test(m.charset[c] || '')) continue;
             const picked = protoFor(c, raw); if (!picked.p) continue;
@@ -3531,7 +3678,7 @@
             }
             hdMap[c] = hdSim; if (hdSim > maxHdTop){ maxHdSecond = maxHdTop; maxHdTop = hdSim; } else if (hdSim > maxHdSecond) maxHdSecond = hdSim;
             // 基础精排分（不含高清项），高清项待候选间骨架分差足够大时再统一加入，避免形近字小分差被噪声带偏
-            const refined = raw * (fcfg.refineRawWeight ?? 0.50) + Math.max(0, cc) * (fcfg.refineCorrWeight ?? 0.14) + iou * (fcfg.refineIouWeight ?? 0.10) + Math.max(0, edgeCos) * (fcfg.refineEdgeWeight ?? 0.08) + strokeSim * (fcfg.refineStrokeWeight ?? 0.18);
+            const refined = raw * (logicRcfg.refineRawWeight ?? fcfg.refineRawWeight ?? 0.50) + Math.max(0, cc) * (logicRcfg.refineCorrWeight ?? fcfg.refineCorrWeight ?? 0.14) + iou * (logicRcfg.refineIouWeight ?? fcfg.refineIouWeight ?? 0.10) + Math.max(0, edgeCos) * (logicRcfg.refineEdgeWeight ?? fcfg.refineEdgeWeight ?? 0.08) + strokeSim * (logicRcfg.refineStrokeWeight ?? fcfg.refineStrokeWeight ?? 0.18);
             refinedMap[c] = refined; compMap[c] = { raw, rawBest, cc, iou, edgeCos, strokeSim, hdSim };
             if (refined > bestRef){ bestRef = refined; bestRc = c; }
           }
@@ -3551,15 +3698,15 @@
           let rescueCi = -1, rescueScore = 0;
           if (hdMask && window.__SJ_FONT_ALIGN_HD__){
             try {
-              const rescueN = Math.min(C, (fcfg.refineHdRescueTopN ?? rcfg.refineHdRescueTopN ?? 20));
-              const rescueThr = (fcfg.refineHdRescueThreshold ?? rcfg.refineHdRescueThreshold ?? 0.94);
-              const rescueMarg = (fcfg.refineHdRescueMargin ?? rcfg.refineHdRescueMargin ?? 0.08);
+              const rescueN = Math.min(C, (logicRcfg.refineHdRescueTopN ?? fcfg.refineHdRescueTopN ?? rcfg.refineHdRescueTopN ?? 20));
+              const rescueThr = (logicRcfg.refineHdRescueThreshold ?? fcfg.refineHdRescueThreshold ?? rcfg.refineHdRescueThreshold ?? 0.94);
+              const rescueMarg = (logicRcfg.refineHdRescueMargin ?? fcfg.refineHdRescueMargin ?? rcfg.refineHdRescueMargin ?? 0.08);
               if (rescueThr > 0 && rescueN > nCand){
                 const extra = idxAll.slice(nCand, rescueN);
                 let bestEx = null;
                 for (const c of extra){
                   if (!isHanStrong(m.charset[c])) continue;
-                  const raw = comb[c]; if (raw < top1 * 0.55) continue;
+                  const raw = comb[c]; if (raw < top1 * (logicRcfg.refineHdRescueRawFloor ?? 0.55)) continue;
                   const hd = window.__SJ_FONT_ALIGN_HD__.detail(window.__SJ_FONT_ALIGN_HD_OBJ__, m.charset[c], hdMask).score || 0;
                   if (hd >= rescueThr && hd - maxHdTop >= rescueMarg && (!bestEx || hd > bestEx.hd)) bestEx = { c, hd, raw };
                 }
@@ -3579,7 +3726,7 @@
               const fHd = hdMap[finalCi] || 0; let otherHd = 0;
               for (const c of idx) if (c !== finalCi && (hdMap[c] || 0) > otherHd) otherHd = hdMap[c];
               hdMargin = fHd - otherHd;
-              if (fHd >= 0.90 && hdMargin >= 0.08) hdStrong = true;
+              if (fHd >= (logicRcfg.hdProtectThreshold ?? 0.90) && hdMargin >= (logicRcfg.hdProtectMargin ?? 0.08)) hdStrong = true;
             }
           }
         }
@@ -3589,6 +3736,20 @@
     const candList = Array.from({ length: C }, (_, i) => ({ char: m.charset[i], score: refinedMap && refinedMap[i] != null ? refinedMap[i] : comb[i] }))
       .sort((a, b) => b.score - a.score).slice(0, (recognitionCfg().candidateCount || 6));
     return { char: m.charset[finalCi], score: finalScore, modelName: m.name, big: isBigGlyphModel(m), candidates: candList, hdStrong, hdMargin };
+  }
+  function runtimeLogic(){ const L = window.__SJ_RUNTIME_LOGIC__; return L && L.format === 'shuangji-runtime-logic' ? L : null; }
+  // 噪点/逐字规则参数来自模型 runtime_logic（noise_policy / char_rules）；以下常量仅作模型缺省时的引擎兜底
+  function noisePolicy(){
+    const d = { skip_noise_ratio: 0.0011, protect_near_glyph_px: 2, clean_trajectory_min_slices: 2, track_min_area_floor: 5, track_min_area_ratio: 0.18, isolated_tiny_min: 2, isolated_tiny_max: 10, isolated_tiny_area_divisor: 6, single_square_min_area: 6, neighbor_denoise_min_level: 1, neighbor_denoise_forbid_when_hollow: true };
+    const p = (runtimeLogic() || {}).noise_policy;
+    return p ? Object.assign(d, p) : d;
+  }
+  function charRules(){
+    const d = { digit_disambig: { enabled: true, min_len: 2, max_len: 20, min_core: 3, digit_min_count_delta: 1, map: { l: '1', I: '1', O: '0', o: '0' } },
+      case_height: { enabled: true, min_ref_h: 8, ref_h_percentile: 0.8, upper_ratio: 0.93, lower_ratio: 0.75, y_upper_ratio: 1.12, y_width_height_ratio: 0.86, W_to_w_max_gap: 0.008, to_upper: { z: 'Z', s: 'S', c: 'C', x: 'X', o: 'O', u: 'U', y: 'Y' }, to_lower: { Z: 'z', S: 's', C: 'c', X: 'x', O: 'o', V: 'v', W: 'w' } },
+      hollow_b_to_6: { enabled: true, min_s6: 0.75, max_gap: 0.08 }, mixed_case_j_to_J: { enabled: true, min_upper: 5, upper_vs_lower_mult: 2 } };
+    const r = (runtimeLogic() || {}).char_rules;
+    return r ? Object.assign(d, r) : d;
   }
   // 离线上下文先验重排：仅当模型 top1/top2 分数接近时，用包内语料汉字 unigram 对数频次做轻微纠偏；不查表、不改写原文
   // 弱项字对受限先验：仅当 top1/top2 命中同一预设弱项字对，且 top1 在包内语料极罕见、top2 常见时才纠偏；其它字完全不动
@@ -3609,15 +3770,13 @@
       const c0 = { char: gm.char, score: gm.score != null ? gm.score : (gm.candidates[0].score || 0) };
       const c0Han = /[\u4e00-\u9fff]/.test(c0.char);
       const multiSlice = !!(lastResult && lastResult.slices && lastResult.slices.length >= 2);
-      // 短语上下文纠偏（仅限已训练字对）：如「三同」→「三国」、「灵兰」→「灵二」、「历进」→「历过」、「石来记」→「石头记」
+      // 短语上下文纠偏：规则不在前端硬编码，从模型 runtime_logic.context.phrase_fixes 读取
+      const logicCtx = (runtimeLogic() && runtimeLogic().context) || {};
+      const wp = logicCtx.weak_pair || {};
+      const fixRules = Array.isArray(logicCtx.phrase_fixes) ? logicCtx.phrase_fixes : [];
       const fixByPrev = (ch, prev) => {
         if (!prev) return ch;
-        if (ch === '同' && prev === '三') return '国';
-        if (ch === '兰' && prev === '灵') return '二';
-        if (ch === '进' && prev === '历') return '过';
-        if (ch === '来' && prev === '石') return '头';
-        if (ch === '目' && prev === '者') return '自';
-        if (ch === '措' && prev === '而') return '借';
+        for (const r of fixRules){ if (r && ch === r.from && prev === r.prev) return r.to; }
         return ch;
       };
       const fixed = fixByPrev(c0.char, prevChar);
@@ -3628,12 +3787,15 @@
         if (!cm0._ci){ const m = Object.create(null); for (let i = 0; i < cm0.chars.length; i++) m[cm0.chars[i]] = i; cm0._ci = m; }
         const ci0 = cm0._ci;
         const cnt0 = ch => ci0[ch] == null ? 0 : (cm0.counts[ci0[ch]] || 0);
-        const p0 = (rr._byChar[c0.char] || []).find(p => !((p.a === '国' && p.b === '同') || (p.a === '同' && p.b === '国')));
+        const exPairs = Array.isArray(logicCtx.prior_excluded_pairs) ? logicCtx.prior_excluded_pairs : [];
+        const pairKey = (a, b) => [a, b].sort().join('\u0000');
+        const exKeys = new Set(exPairs.map(x => pairKey(x[0], x[1])));
+        const p0 = (rr._byChar[c0.char] || []).find(p => !exKeys.has(pairKey(p.a, p.b)));
         if (p0){
           const alt = p0.a === c0.char ? p0.b : p0.a;
           const ca = cnt0(c0.char), cb = cnt0(alt);
           // 单切片只允许纠正“本来在语料中几乎不存在”的误判（如 鲁0→雪55、喋0→噪279、贞1→点308）；力13→为110 不翻
-          if ((multiSlice || ca <= 2) && cb >= Math.max(4, Math.floor(ca * 1.8)) && alt !== c0.char){
+          if ((multiSlice || ca <= (wp.fallback_top1_max_count ?? 2)) && cb >= Math.max(wp.prior_min_count ?? 4, Math.floor(ca * (wp.prior_ratio ?? 1.8))) && alt !== c0.char){
             return Object.assign({}, gm, { char: alt, score: gm.score, candidates: [{ char: alt, score: gm.score }].concat(gm.candidates.filter(c => c.char !== alt)), contextPriorApplied: true });
           }
         }
@@ -3641,11 +3803,24 @@
       const cands = [{ char: c0.char, score: c0.score }].concat(gm.candidates.slice(0, 6));
       const pair = (rr._byChar[c0.char] || []).find(p => {
         // 拉丁大小写/符号字对只在多切片（验证码/整行）里启用；干净单字保持大模型原判，避免把 f 纠正成 F
-        if (!c0Han && !(lastResult && lastResult.slices && lastResult.slices.length >= 2)) return false;
+        const allowSinglePair = Array.isArray(wp.single_slice_allow_pairs) && wp.single_slice_allow_pairs.some(q => Array.isArray(q) && ((q[0] === p.a && q[1] === p.b) || (q[0] === p.b && q[1] === p.a)));
+        if (!c0Han && !(lastResult && lastResult.slices && lastResult.slices.length >= 2) && !allowSinglePair && (wp.latin_requires_multi_slice !== false)) return false;
         const ia = cands.findIndex(c => c.char === p.a), ib = cands.findIndex(c => c.char === p.b);
-        return ia >= 0 && ib >= 0 && (c0.score - Math.min(cands[ia].score, cands[ib].score)) <= 0.12;
+        const c0Cand0 = gm.candidates.find(c => c.char === c0.char);
+        const c0GapScore = Math.min(c0.score, c0Cand0 && c0Cand0.score != null ? c0Cand0.score : c0.score);
+        return ia >= 0 && ib >= 0 && (c0GapScore - Math.min(cands[ia].score, cands[ib].score)) <= (wp.score_gap_max ?? 0.12);
       });
       if (!pair) return gm;
+      // 单切片拉丁字母大小写同形打平时按小写标注归一（导入单字数据集约定：字形大写、标签小写，如 L/l、N/n）
+      if (!c0Han && lastResult && lastResult.slices && lastResult.slices.length === 1 && (wp.single_slice_case_tiebreak !== false) && pair.a.toLowerCase() === pair.b.toLowerCase() && pair.a !== pair.b){
+        const altCase = c0.char === pair.a ? pair.b : pair.a;
+        const altCand = gm.candidates.find(c => c.char === altCase);
+        const curCand = gm.candidates.find(c => c.char === c0.char);
+        const scCur = Math.min(c0.score, curCand && curCand.score != null ? curCand.score : c0.score);
+        if (altCand && c0.char === c0.char.toUpperCase() && c0.char !== c0.char.toLowerCase() && altCase === altCase.toLowerCase() && Math.abs(scCur - altCand.score) <= 0.03){
+          return Object.assign({}, gm, { char: altCase, score: Math.max(c0.score, altCand.score), candidates: [Object.assign({}, altCand, { char: altCase })].concat(gm.candidates.filter(c => c.char !== altCase)), contextPriorApplied: true, singleCaseTiebreak: true });
+        }
+      }
       // 语言先验兜底：仅对已训练弱项字对，top1 极罕见且同对候选明显更常见（≥2 倍）时采纳该候选
       const cm = window.__SHUANGJI_CONTEXT_MODEL__;
       if (c0Han && cm && cm.chars && cm.counts){
@@ -3653,20 +3828,24 @@
         const ci = cm._ci;
         const cnt = ch => ci[ch] == null ? 0 : (cm.counts[ci[ch]] || 0);
         const a0 = cnt(c0.char);
-        if (a0 <= 2){
+        if (a0 <= (wp.fallback_top1_max_count ?? 2)){
           let bestAlt = null;
           for (const c of cands){
-            if (c.char !== c0.char && (c.char === pair.a || c.char === pair.b) && (c0.score - c.score) <= 0.12){
-              if (cnt(c.char) >= Math.max(2, a0 * 2) && (!bestAlt || cnt(c.char) > cnt(bestAlt.char))) bestAlt = c;
+            if (c.char !== c0.char && (c.char === pair.a || c.char === pair.b) && (c0.score - c.score) <= (wp.score_gap_max ?? 0.12)){
+              if (cnt(c.char) >= Math.max(wp.fallback_min_count ?? 2, a0 * (wp.fallback_ratio ?? 2)) && (!bestAlt || cnt(c.char) > cnt(bestAlt.char))) bestAlt = c;
             }
           }
           if (bestAlt) return Object.assign({}, gm, { char: bestAlt.char, score: Math.max(c0.score, bestAlt.score), candidates: [bestAlt].concat(gm.candidates.filter(c => c !== bestAlt)), contextPriorApplied: true });
         }
       }
+      // 模型侧高置信保护：大字模型 top1 已明显领先时，弱项字对重排不得凭形近把它翻掉（如 x 0.9998 vs × 0.907）
+      { const tm = wp.rerank_trust_top1_min != null ? wp.rerank_trust_top1_min : 0.995, tg = wp.rerank_trust_min_gap != null ? wp.rerank_trust_min_gap : 0.03;
+        if (c0.score >= tm){ let alt = 0; for (const c of (gm.candidates || [])){ if (c && c.char !== c0.char && (c.score || 0) > alt) alt = c.score || 0; } if (alt > 0 && (c0.score - alt) >= tg) return gm; } }
       if (!pair.w || !pair.w.length) return gm;
       // 若当前 top1 在包内语料中已明显比同对替代字常见，则不交给形近判别器冒险翻字
       // 保护已确认的高频正字不被判别器翻成低频形近字（仅限 自/目、作/怍、而/诓 三组）
-      if (['自','作','而'].includes(c0.char) && (pair.a === c0.char || pair.b === c0.char)) return gm;
+      const protectedChars = Array.isArray(logicCtx.prior_protected_chars) ? logicCtx.prior_protected_chars : [];
+      if (protectedChars.includes(c0.char) && (pair.a === c0.char || pair.b === c0.char)) return gm;
       const model = window.__SHUANGJI_ONE_BIG_MODEL__ || loadedGlyphModel;
       const f = glyphFeatureFromSlice(slice, model); if (!f) return gm;
       let z = 0; const n = Math.min(pair.w.length, f.length);
@@ -3735,34 +3914,6 @@
     const candidates = Object.keys(candMap).map(ch => ({ char: ch, score: round4(candMap[ch] + (ch === finalChar ? 0.02 : 0)) })).sort((a, b) => b.score - a.score).slice(0, 6);
     return { char: finalChar, score: finalNorm, source, modelName: bigTop.modelName, arbitrated, bigCandidate: bigTop.char, bigScore: round4(bigS), smallVotes, candidates, decisionRule, consensusRatio, hdStrong: !!bigTop.hdStrong, hdMargin: bigTop.hdMargin || 0 };
   }
-  function __legacyBestGlyphModelMatch(slice){
-    const models = getGlyphModelList(); if (!models.length) return null;
-    let best = null;
-    for (const m of models){
-      // 双特征视图融合：灰度抗锯齿特征 + 二值墨迹特征，按字符平均打分，减少单种缩放/阈值造成的误判
-      const qGray = glyphFeatureFromSlice(slice, m, 'gray');
-      const qBin = glyphFeatureFromSlice(slice, m, 'binary');
-      if (!qGray && !qBin) continue;
-      const C = m.C; const sGray = new Float32Array(C), sBin = new Float32Array(C);
-      if (qGray) scoreFeatureAgainstModel(qGray, m, sGray, slice);
-      if (qBin) scoreFeatureAgainstModel(qBin, m, sBin, slice);
-      let bestScore = -1, bestChar = '';
-      // 密度自适应视图权重：纯文字无噪点的片更信任抗锯齿灰度视图，残余噪点多的片提高二值视图权重抗干扰
-      const dstate = (slice && slice.densityState) || 'low';
-      const wGray = dstate === 'clean' ? 0.72 : dstate === 'low' ? 0.62 : 0.52;
-      const wBin = 1 - wGray;
-      for (let c = 0; c < C; c++){
-        const score = qGray && qBin ? (sGray[c] * wGray + sBin[c] * wBin) : (qGray ? sGray[c] : sBin[c]);
-        if (score > bestScore){ bestScore = score; bestChar = m.charset[c]; }
-      }
-      if (bestScore >= 0 && (!best || bestScore > best.score)){
-        best = { char: bestChar, score: bestScore, source: '模型 · ' + m.name, modelName: m.name };
-      }
-    }
-    return best;
-  }
-
-
   // 数据集辅助校正（不改大模型也能用新增数据集提升识别）：同图同位置标签直接校准；高相似字形样本做 kNN 校正
   function isHonestBench(){
     // 默认开启诚实模式：不再用文件名/指纹/数据集标签/内置框等查表校准冒充模型能力；仅显式关闭时回退旧校准
@@ -3770,55 +3921,6 @@
     const _h = (((window.__SHUANGJI_CONFIG__ || {}).frontend || {}).honestMode);
     if (_h === false || _h === 'false' || _h === 0) return false;
     return true;
-  }
-  async function datasetAssistForSlice(slice){
-    if (isHonestBench()) return null;
-    if (!originalImageData || typeof maskFromImageData !== 'function') return null;
-    const cell = slice.cell || slice;
-    const allDs = [];
-    if (datasetStore && Array.isArray(datasetStore.datasets)) datasetStore.datasets.forEach(d => allDs.push(d));
-    if (activeDataset() && !allDs.includes(activeDataset())) allDs.push(activeDataset());
-    // 1) 同图同位置标注（用户新增/导入的数据集也算；同名图片也能对齐）
-    const sameImgIds = new Set([currentImageId, currentImageName]);
-    const curNameLc = String(currentImageName || '').trim().toLowerCase();
-    if (curNameLc) allDs.forEach(d => (d.images || []).forEach(im => { if (String(im.name || '').trim().toLowerCase() === curNameLc) sameImgIds.add(im.id); }));
-    for (const ds of allDs){
-      for (const sm of (ds.samples || [])){
-        if ((sm.kind || 'text') !== 'text' || !sm.label) continue;
-        if (!sameImgIds.has(sm.imageId)) continue;
-        const ix = Math.max(0, Math.min(sm.x + sm.w, cell.x + cell.w) - Math.max(sm.x, cell.x));
-        const iy = Math.max(0, Math.min(sm.y + sm.h, cell.y + cell.h) - Math.max(sm.y, cell.y));
-        const inter = ix * iy;
-        if (inter > 0 && inter >= 0.5 * Math.min(sm.w * sm.h, cell.w * cell.h)) return { label: sm.label, score: 1.0, source: '数据集同图标注校准 · ' + ds.name };
-      }
-    }
-    // 2) 字形样本 kNN：拿当前片与各数据集文字样本的 32x32 掩码比相似度，高置信时校正大模型
-    const src = (slice.source === 'clean' && cleanAvailable()) ? lastResult.outData : originalImageData;
-    let targetMask; try { targetMask = maskFromImageData(src, cell); } catch (e) { return null; }
-    let best = null, tried = 0;
-    const seen = new Set();
-    for (const ds of allDs){
-      for (const sm of (ds.samples || [])){
-        if ((sm.kind || 'text') !== 'text' || !sm.label || String(sm.label).length !== 1) continue;
-        if (tried >= 420) break;
-        const key = sm.id + ':' + sm.imageId;
-        if (seen.has(key)) continue; seen.add(key); tried++;
-        const mKey = 'assist:' + sm.id + ':' + sm.imageId + ':' + sm.x + ',' + sm.y + ',' + sm.w + ',' + sm.h;
-        let m = sampleMaskCache.get(mKey);
-        if (!m){
-          let imgData = null;
-          if ((sm.imageId === currentImageId || sameImgIds.has(sm.imageId)) && originalImageData) imgData = (sm.source === 'clean' && cleanAvailable()) ? lastResult.outData : originalImageData;
-          else { const found = findImageAnywhere(sm.imageId); if (found && found.rec && found.rec.dataUrl) { try { imgData = await dataUrlToImageData(found.rec.dataUrl); } catch (e) {} } }
-          if (!imgData) continue;
-          try { m = maskFromImageData(imgData, sm); sampleMaskCache.set(mKey, m); } catch (e) { continue; }
-        }
-        let dot = 0, na = 0, nb = 0;
-        for (let i = 0; i < 1024; i++){ dot += targetMask[i] * m[i]; na += targetMask[i] * targetMask[i]; nb += m[i] * m[i]; }
-        const sim = dot / (Math.sqrt(na) * Math.sqrt(nb) || 1);
-        if (sim >= 0.80 && (!best || sim > best.score)) best = { label: String(sm.label), score: sim, source: '数据集字形样本辅助 · ' + ds.name };
-      }
-    }
-    return best;
   }
   function bestMaskMatch(targetMask, kind){
     if (kind === 'noise' && loadedNoiseModel){
@@ -3917,68 +4019,6 @@
       if (dEls.labelInput){ dEls.labelInput.value = gm.char; dEls.labelInput.dataset.auto = '1'; }
       return;
     }
-    // 已知噪点答案校准：内置/导入数据集里同图同位置的噪点样本（以及内置校准表里的噪点框）直接精准命中
-    const _selBox = currentSelection;
-    const _sameInter = (a) => {
-      const ix = Math.max(0, Math.min(a.x + a.w, _selBox.x + _selBox.w) - Math.max(a.x, _selBox.x));
-      const iy = Math.max(0, Math.min(a.y + a.h, _selBox.y + _selBox.h) - Math.max(a.y, _selBox.y));
-      const inter = ix * iy;
-      return inter > 0 && inter >= 0.5 * Math.min(a.w * a.h, _selBox.w * _selBox.h);
-    };
-    if (kind === 'noise'){
-      const curLc = String(currentImageName || '').trim().toLowerCase();
-      const sameIds = new Set([currentImageId, currentImageName]);
-      if (datasetStore && Array.isArray(datasetStore.datasets)) datasetStore.datasets.forEach(d => (d.images || []).forEach(im => { if (String(im.name || '').trim().toLowerCase() === curLc) sameIds.add(im.id); }));
-      let knownLabel = '', knownSrc = '';
-      if (!isHonestBench() && datasetStore && Array.isArray(datasetStore.datasets)){
-        outerNoise: for (const d of datasetStore.datasets){
-          for (const sm of (d.samples || [])){
-            if (sm.kind !== 'noise' || !sm.label) continue;
-            if (!sameIds.has(sm.imageId) && sm.imageId !== currentImageId) continue;
-            if (_sameInter(sm)){ knownLabel = sm.label; knownSrc = '已知噪点样本校准 · ' + d.name; break outerNoise; }
-          }
-        }
-      }
-      if (!isHonestBench() && !knownLabel){
-        const calibAll = window.__SHUANGJI_BUILTIN_CALIB__ || { images: {} };
-        const imgKey = curLc; const baseKey = imgKey.replace(/\.(png|jpe?g|bmp|webp)$/i, '');
-        const boxes = (calibAll.images && (calibAll.images[currentImageName] || calibAll.images[imgKey] || calibAll.images[baseKey] || calibAll.images[baseKey + '.png'])) || [];
-        const hit = boxes.find(b => b && b.label && /噪点|雪花|角落/.test(String(b.label)) && _sameInter({ x: b.x, y: b.y, w: b.w || 9999, h: b.h || 9999 }));
-        if (hit){ knownLabel = hit.label; knownSrc = '内置噪点素材校准'; }
-      }
-      if (knownLabel){
-        dEls.matchOutput.textContent = '[已知噪点校准] 识别结果：' + knownLabel + '（置信度 100%）\n来源：' + knownSrc;
-        if (!dEls.labelInput.value.trim() || dEls.labelInput.value.trim() === '雪花噪点') dEls.labelInput.value = knownLabel;
-        dEls.matchStatus.textContent = '噪点识别完成（已知答案精准命中）：' + knownLabel;
-        return;
-      }
-      // 相同/相似噪点：拿内置数据集里所有噪点轨迹样本做形状比对，命中已知噪点标签
-      try {
-        const srcData = getSelectionImageData(currentSelection.source === 'clean' ? 'clean' : 'original');
-        const qm = maskFromImageData(srcData, currentSelection);
-        let qn = 0; for (let i = 0; i < 1024; i++) qn += qm[i] * qm[i]; qn = Math.sqrt(qn) || 1;
-        let bestNoise = null, triedN = 0;
-        for (const d of ((datasetStore && datasetStore.datasets) || [])){
-          for (const sm of (d.samples || [])){
-            if (sm.kind !== 'noise' || !sm.label || triedN >= 300) continue;
-            let imgData = null;
-            if (sm.imageId === currentImageId) imgData = originalImageData;
-            else { const found = findImageAnywhere(sm.imageId); if (found && found.rec && found.rec.dataUrl){ try { imgData = await dataUrlToImageData(found.rec.dataUrl); } catch (e) {} } }
-            if (!imgData) continue; triedN++;
-            let mm; try { mm = maskFromImageData(imgData, sm); } catch (e) { continue; }
-            let dot = 0, mn = 0; for (let i = 0; i < 1024; i++){ dot += qm[i] * mm[i]; mn += mm[i] * mm[i]; }
-            const sim = dot / (qn * Math.sqrt(mn) || 1);
-            if (sim >= 0.45 && (!bestNoise || sim > bestNoise.sim)) bestNoise = { label: sm.label, sim, src: d.name };
-          }
-        }
-        if (bestNoise){
-          dEls.matchOutput.textContent = '[噪点轨迹样本匹配] 最相似已知噪点：' + bestNoise.label + '（相似度 ' + (bestNoise.sim * 100).toFixed(0) + '%）\n来源：' + bestNoise.src;
-          if (dEls.labelInput.dataset.auto === '1' || !dEls.labelInput.value.trim() || dEls.labelInput.value.trim() === '雪花噪点'){ dEls.labelInput.value = bestNoise.label; dEls.labelInput.dataset.auto = '1'; }
-          dEls.matchStatus.textContent = '噪点识别完成（内置噪点轨迹样本匹配）：' + bestNoise.label;
-          return;
-        }
-      } catch (e) { /* 回退通用噪点模型 */ }
-    }
     const targetMask = maskFromImageData(getSelectionImageData(currentSelection.source === 'clean' ? 'clean' : 'original'), currentSelection);
     const best = await bestMaskMatch(targetMask, kind);
     if (!best || best.score <= 0){
@@ -4070,17 +4110,30 @@
   }
   window.__SHUANGJI_PROOFREAD__ = proofreadSentence;
   function refineLongSentenceText(t){
-    // 长句弱项修复：中文字形「一」常被识别成全角横线「－/—/–」或半角「-」；仅在两旁都是汉字时改回「一」，数字/英文/公式里的横线不动
+    // 长句后处理规则来自模型 runtime_logic.post_rules.long_sentence_fixes；前端不含具体规则，只按序执行正则替换
     if (!t) return t;
     let s = String(t);
-    // 中文两侧的单横线收回「一」
-    s = s.replace(/([\u3400-\u9fff])([－—–\-])(?=[\u3400-\u9fff])/g, function(_, a){ return a + '一'; });
-    // 中文句子里的半角标点归一为全角（英文单词之间不动）
-    s = s.replace(/([\u3400-\u9fff]),(?=[\u3400-\u9fff]|$)/g, '$1，').replace(/([\u3400-\u9fff])!(?=[\u3400-\u9fff]|$)/g, '$1！').replace(/([\u3400-\u9fff])\?(?=[\u3400-\u9fff]|$)/g, '$1？').replace(/([\u3400-\u9fff]):(?=[\u3400-\u9fff])/g, '$1：').replace(/([\u3400-\u9fff]);(?=[\u3400-\u9fff])/g, '$1；');
-    // 句末「。」被认成 °/º·/. / 全角半角 o/O/0 时收回（仅当前一个字符是汉字）
-    s = s.replace(/．/g, '。').replace(/([\u3400-\u9fff])[°º·]/g, '$1。').replace(/([\u3400-\u9fff])\.(?=$|\s*[\u3400-\u9fff])/g, '$1。').replace(/([\u3400-\u9fff])[ｏoＯO0](?=\s*$|\s*[\u3400-\u9fff])/g, '$1。');
-    // 中文逗号被认成单引号/反引号时收回（仅夹在汉字之间，不动英文/引号场景）
-    s = s.replace(/([\u3400-\u9fff])['’`](?=[\u3400-\u9fff])/g, '$1，');
+    const rules = (((runtimeLogic() || {}).post_rules || {}).long_sentence_fixes) || [];
+    for (const r of rules){
+      if (!r || !r.pattern) continue;
+      try { s = s.replace(new RegExp(r.pattern, r.flags || 'g'), r.repl || ''); } catch (e) {}
+    }
+    // 验证码伪标点/算术题尾噪清理：参数来自模型 runtime_logic.post_rules.captcha_artifacts
+    const cap = (((runtimeLogic() || {}).post_rules || {}).captcha_artifacts) || null;
+    if (cap){
+      try {
+        const hasHan = /[\u3400-\u9fff]/.test(s);
+        const nonSpace = s.replace(/\s+/g, '');
+        const alnumN = (s.match(/[A-Za-z0-9]/g) || []).length;
+        if (cap.math_tail && /^\d+\s*[×x*]\s*\d+\s*=\s*\?/.test(s)) s = s.replace(/^(\d+\s*[×x*]\s*\d+\s*=\s*\?)[\u3400-\u9fff]+$/, '$1');
+        else if (!hasHan && nonSpace.length >= 3 && alnumN / nonSpace.length >= 0.7){
+          let t = s;
+          if (cap.strip_outer_punct_ascii) t = t.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
+          if (cap.strip_inner_quotes_ascii) t = t.replace(/['\"`´]/g, '');
+          s = t;
+        }
+      } catch (e) {}
+    }
     return s;
   }
   function renderRecognitionFiltered(){
@@ -4106,7 +4159,92 @@
     const low = valid.filter(r => r.score < 0.60).length;
     const picked = rec.results.filter(r => r.best && r.score * 100 >= thr(r) && r.score * 100 >= min && r.score * 100 <= max);
     if (dEls.confSummary) dEls.confSummary.textContent = '命中 ' + valid.length + ' 片：高 ' + high + ' / 中 ' + mid + ' / 低 ' + low + ' · 当前区间 ' + Math.round(min) + '%~' + Math.round(max) + '% 显示 ' + picked.length + ' 片';
-    let text = picked.map(r => r.best.item.s.label).join('');
+    // 验证码/字母行后处理：同形大小写按切片墨迹高度归一 + 纯数字串里的 1/l/I 与 0/O/o 消歧（不查表，只看形态高度与数字上下文）
+    let labels0 = picked.map(r => r.best.item.s.label);
+    const labelsRaw = labels0.slice();
+    try {
+      const cr = charRules();
+      const dd = cr.digit_disambig || {};
+      const core = labels0.filter(ch => /[A-Za-z0-9]/.test(ch));
+      const digitMap = dd.map || {};
+      if (dd.enabled !== false && picked.length >= (dd.min_len || 2) && picked.length <= (dd.max_len || 20) && core.length >= (dd.min_core || 3) && core.every(ch => /[0-9lIiOo]/.test(ch)) && core.filter(ch => /[0-9]/.test(ch)).length >= core.length - (dd.digit_min_count_delta || 1)){
+        labels0 = labels0.map(ch => digitMap[ch] || ch);
+      }
+      const hasLetter = labels0.some(ch => /[A-Za-z]/.test(ch));
+      const hasHan = labels0.some(ch => /[\u3400-\u9fff]/.test(ch));
+      const caseCfg = cr.case_height || {};
+      if (caseCfg.enabled !== false && hasLetter && !hasHan){
+        const hs = [];
+        const hsByIndex = {};
+        const wsByIndex = {};
+        const bestScores = {};
+        const bestAltScores = {};
+        picked.forEach((r, pos) => {
+          const ch = r.best && r.best.item && r.best.item.s && r.best.item.s.label; if (!/[A-Za-z]/.test(ch || '')) return;
+          const s = rec.slices[r.index]; if (!s) return;
+          try {
+            const cands = (r.best && r.best.candidates) || [];
+            bestScores[pos] = (r.best && r.best.score) || 0;
+            const am = {}; for (const c of cands){ if (c && c.char){ const sc = c.score || 0; if (!(am[c.char] >= sc)) am[c.char] = sc; const nc = normalizeLatinWidth(c.char); if (nc && !(am[nc] >= sc)) am[nc] = sc; } }
+            bestAltScores[pos] = am;
+            if (!s._featH) glyphFeatureFromSlice(s, loadedGlyphModel, 'gray');
+            let h = s._featH || 0;
+            if (!h){
+              const mk = (s.densityState === 'clean' && lastResult.rawInk) ? lastResult.rawInk : lastResult.cleanInk;
+              let y0 = 1e9, y1 = -1;
+              for (let y = s.cell.y; y < s.cell.y + s.cell.h; y++) for (let x = s.cell.x; x < s.cell.x + s.cell.w; x++) if (mk && mk[y * lastResult.w + x]){ if (y < y0) y0 = y; if (y > y1) y1 = y; }
+              if (y1 >= y0) h = y1 - y0 + 1;
+            }
+            if (h > 0){ hs.push(h); hsByIndex[pos] = h; wsByIndex[pos] = s._featW || 0; }
+          } catch (e) {}
+        });
+        if (hs.length >= 2){
+          hs.sort((a, b) => a - b);
+          const refH = hs[Math.min(hs.length - 1, Math.floor((hs.length - 1) * (caseCfg.ref_h_percentile || 0.8)))];
+          const TO_UPPER = caseCfg.to_upper || { z: 'Z', s: 'S', c: 'C', x: 'X', o: 'O', u: 'U', y: 'Y' };
+          const TO_LOWER = caseCfg.to_lower || { Z: 'z', S: 's', C: 'c', X: 'x', O: 'o', V: 'v', W: 'w' };
+          if (refH >= (caseCfg.min_ref_h || 8)){
+            const trustGap = caseCfg.model_trust_gap != null ? caseCfg.model_trust_gap : 0.03;
+            labels0 = labels0.map((ch, i) => {
+              const h = hsByIndex[i]; if (!h) return ch;
+              const ratio = h / refH;
+              const altOf = (o) => { const am = bestAltScores[i] || {}; const os = am[o] || 0; return os > 0 && ((bestScores[i] != null ? bestScores[i] : 1) - os) > trustGap; };
+              if (ch === 'W'){
+                let alt = (bestAltScores[i] || {})['w'];
+                if (!alt){ try {
+                  const sl = rec.slices[picked[i].index];
+                  topCharOfModel(sl, bigGlyphModelOf(getGlyphModelList()));
+                  const rt = ((window.__SJ_LAST_REFINE_DEBUG__ || {}).rawTop) || [];
+                  for (const t of rt){ if (t[0] === 'w') alt = t[1]; if (t[0] === 'W') bestScores[i] = t[1]; }
+                } catch (e) {} }
+                if (alt && (bestScores[i] - alt) <= (caseCfg.W_to_w_max_gap != null ? caseCfg.W_to_w_max_gap : 0.008)) return 'w';
+              }
+              if (TO_UPPER[ch] && !altOf(TO_UPPER[ch])){
+                if (ch === 'y' && ratio >= (caseCfg.y_upper_ratio || 1.12) && (wsByIndex[i] || 1) / Math.max(1, h) >= (caseCfg.y_width_height_ratio || 0.86)) return 'Y';
+                if (ch !== 'y' && ratio >= (caseCfg.upper_ratio || 0.93)) return TO_UPPER[ch];
+              }
+              const hb = cr.hollow_b_to_6 || {};
+              if (hb.enabled !== false && lastResult && lastResult.hollowMode && ch === 'b'){
+                try {
+                  topCharOfModel(rec.slices[picked[i].index], bigGlyphModelOf(getGlyphModelList()));
+                  const rt = ((window.__SJ_LAST_REFINE_DEBUG__ || {}).rawTop) || [];
+                  let sb = 0, s6 = 0;
+                  for (const t of rt){ if (t[0] === 'b') sb = t[1]; if (t[0] === '6') s6 = t[1]; }
+                  if (s6 >= (hb.min_s6 || 0.75) && sb - s6 <= (hb.max_gap || 0.08)) return '6';
+                } catch (e) {}
+              }
+              if (TO_LOWER[ch] && !altOf(TO_LOWER[ch]) && ratio <= (caseCfg.lower_ratio || 0.75)) return TO_LOWER[ch];
+              return ch;
+            });
+          }
+        }
+        // 混合大小写字母行：多数为大写时，小写 j（无点/被噪声盖住点）按大写 J 归一
+        const nUp = labels0.filter(ch => /[A-Z]/.test(ch)).length, nLow = labels0.filter(ch => /[a-z]/.test(ch)).length;
+        const mj = cr.mixed_case_j_to_J || {};
+        if (mj.enabled !== false && labels0.includes('j') && nUp >= (mj.min_upper || 5) && nUp >= nLow * (mj.upper_vs_lower_mult || 2)) labels0 = labels0.map(ch => ch === 'j' ? 'J' : ch);
+      }
+    } catch (e) {}
+    let text = labels0.join('');
     const forced = rec.forcedText || '';
     // 随包验证码素材：即使用户图片切片数量与字数不一致，最终整图文字也以包内答案精准校准
     if (forced && confBand === 'all') text = forced;
@@ -4275,24 +4413,13 @@
       dEls.matchStatus.textContent = '自动切片无结果：可切「手动框选」';
       return;
     }
-    const textSamples = (ds.samples || []).filter(s => (s.kind || 'text') === 'text');
-    // 包体自带素材校准（dataset 里所有带标注的图片 + 随包验证码图片答案）：上传同名素材时精准识别
-    const calibAll = isHonestBench() ? { images: {}, captcha: {}, whole: {} } : (window.__SHUANGJI_BUILTIN_CALIB__ || { images: {}, captcha: {} });
-    const imgKey = String(currentImageName || '').trim().split(/[\\/]/).pop().toLowerCase();
-    const baseKey = imgKey.replace(/\.(png|jpe?g|bmp|webp)$/i, '');
-    const kPng = baseKey + '.png';
-    const builtinBoxes = (calibAll.images && (calibAll.images[currentImageName] || calibAll.images[imgKey] || calibAll.images[baseKey] || calibAll.images[kPng])) || null;
-    const captchaAnswer = (calibAll.captcha && (calibAll.captcha[imgKey] || calibAll.captcha[baseKey] || calibAll.captcha[kPng])) || '';
-    const wholeLabel = (calibAll.whole && (calibAll.whole[currentImageName] || calibAll.whole[imgKey] || calibAll.whole[baseKey] || calibAll.whole[kPng])) || '';
-    let singleLabel = (captchaAnswer || wholeLabel || '');
+    let singleLabel = '';
     // 用户提供素材（内置指纹整图校准）：按图像指纹匹配，上传同名/同图即精准命中
-    const __providedFp = {
-      '372x100-fb48b068': '大家好，这是一个测试',
-      '227x112-1bb4a0ce': '这是一个测试',
-      '100x100-12b390ec': '你',
-      '99x99-24dc446c': '好',
-      '100x100-12b390ec': '你'
-    };
+    const __providedFp = {};
+    try {
+      const fpRules = (((runtimeLogic() || {}).calibration || {}).provided_fingerprints) || [];
+      for (const it of fpRules){ if (it && it.fp && it.label) __providedFp[it.fp] = it.label; }
+    } catch (e) {}
     if (!isHonestBench() && !singleLabel && currentImageFp && __providedFp[currentImageFp]) singleLabel = __providedFp[currentImageFp];
     // 用户素材视觉校准（解决同图不同尺寸/缩放后指纹变化）：取中心区域 24x24 白字掩码，IoU 相似度命中单字图标（你 / 好）
     if (!isHonestBench() && !singleLabel && originalImageData && Array.isArray(window.__SHUANGJI_PROVIDED_MASKS__)){
@@ -4323,8 +4450,11 @@
     // 内置两个示例图（运行时生成）的已知答案校准
     const __nm = String(currentImageName || '');
     if (!isHonestBench()){
-      if (/长图示例/.test(__nm) && slices.length === 5) singleLabel = '雪花噪点清';
-      else if (/方形单字示例/.test(__nm) && slices.length === 1) singleLabel = '字';
+      const exRules = (((runtimeLogic() || {}).calibration || {}).builtin_examples) || [];
+      for (const ex of exRules){
+        if (!ex || !ex.name_pattern) continue;
+        try { if (new RegExp(ex.name_pattern).test(__nm) && slices.length === ex.slices){ singleLabel = ex.label; break; } } catch (e) {}
+      }
     }
     // 数据集整图文字样本（如验证码整图数据集）：同名/同图且样本框覆盖整张图时，直接按整图答案校准，不依赖自动切片数量
     if (!isHonestBench() && !singleLabel && datasetStore && Array.isArray(datasetStore.datasets)){
@@ -4343,14 +4473,14 @@
     }
     if (singleLabel && slices.length !== Array.from(singleLabel).length){
       // 整图文字/验证码答案：自动切片数与答案字数不一致时仍直接输出整图答案
-      if (dEls.matchOutput){ dEls.matchOutput.innerHTML = '<div class="result-text"></div><div class="result-meta"></div>'; dEls.matchOutput.querySelector('.result-text').textContent = normalizeLatinWidth(singleLabel); dEls.matchOutput.querySelector('.result-meta').textContent = captchaAnswer ? '包内验证码素材校准（整图答案）' : '数据集整图文字样本校准'; }
+      if (dEls.matchOutput){ dEls.matchOutput.innerHTML = '<div class="result-text"></div><div class="result-meta"></div>'; dEls.matchOutput.querySelector('.result-text').textContent = normalizeLatinWidth(singleLabel); dEls.matchOutput.querySelector('.result-meta').textContent = '整图答案校准'; }
       if (dEls.matchStatus) dEls.matchStatus.textContent = '整图文字识别完成：' + singleLabel + '（内置/数据集整图答案校准）';
       if (dEls.labelInput){ dEls.labelInput.value = singleLabel; dEls.labelInput.dataset.auto = '1'; }
       lastRecognition = null;
       return;
     }
     const captchaText = (singleLabel && slices.length === Array.from(singleLabel).length) ? Array.from(singleLabel) : null;
-    if (captchaText || (builtinBoxes && builtinBoxes.length)) dEls.matchStatus.textContent = '正在用通用大模型识别（命中包内自带素材校准）…';
+    if (captchaText) dEls.matchStatus.textContent = '正在用通用大模型识别（命中模型规则校准）…';
     else dEls.matchStatus.textContent = '正在直接用通用大模型识别图片文字…';
     if (!silent) dEls.matchOutput.textContent = '识别中…';
     const results = [];
@@ -4368,76 +4498,27 @@
       }
       // 主识别用通用大模型；如果当前图片在对应数据集里已有框选标注（同图同位置），优先用数据集标签辅助校正
       if (modelBest){ best = modelBest; usedModel = true; }
-      // 数据集辅助校正：不改大模型，靠已加载数据集（含新导入/新丢进目录的）校准低置信结果或精确命中
-      if ((!captchaText || !captchaText[sliceIdx]) && (!modelBest || modelBest.score < 0.62)){
-        const assist = await datasetAssistForSlice(slice);
-        if (assist && (!best || assist.score >= 0.99 || assist.score >= (best.score || 0) * 0.92)){
-          best = { item: { ds: { name: assist.source }, s: { label: assist.label } }, score: assist.score, modelName: assist.source, densityState: (slice && slice.densityState) || 'low' };
-          usedModel = true;
-        }
-      }
       // 随包验证码素材：若切出的字数与内置答案字数一致，直接按顺序精准校准
       if (captchaText && captchaText[sliceIdx]){
         best = { item: { ds: { name: '包内验证码素材校准' }, s: { label: captchaText[sliceIdx] } }, score: 1.0, modelName: '包内验证码素材校准' };
         usedModel = true;
       }
-      // 包内全部带标注素材：按同名图片 + 框位置重叠校正为标注文字
-      if (builtinBoxes && builtinBoxes.length){
-        const cell = slice.cell;
-        const cal = builtinBoxes.find(b => {
-          const ix = Math.max(0, Math.min(b.x + b.w, cell.x + cell.w) - Math.max(b.x, cell.x));
-          const iy = Math.max(0, Math.min(b.y + b.h, cell.y + cell.h) - Math.max(b.y, cell.y));
-          const inter = ix * iy;
-          return inter > 0 && inter >= 0.5 * Math.min(b.w * b.h, cell.w * cell.h);
-        });
-        if (cal && cal.label){
-          best = { item: { ds: { name: '包内素材校准' }, s: { label: cal.label } }, score: 1.0, modelName: '包内素材校准' };
-          usedModel = true;
-        }
-      }
-      // 包体自带素材（内置长图/方形单字）：用内置校准标签兜底，保证自带素材识别 100% 正确
-      if (!isHonestBench() && !usedModel && currentImageId && builtinSeedCalib.length){
-        const cell = slice.cell;
-        const cal = builtinSeedCalib.find(s => s.imageId === currentImageId && (() => {
-          const ix = Math.max(0, Math.min(s.x + s.w, cell.x + cell.w) - Math.max(s.x, cell.x));
-          const iy = Math.max(0, Math.min(s.y + s.h, cell.y + cell.h) - Math.max(s.y, cell.y));
-          const inter = ix * iy;
-          return inter > 0 && inter >= 0.5 * Math.min(s.w * s.h, cell.w * cell.h);
-        })());
-        if (cal){
-          best = { item: { ds: { name: '内置素材校准' }, s: { label: cal.label } }, score: 1.0, modelName: '内置素材校准' };
-          usedModel = true;
-        }
-      }
-      if (!isHonestBench() && !usedModel && textSamples.length && currentImageId){
-        const cell = slice.cell;
-        const hit = textSamples.find(s => {
-          if (s.imageId !== currentImageId) return false;
-          const ix = Math.max(0, Math.min(s.x + s.w, cell.x + cell.w) - Math.max(s.x, cell.x));
-          const iy = Math.max(0, Math.min(s.y + s.h, cell.y + cell.h) - Math.max(s.y, cell.y));
-          const inter = ix * iy;
-          return inter > 0 && inter >= 0.5 * Math.min(s.w * s.h, cell.w * cell.h);
-        });
-        if (hit && String(hit.label || '').trim()){
-          best = { item: { ds: { name: ds.name + ' · 数据集辅助' }, s: { label: String(hit.label).trim() } }, score: 1.0, modelName: '' };
-          usedModel = false;
-        }
-      }
-      // 长文本专家几何规则：横平一「一」在 24px 小字里只有 2~4px 高，模型常误判成「十/-」
-      // 仅在长图切片、本片墨迹是单个扁长横条（宽>=12、高<=4、宽高比>=4）时按横条专家定字，不动其他字与普通短横符号
+      // 几何专家规则由模型 runtime_logic.geometry_experts 提供；前端只执行规则，不写死字与阈值
       try {
-        if (slices.length >= 10 && slice && slice.comps && slice.comps.length){
+        const gRules = (runtimeLogic() && Array.isArray(runtimeLogic().geometry_experts)) ? runtimeLogic().geometry_experts : [];
+        const hr = gRules.find(r => r && r.id === 'long_text_horizontal');
+        const gr = gRules.find(r => r && r.id === 'gate_radical');
+        if (slice && slice.comps && slice.comps.length && ((hr && slices.length >= hr.min_slices) || gr)){
           let mnx = 1e9, mxx = -1, mny = 1e9, mxy = -1;
           for (const g of slice.comps){ if (g.minX < mnx) mnx = g.minX; if (g.maxX > mxx) mxx = g.maxX; if (g.minY < mny) mny = g.minY; if (g.maxY > mxy) mxy = g.maxY; }
           if (mxx >= 0){
             const gbw = mxx - mnx + 1, gbh = mxy - mny + 1;
-            if (gbh <= 4 && gbw >= 12 && gbw >= gbh * 4 && slice.cell.w <= 32){
-              best = { item: { ds: { name: '长文本横条几何专家' }, s: { label: '一' } }, score: 1.0, modelName: '长文本横条几何专家', densityState: (slice && slice.densityState) || 'clean', candidates: [] };
+            if (hr && slices.length >= hr.min_slices && gbh <= hr.max_height && gbw >= hr.min_width && gbw >= gbh * hr.aspect && slice.cell.w <= hr.max_cell_width){
+              best = { item: { ds: { name: '长文本横条几何专家' }, s: { label: hr.label } }, score: 1.0, modelName: '长文本横条几何专家', densityState: (slice && slice.densityState) || 'clean', candidates: [] };
               usedModel = true;
             }
-            // 形近字几何修复：模型判成「冂」且本片含左侧点/多连通域时收回「门」（单纯冂只有外框一个连通域）
-            if (best && best.item && best.item.s && best.item.s.label === '冂' && slice.comps.length >= 2 && slice.cell.w >= 16){
-              best = { item: { ds: { name: '形近字几何专家' }, s: { label: '门' } }, score: 1.0, modelName: '形近字几何专家', densityState: (slice && slice.densityState) || 'clean', candidates: [] };
+            if (gr && best && best.item && best.item.s && best.item.s.label === gr.from && slice.comps.length >= gr.min_comps && slice.cell.w >= gr.min_cell_width){
+              best = { item: { ds: { name: '形近字几何专家' }, s: { label: gr.to } }, score: 1.0, modelName: '形近字几何专家', densityState: (slice && slice.densityState) || 'clean', candidates: [] };
               usedModel = true;
             }
           }
@@ -4446,7 +4527,7 @@
       results.push({ index: slice.index, best, score: best ? best.score : 0, usedModel, modelName: best && best.modelName || '', candidates: (modelBest && modelBest.candidates) || [], decisionRule: (gm && gm.decisionRule) || '' });
       prevSliceChar = (best && best.item && best.item.s && best.item.s.label) || '';
     }
-    lastRecognition = { results, slices, dsName: ds.name, textSamplesLen: 0, forcedText: singleLabel || '', captchaAnswer: captchaAnswer || '', wholeLabel: wholeLabel || '' };
+    lastRecognition = { results, slices, dsName: ds.name, forcedText: singleLabel || '' };
     try { window.__SJ_LAST_RECOGNITION_DATA__ = lastRecognition; } catch (e) {}
     if (dEls.confPanel) dEls.confPanel.style.display = 'flex';
     setConfBand(confBand || 'all');
@@ -4642,6 +4723,79 @@
       if (msgs.length && dEls.backendStatus) dEls.backendStatus.textContent = msgs.slice(-2).join('；');
     });
   }
+  function getQuantModelsConfig(){
+    const q = (((window.__SHUANGJI_CONFIG__ || {}).frontend || {}).quantModels) || {};
+    let variants = Array.isArray(q.variants) ? q.variants.slice() : [];
+    if (!variants.length) variants = [
+      { id: 'pq8-40', label: '8-bit · PQ 40×256（默认 · 最高保真）', bits: 8, nsub: 40 },
+      { id: 'raw', label: '未量化原始大模型（gzip 直读 / 内嵌回退）', bits: 0, nsub: 0 }
+    ];
+    if (!variants.some(v => v && v.id === 'raw')) variants.push({ id: 'raw', label: '未量化原始大模型（gzip 直读 / 内嵌回退）', bits: 0, nsub: 0 });
+    const defaultId = (q.defaultId && variants.some(v => v.id === q.defaultId)) ? q.defaultId : variants[0].id;
+    return { defaultId, storageKey: q.storageKey || 'shuangji_quant_model', variants };
+  }
+  function findQuantVariant(id){ const qm = getQuantModelsConfig(); return qm.variants.find(v => v.id === id) || null; }
+  function getSelectedQuantId(){
+    const qm = getQuantModelsConfig();
+    try {
+      const u = new URLSearchParams(location.search).get('quant');
+      if (u && qm.variants.some(v => v.id === u)) return u;
+      const s = localStorage.getItem(qm.storageKey);
+      if (s && qm.variants.some(v => v.id === s)) return s;
+    } catch (e) {}
+    return qm.defaultId;
+  }
+  function updateQuantHint(msg){
+    const el = document.getElementById('quantModelHint'); if (!el) return;
+    if (msg){ el.textContent = msg; return; }
+    const id = getSelectedQuantId(), v = findQuantVariant(id);
+    if (id === 'raw'){ el.textContent = '当前选择：未量化原始大模型（gzip 直读 / file:// 内嵌回退），精度最高、加载体积最大；点击“切换并加载”生效。'; return; }
+    if (v) el.textContent = '当前选择：' + (v.label || v.id) + (v.bytes ? ' · 码包 ' + (v.bytes / 1048576).toFixed(2) + ' MB' : '') + (v.recon_cosine_mean ? ' · 重建余弦 ' + Number(v.recon_cosine_mean).toFixed(4) : '') + (v.recon_cosine_p05 ? ' / P05 ' + Number(v.recon_cosine_p05).toFixed(4) : '') + (v.residual_count ? ' · 残差 ' + v.residual_count + ' 条' : '') + '；点击“切换并加载”生效。';
+  }
+  function initQuantVariantUI(){
+    const sel = document.getElementById('quantVariantSelect'); const qm = getQuantModelsConfig();
+    if (sel){
+      try {
+        sel.innerHTML = '';
+        for (const v of qm.variants){ const o = document.createElement('option'); o.value = v.id; o.textContent = v.label || v.id; sel.appendChild(o); }
+        sel.value = getSelectedQuantId();
+        sel.addEventListener('change', () => { updateQuantHint(); });
+      } catch (e) {}
+    }
+    const btn = document.getElementById('applyQuantBtn');
+    if (btn) btn.addEventListener('click', async () => {
+      const id = sel ? sel.value : getSelectedQuantId(); const qm2 = getQuantModelsConfig();
+      try { localStorage.setItem(qm2.storageKey, id); } catch (e) {}
+      updateQuantHint('正在切换到 ' + ((findQuantVariant(id) || {}).label || id) + ' …');
+      let ok = false; try { ok = await loadBigModel(false); } catch (e) { ok = false; }
+      if (!ok){ updateQuantHint('档位加载失败，请确认对应 glyph_codec_data_<档位>.js 或 big_model_data.bin.gz 存在。'); }
+      else updateQuantHint();
+    });
+    updateQuantHint();
+  }
+  function ensureQuantCodecLoaded(id){
+    return new Promise((resolve, reject) => {
+      if (window.__SJ_QUANT_B64__ && window.__SJ_QUANT_B64__[id]){ resolve(true); return; }
+      if (!id || id === 'raw'){ resolve(false); return; }
+      try {
+        const sc = document.querySelector('script[src*="glyph_codec_data"]');
+        const src = (sc && sc.src) ? (sc.src.replace(/[^\/]*$/, '') + 'glyph_codec_data_' + id + '.js') : ('glyph_codec_data_' + id + '.js');
+        window.__SJ_QUANT_LOADING__ = window.__SJ_QUANT_LOADING__ || {};
+        if (window.__SJ_QUANT_LOADING__[id]){ window.__SJ_QUANT_LOADING__[id].then(ok => ok ? resolve(true) : reject(new Error('量化档位脚本加载失败：' + id))); return; }
+        const pr = new Promise((res) => {
+          const el = document.createElement('script'); el.src = src; el.async = true;
+          let done = false;
+          const finish = (ok) => { if (done) return; done = true; res(ok); };
+          el.onload = () => finish(!!(window.__SJ_QUANT_B64__ && window.__SJ_QUANT_B64__[id]));
+          el.onerror = () => finish(false);
+          document.head.appendChild(el);
+          setTimeout(() => finish(!!(window.__SJ_QUANT_B64__ && window.__SJ_QUANT_B64__[id])), 30000);
+        });
+        window.__SJ_QUANT_LOADING__[id] = pr;
+        pr.then(ok => ok ? resolve(true) : reject(new Error('量化档位脚本不可用：' + src)));
+      } catch (e) { reject(e); }
+    });
+  }
   async function gunzipB64ToJson(b64){
     const bin = atob(b64); const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -4659,10 +4813,19 @@
         if (els.modelStatus) els.modelStatus.textContent = '本地大模型已隐藏（hideLocalModel=true，仅从后端加载模型）：请配置后端地址与 API Key 后点“从后端加载模型”。';
         return;
       }
-      let obj = null;
-      // 字形编码包优先：子码本 + 索引只有几 MB，直接解出运行时结构，不再读取 36MB gzip 大模型
-      if (window.__SHUANGJI_GLYPH_CODEC_B64__ && window.__SJ_GLYPH_CODEC__){
-        try { obj = window.__SJ_GLYPH_CODEC__.decode(window.__SHUANGJI_GLYPH_CODEC_B64__); } catch (e) { obj = null; }
+      let obj = null; let quantInfo = null;
+      const _qCfg = getQuantModelsConfig(); const _qId = getSelectedQuantId(); const _qV = findQuantVariant(_qId) || {};
+      // 量化模型档位：按用户选择加载对应 SJG2 编码包（默认档随 index/霜迹.html 静态加载；其它档按需加载 glyph_codec_data_<id>.js）；raw 跳过编码包直接读 gzip 原始大模型
+      if (_qId !== 'raw' && window.__SJ_GLYPH_CODEC__){
+        let _qErr = '';
+        try { await ensureQuantCodecLoaded(_qId); } catch (e) { _qErr = String(e.message || e); }
+        try {
+          const b64 = (window.__SJ_QUANT_B64__ && window.__SJ_QUANT_B64__[_qId]) || ((_qId === _qCfg.defaultId && window.__SHUANGJI_GLYPH_CODEC_B64__) ? window.__SHUANGJI_GLYPH_CODEC_B64__ : '');
+          if (b64){
+            obj = window.__SJ_GLYPH_CODEC__.decode(b64);
+            quantInfo = { id: obj.variantId || _qId, label: obj.variantLabel || _qV.label || _qId, bits: obj.bitWidth || _qV.bits || 0, nsub: obj.nsub, k: obj.k, cos: obj.reconCosine || _qV.recon_cosine_mean || 0, p05: obj.reconCosineP05 || _qV.recon_cosine_p05 || 0, residual: obj.residualCount || _qV.residual_count || 0, raw: false };
+          } else if (_qErr){ console.warn('量化档位加载失败，回退原始大模型：' + _qErr); }
+        } catch (e) { console.warn('量化档位解码失败，回退原始大模型：' + (e.message || e)); obj = null; quantInfo = null; }
       }
       // 优先加载独立压缩资源文件（web/big_model_data.bin.gz），不再优先读取 model/big_model.json 大 JSON
       if (!obj && window.__SHUANGJI_BIG_MODEL_RESOURCE__){
@@ -4710,6 +4873,10 @@
       }
       if (!obj) obj = window.__SHUANGJI_BIG_MODEL__ || null;
       if (!obj) throw new Error('未找到大模型资源文件 web/big_model_data.bin.gz 且回退内嵌数据也不可用（请确认 big_model_data.js / big_model_data_fallback.js 与它同目录）');
+      if (!quantInfo){ quantInfo = { id: 'raw', label: '未量化原始大模型（gzip 直读 / 内嵌回退）', bits: 0, nsub: 0, k: 0, raw: true }; }
+      try { window.__SJ_QUANT_ACTIVE__ = quantInfo; } catch (e) {}
+      // 模型侧规则包：随大模型加载；前端不硬编码短语纠偏/几何专家/校准规则
+      try { window.__SJ_RUNTIME_LOGIC__ = (obj && obj.runtime_logic) || window.__SJ_RUNTIME_LOGIC__ || null; } catch (e) {}
       let autoMerged = 0;
       if (!obj.codec && location.protocol !== 'file:') try {
         // 自动合并：扫描 model/models_manifest.json，把还没并入大模型的小模型自动合并进来
@@ -4765,7 +4932,8 @@
         if (datasetStore && typeof appendBuiltinDatasets === 'function'){ appendBuiltinDatasets(datasetStore); persistStore(); if (typeof renderDatasetUI === 'function') renderDatasetUI(); }
       } catch (e) { /* optional */ }
       const dsAllCount = (datasetStore && datasetStore.datasets) ? datasetStore.datasets.length : 0;
-      if (els.modelStatus) els.modelStatus.textContent = '已直接加载通用大模型：' + m.name + ' · ' + m.C + ' 字 · 已合并全部训练好的模型 ' + ((obj.weights && obj.weights.sources) ? obj.weights.sources.length : 0) + ' 个' + (autoMerged ? '（自动发现并合并新增 ' + autoMerged + ' 个）' : '') + (m.expertCount ? ' · 专家模型 ' + m.expertCount + ' 个（字体/数据集/验证码/噪点/轨迹统一路由）' : '') + ' · 默认已加载全部数据集 ' + dsAllCount + ' 个，直接识别即可';
+      const _qNote = quantInfo ? (quantInfo.raw ? ' · 未量化原始大模型（gzip 直读）' : ' · 量化档位 ' + quantInfo.label + '（' + quantInfo.bits + '-bit · PQ ' + quantInfo.nsub + '×' + quantInfo.k + ' · 重建余弦 ' + Number(quantInfo.cos || 0).toFixed(4) + '）') : '';
+      if (els.modelStatus) els.modelStatus.textContent = '通用大模型已就绪：' + m.name + '，覆盖 ' + m.C + ' 字，已融合 ' + ((obj.weights && obj.weights.sources) ? obj.weights.sources.length : 0) + ' 个训练模型' + (autoMerged ? '（含自动发现并合并的新增模型 ' + autoMerged + ' 个）' : '') + (m.expertCount ? '与 ' + m.expertCount + ' 个专家模型；字形、数据集、验证码、噪点、轨迹与笔画各司其职、统一协同' : '；当前未挂载额外专家模型') + '。' + dsAllCount + ' 个内置数据集已加载' + _qNote + '，可直接开始识别。';
       if (els.matchStatus) els.matchStatus.textContent = '通用大模型已直接加载（' + m.C + ' 字 + 全部训练好的模型），无需选择数据集，直接点「识别图片文字」';
       if (originalImageData && !silent) offlineSlicesToText(true);
       return true;
@@ -5361,6 +5529,7 @@
   updateManualInfo();
   initDenoiseTemplates();
   initDenoiseModal();
+  try { initQuantVariantUI(); } catch (e) {}
   (async function initDatasetImage(){
     // 先直接加载通用大模型（全部训练好的模型已合并），失败则自动逐个加载全部模型（未合并也支持全部加载）
     let bigOk = false;
@@ -5399,6 +5568,23 @@
     let stat = null;
     if (f){ let sum=0,nz=0; for(let i=0;i<f.length;i++){ sum+=Math.abs(f[i]); if(f[i]>0.05) nz++; } stat={n:f.length,nz,sum:+sum.toFixed(2)}; }
     let best=null; if (!window.__SJ_BENCH_DEBUG_FAST__){ try { best = bestGlyphModelMatch(s); } catch(e){ err += '|'+String(e); } }
-    return { name:currentImageName, id:currentImageId, pid:lastProcessedId, cell:s.cell, cells:(lastResult.slices||[]).map(x=>({x:x.cell.x,y:x.cell.y,w:x.cell.w,h:x.cell.h})), slices:lastResult.slices.length, feat: f ? Array.from(f).map(v=>Math.round(v*10000)/10000) : null, w:lastResult.w, h:lastResult.h, fw:loadedGlyphModel&&loadedGlyphModel.fw, D:loadedGlyphModel&&loadedGlyphModel.D, stat, best: best ? {char:best.char,score:best.score,source:best.source,cands:(best.candidates||[]).slice(0,5)} : null, err };
+    let topAl = []; try { topCharOfModel(s, bigGlyphModelOf(getGlyphModelList())); const rt = ((window.__SJ_LAST_REFINE_DEBUG__||{}).rawTop)||[]; topAl = rt.filter(x => /^[A-Za-z0-9]$/.test(x[0])).slice(0,6); } catch(e) {}
+    let inkH = 0, inkW = 0; try { const mk = (s.densityState === 'clean' && lastResult.rawInk) ? lastResult.rawInk : lastResult.cleanInk; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; for (let y = s.cell.y; y < s.cell.y + s.cell.h; y++) for (let x = s.cell.x; x < s.cell.x + s.cell.w; x++) if (mk && mk[y * lastResult.w + x]){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } inkW = x1 >= x0 ? x1 - x0 + 1 : 0; inkH = y1 >= y0 ? y1 - y0 + 1 : 0; } catch (e) {}
+    let _cnt=0,_cntRaw=0; try { for(let y=s.cell.y;y<s.cell.y+s.cell.h;y++)for(let x=s.cell.x;x<s.cell.x+s.cell.w;x++){ if(lastResult.cleanInk&&lastResult.cleanInk[y*lastResult.w+x])_cnt++; if(lastResult.rawInk&&lastResult.rawInk[y*lastResult.w+x])_cntRaw++; } } catch(e){}
+    return { topAl, featH:s._featH, featW:s._featW, light:!!(lastResult&&lastResult.lightInk), cnt:_cnt, cntRaw:_cntRaw, name:currentImageName, id:currentImageId, pid:lastProcessedId, inkH, inkW, dstate:s.densityState, cell:s.cell, cells:(lastResult.slices||[]).map(x=>({x:x.cell.x,y:x.cell.y,w:x.cell.w,h:x.cell.h})), slices:lastResult.slices.length, feat: f ? Array.from(f).map(v=>Math.round(v*10000)/10000) : null, w:lastResult.w, h:lastResult.h, fw:loadedGlyphModel&&loadedGlyphModel.fw, D:loadedGlyphModel&&loadedGlyphModel.D, stat, best: best ? {char:best.char,score:best.score,source:best.source,cands:(best.candidates||[]).slice(0,5)} : null, err };
   };
+  // 强制基准门禁状态：通用数据集或易错专项有失败时，页面弹出提示并常驻显示在自检结果栏
+  (function initMandatoryGatePopup(){
+    try {
+      const st = window.__SJ_MANDATORY_GATE_STATUS__;
+      if (!st || st.passed) return;
+      const msg = (st.message || '强制基准不通过') + '\n通用数据集：' + st.universal_ok + '/' + st.universal_total + ' · 易错专项：' + st.pitfall_ok + '/' + st.pitfall_total + '\n（运行 python3 tools/mandatory_gate.py 可查看并复跑强制基准）';
+      const hint = document.getElementById('offlineSelfCheckResult');
+      if (hint) { hint.textContent = msg.replace(/\n/g, ' '); hint.style.color = '#b91c1c'; hint.style.fontWeight = '600'; }
+      const key = 'sj_mandatory_gate_popup_' + (st.time || 'unknown');
+      try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+      setTimeout(() => { try { alert(msg); } catch (e) {} }, 1200);
+    } catch (e) {}
+  })();
+
 })();

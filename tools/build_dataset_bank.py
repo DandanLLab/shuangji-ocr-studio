@@ -20,16 +20,22 @@ def main():
         recs += json.load(open(f, encoding='utf-8')).get('records', [])
     multi = json.load(open(os.path.join(ROOT, 'reports/dataset_bank_features/multi_debug.json'), encoding='utf-8')).get('records', [])
     per_char = {}
+    BAD_LABELS = {'□', '■', '', ' ', '\t', '\n'}
     stats = {'single_records': 0, 'single_vectors': 0, 'multi_records': len(multi), 'multi_aligned_records': 0,
-             'multi_aligned_vectors': 0, 'multi_misaligned_records': 0, 'misaligned': [],
-             'skipped_null': 0, 'skipped_charset': 0, 'by_dataset_records': {}, 'by_dataset_vectors': {}}
+             'multi_aligned_vectors': 0, 'multi_misaligned_records': 0, 'multi_trimmed_trailing_records': 0, 'multi_conflicting_ids': [], 'multi_conflicting_records': 0, 'misaligned': [],
+             'skipped_null': 0, 'skipped_charset': 0, 'skipped_label': 0, 'skipped_lowinfo': 0, 'by_dataset_records': {}, 'by_dataset_vectors': {}}
 
     def add(ds, ch, q):
+        # 防垃圾数据集污染：标签必须是合法单字且在 7165 字符集内；特征必须非空、非近似常量
+        if len(ch) != 1 or ch in BAD_LABELS or ch.isspace() or ord(ch) < 32:
+            stats['skipped_label'] += 1; return False
         if ch not in CHARSET:
             stats['skipped_charset'] += 1; return False
         arr = np.asarray(q, dtype=np.uint8)
         if arr.shape[0] != D or not arr.any():
             stats['skipped_null'] += 1; return False
+        if int((arr > 0).sum()) < 4 or int(arr.max()) - int(arr.min()) < 16:
+            stats['skipped_lowinfo'] += 1; return False
         per_char.setdefault(ch, set()).add(arr.tobytes())
         stats['by_dataset_vectors'][ds] = stats['by_dataset_vectors'].get(ds, 0) + 1
         return True
@@ -41,9 +47,37 @@ def main():
         stats['by_dataset_records'][ds] = stats['by_dataset_records'].get(ds, 0) + 1
         if add(ds, chars[0], r.get('feat')):
             stats['single_vectors'] += 1
+    def _trim_trailing_noise(sl, nchars):
+        # 通用对齐：切片数比字数多且多出的切片都集中在尾部，且尾部切片宽度明显小于正文字切片中位数 → 判为尾部标点/噪点切片并裁掉，不强行造标签
+        if len(sl) <= nchars or nchars <= 0: return sl
+        try:
+            ws = [float((s.get('cell') or {}).get('w') or 0) for s in sl]
+        except Exception:
+            return sl
+        if any(w <= 0 for w in ws): return sl
+        extra = len(sl) - nchars
+        if extra > 3: return sl
+        body = sorted(ws[:-extra]); med = body[len(body)//2] if body else 0
+        tail = ws[-extra:]
+        if med > 0 and max(tail) <= med * 0.55 and min(tail) >= 2:
+            return sl[:-extra]
+        return sl
+    # 防冲突标注污染：同一 id 在不同来源出现不同标签时，无法判断谁对，全部不入记忆库
+    _id_labels = {}
+    for r in multi:
+        rid = str(r.get('id', ''))
+        if rid: _id_labels.setdefault(rid, set()).add(str(r.get('label', '')))
+    conflict_ids = {k for k, v in _id_labels.items() if len(v) > 1}
+    stats['multi_conflicting_ids'] = sorted(conflict_ids)
     for r in multi:
         ds = r.get('dataset', '?'); chars = list(str(r.get('label', ''))); sl = r.get('slices') or []
         stats['by_dataset_records'][ds] = stats['by_dataset_records'].get(ds, 0) + 1
+        if str(r.get('id', '')) in conflict_ids:
+            stats['multi_conflicting_records'] += 1; stats['multi_misaligned_records'] += 1; continue
+        if len(sl) != len(chars) and len(chars) > 0 and ds == 'captcha_eval':
+            sl2 = _trim_trailing_noise(sl, len(chars))
+            if len(sl2) == len(chars):
+                stats['multi_trimmed_trailing_records'] += 1; sl = sl2
         if len(sl) == len(chars) and len(chars) > 0:
             ok = True
             for ch, s in zip(chars, sl):
@@ -78,7 +112,7 @@ def main():
     stats['payload_bytes'] = len(payload); stats['js_chars'] = len(js)
     stats['compression_vs_float32'] = round(stats['raw_float32_bytes'] / len(payload), 2)
     json.dump(stats, open(os.path.join(ROOT, 'reports/dataset_bank_report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(json.dumps({k: stats[k] for k in ('single_records', 'single_vectors', 'multi_records', 'multi_aligned_records', 'multi_misaligned_records', 'skipped_null', 'skipped_charset', 'unique_chars', 'unique_vectors', 'payload_bytes', 'compression_vs_float32')}, ensure_ascii=False))
+    print(json.dumps({k: stats[k] for k in ('single_records', 'single_vectors', 'multi_records', 'multi_aligned_records', 'multi_misaligned_records', 'multi_trimmed_trailing_records', 'multi_conflicting_records', 'skipped_null', 'skipped_charset', 'skipped_label', 'skipped_lowinfo', 'unique_chars', 'unique_vectors', 'payload_bytes', 'compression_vs_float32')}, ensure_ascii=False))
     print('by_dataset_vectors', stats['by_dataset_vectors'])
 
 

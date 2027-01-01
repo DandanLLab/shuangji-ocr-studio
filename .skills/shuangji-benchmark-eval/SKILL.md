@@ -3,6 +3,11 @@
 ## 何时使用
 每次修改代码、UI、数据集、模型、字体或文档后，以及打包交付前。任何一项 FAIL 都必须定位原因修复后复跑，不允许跳过。
 
+## 强制基准门禁（通用优先，每次训练后必跑）
+- 命令：`python3 tools/mandatory_gate.py`（断点续跑加 `--resume`；训练后自动跑用 `python3 tools/train_then_gate.py -- <训练命令...>`）。默认 fresh 跑 `model/mandatory_benchmark.json` 843 条：**通用数据集 universal 820 条 + 易错/踩坑专项 25 条**（21 条弱项 + 最后 4 条验证码）。
+- 判定：**通用数据集任意一条识别失败（或易错专项任意一条失败）→ 强制基准不通过**：报告 `reports/mandatory_benchmark_result.json` 写 `passed=false`，退出码 1；同步写 `web/mandatory_gate_status.js`，前端打开会弹出「强制基准不通过」及失败项。通过时 `universal.ok=820/820`、`pitfall.ok=25/25`、`passed=true`。
+- 其他追加数据集不作为强制门禁；新增易错样本后先重建清单：`python3 tools/build_mandatory_manifest.py`。
+
 ## 必读
 根目录 `SKILL.md`、`基准测试与评估说明.md`、`.skills/shuangji-ocr-studio/SKILL.md`。
 
@@ -73,3 +78,15 @@
 - 公开第一章严格逐字：《剑来》61/63=96.83%、《三体》51/56=91.07%；原小说长句 53/56=94.64%。均默认诚实模式、输出等长。
 - 强项：单行印刷体长句+浅灰水印、标点归一、一横几何专家、同字窄片合并；同源808=99.75%、llm_synth=100%。
 - 弱项：单字形近混淆（位/伎、持/待、来/夹、四/口、组/咀、常/堂、官/芎、旧/佃、门/冂、再/甫）；多行换行/竖排未支持；装饰字体弱；深色水印会当文字；全量32张长文本基准待重跑。
+
+
+## V37 阶段基准口径（以《模型迭代日志.md》为准）
+- 全量清单 `reports/bench_manifest/manifest.json`（1770 条，1768 条有标注）；全量 V37.6 严格诚实基准以 `reports/full_benchmark_honest_v375.json` 为准。历史 V6–V12 实绩只说明当时版本，不代表当前。
+- 分层子集 `reports/bench_subset192.json`（192 条，190 条有标注）；V37.3 为 `reports/subset_v37_fixed_result.json`（187/190），V37.4 最终为 `reports/subset_v374_final.json`（188/190=98.95%，仅 `general_clean-002`、`general_clean-006` 两条验证码失败）。
+- 21 条专项清单见 `reports/error21_manifest.json`，跑 `run_honest_benchmark.mjs 0 21 reports/error21_check_v375w.json 8795 reports/error21_manifest.json`；V37.6 最终 **21/21 全部通过**（含 n 两条单字记录、数字串、空心描边、波浪/长条/多色接缝验证码）。
+- 回归要求：任何“字母/数字防翻汉字”保护必须先过 `imp-ddddocr_teacher-00012-2`（c_00012_2.png，标注「输」）；V37.4 曾加孔数门控导致该条回归且 JS 孔数统计不可靠，已整体回退。诚实模式固定 `window.__SHUANGJI_BENCH_HONEST__=true`；manifest 必须是 JSON 数组；2 核 4GB 环境不要并发多个 Chromium 基准。
+
+## V37.7 量化档位与基准口径（2027-01-01）
+- 默认量化档升至 `pq8-40`（8-bit 索引 · PQ 40×256，cos 0.9710 / P05 0.9518）；全部 8 档（4/5/6/8-bit × PQ 20/40）+ 未量化 `raw` 可在前端「量化模型档位」选择，基准默认跑 `pq8-40`，可用 `?quant=<id>` 复测指定档位（`raw` 走 gzip 原始大模型）。
+- 改量化默认档/前端档位选择器/`dataset_bank` 后必须重跑：21 条专项 `reports/error21_check_v375w.json` 同口径清单、严格诚实全量 `reports/full_benchmark_honest_v375.json`（分片 `mergeRecords` 合并，运行中不要改 `web/*` 或编码包）、`python3 tools/audit_quantization.py`、`python3 tools/check_runtime_chains.py`。
+- 数据集记忆库 `model/dataset_bank.bin` 必须用当前 `glyphFeatureFromSlice` 特征重新采集（`collect_all_dataset_features.mjs` + `collect_multi_debug.mjs` + `build_dataset_bank.py`）；预处理/特征改动后旧记忆库会与新特征不同源并引发单字回归。

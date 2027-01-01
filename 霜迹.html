@@ -223,6 +223,12 @@
           <span class="train-hint" id="modelStatus">默认自动加载通用大模型 model/big_model.json（全部训练好的模型已合并，直接识别）；不开后端时仅支持霜迹专属模型，第三方原生模型需后端或先离线转换。</span>
           <label class="train-hint" style="display:inline-flex;align-items:center;gap:6px;margin-top:4px"><input type="checkbox" id="modelFallbackToggle" checked> 环境不支持读取独立模型文件时，自动回退内嵌模型（默认开启；手动取消可关闭；用 Python/Node 等自建服务打开时不会回退）</label>
         </div>
+        <div class="train-bar quant-model-bar" style="margin-top:6px">
+          <label class="train-hint" for="quantVariantSelect">量化模型档位</label>
+          <select id="quantVariantSelect" style="flex:0 1 300px;min-width:0" title="全部量化参数与量化模型可选择"><option value="pq8-40">8-bit · PQ 40×256（默认 · 最高保真）</option></select>
+          <button class="btn sm" id="applyQuantBtn" type="button">切换并加载</button>
+          <span class="train-hint" id="quantModelHint">可选 4/5/6/8-bit × PQ 20/40 共 8 档量化模型，以及未量化原始大模型（gzip 直读）；默认 pq8-40，选择后点击“切换并加载”生效。</span>
+        </div>
         <details class="anno-more">
           <summary>高级模型工具（训练/转换大模型、手动加载、卸载）</summary>
           <div class="train-bar" style="margin-top:8px">
@@ -396,7 +402,6 @@
   <script src="./web/targeted_reranker.js"></script>
   <script src="./web/custom_model_adapters.js"></script>
   <script src="./web/builtin_datasets_data.js"></script>
-  <script src="./web/builtin_calib.js"></script>
   <script src="./web/glyph_codec.js"></script>
   <script src="./web/glyph_codec_data.js"></script>
   <script src="./web/stroke_codex.js"></script>
@@ -404,9 +409,12 @@
 <script src="./web/dataset_bank.js"></script>
 <script src="./web/dataset_bank_data.js"></script>
   <script src="./web/font_align_hd_data.js"></script>
+  <script src="./web/error_brush_specialist_data.js"></script>
+  <script src="./web/handdrawn_stroke_data.js"></script>
   <script src="./web/font_align_hd.js"></script>
 <script src="./web/font_stroke_coupling_data.js"></script>
 <script src="./web/font_stroke_coupling.js"></script>
+  <script src="./web/mandatory_gate_status.js"></script>
   <script src="./web/provided_vectors.js"></script>
 <script src="./web/builtin_sentences_data.js"></script>
 <script src="./web/builtin_fonts_data.js"></script>

@@ -87,8 +87,19 @@
 - 模型判「冂」且切片≥2连通域、片宽≥16 时收回「门」；小说长句严格 54/56=96.43%（剩 旧→佃、再→甫）；重排器默认关闭待标定。
 
 ## V35 字体×笔画高清对齐（2027-01-01）
-- 新增高清字体×笔画对齐基准：`tools/build_font_stroke_align_hd.py` 生成 `model/font_stroke_align_hd.bin(.gz)`、`web/font_align_hd_data.js`、`web/font_align_hd.js`、`reports/font_align_hd_report.json`：12 开源字体家族 × 7165 码点 × 32×32 骨架（1024 bit/字，gzip 懒解码，按 Unicode 码点索引）；构建/对齐/锚点约束见 `.skills/shuangji-font-stroke-align/SKILL.md`。
+- 新增高清字体×笔画对齐基准：`tools/build_font_stroke_align_hd.py` 生成 `model/font_stroke_align_hd.bin(.gz)`、`web/font_align_hd_data.js`、`web/font_align_hd.js`、`reports/font_align_hd_report.json`：28 个字体家族 × 7165 码点 × 32×32 骨架（1024 bit/字，gzip 懒解码，按 Unicode 码点索引）；构建/对齐/锚点约束见 `.skills/shuangji-font-stroke-align/SKILL.md`。
 - 精排修复：`protoFor` 原型选择改 `if (!bestP || sc > bestRaw)`（4 处），候选不再因原型分等于当前 raw 被跳过；refined 原始项改用组合分 `raw`（灰+二值+记忆库）；`recognitionCfg()` 顶层 `refineCandidateCount` / `refineTriggerRatio` 补回退读取（默认仍 8 / 0.86）。
 - 对应脚本：`tools/dbg_refine.mjs` 看 `__SJ_LAST_REFINE_DEBUG__`；`tools/dbg_align_hd.mjs` 做高清骨架锚点诊断；`tools/build_font_stroke_align.py` 为 20×20 旧版实验表（保留但不加载）。
-- V35 追加（高清笔画库 + 字体耦合）：`model/stroke_codex.bin` 升级 SJS3（2,665,668 B，RDP eps=3.0 / 每笔≤16 点 / 8bit 0..255 grid 256，`web/stroke_codex.js` v3 兼容 SJS1/2/3）；新增 `model/font_stroke_coupling.bin`（FSC1，121,856 B）+ `web/font_stroke_coupling.js` + `web/font_stroke_coupling_data.js`，入口在 `font_align_hd.js` 后引入，暴露 `window.__SJ_FONT_CODEX_COUPLING__.get/chooseMask/stats`（缺笔画时回退耦合字体字形修复锚点）。构建/验证顺序见 `.skills/shuangji-font-stroke-align/SKILL.md`。
+- V35 追加（高清笔画库 + 字体耦合）：`model/stroke_codex.bin` 升级 SJS3（2,665,668 B，RDP eps=3.0 / 每笔≤16 点 / 8bit 0..255 grid 256，`web/stroke_codex.js` v3 兼容 SJS1/2/3）；新增 `model/font_stroke_coupling.bin`（FSC1；V37 已扩至 28 家族 236,768 B）+ `web/font_stroke_coupling.js` + `web/font_stroke_coupling_data.js`，入口在 `font_align_hd.js` 后引入，暴露 `window.__SJ_FONT_CODEX_COUPLING__.get/chooseMask/stats`（缺笔画时回退耦合字体字形修复锚点）。构建/验证顺序见 `.skills/shuangji-font-stroke-align/SKILL.md`。
 - V35 独立基准（最终 SJS3 + 耦合版）：font 284/288=98.61%、similar 106/114=92.98%、deform 139/189=73.54%（pageErrors 0；V34 136/189）；943 全量见 `reports/codec_v35`；离线冒烟 `reports/FILE_PROTOCOL_SMOKE_V35.json`；13 维度报告 `reports/FULL_DIM_BENCH_V35.json`。
+
+
+## 2027-01-01 弱项专训 / 已合并模型降级专家（V37.1）
+- 弱项专训：`python3 tools/weak_pair_drill.py --pairs "花:雪,噪:雪"` 增量训练 `model/targeted_reranker.json` 字对（当前 81 对），只追加/替换字对，不改 big_model；报告 `reports/weak_pair_drill_report.json`。
+- 已合并模型自动降级为专家：`python3 tools/demote_merged_to_experts.py [--embed]` 把 `weights.sources` 中除基线 `glyph_model.json` 外的 8 个已合并训练模型标注 `role=expert / demoted_to_expert=true / expert_ref`；`tools/auto_merge_models.py` 以后自动合并会把除基线外每个训练模型自动追加为 `prototypes.extra` 专家（`expert_type=demoted_merged`、`priority=40`），并保留已有手工专家。
+- 基准脚本：`run_honest_benchmark.mjs` / `score_subset.py` 去重键为 `dataset|id|image`，空 id 样本不再互相覆盖；V37.6 剩余 21 条专项 **21/21 全部通过**（`reports/error21_check_v375w.json`），全量基准以 `reports/full_benchmark_honest_v375.json` 为准；大模型当前 17 个专家模块。
+
+## V37.7 量化档位前端选择（2027-01-01）
+- 前端通用大模型卡片新增「量化模型档位」：`#quantVariantSelect` + `#applyQuantBtn`，由 `config.json → frontend.quantModels` 驱动（默认 `pq8-40`，共 8 档 + `raw`）；非默认档按需动态加载同目录 `web/glyph_codec_data_<id>.js`，选中值存 localStorage `shuangji_quant_model`，支持 `?quant=<id>`；`loadBigModel()` 优先解码所选档的 `__SJ_QUANT_B64__[id]`，失败或 raw 档走 `web/big_model_data.bin.gz` / file:// 内嵌回退。
+- 改 `config.json` 后必须 `python3 tools/sync_config.py`；改 `web/index.html`/`web/app.js`/`web/glyph_codec.js` 后必须 `python3 tools/build_standalone.py`，并跑 `tools/audit_quantization.py` 与 `tools/check_runtime_chains.py`；**全量基准运行期间禁止改 `web/*`、`config.json` 或编码包**。
+- 量化构建/档位表/回退细节见 `.skills/shuangji-model-training/SKILL.md` 的 V37.5 节；量化资产说明见 `发布包与模型说明.md` 第 2.2 节。

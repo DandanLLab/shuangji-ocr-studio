@@ -1,0 +1,12 @@
+{
+  "fields": {
+    "id": "唯一ID",
+    "type": "固定 sentence",
+    "text": "标准正确句子",
+    "wrong_variants": [
+      "常见识别错句"
+    ],
+    "topic": "分类",
+    "tags": []
+  }
+}

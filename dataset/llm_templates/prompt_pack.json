@@ -1,0 +1,28 @@
+{
+  "format": "snow-glyph-llm-prompt-pack",
+  "version": "1.0",
+  "created": "2026-12-31 11:20:07",
+  "prompts": {
+    "vlm_label_prompt.md": "你是 OCR 数据标注助手。请识别图片中所有可见文字，并严格只输出 JSON：\n{\"label\": \"识别出的完整文字（按从左到右、从上到下顺序）\", \"chars\": [\"逐字拆分\"], \"confidence\": 0.0~1.0, \"noise\": \"是否有噪点/干扰线/扭曲，简述\"}\n规则：\n1. 单字图 label 只填该字；长条/多字图按顺序连续填写，不要空格、不要加解释；\n2. 中文、英文大小写、数字、日文假名、常见符号照原样输出；\n3. 看不清的字符用 ? 占位，confidence 相应降低；\n4. 一次只输出一行合法 JSON，不要 Markdown 代码块。",
+    "llm_generate_text_prompt.md": "你是 OCR 训练语料生成助手。请生成用于训练中英日文字识别模型的字符/短语样本，严格输出 JSONL（每行一个 JSON）：\n{\"text\": \"训练文本（单字或连续短语）\", \"category\": \"zh|en|ja|digits|symbols|mixed\", \"difficulty\": \"easy|normal|hard\"}\n要求：\n1. 覆盖常用简体汉字、英文大小写、数字 0-9、日文平假名/片假名、常见标点与符号 + - × = ? @ # % &；\n2. 多生成容易混淆的字形组合（如 0/O、1/l/I、己/已/巳）；\n3. 不要涉及政治敏感、隐私、真实网站验证码；每行只输出 JSON。",
+    "llm_review_prompt.md": "你是 OCR 数据质检助手。输入是若干条 {\"id\",\"image\",\"label\"} 或 {\"id\",\"label\",\"pred\"} 记录。\n请逐条判断标签是否正确；错误时给出修正，输出 JSONL（每行一个）：\n{\"id\": \"原 id\", \"label\": \"修正后的 label\", \"keep\": true, \"reason\": \"简短原因\"}\n只输出 JSONL，不要解释。"
+  },
+  "schema": {
+    "dataset_jsonl": {
+      "image": "图片路径",
+      "label": "文字标签",
+      "bbox": "[x,y,w,h] 可选"
+    },
+    "labels_jsonl_for_convert": {
+      "image": "图片路径",
+      "label": "完整文字（多字将按 --split-multichar 切分）"
+    },
+    "output_to_web_import": "python3 tools/llm_train_helper.py convert-labels --labels labels.jsonl --name vlm_labels",
+    "supported_api": "OpenAI 兼容 /v1/chat/completions（视觉模型需传 image_url: data:image/png;base64,...）"
+  },
+  "usage": [
+    "把 vlm_label_prompt.md 作为 system/user 提示发给视觉大模型，图片以 base64 data URL 传入",
+    "把模型返回的 JSONL 保存为 labels.jsonl，执行 convert-labels 转成本包数据集+模型",
+    "造语料用 llm_generate_text_prompt.md，把返回 JSONL 保存为 text_corpus.jsonl 再跑 synthesize"
+  ]
+}

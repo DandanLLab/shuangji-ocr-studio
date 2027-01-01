@@ -1,0 +1,12 @@
+{
+  "model": "big_model.json",
+  "dataset": "builtin_seed",
+  "samples": 6,
+  "top1_acc": 83.33,
+  "wrong_examples": [
+    [
+      "花",
+      "龙"
+    ]
+  ]
+}

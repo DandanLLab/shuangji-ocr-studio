@@ -1,8 +1,8 @@
 {
   "format": "snow-glyph-models-manifest",
   "version": "2.0",
-  "generated_at": "2027-01-01 03:17:09",
-  "count": 23,
+  "generated_at": "2027-01-01 05:10:53",
+  "count": 24,
   "models": [
     {
       "file": "big_model.json",
@@ -10,7 +10,7 @@
       "format": "snow-glyph-prototype-model",
       "name": "通用大模型（全部小模型合并）",
       "description": "默认加载：由全部小模型合并生成的通用大模型",
-      "bytes": 128720461,
+      "bytes": 132537657,
       "metrics": {
         "val_top1_group": null
       },
@@ -426,6 +426,14 @@
       "prototypes": 7165
     },
     {
+      "file": "runtime_logic.json",
+      "type": "model",
+      "format": "shuangji-runtime-logic",
+      "name": "runtime_logic.json",
+      "description": "识别后处理规则、阈值与精排权重迁到模型侧，随大模型一起加载；前端只保留通用执行引擎。",
+      "bytes": 4046
+    },
+    {
       "file": "stroke_codex_sources.json",
       "type": "model",
       "format": "snow-stroke-codex",
@@ -438,8 +446,8 @@
       "type": "model",
       "format": "snow-targeted-reranker",
       "name": "形近字针对性重排器（弱项字对独立判别）",
-      "description": "只在候选命中同一字对时启用；不改 big_model/其它专家",
-      "bytes": 227259
+      "description": "只在候选命中同一字对时启用；不改 big_model/其它专家；弱项专训由 tools/weak_pair_drill.py 增量追加",
+      "bytes": 243831
     },
     {
       "file": "targeted_reranker_all.json",

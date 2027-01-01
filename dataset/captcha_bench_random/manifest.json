@@ -1,0 +1,35 @@
+{
+  "name": "雪花噪点实验 · 验证码识别测试素材",
+  "created": "2026-12-31 17:34:52",
+  "total": 60,
+  "general": 18,
+  "special": 42,
+  "types": {
+    "general_mixed": 6,
+    "general_digits": 6,
+    "general_clean": 6,
+    "long_strip": 6,
+    "chinese": 6,
+    "math": 6,
+    "hollow_dark": 6,
+    "snow_heavy": 6,
+    "wavy": 6,
+    "tiny": 6
+  },
+  "charset_rules": {
+    "alnum": "A-Z a-z 0-9（去掉易混淆的 I/O/l/0/1 等）",
+    "digits": "0-9",
+    "chinese": "常用验证码汉字池",
+    "math": "0-9 + - × = ?"
+  },
+  "files": {
+    "images": "dataset/captcha/images/",
+    "all": "dataset/captcha/captcha.jsonl",
+    "general": "dataset/captcha/general_captcha.jsonl",
+    "special": "dataset/captcha/special_captcha.jsonl",
+    "preview_general": "dataset/captcha/preview_general.png",
+    "preview_special": "dataset/captcha/preview_special.png",
+    "eval_script": "tools/test_captcha.py"
+  },
+  "note": "合成测试素材，仅用于本地识别效果验证与模型训练测试，不含任何真实网站验证码。"
+}

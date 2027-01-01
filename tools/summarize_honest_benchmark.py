@@ -35,7 +35,10 @@ def char_level(exp, got):
     return max(0, len(exp) - d), len(exp)
 
 def main():
-    shard_files = sorted(glob.glob(os.path.join(ROOT, 'reports/honest/shard*.json')))
+    # 可选目录覆盖：python3 tools/summarize_honest_benchmark.py reports/honest_v35 [out.json]
+    shard_dir = sys.argv[1] if len(sys.argv) > 1 else 'reports/honest'
+    out_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'reports/full_benchmark_honest.json')
+    shard_files = sorted(glob.glob(os.path.join(ROOT, shard_dir, 'shard*.json')))
     by_key = {}
     errors = []
     for f in shard_files:
@@ -111,7 +114,7 @@ def main():
                 fonts.append({'font': x['font'], 'chars': chars, 'top1': round(x.get('top1', 0) / max(1, chars) * 100, 2), 'top5': round(x.get('top5', 0) / max(1, chars) * 100, 2), 'similar': (x.get('similar_set') or {}).get('rate'), '_source': 'all_fonts_smoke.json'})
                 seen.add(x['font'])
     report['fonts'] = {'n_fonts': len(fonts), 'avg_top1': round(sum(x['top1'] for x in fonts) / max(1, len(fonts)), 2) if fonts else None, 'min_top1': min((x['top1'] for x in fonts), default=None), 'results': fonts}
-    out = os.path.join(ROOT, 'reports/full_benchmark_honest.json')
+    out = out_path
     json.dump(report, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('saved', out)
     print('total', json.dumps(tot, ensure_ascii=False))

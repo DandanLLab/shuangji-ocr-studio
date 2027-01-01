@@ -1,0 +1,1033 @@
+{
+  "created": "2026-12-31 11:14:48",
+  "model": "ddddocr（开源 ONNX 通用验证码 OCR）",
+  "source": "https://github.com/sml2h3/ddddocr",
+  "total": 120,
+  "exact": 48,
+  "exact_rate": 0.4,
+  "char_acc": 0.7331,
+  "types": {
+    "general_mixed": {
+      "total": 12,
+      "exact": 3,
+      "exact_rate": 0.25,
+      "char_acc": 0.7407
+    },
+    "general_digits": {
+      "total": 12,
+      "exact": 12,
+      "exact_rate": 1.0,
+      "char_acc": 1.0
+    },
+    "general_clean": {
+      "total": 12,
+      "exact": 2,
+      "exact_rate": 0.1667,
+      "char_acc": 0.7037
+    },
+    "long_strip": {
+      "total": 12,
+      "exact": 0,
+      "exact_rate": 0.0,
+      "char_acc": 0.5872
+    },
+    "chinese": {
+      "total": 12,
+      "exact": 10,
+      "exact_rate": 0.8333,
+      "char_acc": 0.8958
+    },
+    "math": {
+      "total": 12,
+      "exact": 0,
+      "exact_rate": 0.0,
+      "char_acc": 0.5833
+    },
+    "hollow_dark": {
+      "total": 12,
+      "exact": 2,
+      "exact_rate": 0.1667,
+      "char_acc": 0.6042
+    },
+    "snow_heavy": {
+      "total": 12,
+      "exact": 3,
+      "exact_rate": 0.25,
+      "char_acc": 0.6458
+    },
+    "wavy": {
+      "total": 12,
+      "exact": 4,
+      "exact_rate": 0.3333,
+      "char_acc": 0.7833
+    },
+    "tiny": {
+      "total": 12,
+      "exact": 12,
+      "exact_rate": 1.0,
+      "char_acc": 1.0
+    }
+  },
+  "results": [
+    {
+      "id": "general_mixed-001",
+      "type": "general_mixed",
+      "label": "kwMDn",
+      "pred": "kwMDn",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_mixed-002",
+      "type": "general_mixed",
+      "label": "9n2Zx",
+      "pred": "9n2zx",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "general_mixed-003",
+      "type": "general_mixed",
+      "label": "7VbN",
+      "pred": "7vbN",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "general_mixed-004",
+      "type": "general_mixed",
+      "label": "SyJp",
+      "pred": "syjp",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "general_mixed-005",
+      "type": "general_mixed",
+      "label": "sphh",
+      "pred": "sphh",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_mixed-006",
+      "type": "general_mixed",
+      "label": "KGpq",
+      "pred": "kgpq",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "general_mixed-007",
+      "type": "general_mixed",
+      "label": "vMSm",
+      "pred": "vmsm",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "general_mixed-008",
+      "type": "general_mixed",
+      "label": "mBvAX",
+      "pred": "mBvax",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "general_mixed-009",
+      "type": "general_mixed",
+      "label": "GhRd2",
+      "pred": "GhRd2",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_mixed-010",
+      "type": "general_mixed",
+      "label": "kfV9P",
+      "pred": "kfv9p",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "general_mixed-011",
+      "type": "general_mixed",
+      "label": "bFKz",
+      "pred": "bFkz",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "general_mixed-012",
+      "type": "general_mixed",
+      "label": "Rqbuy",
+      "pred": "rqbuy",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "general_digits-001",
+      "type": "general_digits",
+      "label": "2575",
+      "pred": "2575",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_digits-002",
+      "type": "general_digits",
+      "label": "9934",
+      "pred": "9934",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_digits-003",
+      "type": "general_digits",
+      "label": "9224",
+      "pred": "9224",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_digits-004",
+      "type": "general_digits",
+      "label": "5907",
+      "pred": "5907",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_digits-005",
+      "type": "general_digits",
+      "label": "6169",
+      "pred": "6169",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_digits-006",
+      "type": "general_digits",
+      "label": "2051",
+      "pred": "2051",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_digits-007",
+      "type": "general_digits",
+      "label": "3403",
+      "pred": "3403",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_digits-008",
+      "type": "general_digits",
+      "label": "7863",
+      "pred": "7863",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_digits-009",
+      "type": "general_digits",
+      "label": "0334",
+      "pred": "0334",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_digits-010",
+      "type": "general_digits",
+      "label": "6091",
+      "pred": "6091",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_digits-011",
+      "type": "general_digits",
+      "label": "8806",
+      "pred": "8806",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_digits-012",
+      "type": "general_digits",
+      "label": "0816",
+      "pred": "0816",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_clean-001",
+      "type": "general_clean",
+      "label": "F3FVC",
+      "pred": "F3fvc",
+      "ok": false,
+      "char_acc": 0.4
+    },
+    {
+      "id": "general_clean-002",
+      "type": "general_clean",
+      "label": "jWgA",
+      "pred": "jwga",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "general_clean-003",
+      "type": "general_clean",
+      "label": "G39d",
+      "pred": "g39d",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "general_clean-004",
+      "type": "general_clean",
+      "label": "cJwZc",
+      "pred": "cJwzc",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "general_clean-005",
+      "type": "general_clean",
+      "label": "TmYw",
+      "pred": "Tmyw",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "general_clean-006",
+      "type": "general_clean",
+      "label": "XCBNU",
+      "pred": "XCbnu",
+      "ok": false,
+      "char_acc": 0.4
+    },
+    {
+      "id": "general_clean-007",
+      "type": "general_clean",
+      "label": "FNxkd",
+      "pred": "FNxkd",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_clean-008",
+      "type": "general_clean",
+      "label": "n2Yv",
+      "pred": "n2yv",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "general_clean-009",
+      "type": "general_clean",
+      "label": "hkae",
+      "pred": "hkae",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "general_clean-010",
+      "type": "general_clean",
+      "label": "WNkYd",
+      "pred": "WNkyd",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "general_clean-011",
+      "type": "general_clean",
+      "label": "NudR",
+      "pred": "Nudr",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "general_clean-012",
+      "type": "general_clean",
+      "label": "bJCJ9",
+      "pred": "bJcj9",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "long_strip-001",
+      "type": "long_strip",
+      "label": "6DAhNtUypa",
+      "pred": "6dahntuypa",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "long_strip-002",
+      "type": "long_strip",
+      "label": "DFpyJTL6",
+      "pred": "dfpyjtl6",
+      "ok": false,
+      "char_acc": 0.375
+    },
+    {
+      "id": "long_strip-003",
+      "type": "long_strip",
+      "label": "7kWbmkxgwQ",
+      "pred": "7kwbmkxgwq",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "long_strip-004",
+      "type": "long_strip",
+      "label": "wDaRDxM7r",
+      "pred": "wdardxm7r",
+      "ok": false,
+      "char_acc": 0.5555555555555556
+    },
+    {
+      "id": "long_strip-005",
+      "type": "long_strip",
+      "label": "zrNW7Z6L",
+      "pred": "zrnw7z6l",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "long_strip-006",
+      "type": "long_strip",
+      "label": "3cDKVetKVw",
+      "pred": "3cdkvetkvw",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "long_strip-007",
+      "type": "long_strip",
+      "label": "CzZk8S2eE",
+      "pred": "Czzk8s2ee",
+      "ok": false,
+      "char_acc": 0.6666666666666666
+    },
+    {
+      "id": "long_strip-008",
+      "type": "long_strip",
+      "label": "y9cvv2Trb",
+      "pred": "y9cvv2trb",
+      "ok": false,
+      "char_acc": 0.8888888888888888
+    },
+    {
+      "id": "long_strip-009",
+      "type": "long_strip",
+      "label": "cQUr8Rbw87",
+      "pred": "cqur8rbw87",
+      "ok": false,
+      "char_acc": 0.7
+    },
+    {
+      "id": "long_strip-010",
+      "type": "long_strip",
+      "label": "UQreJRkC",
+      "pred": "uqrejrkc",
+      "ok": false,
+      "char_acc": 0.375
+    },
+    {
+      "id": "long_strip-011",
+      "type": "long_strip",
+      "label": "fLUkKnCAg4",
+      "pred": "flukkncag4",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "long_strip-012",
+      "type": "long_strip",
+      "label": "mYwnDLRf",
+      "pred": "mywndlrf",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "chinese-001",
+      "type": "chinese",
+      "label": "花数入密",
+      "pred": "花数入密",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "chinese-002",
+      "type": "chinese",
+      "label": "入花信噪",
+      "pred": "入花信噪",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "chinese-003",
+      "type": "chinese",
+      "label": "样证清字",
+      "pred": "样证清字",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "chinese-004",
+      "type": "chinese",
+      "label": "型字册型",
+      "pred": "型字册型",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "chinese-005",
+      "type": "chinese",
+      "label": "数册验字",
+      "pred": "数验字",
+      "ok": false,
+      "char_acc": 0.25
+    },
+    {
+      "id": "chinese-006",
+      "type": "chinese",
+      "label": "数信字入",
+      "pred": "数信字入",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "chinese-007",
+      "type": "chinese",
+      "label": "网码系本",
+      "pred": "网码系本",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "chinese-008",
+      "type": "chinese",
+      "label": "功字雪证",
+      "pred": "功字雪证",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "chinese-009",
+      "type": "chinese",
+      "label": "登证轨片",
+      "pred": "登证片",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "chinese-010",
+      "type": "chinese",
+      "label": "图雪号花",
+      "pred": "图雪号花",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "chinese-011",
+      "type": "chinese",
+      "label": "系成测验",
+      "pred": "系成测验",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "chinese-012",
+      "type": "chinese",
+      "label": "录输注数",
+      "pred": "录输注数",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "math-001",
+      "type": "math",
+      "label": "1+1=?",
+      "pred": "1+1-7",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "math-002",
+      "type": "math",
+      "label": "1×5=?",
+      "pred": "1+5=7",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "math-003",
+      "type": "math",
+      "label": "1+6=?",
+      "pred": "1+6=2",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "math-004",
+      "type": "math",
+      "label": "1-4=?",
+      "pred": "14-7",
+      "ok": false,
+      "char_acc": 0.2
+    },
+    {
+      "id": "math-005",
+      "type": "math",
+      "label": "5+9=?",
+      "pred": "5+9=2",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "math-006",
+      "type": "math",
+      "label": "4-8=?",
+      "pred": "4-8=7",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "math-007",
+      "type": "math",
+      "label": "5×5=?",
+      "pred": "5x5-",
+      "ok": false,
+      "char_acc": 0.4
+    },
+    {
+      "id": "math-008",
+      "type": "math",
+      "label": "2×6=?",
+      "pred": "2+6=？",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "math-009",
+      "type": "math",
+      "label": "9-6=?",
+      "pred": "96-7",
+      "ok": false,
+      "char_acc": 0.2
+    },
+    {
+      "id": "math-010",
+      "type": "math",
+      "label": "2-2=?",
+      "pred": "2-2=7",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "math-011",
+      "type": "math",
+      "label": "7×2=?",
+      "pred": "7x2=2",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "math-012",
+      "type": "math",
+      "label": "1×4=?",
+      "pred": "1x4=7",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "hollow_dark-001",
+      "type": "hollow_dark",
+      "label": "XZxU",
+      "pred": "xzxu",
+      "ok": false,
+      "char_acc": 0.25
+    },
+    {
+      "id": "hollow_dark-002",
+      "type": "hollow_dark",
+      "label": "Jwj7",
+      "pred": "jwj7",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "hollow_dark-003",
+      "type": "hollow_dark",
+      "label": "bfa9",
+      "pred": "bfa9",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "hollow_dark-004",
+      "type": "hollow_dark",
+      "label": "HPut",
+      "pred": "hput",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "hollow_dark-005",
+      "type": "hollow_dark",
+      "label": "2Rve",
+      "pred": "2rve",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "hollow_dark-006",
+      "type": "hollow_dark",
+      "label": "93nK",
+      "pred": "93nk",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "hollow_dark-007",
+      "type": "hollow_dark",
+      "label": "tSY5",
+      "pred": "tSY5",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "hollow_dark-008",
+      "type": "hollow_dark",
+      "label": "Y4XH",
+      "pred": "y4xh",
+      "ok": false,
+      "char_acc": 0.25
+    },
+    {
+      "id": "hollow_dark-009",
+      "type": "hollow_dark",
+      "label": "sRQf",
+      "pred": "srqf",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "hollow_dark-010",
+      "type": "hollow_dark",
+      "label": "La46",
+      "pred": "la46",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "hollow_dark-011",
+      "type": "hollow_dark",
+      "label": "HvtB",
+      "pred": "hvb",
+      "ok": false,
+      "char_acc": 0.25
+    },
+    {
+      "id": "hollow_dark-012",
+      "type": "hollow_dark",
+      "label": "X6Ms",
+      "pred": "x6ms",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "snow_heavy-001",
+      "type": "snow_heavy",
+      "label": "kCHv",
+      "pred": "kchv",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "snow_heavy-002",
+      "type": "snow_heavy",
+      "label": "kz3y",
+      "pred": "kz3y",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "snow_heavy-003",
+      "type": "snow_heavy",
+      "label": "KhNG",
+      "pred": "Khng",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "snow_heavy-004",
+      "type": "snow_heavy",
+      "label": "qnDA",
+      "pred": "qnda",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "snow_heavy-005",
+      "type": "snow_heavy",
+      "label": "GsNa",
+      "pred": "GsNa",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "snow_heavy-006",
+      "type": "snow_heavy",
+      "label": "2Yep",
+      "pred": "2yep",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "snow_heavy-007",
+      "type": "snow_heavy",
+      "label": "Q4XT",
+      "pred": "q4xt",
+      "ok": false,
+      "char_acc": 0.25
+    },
+    {
+      "id": "snow_heavy-008",
+      "type": "snow_heavy",
+      "label": "ycQM",
+      "pred": "ycqm",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "snow_heavy-009",
+      "type": "snow_heavy",
+      "label": "ncMS",
+      "pred": "ncms",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "snow_heavy-010",
+      "type": "snow_heavy",
+      "label": "D6fb",
+      "pred": "D6fb",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "snow_heavy-011",
+      "type": "snow_heavy",
+      "label": "hyY8",
+      "pred": "hyy8",
+      "ok": false,
+      "char_acc": 0.75
+    },
+    {
+      "id": "snow_heavy-012",
+      "type": "snow_heavy",
+      "label": "U8Qh",
+      "pred": "u8qh",
+      "ok": false,
+      "char_acc": 0.5
+    },
+    {
+      "id": "wavy-001",
+      "type": "wavy",
+      "label": "v4PeX",
+      "pred": "v4pex",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "wavy-002",
+      "type": "wavy",
+      "label": "M68Md",
+      "pred": "M68Md",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "wavy-003",
+      "type": "wavy",
+      "label": "MQZu5",
+      "pred": "mQzu5",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "wavy-004",
+      "type": "wavy",
+      "label": "zRDWu",
+      "pred": "zRDwu",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "wavy-005",
+      "type": "wavy",
+      "label": "QfDN6",
+      "pred": "QfDn6",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "wavy-006",
+      "type": "wavy",
+      "label": "7BEG9",
+      "pred": "7beg9",
+      "ok": false,
+      "char_acc": 0.4
+    },
+    {
+      "id": "wavy-007",
+      "type": "wavy",
+      "label": "cwwFY",
+      "pred": "cwwFy",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "wavy-008",
+      "type": "wavy",
+      "label": "PuV5t",
+      "pred": "puv5t",
+      "ok": false,
+      "char_acc": 0.6
+    },
+    {
+      "id": "wavy-009",
+      "type": "wavy",
+      "label": "qEkBj",
+      "pred": "qEkBj",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "wavy-010",
+      "type": "wavy",
+      "label": "mQLTE",
+      "pred": "mQLTE",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "wavy-011",
+      "type": "wavy",
+      "label": "NKte6",
+      "pred": "Nkte6",
+      "ok": false,
+      "char_acc": 0.8
+    },
+    {
+      "id": "wavy-012",
+      "type": "wavy",
+      "label": "mJfhR",
+      "pred": "mJfhR",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-001",
+      "type": "tiny",
+      "label": "3721",
+      "pred": "3721",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-002",
+      "type": "tiny",
+      "label": "6004",
+      "pred": "6004",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-003",
+      "type": "tiny",
+      "label": "3242",
+      "pred": "3242",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-004",
+      "type": "tiny",
+      "label": "1305",
+      "pred": "1305",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-005",
+      "type": "tiny",
+      "label": "0311",
+      "pred": "0311",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-006",
+      "type": "tiny",
+      "label": "9694",
+      "pred": "9694",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-007",
+      "type": "tiny",
+      "label": "2600",
+      "pred": "2600",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-008",
+      "type": "tiny",
+      "label": "2094",
+      "pred": "2094",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-009",
+      "type": "tiny",
+      "label": "6929",
+      "pred": "6929",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-010",
+      "type": "tiny",
+      "label": "7391",
+      "pred": "7391",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-011",
+      "type": "tiny",
+      "label": "8969",
+      "pred": "8969",
+      "ok": true,
+      "char_acc": 1.0
+    },
+    {
+      "id": "tiny-012",
+      "type": "tiny",
+      "label": "0455",
+      "pred": "0455",
+      "ok": true,
+      "char_acc": 1.0
+    }
+  ]
+}

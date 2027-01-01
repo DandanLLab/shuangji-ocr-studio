@@ -1,0 +1,13 @@
+{
+ "name": "通用数据集（全部合并）",
+ "id": "universal",
+ "description": "全部内置数据集合并：种子长图/方形 + llm_synth + ddddocr_teacher + captcha 验证码整图，共 1060 条",
+ "records": 1060,
+ "datasets": [
+  "内置种子",
+  "imported_llm_synth",
+  "imported_ddddocr_teacher",
+  "captcha"
+ ],
+ "repaired_missing_images": 808
+}

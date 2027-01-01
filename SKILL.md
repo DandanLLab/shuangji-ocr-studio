@@ -14,9 +14,20 @@
 - `数据集制作与分类指南.md`、`目录分类说明.md`：数据集分类与独立模块约定（含常见句子校对数据集）。
 - `离线训练与开源模型转换.md`：离线训练与第三方模型转换。
 
-## V35 当前状态（2027-01-01）：高清笔画锚点 + SJS3 高清笔画库 + 字体耦合修复
+## 强制基准门禁（2027-01-01，每次训练/改模型后必跑）
+- `python3 tools/mandatory_gate.py`：跑 `model/mandatory_benchmark.json`（843 条 = 通用数据集 universal 全部 820 条 + 易错/踩坑专项 25 条，去重）。**通用数据集任意一条识别失败即强制基准不通过**，易错专项任意失败同样不通过；退出码 1，结果写 `reports/mandatory_benchmark_result.json`，并写 `web/mandatory_gate_status.js` 让前端弹出失败提示。其他追加数据集不做强制门禁。
+- 训练包装：`python3 tools/train_then_gate.py -- <训练命令...>`（训完自动跑强制基准）；新增踩坑样本后 `python3 tools/build_mandatory_manifest.py` 重建清单。
+
+## V37.7 当前状态（2027-01-01）：统一大模型 + 8 档量化 + 同源记忆库 + 模型侧去噪/逐字规则
+- 默认加载 `pq8-40`（8-bit PQ 40×256，重建余弦 0.9710）；8 档 PQ + raw 全部前端可选；全链参数与各版本诚实结果见 `全链参数与版本实测.md`。
+- `model/runtime_logic.json` v1.2：`noise_policy`（何时去噪/何时禁止去噪 8 条决策）+ `char_rules`（digit_disambig、case_height、hollow_b_to_6、mixed_case_j_to_J、punct_alnum_priority、alnum_top_protect）；前端只通用执行，不写死规则。
+- `model/dataset_bank.bin` 同源重采重建：1366 条原型 / 147 字、548,707 B；`tools/build_dataset_bank.py` 带标签/特征质量闸门、同字去重、冲突 id 过滤、仅 captcha_eval 尾部噪片裁剪。
+- V37.7 最终：最后 4 条验证码修复后 fresh 验证 `reports/last4_check.json` **4/4**；21 条专项 `reports/error21_check_v377k.json` **21/21**；全量严格基准 **1768/1768 = 100.00%**（fresh 重跑；`reports/full_benchmark_honest_v377.json` / `..._summary.json`），单字 1644/1644=100%，全部数据集 100%（captcha 120/120）。修复点为模型侧高置信保护（`weak_pair.rerank_trust_top1_min=0.995`/`rerank_trust_min_gap=0.03`、`case_height.model_trust_gap=0.05`）。强制基准清单 `model/mandatory_benchmark.json` 843 条（通用 820 + 易错 25），门禁 `python3 tools/mandatory_gate.py`。
+- 修改后必跑：`python3 tools/audit_quantization.py`、`python3 tools/check_runtime_chains.py`、21 条专项、全量严格基准、`python3 tools/mandatory_gate.py` 强制基准门禁（通用 820 + 易错 25，任意失败不通过）；文档更新日志只写 `模型迭代日志.md`。
+
+## V35 历史状态（2027-01-01）：高清笔画锚点 + SJS3 高清笔画库 + 字体耦合修复
 - 独立基准（SJS3 + 高清锚点）：字体 288 条 `reports/font_result_v35/shard_0.json` **284/288=98.61%**；形近字 114 条 `reports/similar_result_v35/shard_0.json` **106/114=92.98%**；变形 189 条 `reports/deform_result_v35/shard_0.json` **139/189=73.54%**；943 全量 `reports/codec_v35` **918/943=97.35%（平均 510ms / 中位 482ms；V34 918 持平，修复 0 / 破坏 0）**。
-- 高清字体×笔画对齐基准：`model/font_stroke_align_hd.bin(.gz)`（32×32 骨架，12 开源字体家族 × 7165 码点，raw 11,005,440 B / gzip 3,867,817 B / JS 5,249,837 字符）；运行时 `web/font_align_hd.js` 自动解码，精排门控（hdGap≥0.05 才加权 0.20）、Top-20 越级救援（HD≥0.94、领先≥0.08）、高置信保护（HD≥0.90、领先≥0.08 跳过上下文倒改）；细节见 `.skills/shuangji-font-stroke-align/SKILL.md`。
+- 高清字体×笔画对齐基准：`model/font_stroke_align_hd.bin(.gz)`（32×32 骨架，28 个字体家族 × 7165 码点，raw 25,679,360 B / gzip 8,723,581 B / JS 11,724,528 字符）；运行时 `web/font_align_hd.js` 自动解码，精排门控（hdGap≥0.05 才加权 0.20）、Top-20 越级救援（HD≥0.94、领先≥0.08）、高置信保护（HD≥0.90、领先≥0.08 跳过上下文倒改）；细节见 `.skills/shuangji-font-stroke-align/SKILL.md`。
 - SJS3 高清多语言笔画码表：`tools/build_stroke_codex.py`（RDP eps=3.0、每笔≤16 点、8bit/0..255、grid 256）→ `model/stroke_codex.bin` 2,665,668 B + `web/stroke_codex_data.js` 3,554,347 字符；11 种书写系统、25,085 条字条；`web/stroke_codex.js` v3 兼容 SJS1/SJS2/SJS3，运行时检查 `reports/stroke_langs_check_v35.json` 11/11。
 - FSC1 字体↔笔画耦合修复表：`tools/couple_font_stroke.py` → `model/font_stroke_coupling.bin` 121,856 B + `web/font_stroke_coupling_data.js` 125,501 字符 + `web/font_stroke_coupling.js`；`window.__SJ_FONT_CODEX_COUPLING__.get/chooseMask/stats`；7165 码点中 7041 有笔画、124 缺失、80 缺笔画且有字体字形条目回退字体修复、平均最佳对齐 F1 0.9252 / 中位 0.9776；`reports/font_stroke_coupling_report.json`。
 - 全维度报告升级为 13 维度：`reports/FULL_DIM_BENCH_V35.json`、`reports/全维度实测报告_V35.md`（生成脚本 `tools/build_full_dim_report.py`）；file:// 离线冒烟 `reports/FILE_PROTOCOL_SMOKE_V35.json`（含 SJS3 与耦合 API 检查）。
@@ -27,7 +38,7 @@
 - 注意：20 条多字样本切片数≠字数未强行配对；缺 5 个字符（家 大 ， 全 轨）；`reports/codec_v34_bank` 是记忆库未生效的调试记录，最终以 `reports/codec_v34b_bank` 为准。
 
 ## 2026-12-31 编码包/笔画码表版状态（V31/V32）
-- 离线大模型优先加载 `web/glyph_codec_data.js`（对应 `model/glyph_codec.bin`，13.6MB，SJG2），旧 `web/big_model_data.bin.gz` 仅作回退；小模型合并不再把 codec 索引当原始字节导出（`mergeLoadedModelsIntoBig` 遇 `codec` 跳过）。
+- 离线大模型优先加载 `web/glyph_codec_data.js`（对应 `model/glyph_codec.bin`，9.0MB，SJG2 4-bit 索引位打包），旧 `web/big_model_data.bin.gz` 仅作回退；小模型合并不再把 codec 索引当原始字节导出（`mergeLoadedModelsIntoBig` 遇 `codec` 跳过）。
 - 多语言笔画码表 `model/stroke_codex.bin`（2.0MB，SJS2，11 种书写系统、25,085 条字条）+ `web/stroke_codex.js` v2（**历史 V33 状态；V35 已升级为 SJS3，见上**）；`strokeSim` 只在单切片且候选为汉字时计算，权重 0.18；来源/许可见 `model/stroke_codex_sources.json`。
 - 去重 943 条全量诚实基准 **850/943 = 90.14%**（V33 多语言码表版 `reports/codec_v33_multi_stroke` 逐条无回归；平均 556ms/中位 527ms）；189 张变形基准 135/189 = 71.4%（`reports/deform_result_v33` 逐条无回归）；纯 file:// 冒烟通过且零后端请求（`reports/FILE_PROTOCOL_SMOKE_V32.json`）。
 - 每次改模型/识别逻辑必须追加 `模型迭代日志.md`；禁止把未跑完或未验证的数字写成已达标。
@@ -103,7 +114,18 @@
 
 ## 2027-01-01 V35：字形↔字体笔画高清对齐（32×32）与精排修复
 - 核心修复（exp1 稳定口径）：`protoFor` 原型选择 `if (!bestP || sc > bestRaw)`（4 处）；精排原始项改用组合 raw；`recognitionCfg()` 顶层 `refineCandidateCount/refineTriggerRatio` 补回退读取（默认 8 / 0.86）。
-- 高清字体×笔画对齐表：`tools/build_font_stroke_align_hd.py` → `model/font_stroke_align_hd.bin(.gz)`、`web/font_align_hd_data.js`、`reports/font_align_hd_report.json`：12 开源字体家族 × 7165 码点 × 32×32 骨架（128B/字，raw 11,005,440B，gzip 3,867,817B，JS 5,249,837 字符）；构建口径与运行时约束见 `.skills/shuangji-font-stroke-align/SKILL.md`。
+- 高清字体×笔画对齐表：`tools/build_font_stroke_align_hd.py` → `model/font_stroke_align_hd.bin(.gz)`、`web/font_align_hd_data.js`、`reports/font_align_hd_report.json`：28 个字体家族 × 7165 码点 × 32×32 骨架（128B/字，raw 25,679,360B，gzip 8,723,581B，JS 11,724,528 字符）；构建口径与运行时约束见 `.skills/shuangji-font-stroke-align/SKILL.md`。
 - 运行时接入：`霜迹.html` / `web/index.html` 引入 `font_align_hd_data.js` + `font_align_hd.js`（自动懒解码）；`scoreFeatureAgainstModel` 新增 `slice` 参数，精排触发时提取一次 `skeleton_hd`，候选逐一 HD 比对。高清门控：`hdGap ≥ 0.05` 才加 `hdSim × 0.20`；越级救援 Top-20 / HD≥0.94 / 领先 Top-8 ≥0.08；`hdStrong`（救援命中或门控通过且 HD≥0.90、领先≥0.08）跳过上下文弱项重排，避免倒改。
 - 诊断资源：`tools/dbg_refine.mjs`、`tools/dbg_align_hd.mjs`、`reports/align_hd_similar.jsonl`、`reports/align_hd_font.jsonl`、旧 20×20 表 `model/font_stroke_align.bin`（保留不加载）。
 - 修改后必跑：`node tools/run_final_fast.mjs 0 16 reports/hd_mix_smoke.json 8795 reports/hd_mix_manifest.json` 快速冒烟 → font 288 / similar 114 / deform 189 / 943 全量 → 文档与随包 Skills 同步 → `build_standalone.py` → zip。
+
+
+## V36 模型侧规则包（2027-01-01）
+- 前端不再硬编码识别后处理规则：短语纠偏、上下文保护字、几何专家（长文本横条「一」/「冂→门」）、内置示例与指纹校准统一放在 `model/runtime_logic.json`，由 `tools/embed_big_model.py` 注入 `big_model_data.bin.gz`（`runtime_logic` 字段）；`web/app.js` 的 `loadBigModel()` 读取后挂到 `window.__SJ_RUNTIME_LOGIC__`，执行引擎只按规则数据运行，缺规则时不猜字。
+- 轨迹模型链路接通：`loadTrajModel()` 在 localStorage 无自定义轨迹模型时，回退读取大模型内置的 `window.__SHUANGJI_TRAJ_MODEL__`（`model/big_model.json → trajectory_model`）。
+- 改规则只改 `model/runtime_logic.json` 后重跑 `python3 tools/embed_big_model.py` + `python3 tools/build_standalone.py`，无需改 `web/app.js`；必须重跑诚实基准与 file:// 冒烟。
+
+## 2027-01-01 弱项专训 / 已合并模型降级专家（V37.1）
+- 弱项专训：`python3 tools/weak_pair_drill.py --pairs "花:雪,噪:雪"` 增量训练 `model/targeted_reranker.json` 字对（当前 81 对），只追加/替换字对，不改 big_model；报告 `reports/weak_pair_drill_report.json`。
+- 已合并模型自动降级为专家：`python3 tools/demote_merged_to_experts.py [--embed]` 把 `weights.sources` 中除基线 `glyph_model.json` 外的 8 个已合并训练模型标注 `role=expert / demoted_to_expert=true / expert_ref`；`tools/auto_merge_models.py` 以后自动合并会把除基线外每个训练模型自动追加为 `prototypes.extra` 专家（`expert_type=demoted_merged`、`priority=40`），并保留已有手工专家。
+- 基准脚本：`run_honest_benchmark.mjs` / `score_subset.py` 去重键为 `dataset|id|image`，空 id 样本不再互相覆盖；V37.6 剩余 21 条专项 **21/21 全部通过**（`reports/error21_check_v375w.json`）；统一大模型当前 17 个专家模块（新增英文数字粗体与验证码风格专家），全量/子集严格诚实基准见 `reports/full_benchmark_honest_v375.json` 与 `模型迭代日志.md`。

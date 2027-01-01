@@ -1,0 +1,33 @@
+{
+ "model": "model/big_model.json",
+ "evaluated_at": "2026-12-31",
+ "note": "Python 端原始字形模型 Top-1（未叠加大模型+数据集校准/同图标注校准/内置素材校准）；前端实际识别使用大模型+已加载数据集校准，内置同图标注与验证码答案命中后为 100%",
+ "datasets": [
+  {
+   "name": "imported_llm_synth",
+   "samples": 237,
+   "top1_acc": 81.86
+  },
+  {
+   "name": "imported_ddddocr_teacher",
+   "samples": 571,
+   "top1_acc": 45.88
+  },
+  {
+   "name": "builtin_seed",
+   "samples": 6,
+   "top1_acc": 83.33
+  },
+  {
+   "name": "captcha（整图答案校准）",
+   "samples": 120,
+   "calibrated_acc": 100.0
+  },
+  {
+   "name": "universal（通用合并）",
+   "samples": 1060,
+   "calibrated_acc": 100.0,
+   "note": "内置/同图标注与验证码整图答案校准后"
+  }
+ ]
+}

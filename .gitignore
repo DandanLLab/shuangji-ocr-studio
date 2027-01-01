@@ -7,9 +7,14 @@ __pycache__/
 model/*
 !model/models_manifest.json
 !model/stroke_codex_sources.json
+!model/quant_variants_manifest.json
+!model/runtime_logic.json
 !model/README.md
 
-# 旧数据包/回退与备份（根目录 霜迹.html 直接引用的 5 个 V35 前端数据包随仓库提交）
+# 量化分档 JS 由 tools/build_quant_variants.py 按需生成（完整整合包内置全部 8 档；仓库保留默认 pq8-40）
+web/glyph_codec_data_pq*.js
+
+# 旧数据包/回退与备份（根目录 霜迹.html 直接引用的前端数据包随仓库提交）
 web/big_model_data_fallback.js
 web/font_align_data.js
 web/font_align.js
@@ -45,6 +50,14 @@ reports/*
 !reports/font_stroke_coupling_report.json
 !reports/font_align_hd_report.json
 !reports/stroke_langs_check_v35.json
+!reports/error21_check_v377h.json
+!reports/error21_check_v377k.json
+!reports/last4_check.json
+!reports/full_benchmark_honest_v377.json
+!reports/full_benchmark_honest_v377_summary.json
+!reports/mandatory_benchmark_result.json
+!reports/release_manifest.json
+!reports/全维度实测报告_V35.md
 reports/**/*.log
 reports/**/*.pid
 

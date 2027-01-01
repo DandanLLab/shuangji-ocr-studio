@@ -1,0 +1,56 @@
+{
+ "start": 0,
+ "end": 4,
+ "updated": "2027-01-01T00:11:21.567Z",
+ "records": [
+  {
+   "dataset": "captcha",
+   "id": "long_strip-006",
+   "image": "/home/user/Doubao/chats/65814121438978/shuangji-ocr-studio/dataset/captcha/images/long_strip-006.png",
+   "label": "nxSqj5SYvQ",
+   "kind": "whole",
+   "source": "/home/user/Doubao/chats/65814121438978/shuangji-ocr-studio/dataset/captcha/images/long_strip-006.png",
+   "source_id": "long_strip-006",
+   "got": "nxSqj5SYvQ",
+   "ms": 1029,
+   "timeout": false
+  },
+  {
+   "dataset": "captcha",
+   "id": "hollow_dark-002",
+   "image": "/home/user/Doubao/chats/65814121438978/shuangji-ocr-studio/dataset/captcha/images/hollow_dark-002.png",
+   "label": "3Jac",
+   "kind": "whole",
+   "source": "/home/user/Doubao/chats/65814121438978/shuangji-ocr-studio/dataset/captcha/images/hollow_dark-002.png",
+   "source_id": "hollow_dark-002",
+   "got": "3Jac",
+   "ms": 668,
+   "timeout": false
+  },
+  {
+   "dataset": "captcha",
+   "id": "snow_heavy-004",
+   "image": "/home/user/Doubao/chats/65814121438978/shuangji-ocr-studio/dataset/captcha/images/snow_heavy-004.png",
+   "label": "u9b5",
+   "kind": "whole",
+   "source": "/home/user/Doubao/chats/65814121438978/shuangji-ocr-studio/dataset/captcha/images/snow_heavy-004.png",
+   "source_id": "snow_heavy-004",
+   "got": "u9b5",
+   "ms": 784,
+   "timeout": false
+  },
+  {
+   "dataset": "captcha",
+   "id": "wavy-003",
+   "image": "/home/user/Doubao/chats/65814121438978/shuangji-ocr-studio/dataset/captcha/images/wavy-003.png",
+   "label": "xtKve",
+   "kind": "whole",
+   "source": "/home/user/Doubao/chats/65814121438978/shuangji-ocr-studio/dataset/captcha/images/wavy-003.png",
+   "source_id": "wavy-003",
+   "got": "xtKve",
+   "ms": 781,
+   "timeout": false
+  }
+ ],
+ "pageErrors": []
+}

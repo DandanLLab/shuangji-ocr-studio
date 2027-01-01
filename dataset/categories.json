@@ -1,0 +1,69 @@
+{
+ "format": "shuangji-dataset-categories",
+ "version": 1,
+ "categories": [
+  {
+   "id": "long_slice",
+   "name": "长图切片数据集",
+   "desc": "横向长图自动切出的连续文字切片，用来校对长图切片文字"
+  },
+  {
+   "id": "stacked_slice",
+   "name": "叠字长条切片数据集",
+   "desc": "多行文字叠在一起/竖向长条自动切片出来的文字样本"
+  },
+  {
+   "id": "glyph_text",
+   "name": "单字字形文字数据集",
+   "desc": "单个汉字/数字/字母/符号的字形样本，用来精准校准大模型单字识别"
+  },
+  {
+   "id": "captcha_whole",
+   "name": "整图文字/验证码数据集",
+   "desc": "整张验证码或整图文字+答案，用来整图识别与顺序校准"
+  },
+  {
+   "id": "noise_trajectory",
+   "name": "噪点与去噪轨迹数据集",
+   "desc": "噪点标签样本、雪花轨迹样本，用来辅助噪点识别与去噪"
+  },
+  {
+   "id": "universal",
+   "name": "通用合并数据集",
+   "desc": "全部内置数据集合并成的通用数据集，默认加载"
+  },
+  {
+   "id": "font_corpus",
+   "name": "字库字体训练语料",
+   "desc": "按黑体/宋体/楷体分组的大规模字库语料（训练用，体积大不默认内嵌）"
+  },
+  {
+   "id": "helper_corpus",
+   "name": "大模型辅助语料/模板",
+   "desc": "LLM 生成语料模板与质检样例"
+  },
+  {
+   "id": "harmonyos_sans",
+   "name": "华为 HarmonyOS Sans 字体数据包",
+   "desc": "华为 HarmonyOS Sans SC 7 字重字体与字形特征样本，供大模型字体识别辅助"
+  }
+ ],
+ "assign": {
+  "builtin_seed": "long_slice",
+  "captcha": "captcha_whole",
+  "imported_ddddocr_teacher": "glyph_text",
+  "imported_llm_synth": "glyph_text",
+  "universal": "universal",
+  "glyph_sets": "font_corpus",
+  "llm_templates": "helper_corpus",
+  "llm_generated": "helper_corpus",
+  "noise.jsonl": "noise_trajectory",
+  "noise_trajectories.jsonl": "noise_trajectory",
+  "text_samples.jsonl": "glyph_text",
+  "dataset.jsonl": "long_slice",
+  "dataset.json": "long_slice",
+  "fonts_harmonyos": "font_corpus",
+  "fonts": "font_corpus",
+  "fonts_noto": "font_corpus"
+ }
+}

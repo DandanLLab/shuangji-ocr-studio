@@ -127,7 +127,7 @@ def main():
     repaired = needs_fix & font_has
     no_anchor = needs_fix & (~font_has)
     unresolved = (~has_codex) & (~font_has)
-    # 每字 14 字节：12 家族分 + 最佳家族 + flags(bit0 repaired, bit1 hasCodex, bit2 fontAvailable)
+    # 每字 (F+2) 字节：F 个家族分（F 动态=对齐表 families 数）+ 最佳家族索引(1B) + flags(bit0 repaired, bit1 hasCodex, bit2 fontAvailable)
     rec = bytearray()
     q_all = np.clip(np.round(scores * 255), 0, 255).astype(np.uint8)
     for ci in range(C):
@@ -143,7 +143,7 @@ def main():
     open(os.path.join(ROOT, 'model/font_stroke_coupling.bin'), 'wb').write(raw)
     gz = gzip.compress(raw, compresslevel=9)
     b64 = base64.b64encode(gz).decode('ascii')
-    js = ('/* 字体字形 ↔ 高清笔画库耦合修复表（32×32 · %d 码点 · %d 字体家族 · 每字 14B · gzip 懒解码） */\n'
+    js = ('/* 字体字形 ↔ 高清笔画库耦合修复表（32×32 · %d 码点 · %d 字体家族 · 每字 F+2B · gzip 懒解码） */\n'
           'window.__SHUANGJI_COUPLING_FAMS__ = %s;\n'
           'window.__SHUANGJI_COUPLING_GZ_B64__ = "%s";\n') % (C, F, json.dumps(fams), b64)
     open(os.path.join(ROOT, 'web/font_stroke_coupling_data.js'), 'w', encoding='utf-8').write(js)
