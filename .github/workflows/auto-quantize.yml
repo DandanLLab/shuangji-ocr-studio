@@ -166,7 +166,7 @@ jobs:
           NOTES="$(cat <<EOF
           霜迹 OCR 工坊 V${VER} 自动发布包（标签 ${TAG}，提交 ${SHORT}）。
           本仓库为轻量源码树（大模型二进制未入库，由 web/big_model_data.bin.gz 承载）；工作流执行 compileall / node --check / sync_config / build_standalone 后打包源码 zip，并附带 npm tarball 与 Python wheel（如构建成功）。
-          包含：轻量 API 与全量 API 双轨 SDK（浏览器 / Node / CLI / Python）、Tesseract.js 离线教师（默认关闭，仅作为教师反哺训练）、一键安装全链脚本与库安装文档。
+          包含：轻量 API 与全量 API 双轨 SDK（浏览器 / Node / CLI / Python）、Tesseract.js 离线教师（默认关闭，仅作为教师反哺训练）、install.py / install.sh / install.bat 全链安装脚本与库安装文档。
           标签与 Release 资产随 master 推送自动更新，可重复运行。
           EOF
           )"

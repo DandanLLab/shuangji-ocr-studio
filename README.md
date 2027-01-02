@@ -39,7 +39,7 @@ cd shuangji-ocr-studio
 需要本地训练 / 服务器能力时，再启动可选后端：
 
 ```bash
-python3 一键启动整合包.py
+python3 start.py
 ```
 
 <details>
@@ -64,7 +64,7 @@ python3 一键启动整合包.py
 ```bash
 git clone https://github.com/DandanLLab/shuangji-ocr-studio.git
 cd shuangji-ocr-studio
-python3 一键安装全链.py
+python3 install.py
 ```
 
 **B · 只安装 Node.js（npm）库**
@@ -72,7 +72,7 @@ python3 一键安装全链.py
 ```bash
 git clone https://github.com/DandanLLab/shuangji-ocr-studio.git
 cd shuangji-ocr-studio
-python3 一键安装全链.py --node-only
+python3 install.py --node-only
 ```
 
 **C · 只安装 Python 库（克隆仓库后）**
@@ -92,7 +92,7 @@ pip install .
 npm install github:DandanLLab/shuangji-ocr-studio
 ```
 
-- Windows 使用 `一键安装全链.bat`；Linux / macOS 也可用 `bash 一键安装全链.sh`。
+- Windows 使用 `install.bat`；Linux / macOS 也可用 `bash install.sh`。
 - 脚本自动检测并跳过已安装的包；`--dry-run` 只预览，`--core-only` 不装 ddddocr / onnxruntime。
 - 完整安装方式（npm / Python / tarball / wheel / 防重复安装 / 数据目录 / 任意目录训练）见 [`docs/安装与库调用说明.md`](docs/安装与库调用说明.md)。
 

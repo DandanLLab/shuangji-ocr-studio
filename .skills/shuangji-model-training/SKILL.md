@@ -32,7 +32,7 @@
 6. **训练后必须**：跑基准测试（见 benchmark Skill），全部通过后重新 zip 打包。
 
 ## 2026-12-31 最终状态（懒人包/鉴权/全字重）
-- 一键懒人包：`一键启动整合包.py/.sh/.bat` 自动环境检测（缺失依赖自动 pip 安装，`一键环境检测.py --check` 只检测）→ 启动后端 → 自动生成随机 Key（`config.json backend.auth.enabled=true` 默认，`apiKey` 为空时写 `backend/runtime_auth.json`）→ 自动打开浏览器 `?backend=...&key=...`，前端自动填入并清空隐藏地址栏 key；公开服务可改 `enabled:false`。
+- 一键懒人包：`start.py / start.sh / start.bat` 自动环境检测（缺失依赖自动 pip 安装，`tools/env_check.py --check` 只检测）→ 启动后端 → 自动生成随机 Key（`config.json backend.auth.enabled=true` 默认，`apiKey` 为空时写 `backend/runtime_auth.json`）→ 自动打开浏览器 `?backend=...&key=...`，前端自动填入并清空隐藏地址栏 key；公开服务可改 `enabled:false`。
 - 模型：HarmonyOS 7 字重、MiSans 10 字重逐字重原型；公开字体分字体原型；`web/glyph_codec_data.js` ~18MB（离线优先）、`web/big_model_data.js` ~41MB（回退），`霜迹.html` ~30KB 轻量入口。
 - 全量冒烟（`reports/all_fonts_smoke.json`）：24 字体×7071 字平均 Top-1 99.75%、相似字 99.90%；MiSans/HarmonyOS 各字重 ≥99.7%（Harmony Thin 相似字 97.67%）；站酷小薇 Top-1 96.97%。
 - 完整手册见根目录 `docs/使用说明.md`（十二～十六章：内置模型/数据集/训练/高级操作/AI交接）与 `docs/懒人包说明.md`。

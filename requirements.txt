@@ -4,7 +4,7 @@
 Pillow>=9.0
 numpy>=1.20
 fonttools>=4.0
-# 以下为可选（体积较大，一键环境检测默认只提示不自动装）：
+# 以下为可选（体积较大，环境检测 tools/env_check.py 默认只提示不自动装）：
 # onnxruntime
 # ddddocr
 # playwright

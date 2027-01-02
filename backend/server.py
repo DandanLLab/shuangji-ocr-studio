@@ -949,14 +949,14 @@ def main():
             except OSError: continue
     if srv is None:
         srv = ThreadingHTTPServer((a.host, a.port), Handler); chosen = a.port
-    print(f'霜迹后端训练服务已启动：http://{a.host}:{chosen}  根目录：{ROOT}')
+    print(f'Shuangji backend service started: http://{a.host}:{chosen}  root: {ROOT}')
     _auth = effective_auth()
     if _auth.get('enabled'):
-        print('鉴权已开启（可在 config.json → backend.auth.enabled=false 手动关闭公开）')
-        print('本次 API Key：' + str(_auth.get('apiKey') or '') + '   （前端可用 ?key=... 自动填入，或手动填到 API Key 输入框）')
-        print(f'带 Key 的打开地址：http://127.0.0.1:{chosen}/?backend=http://127.0.0.1:{chosen}&key={_auth.get("apiKey") or ""}')
-    print('接口：/api/health /api/config /api/state /api/models /api/datasets /api/save_dataset /api/load_models /api/loaded_models /api/frontend_bundle /api/merge /api/train_weights /api/convert /api/distill_ddddocr /api/run_tool')
+        print('Authentication enabled (set config.json backend.auth.enabled=false to disable).')
+        print('API Key: ' + str(_auth.get('apiKey') or '') + '   (frontend can fill it with ?key=...)')
+        print(f'Open URL with key: http://127.0.0.1:{chosen}/?backend=http://127.0.0.1:{chosen}&key={_auth.get("apiKey") or ""}')
+    print('Endpoints: /api/health /api/config /api/state /api/models /api/datasets /api/save_dataset /api/load_models /api/loaded_models /api/frontend_bundle /api/merge /api/train_weights /api/convert /api/distill_ddddocr /api/run_tool')
     try: srv.serve_forever()
-    except KeyboardInterrupt: print('\n已停止')
+    except KeyboardInterrupt: print('\nStopped')
 if __name__ == '__main__':
     main()
