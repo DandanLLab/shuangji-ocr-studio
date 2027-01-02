@@ -95,73 +95,290 @@
 }
 </script>
 <style>
-:root{--bg:#07111f;--panel:#0d1b2d;--line:rgba(148,163,184,.2);--text:#e2e8f0;--muted:#94a3b8;--cyan:#38bdf8;--green:#34d399;--amber:#fbbf24}
+:root{--bg:#060f1b;--bg-2:#0a1728;--panel:rgba(13,27,45,.72);--panel-strong:rgba(15,31,52,.88);--line:rgba(148,163,184,.18);--line-strong:rgba(125,211,252,.3);--text:#e6edf5;--muted:#93a4b8;--cyan:#38bdf8;--green:#34d399;--amber:#fbbf24;--violet:#a78bfa;--radius:20px}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,rgba(56,189,248,.18),transparent 60%),radial-gradient(900px 500px at 0% 110%,rgba(52,211,153,.12),transparent 55%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 560px at 82% -8%,rgba(56,189,248,.16),transparent 62%),radial-gradient(820px 480px at 0% 105%,rgba(52,211,153,.1),transparent 58%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.5),transparent 78%);z-index:0}
 a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-a:hover{text-decoration:underline}
-.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 56px}
-.hero{text-align:center;padding:18px 0 8px}
-.hero img{width:min(100%,960px);border-radius:20px;box-shadow:0 20px 70px rgba(0,0,0,.35)}
-.tagline{max-width:780px;margin:22px auto 0;color:#cbd5e1;font-size:16px}
-.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:26px 0 10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;border-radius:11px;font-weight:600;border:1px solid var(--line);color:var(--text);background:rgba(255,255,255,.04)}
-.btn:hover{text-decoration:none;border-color:rgba(56,189,248,.55);transform:translateY(-1px)}
-.btn.primary{background:linear-gradient(135deg,#0ea5e9,#10b981);border-color:transparent;color:#04131f}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0 0}
-.card{background:rgba(13,27,45,.78);border:1px solid var(--line);border-radius:14px;padding:18px}
-.card h3{margin:0 0 8px;font-size:16px;color:#f8fafc}
-.card p{margin:0;color:var(--muted);font-size:14px}
-.card .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--cyan);vertical-align:1px}
-.card:nth-child(2) .dot{background:var(--green)}.card:nth-child(3) .dot{background:var(--amber)}.card:nth-child(4) .dot{background:#a78bfa}
-.section{margin-top:36px;background:rgba(13,27,45,.55);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
-.section h2{margin:0 0 12px;font-size:20px;color:#f8fafc}
-.section p,.section li{color:#cbd5e1;font-size:15px}
-.section ul{margin:8px 0 0;padding-left:20px}
-.links{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
-.links a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);font-size:14px}
-.links a span{color:var(--muted);display:block;font-size:12px;margin-top:2px}
-footer{text-align:center;color:#64748b;font-size:13px;margin-top:34px}
-@media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.wrap{padding:18px 14px 40px}.grid,.links{grid-template-columns:1fr}.hero img{border-radius:14px}.actions .btn{width:100%}}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(6,15,27,.78);backdrop-filter:blur(14px);border-bottom:1px solid rgba(148,163,184,.12)}
+.topbar-inner{max-width:1120px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);min-width:0}
+.brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 6px 18px rgba(56,189,248,.22)}
+.brand strong{display:block;font-size:15px;letter-spacing:.02em;line-height:1.25;white-space:nowrap}
+.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;line-height:1.3}
+.nav{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:#b6c4d4;font-size:13px;padding:7px 11px;border-radius:9px;white-space:nowrap;transition:color .18s,background .18s}
+.nav a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.nav a.nav-cta{color:#062031;font-weight:700;background:linear-gradient(135deg,#38bdf8,#34d399);padding:7px 13px}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 22px 60px}
+.hero{text-align:center;padding:64px 0 26px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;border:1px solid rgba(125,211,252,.22);background:rgba(56,189,248,.07);color:#9dd6f5;font-size:12px;letter-spacing:.03em}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.55);animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.hero h1{margin:20px 0 8px;font-size:clamp(40px,7.4vw,74px);line-height:1.12;letter-spacing:.01em;font-weight:800;background:linear-gradient(115deg,#ffffff 8%,#bae6fd 48%,#6ee7b7 96%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.headline{margin:0;font-size:clamp(18px,2.6vw,24px);color:#dbeafe;font-weight:500;letter-spacing:.02em}
+.tagline{max-width:760px;margin:18px auto 0;color:#aabbcd;font-size:15px;line-height:1.85}
+.tagline strong{color:#e6edf5}
+.tagline code,.section code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;color:#9ad9ff;background:rgba(56,189,248,.1);padding:1px 5px;border-radius:5px}
+.hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:28px 0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;border:1px solid var(--line);color:var(--text);background:rgba(255,255,255,.035);transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.btn:hover{border-color:var(--line-strong);background:rgba(255,255,255,.065);transform:translateY(-2px);color:#fff}
+.btn.primary{background:linear-gradient(135deg,#38bdf8,#34d399);border-color:transparent;color:#04131f;box-shadow:0 12px 30px rgba(45,196,205,.24)}
+.btn.primary:hover{color:#04131f;box-shadow:0 16px 38px rgba(45,196,205,.34);filter:brightness(1.04)}
+.btn.lg{padding:14px 24px;font-size:15px;border-radius:14px}
+.btn .arrow{font-size:16px;transition:transform .18s}
+.btn:hover .arrow{transform:translateX(3px)}
+.sub-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:14px;color:#7d8ea3;font-size:13px}
+.sub-links a{color:#9db0c4;border-bottom:1px solid transparent}
+.sub-links a:hover{color:#fff;border-color:rgba(125,211,252,.5)}
+.entry-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px;margin-top:26px}
+.entry{position:relative;display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:var(--radius);border:1px solid var(--line);background:var(--panel);transition:transform .2s,border-color .2s,background .2s}
+.entry:hover{transform:translateY(-3px);border-color:var(--line-strong);background:var(--panel-strong)}
+.entry.feature{border-color:rgba(56,189,248,.36);background:linear-gradient(155deg,rgba(14,36,58,.92),rgba(9,25,43,.86));box-shadow:0 18px 44px rgba(2,12,24,.4)}
+.entry .tag{font-size:11px;letter-spacing:.12em;color:#7dd3fc;text-transform:uppercase;font-weight:600}
+.entry h3{margin:0;font-size:18px;color:#f8fafc}
+.entry p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7}
+.entry .go{margin-top:auto;padding-top:10px;font-size:13px;font-weight:600;color:#8bd3f8;display:flex;align-items:center;gap:6px}
+.entry:hover .go{color:#fff}
+.section{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 26px 24px}
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:14px}
+.section h2{margin:0;font-size:21px;color:#f8fafc;letter-spacing:.01em}
+.section-kicker{font-size:11px;letter-spacing:.14em;color:#7dd3fc;text-transform:uppercase;font-weight:600}
+.section p,.section li{color:#b9c8d8;font-size:14.5px}
+.section .summary-text{margin:0;color:#c4d2e0;line-height:1.9}
+.summary-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.summary-list li{padding:14px 15px;border-radius:14px;border:1px solid rgba(148,163,184,.14);background:rgba(255,255,255,.025);font-size:13.5px;line-height:1.75;color:#b9c8d8}
+.summary-list b{display:block;margin-bottom:3px;color:#e6edf5;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:19px 18px;transition:transform .2s,border-color .2s,background .2s}
+.card:hover{transform:translateY(-3px);border-color:rgba(148,163,184,.35);background:var(--panel-strong)}
+.card .num{font-size:11px;letter-spacing:.14em;color:#64748b;font-weight:600}
+.card h3{margin:8px 0 7px;font-size:15.5px;color:#f8fafc;display:flex;align-items:center;gap:8px}
+.card h3 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cyan);flex:0 0 auto;box-shadow:0 0 0 4px rgba(56,189,248,.1)}
+.card:nth-child(2) h3 .dot{background:var(--green);box-shadow:0 0 0 4px rgba(52,211,153,.1)}
+.card:nth-child(3) h3 .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(251,191,36,.1)}
+.card:nth-child(4) h3 .dot{background:var(--violet);box-shadow:0 0 0 4px rgba(167,139,250,.1)}
+.card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.75}
+.links{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.links a{position:relative;display:block;padding:13px 40px 13px 15px;border:1px solid rgba(148,163,184,.15);border-radius:12px;background:rgba(255,255,255,.025);font-size:14px;color:#e6edf5;transition:border-color .18s,background .18s,transform .18s}
+.links a::after{content:"→";position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#64748b;font-size:15px;transition:color .18s,transform .18s}
+.links a:hover{border-color:var(--line-strong);background:rgba(56,189,248,.06);transform:translateX(2px);color:#fff}
+.links a:hover::after{color:var(--cyan);transform:translate(2px,-50%)}
+.links a span{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.55}
+footer{text-align:center;color:#64748b;font-size:13px;margin-top:36px;padding-top:22px;border-top:1px solid rgba(148,163,184,.12)}
+footer a{color:#94a3b8}
+footer a:hover{color:var(--cyan)}
+.quickstart{margin-top:34px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin-top:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:1px solid rgba(148,163,184,.16);background:rgba(255,255,255,.025);color:#9fb2c6;font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .18s}
+.tab:hover{color:#fff;border-color:var(--line-strong)}
+.tab.active{color:#04131f;background:linear-gradient(135deg,#38bdf8,#34d399);border-color:transparent}
+.tab-panel{display:none;animation:fadeIn .22s ease}
+.tab-panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.step{border:1px solid rgba(148,163,184,.14);border-radius:15px;background:rgba(255,255,255,.022);padding:15px}
+.step-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:rgba(56,189,248,.12);color:#7dd3fc;font-size:11px;font-weight:700}
+.step h4{margin:0;font-size:14px;color:#f1f5f9}
+.step p{margin:0;font-size:13px;color:var(--muted);line-height:1.7}
+.step .code-card{margin-top:10px}
+.code-card{position:relative;border:1px solid rgba(148,163,184,.16);border-radius:12px;background:#071220;overflow:hidden}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:1px solid rgba(148,163,184,.12);font-size:11px;color:#7f95ab;letter-spacing:.05em;background:rgba(255,255,255,.02)}
+.copy-btn{appearance:none;border:1px solid rgba(148,163,184,.2);background:rgba(255,255,255,.035);color:#a9bccf;font:inherit;font-size:11px;padding:2px 8px;border-radius:6px;cursor:pointer}
+.copy-btn:hover{color:#fff;border-color:var(--line-strong);background:rgba(56,189,248,.1)}
+.code-card pre{margin:0;padding:12px 13px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.7;color:#cfe3f5;tab-size:2}
+.code-card pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.quick-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.quick-links .btn{padding:9px 15px;font-size:13px}
+.inline-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:#9ad9ff;background:rgba(56,189,248,.09);padding:1px 5px;border-radius:5px}
+.note-line{font-size:13px;color:var(--muted);margin:10px 0 0}
+.note-line b{color:#cfe3f5;font-weight:600}
+@media(max-width:900px){.entry-grid{grid-template-columns:1fr 1fr}.entry.feature{grid-column:1/-1}.grid{grid-template-columns:repeat(2,1fr)}.summary-list{grid-template-columns:1fr}}
+@media(max-width:640px){.topbar-inner{padding:10px 14px;flex-direction:column;align-items:stretch;gap:7px}.brand small{display:none}.brand img{width:28px;height:28px}.brand strong{font-size:14px}.nav{width:100%}.nav a{padding:6px 9px;font-size:12px}.wrap{padding:0 14px 42px}.hero{padding:42px 0 18px}.hero-cta{gap:9px;margin-top:22px}.hero-cta .btn{flex:1 1 100%}.steps,.quick-grid{grid-template-columns:1fr}.entry-grid{grid-template-columns:1fr}.section{padding:20px 17px;border-radius:18px}.grid,.links{grid-template-columns:1fr}.sub-links{gap:4px 12px;font-size:12px}.links a{padding:12px 36px 12px 13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="./" aria-label="霜迹 OCR 工坊首页">
+      <img src="./docs/assets/logo-icon.svg" alt="">
+      <span><strong>霜迹 OCR 工坊</strong><small>Shuangji OCR Studio</small></span>
+    </a>
+    <nav class="nav" aria-label="快捷入口">
+      <a class="nav-cta" href="./web/try.html">使用大厅</a>
+      <a href="./web/fixed-demo.html">固定演示</a>
+      <a href="./web/index.html">完整功能版</a>
+      <a href="#quickstart">快速开始</a>
+      <a href="./docs/">文档</a>
+      <a href="https://github.com/DandanLLab/shuangji-ocr-studio" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
 <main class="wrap">
-  <header class="hero">
-    <h1 class="sr-only">霜迹 OCR 工坊 · 离线噪点文字识别与字形解码工具</h1>
-    <img src="./docs/assets/logo.svg" alt="霜迹 OCR 工坊 Logo">
-    <p class="tagline"><strong>开源离线 OCR 文字识别与模型训练工具。</strong>支持雪花噪点、彩底白字、干扰线、验证码、长图切片与单字识别；纯浏览器 <code>file://</code> 离线可用，内置 24 位专家统一仲裁、教师三元反哺、量化导出与 npm / pip 双轨 API。</p>
-    <div class="actions">
-      <a class="btn primary" href="./web/try.html">立即体验（极简版）</a>
+  <section class="hero">
+    <div class="eyebrow"><span class="pulse"></span>开源 MIT · 纯浏览器可离线 · 24 位专家统一仲裁</div>
+    <h1>霜迹 OCR 工坊</h1>
+    <p class="headline">选一张图，直接出字。</p>
+    <p class="tagline"><strong>开源离线 OCR 文字识别与模型训练工具。</strong>支持雪花噪点、彩底白字、干扰线、验证码、长图切片与单字识别；纯浏览器 <code>file://</code> 离线可用，内置教师三元反哺、量化导出与 npm / pip 双轨 API。</p>
+    <div class="hero-cta">
+      <a class="btn primary lg" href="./web/try.html">进入使用大厅<span class="arrow">→</span></a>
       <a class="btn" href="./web/fixed-demo.html">固定版本演示页</a>
       <a class="btn" href="./web/index.html">完整功能版</a>
-      <a class="btn" href="./霜迹.html">离线入口霜迹.html</a>
-      <a class="btn" href="https://github.com/DandanLLab/shuangji-ocr-studio">GitHub 仓库</a>
-      <a class="btn" href="./docs/">文档中心</a>
     </div>
-  </header>
+    <div class="sub-links">
+      <a href="./霜迹.html">离线入口 霜迹.html</a>
+      <a href="https://github.com/DandanLLab/shuangji-ocr-studio" target="_blank" rel="noopener">GitHub 仓库</a>
+      <a href="https://gitee.com/DandanLLab/shuangji-ocr-studio" target="_blank" rel="noopener">Gitee 镜像</a>
+      <a href="./docs/">文档中心</a>
+    </div>
+  </section>
 
-  <section class="grid" aria-label="核心能力">
-    <article class="card"><h3><i class="dot"></i>噪点与彩底</h3><p>雪花噪点轨迹、去噪专家拆分；白底、蓝底白字、彩底与多底色分块归一化；干净图守卫不误擦字。</p></article>
-    <article class="card"><h3><i class="dot"></i>字形与符号</h3><p>全字表、字体码表、笔画码表与几何画像；部首低权重专家不影响整字；横线、等号、竖线混排专项。</p></article>
-    <article class="card"><h3><i class="dot"></i>训练与反哺</h3><p>纯浏览器可自训；默认关闭的 Tesseract.js 教师模型只做打分、标注与三元对比，不改运行时结果。</p></article>
-    <article class="card"><h3><i class="dot"></i>专家与导出</h3><p>通用大模型统一仲裁 24 位专家；支持量化档位、离线 file://、浏览器 SDK 与 npm / pip 双轨 API。</p></article>
+  <section class="entry-grid" aria-label="体验入口">
+    <a class="entry feature" href="./web/try.html">
+      <span class="tag">推荐 · 即开即用</span>
+      <h3>使用大厅</h3>
+      <p>不用注册和配置，点击、拖入或粘贴图片马上出字；手机可直接拍照。</p>
+      <span class="go">进入大厅 →</span>
+    </a>
+    <a class="entry" href="./web/fixed-demo.html">
+      <span class="tag">固定 SDK 版本</span>
+      <h3>固定版本演示页</h3>
+      <p>固定 SDK 提交与引擎地址，展示持久缓存复用、分片下载进度与完整状态。</p>
+      <span class="go">打开演示页 →</span>
+    </a>
+    <a class="entry" href="./web/index.html">
+      <span class="tag">全部能力</span>
+      <h3>完整功能版</h3>
+      <p>长图切片、数据集、字体库、模型训练、教师打分与高级自定义设置。</p>
+      <span class="go">打开完整版 →</span>
+    </a>
+  </section>
+
+  <section class="grid" aria-label="核心能力" style="margin-top:34px">
+    <article class="card"><span class="num">01</span><h3><i class="dot"></i>噪点与彩底</h3><p>雪花噪点轨迹、去噪专家拆分；白底、蓝底白字、彩底与多底色分块归一化；干净图守卫不误擦字。</p></article>
+    <article class="card"><span class="num">02</span><h3><i class="dot"></i>字形与符号</h3><p>全字表、字体码表、笔画码表与几何画像；部首低权重专家不影响整字；横线、等号、竖线混排专项。</p></article>
+    <article class="card"><span class="num">03</span><h3><i class="dot"></i>训练与反哺</h3><p>纯浏览器可自训；默认关闭的 Tesseract.js 教师模型只做打分、标注与三元对比，不改运行时结果。</p></article>
+    <article class="card"><span class="num">04</span><h3><i class="dot"></i>专家与导出</h3><p>通用大模型统一仲裁 24 位专家；支持量化档位、离线 file://、浏览器 SDK 与 npm / pip 双轨 API。</p></article>
+  </section>
+
+  <section class="section quickstart" id="quickstart">
+    <div class="section-head">
+      <h2>快速开始</h2>
+      <span class="section-kicker">Quick Start</span>
+    </div>
+    <p style="margin:0">克隆后双击根目录 <code>霜迹.html</code> 即可离线识别，无需安装依赖、无需启动后端，运行时不依赖外部 CDN。需要完整能力或在自己项目里调用时，按下面四种方式任选。</p>
+    <div class="tabs" role="tablist" aria-label="快速开始方式">
+      <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="t-clone">克隆 · 离线即用</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="t-online">在线体验</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="t-lib">安装成库</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="t-web">网页 SDK 嵌入</button>
+    </div>
+
+    <div class="tab-panel active" id="t-clone" role="tabpanel">
+      <div class="steps">
+        <div class="step">
+          <div class="step-head"><span class="step-num">1</span><h4>克隆仓库（GitHub 主上游）</h4></div>
+          <p>建议用 GitHub 主仓库；国内也可克隆 Gitee 只读镜像。</p>
+          <div class="code-card"><div class="code-head"><span>GitHub</span><button class="copy-btn" type="button">复制</button></div><pre><code>git clone https://github.com/DandanLLab/shuangji-ocr-studio.git
+cd shuangji-ocr-studio</code></pre></div>
+          <div class="code-card"><div class="code-head"><span>Gitee 只读镜像</span><button class="copy-btn" type="button">复制</button></div><pre><code>git clone https://gitee.com/DandanLLab/shuangji-ocr-studio.git
+cd shuangji-ocr-studio</code></pre></div>
+        </div>
+        <div class="step">
+          <div class="step-head"><span class="step-num">2</span><h4>直接打开使用</h4></div>
+          <p>双击根目录 <code>霜迹.html</code> 即可 <code>file://</code> 离线识别；也可以打开 <code>web/index.html</code> 点「长图示例 / 方形单字示例」体验。</p>
+          <div class="code-card"><div class="code-head"><span>可选 · 需要后端能力时启动</span><button class="copy-btn" type="button">复制</button></div><pre><code>python3 start.py</code></pre></div>
+          <p class="note-line"><b>说明：</b>需要原生特征加速、上下文重排、教师打分打标、数据集/字体扫描、模型托管时再启动后端；页面里点「一键连接后端」即可，不启动不影响纯前端识别。</p>
+        </div>
+      </div>
+      <div class="quick-links">
+        <a class="btn" href="./霜迹.html">打开离线入口 霜迹.html</a>
+        <a class="btn" href="./web/index.html">打开完整功能版</a>
+        <a class="btn" href="./docs/?doc=安装与库调用说明.md">查看安装与库调用说明</a>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="t-online" role="tabpanel">
+      <div class="entry-grid" style="margin-top:6px">
+        <a class="entry feature" href="./web/try.html"><span class="tag">推荐 · 即开即用</span><h3>使用大厅</h3><p>点击、拖入或粘贴图片马上出字，不用注册和配置。</p><span class="go">进入大厅 →</span></a>
+        <a class="entry" href="./web/fixed-demo.html"><span class="tag">固定 SDK 版本</span><h3>固定版本演示页</h3><p>固定 SDK 提交与引擎地址，观察缓存复用与分片进度。</p><span class="go">打开演示页 →</span></a>
+        <a class="entry" href="./web/index.html"><span class="tag">全部能力</span><h3>完整功能版</h3><p>长图切片、数据集、字体库、模型训练与高级设置。</p><span class="go">打开完整版 →</span></a>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="t-lib" role="tabpanel">
+      <div class="quick-grid">
+        <div class="step">
+          <div class="step-head"><span class="step-num">A</span><h4>一键安装 Python + Node.js 库</h4></div>
+          <div class="code-card"><div class="code-head"><span>克隆仓库后执行</span><button class="copy-btn" type="button">复制</button></div><pre><code>python3 install.py</code></pre></div>
+          <p class="note-line">只装 Node.js：<span class="inline-code">python3 install.py --node-only</span>；只装 Python：<span class="inline-code">pip install .</span>（Windows 用 <span class="inline-code">install.bat</span>）。</p>
+        </div>
+        <div class="step">
+          <div class="step-head"><span class="step-num">B</span><h4>不克隆直接装 Node.js 库</h4></div>
+          <div class="code-card"><div class="code-head"><span>npm</span><button class="copy-btn" type="button">复制</button></div><pre><code>npm install github:DandanLLab/shuangji-ocr-studio</code></pre></div>
+          <p class="note-line">默认安装包自带完整运行时与原生库；完整 wheel / tgz 可用 <span class="inline-code">./pack_libs.sh</span> 生成到 <span class="inline-code">dist/</span>。</p>
+        </div>
+        <div class="step">
+          <div class="step-head"><span class="step-num">JS</span><h4>Node.js 调用示例</h4></div>
+          <div class="code-card"><div class="code-head"><span>ESM · 自动原生加速</span><button class="copy-btn" type="button">复制</button></div><pre><code>import { createOCR } from 'shuangji-ocr-studio';
+const ocr = await createOCR({ nativeBackend: true });
+console.log((await ocr.recognizeFile('图片.png')).text);
+ocr.close();</code></pre></div>
+        </div>
+        <div class="step">
+          <div class="step-head"><span class="step-num">PY</span><h4>Python 调用示例</h4></div>
+          <div class="code-card"><div class="code-head"><span>pip 安装的 wheel 自带运行时</span><button class="copy-btn" type="button">复制</button></div><pre><code>from shuangji_ocr import create_ocr
+ocr = create_ocr(native_backend=True)
+print(ocr.recognize_file("图片.png")["text"])
+ocr.close()</code></pre></div>
+        </div>
+      </div>
+      <p class="note-line">完整安装方式（npm / Python / tarball / wheel / 数据目录 / 任意目录训练）见 <a href="./docs/?doc=安装与库调用说明.md">安装与库调用说明</a>。</p>
+    </div>
+
+    <div class="tab-panel" id="t-web" role="tabpanel">
+      <p style="margin:0 0 10px">任意站点引入轻量 SDK，<code>engineUrl</code> 指向在线托管的完整引擎与预训练模型即可识别，无需自己训练或部署模型；SDK 与前端脚本均带多 CDN 镜像回退。</p>
+      <div class="code-card">
+        <div class="code-head"><span>HTML · 浏览器 SDK（v1.1.1，默认识别超时 5 分钟）</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code>&lt;script src="https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/shuangji_ocr_api.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const ocr = ShuangjiOCR.create({
+    engineUrl: 'https://dandanllab.github.io/shuangji-ocr-studio/web/index.html?embed=1'
+  });
+  const r = await ocr.recognize(图片元素或Canvas或Blob);
+  console.log(r.text, r.slices, r.ms);
+&lt;/script&gt;</code></pre>
+      </div>
+      <p class="note-line">只启动后端：<span class="inline-code">npx shuangji-backend --port 8787</span>；国内镜像、CDN 回退与大文件托管限制见 <a href="./docs/?doc=CDN与托管导入说明.md">CDN 与托管导入说明</a>，可运行示例见 <a href="./examples/shuangji_ocr_cdn_demo.html">examples/shuangji_ocr_cdn_demo.html</a>。</p>
+    </div>
   </section>
 
   <section class="section">
-    <h2>给搜索引擎与 AI 索引的摘要</h2>
-    <p>霜迹 OCR 工坊（Shuangji OCR Studio）是一个面向中文噪点文字识别、验证码识别、长文本切片与单字识别的开源项目。核心特点是<strong>纯前端离线运行</strong>、<strong>浏览器内自训练字形与专属模型</strong>、<strong>可解释的字形原型 + 24 位专家统一仲裁</strong>，并提供 <strong>MIT 许可</strong>的源码、预训练原始大模型与量化运行包。项目内置 843 条强制基准门禁，模型或规则改动须通过后才发布。</p>
-    <ul>
-      <li>适用场景：雪花噪点截图、彩底文字、验证码、票据与长图文字、单字与形近字、自定义字库。</li>
-      <li>运行方式：纯前端 <code>file://</code> / 静态 HTTP；可选 Python 后端与服务器部署；npm、pip 可安装。</li>
-      <li>模型能力：通用大模型 + 部首 / 横线 / 长文本 / 去噪等 24 位专家；量化档位与运行时二进制包。</li>
+    <div class="section-head">
+      <h2>给搜索引擎与 AI 索引的摘要</h2>
+      <span class="section-kicker">Overview / SEO</span>
+    </div>
+    <p class="summary-text">霜迹 OCR 工坊（Shuangji OCR Studio）是一个面向中文噪点文字识别、验证码识别、长文本切片与单字识别的开源项目。核心特点是<strong>纯前端离线运行</strong>、<strong>浏览器内自训练字形与专属模型</strong>、<strong>可解释的字形原型 + 24 位专家统一仲裁</strong>，并提供 <strong>MIT 许可</strong>的源码、预训练原始大模型与量化运行包。项目内置 843 条强制基准门禁，模型或规则改动须通过后才发布。</p>
+    <ul class="summary-list">
+      <li><b>适用场景</b>雪花噪点截图、彩底文字、验证码、票据与长图文字、单字与形近字、自定义字库。</li>
+      <li><b>运行方式</b>纯前端 <code>file://</code> / 静态 HTTP；可选 Python 后端与服务器部署；npm、pip 可安装。</li>
+      <li><b>模型能力</b>通用大模型 + 部首 / 横线 / 长文本 / 去噪等 24 位专家；量化档位与运行时二进制包。</li>
     </ul>
   </section>
 
   <section class="section">
-    <h2>文档与索引入口</h2>
+    <div class="section-head">
+      <h2>文档与索引入口</h2>
+      <span class="section-kicker">Docs</span>
+    </div>
     <p>文档中心直接读取并渲染 <code>docs/</code> 下已有 Markdown，不复制、不重建内容。</p>
     <div class="links">
       <a href="./docs/">文档中心（HTML）<span>直接渲染 docs/ 现有 Markdown 原文</span></a>
@@ -178,5 +395,36 @@ footer{text-align:center;color:#64748b;font-size:13px;margin-top:34px}
     MIT License © 2027 DandanLLab · 第三方许可见 <a href="./docs/?doc=THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>
   </footer>
 </main>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('.tab');
+  tabs.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('active');b.setAttribute('aria-selected','false');});
+      document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active');});
+      btn.classList.add('active');btn.setAttribute('aria-selected','true');
+      var panel=document.getElementById(btn.getAttribute('data-tab'));
+      if(panel)panel.classList.add('active');
+    });
+  });
+  function copyText(txt,btn){
+    function ok(){var old=btn.textContent;btn.textContent='已复制';setTimeout(function(){btn.textContent=old;},1400);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(ok,function(){fallback();});
+    } else fallback();
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');ok();}catch(e){}
+      document.body.removeChild(ta);
+    }
+  }
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var card=btn.closest('.code-card');var code=card&&card.querySelector('pre code');
+      if(code)copyText(code.textContent,btn);
+    });
+  });
+})();
+</script>
 </body>
 </html>
