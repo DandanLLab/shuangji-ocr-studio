@@ -654,7 +654,10 @@
           const base = y * w;
           for (let x = 0; x < w; x++) if (pInk[base + x]){ inkN++; if (x < minX) minX = x; if (x > maxX) maxX = x; }
         }
-        if (inkN < Math.max(24, w * h * 0.0015)) continue;
+        // 竖版整页图按行带面积评估墨迹门槛（整页像素太大，全页比例会误滤掉短行）；其它图保持原门槛
+        const _bigPage = w >= 480 && h >= 640 && h > w;
+        const _minBandInk = _bigPage ? Math.max(12, Math.round(w * (y1 - y0 + 1) * 0.010)) : Math.max(24, w * h * 0.0015);
+        if (inkN < _minBandInk) continue;
         if (maxX - minX + 1 < w * 0.22) continue;
         out.push({ y0, y1, inkN });
       }
@@ -679,7 +682,10 @@
       } else sub.strong = sub;
       return sub;
     };
-    if (!noRowBand && manualCount < 2 && aspect >= 1.55){
+    // 干净文档页多为竖版（高>宽）：竖版页同样先按水平投影拆正文行，每行再走横向逐字切片；
+    // 方形单字/方形验证码不走这条（保持单字/原切片路径），单列竖排若无横向行会因 subLayout 非 horizontal 自动回退。
+    const portraitPage = h >= w * 1.15 && aspect < 1.55;
+    if (!noRowBand && manualCount < 2 && (aspect >= 1.55 || portraitPage)){
       const bands = detectRowBands();
       if (bands.length >= 2){
         const lineCells = []; let allOk = true;
@@ -3696,19 +3702,19 @@
   if (dEls.backendMergeBtn) dEls.backendMergeBtn.addEventListener('click', async () => {
     if (dEls.backendStatus) dEls.backendStatus.textContent = '正在让后端扫描 model/ 并合并大模型…';
     const d = await backendApi('/api/merge', {});
-    if (d && d.ok){ dEls.backendStatus.textContent = '后端已合并大模型：' + (d.output || '').split('\n')[0]; if (location.protocol !== 'file:') await loadBigModel(true); }
+    if (d && d.ok){ dEls.backendStatus.textContent = '后端已合并大模型：' + (d.output || '').split('\n')[0]; if (location.protocol !== 'file:') await loadBigModel(true, { force: true }); }
   });
   if (dEls.backendTrainWeightsBtn) dEls.backendTrainWeightsBtn.addEventListener('click', async () => {
     const ds = dEls.smallModelDatasetSelect && dEls.smallModelDatasetSelect.value || '';
     const algo = dEls.backendAlgoSelect && dEls.backendAlgoSelect.value || 'ensemble';
     if (dEls.backendStatus) dEls.backendStatus.textContent = '正在调用后端训练（算法：' + algo + ' · 数据集：' + ds + '）…';
     const d = await backendApi('/api/train_weights', { dataset: ds, algorithm: algo });
-    if (d && d.ok){ dEls.backendStatus.textContent = '后端训练完成（算法 ' + algo + '）并已自动并入大模型：' + (d.output || '').split('\n').slice(-2).join(' ').slice(0, 180); if (location.protocol !== 'file:') await loadBigModel(true); }
+    if (d && d.ok){ dEls.backendStatus.textContent = '后端训练完成（算法 ' + algo + '）并已自动并入大模型：' + (d.output || '').split('\n').slice(-2).join(' ').slice(0, 180); if (location.protocol !== 'file:') await loadBigModel(true, { force: true }); }
   });
   if (dEls.backendConvertBtn) dEls.backendConvertBtn.addEventListener('click', async () => {
     if (dEls.backendStatus) dEls.backendStatus.textContent = '正在让后端把 model/ 中的权重/小模型转换并入大模型…';
     const d = await backendApi('/api/convert', {});
-    if (d && d.ok){ dEls.backendStatus.textContent = '后端转换完成并已并入大模型：' + (d.output || '').split('\n')[0]; if (location.protocol !== 'file:') await loadBigModel(true); }
+    if (d && d.ok){ dEls.backendStatus.textContent = '后端转换完成并已并入大模型：' + (d.output || '').split('\n')[0]; if (location.protocol !== 'file:') await loadBigModel(true, { force: true }); }
   });
   if (dEls.backendLoadBundleBtn) dEls.backendLoadBundleBtn.addEventListener('click', async () => {
     if (dEls.backendStatus) dEls.backendStatus.textContent = '正在让后端加载多个模型并拉取模型+数据集…';
@@ -3931,6 +3937,281 @@
     if (!hasAsciiAlnum && !sawCompat) return str;
     return out;
   }
+  /* ---------- 标点符号通用归一化（中文正文：逐片 + 最终文本两层） ----------
+   * 覆盖：兼容/竖排/小形标点码位、ASCII 标点、常见异体引号、外文标点形近字、
+   * 低位小标点几何分类（，/。）、引号开合状态机、单引号与逗号歧义、部首补充区。
+   * 仅在中文语境启用，纯英文/数字/验证码/算式不改变；不查表、不依赖具体样本。 */
+  const SJ_HAN_RE = /[\u3400-\u9fff\u3005\u3007\uf900-\ufaff]/;
+  const SJ_RADICAL_SUPPLEMENT_MAP = {
+    '⻓':'长','⻛':'风','⻄':'西','⻘':'青','⻔':'门','⻢':'马','⻅':'见','⻉':'贝','⻋':'车','⻚':'页',
+    '⻥':'鱼','⻦':'鸟','⻩':'黄','⻮':'齿','⻭':'齿','⻰':'龙','⻳':'龟','⻲':'龟','⻱':'龟','⻨':'麦',
+    '⻧':'卤','⻪':'黾','⻫':'齐','⻬':'齐','⻝':'食','⻗':'雨','⻙':'韦','⻣':'骨','⻤':'鬼','⻆':'角',
+    '⻂':'衣','⻃':'西','⻇':'见','⻜':'飞','⻤':'鬼'
+  };
+  const SJ_PUNCT_DIRECT_MAP = {
+    '︐':'，','︑':'、','︒':'。','︓':'：','︔':'；','︕':'！','︖':'？',
+    '﹐':'，','﹑':'、','﹒':'。','﹔':'；','﹕':'：','﹖':'？','﹗':'！','｡':'。','､':'、',
+    '︰':'：','׃':'：','⁏':'；','⁚':'：','∶':'：','፡':'：','።':'。','፣':'，','፤':'；','፥':'：','፦':'：',
+    '۔':'。','։':'。','،':'，','؛':'；','؟':'？','ꓹ':'，','ꓻ':'，','⚲':'？','⸮':'？','፧':'？',
+    '・':'·','‧':'·','∙':'·','⋅':'·','〜':'～','～':'～','﹣':'－','‑':'－','⁃':'－','〝':'“','〞':'”'
+  };
+  const SJ_PUNCT_STANDARD_KEEP = '，。！？：；、（）【】《》“”‘’…—·%‰℃℉¥€$£#&*@+=<>^|/\\[]{}';
+  function sjIsHanChar(ch){ return !!ch && SJ_HAN_RE.test(ch); }
+  function sjIsAsciiAlnumChar(ch){ return !!ch && /[A-Za-z0-9]/.test(ch); }
+  function sjIsLetterOrNumberChar(ch){
+    if (!ch) return false;
+    try { if (/\p{L}|\p{N}/u.test(ch)) return true; } catch (e) {}
+    return /[A-Za-z0-9\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF]/.test(ch);
+  }
+  function sjPunctNormNfkc(ch){
+    try {
+      const cp = ch.codePointAt(0);
+      if ((cp >= 0xFE10 && cp <= 0xFE6F) || (cp >= 0xFF60 && cp <= 0xFF65)){
+        const nf = ch.normalize('NFKC');
+        if (nf && nf !== ch){ const nfa = Array.from(nf); if (nfa.length === 1) return nfa[0]; }
+      }
+    } catch (e) {}
+    return ch;
+  }
+  function sjResolveDoubleQuote(ch, prev, next, state){
+    const closingShape = (ch === '„' || ch === '‟' || ch === 'ˮ');
+    if (state.dOpen){ state.dOpen = false; return '”'; }
+    // „ ‟ ˮ 是右双引号形近字（模型常见输出）：除非位于句首/冒号逗号后，优先当右引号
+    if (closingShape && prev && !/[\s（【《，、：]/.test(prev)){ state.dOpen = false; return '”'; }
+    if (!prev || /[\s（【《，、：]/.test(prev) || (sjIsHanChar(prev) && sjIsHanChar(next))){
+      state.dOpen = true; return '“';
+    }
+    if (sjIsHanChar(next) && !/[。！？；]/.test(prev || '')){ state.dOpen = true; return '“'; }
+    if (prev === '。' && sjIsHanChar(next)){ state.dOpen = true; return '“'; }
+    state.dOpen = false; return '”';
+  }
+  function sjResolveSingleQuote(ch, prev, next, state, allowCommaBetweenHan){
+    if (state.sOpen){ state.sOpen = false; return '’'; }
+    if (allowCommaBetweenHan !== false && sjIsHanChar(prev) && sjIsHanChar(next)) return '，';
+    if (!prev || /[\s（【《，、：]/.test(prev)){
+      if (sjIsHanChar(next) || /[A-Za-z]/.test(next || '')){ state.sOpen = true; return '‘'; }
+    }
+    if (sjIsHanChar(next) && !/[。！？；]/.test(prev || '')){ state.sOpen = true; return '‘'; }
+    return '’';
+  }
+  function sjSliceGeom(rec, idx){
+    try {
+      const r = rec.results[idx]; const sl = r && rec.slices[r.index]; const cell = sl && sl.cell; const cs = sl && sl.comps;
+      if (!cell || !cs || !cs.length) return null;
+      let mnx = 1e9, mxx = -1, mny = 1e9, mxy = -1;
+      for (const cp of cs){ if (cp.minX < mnx) mnx = cp.minX; if (cp.maxX > mxx) mxx = cp.maxX; if (cp.minY < mny) mny = cp.minY; if (cp.maxY > mxy) mxy = cp.maxY; }
+      if (mxx < 0) return null;
+      const lineH = Math.max(1, Number(cell.lineH || cell.h || 1));
+      const cyRef = (cell.lineCy != null) ? (Number(cell.lineCy) - (Number(cell.y) || 0)) : (Number(cell.h) / 2);
+      const lineTop = cyRef - lineH / 2;
+      const w = mxx - mnx + 1, h = mxy - mny + 1;
+      const cy = (mny + mxy) / 2;
+      return {
+        w, h, lineH, ncomp: cs.length,
+        topRel: (mny - lineTop) / lineH,
+        botRel: (mxy + 1 - lineTop) / lineH,
+        yRel: (cy - cyRef) / lineH
+      };
+    } catch (e) { return null; }
+  }
+  function sjPunctGeomClass(g){
+    if (!g) return null;
+    const lh = g.lineH || 1, w = g.w, h = g.h;
+    if (g.ncomp >= 3 && h <= lh * 0.36 && w >= lh * 0.45 && g.topRel >= 0.35) return { type: 'ellipsis' };
+    if (h <= lh * 0.42 && w <= lh * 1.1 && g.topRel >= 0.42 && g.botRel >= 0.76 && g.botRel <= 1.18){
+      return { type: 'low', wide: (w >= h * 0.72) };
+    }
+    if (h <= lh * 0.48 && w <= lh * 0.65 && g.topRel <= 0.58 && g.botRel <= 0.66){
+      return { type: 'quote', wide: (w >= h * 0.55) };
+    }
+    if (w >= h * 1.75 && h <= lh * 0.32 && g.yRel >= -0.35 && g.yRel <= 0.4) return { type: 'dash' };
+    if (g.ncomp >= 2 && h <= lh * 0.58 && w <= lh * 0.45 && g.yRel >= -0.22 && g.yRel <= 0.28) return { type: 'colon' };
+    return null;
+  }
+  function opt_quoteAhead(o){ return !!(o && o.quoteAhead); }
+  function sjNormalizePunctToken(ch, prev, next, state, opts){
+    opts = opts || {};
+    const chinese = !!opts.chinese;
+    if (!ch) return ch;
+    const chars = Array.from(String(ch));
+    if (chars.length !== 1) return ch;
+    let c = chars[0];
+    if (SJ_RADICAL_SUPPLEMENT_MAP[c]) return SJ_RADICAL_SUPPLEMENT_MAP[c];
+    if (/[\u2e80-\u2fdf\uf900-\ufaff]/.test(c)){
+      try { const nf = c.normalize('NFKC'); const nfa = Array.from(nf || ''); if (nfa.length === 1 && sjIsHanChar(nfa[0])) return nfa[0]; } catch (e) {}
+    }
+    if (sjIsHanChar(c) || /[A-Za-z0-9]/.test(c)) return c;
+    if (!chinese) return c;
+    const nf = sjPunctNormNfkc(c);
+    if (nf && nf !== c) c = nf;
+    const nearHan = sjIsHanChar(prev) || sjIsHanChar(next) || /[，。！？：；、”）】》]/.test(prev || '') || /[“（【《]/.test(next || '');
+    if (c === '“'){ state.dOpen = true; return '“'; }
+    if (c === '”'){ state.dOpen = false; return '”'; }
+    if (c === '‘'){ state.sOpen = true; return '‘'; }
+    if (c === '「'){ state.dOpen = true; return '“'; }
+    if (c === '」'){ state.dOpen = false; return '”'; }
+    if (c === '『'){ state.sOpen = true; return '‘'; }
+    if (c === '』'){ state.sOpen = false; return '’'; }
+    if (c === '«'){ state.dOpen = true; return '“'; }
+    if (c === '»'){ state.dOpen = false; return '”'; }
+    if (c === '‹'){ state.sOpen = true; return '‘'; }
+    if (c === '›'){ state.sOpen = false; return '’'; }
+    if (c === '„' || c === '‟' || c === '"' || c === '＂' || c === '〃' || c === 'ˮ' || c === '¨' || c === '˝'){
+      return sjResolveDoubleQuote(c, prev, next, state);
+    }
+    if (c === '’'){
+      if (state.sOpen){ state.sOpen = false; return '’'; }
+      if (sjIsHanChar(prev) && sjIsHanChar(next)) return '，';
+      if (sjIsHanChar(prev) && (!next || /[，。！？；：、”’）】》]/.test(next))) return '’';
+      if (sjIsHanChar(next) && (!prev || /[\s：，、（【《]/.test(prev))){ state.sOpen = true; return '‘'; }
+      return '’';
+    }
+    if (c === "'" || c === '＇' || c === '′' || c === '´' || c === '`' || c === '‚' || c === '‛'){
+      if (!state.sOpen && sjIsHanChar(prev) && sjIsHanChar(next)){
+        const gs = sjPunctGeomClass(opts.geom);
+        if (gs && gs.type === 'low') return '，';
+        if (opt_quoteAhead(opts) || (gs && gs.type === 'quote')) return sjResolveSingleQuote(c, prev, next, state, false);
+        return '，';
+      }
+      return sjResolveSingleQuote(c, prev, next, state, false);
+    }
+    if (c === '°' || c === 'º' || c === '◦' || c === '•'){
+      if (c === '°' && (/[0-9]/.test(prev || '') || /[0-9]/.test(next || ''))) return '°';
+      return '。';
+    }
+    if (c === '。' || c === '．' || c === '｡' || c === '︒') return '。';
+    if (c === '.'){
+      if (prev === '.' || next === '.') return '.';
+      if (/[0-9]/.test(prev || '') && /[0-9]/.test(next || '')) return '.';
+      if (/[A-Za-z]/.test(prev || '') && /[A-Za-z]/.test(next || '')) return '.';
+      if (sjIsHanChar(prev) || sjIsHanChar(next) || !prev || !next) return '。';
+      if (!/[A-Za-z0-9]/.test((prev || '') + (next || ''))) return '。';
+      return '.';
+    }
+    if (c === '┞' || c === '┟' || c === '┠' || c === '┡') return (sjIsHanChar(prev) && !sjIsHanChar(next)) ? '。' : '，';
+    if (Object.prototype.hasOwnProperty.call(SJ_PUNCT_DIRECT_MAP, c)) return SJ_PUNCT_DIRECT_MAP[c];
+    if (c === ',') return (/[0-9]/.test(prev || '') && /[0-9]/.test(next || '')) ? ',' : '，';
+    if (c === ':') return (/[0-9]/.test(prev || '') && /[0-9]/.test(next || '')) ? ':' : '：';
+    if (c === ';') return '；';
+    if (c === '!') return (/[0-9]/.test(prev || '') && /[0-9]/.test(next || '')) ? '!' : '！';
+    if (c === '?') return (prev === '=') ? '?' : '？';
+    if (c === '(') return '（';
+    if (c === ')') return '）';
+    if (c === '~') return (sjIsHanChar(prev) || sjIsHanChar(next)) ? '～' : c;
+    if (c === '-' || c === '－' || c === '–'){
+      if (prev === '-' || next === '-' || prev === '－' || next === '－') return '-';
+      if (/[0-9]/.test(prev || '') && /[0-9]/.test(next || '')) return '-';
+      if (sjIsHanChar(prev) && sjIsHanChar(next)) return '一';
+      if (prev === '—' || next === '—') return '—';
+      // 没有汉字上下文时保留连字符本身，不把独立 '-' 改写成破折号
+      return (sjIsHanChar(prev) || sjIsHanChar(next)) ? '—' : c;
+    }
+    if (c === '—') return '—';
+    if (c === '―' || c === '─') return '—';
+    if (c === '_' && sjIsHanChar(prev) && (sjIsHanChar(next) || /[0-9]/.test(next || '') || !next)) return '一';
+    if (c === '…') return '…';
+    if (SJ_PUNCT_STANDARD_KEEP.indexOf(c) >= 0) return c;
+    const gcls = sjPunctGeomClass(opts.geom);
+    if (gcls && !sjIsAsciiAlnumChar(c) && !sjIsHanChar(c) && nearHan){
+      if (gcls.type === 'ellipsis') return '…';
+      if (gcls.type === 'low') return gcls.wide ? '。' : '，';
+      if (gcls.type === 'quote'){
+        if (gcls.wide) return sjResolveDoubleQuote(c, prev, next, state);
+        if (!state.sOpen && sjIsHanChar(prev) && sjIsHanChar(next)) return '，';
+        return sjResolveSingleQuote(c, prev, next, state, false);
+      }
+      if (gcls.type === 'dash') return (sjIsHanChar(prev) && sjIsHanChar(next)) ? '一' : '—';
+      if (gcls.type === 'colon') return '：';
+    }
+    if (sjIsLetterOrNumberChar(c)) return c;
+    // 未知符号不靠“夹在汉字间”强行猜标点（会把被误识成符号的汉字改成逗号）；只认已知形近码位和几何分类结果
+    return c;
+  }
+  function normalizePunctuationText(s){
+    if (!s) return s;
+    try {
+      const parts = String(s).split(/(\r?\n)/);
+      const outParts = [];
+      for (const line of parts){
+        if (!line || /^\r?\n$/.test(line)){ outParts.push(line); continue; }
+        const hasHan = /[\u3400-\u9fff]/.test(line);
+        const purePunct = !hasHan && !/[A-Za-z0-9]/.test(line) && /[^\s]/.test(line);
+        // 纯 ASCII 符号行（如验证码/门禁里的 - ) ? = + 等）不能按中文标点改写；只有含汉字或含非 ASCII 中文标点的行才归一
+        const pureAsciiPunct = purePunct && !/[^\x00-\x7F]/.test(line);
+        if (!hasHan && (!purePunct || pureAsciiPunct)){ outParts.push(line); continue; }
+        const arr = Array.from(line);
+        const out = [];
+        const state = { dOpen: false, sOpen: false };
+        for (let i = 0; i < arr.length; i++){
+          const c = arr[i];
+          if (SJ_RADICAL_SUPPLEMENT_MAP[c]){ out.push(SJ_RADICAL_SUPPLEMENT_MAP[c]); continue; }
+          if (c === '.' && arr[i + 1] === '.' && arr[i + 2] === '.'){
+            let j = i; while (j < arr.length && arr[j] === '.') j++;
+            out.push('……'); i = j - 1; continue;
+          }
+          if (c === '…'){
+            if (arr[i + 1] === '…'){ out.push('……'); i++; continue; }
+            out.push('……'); continue;
+          }
+          if ((c === '-' || c === '－') && (arr[i + 1] === '-' || arr[i + 1] === '－') && sjIsHanChar(arr[i - 1]) && sjIsHanChar(arr[i + 2])){
+            out.push('一'); i++; continue;
+          }
+          const prev = out.length ? out[out.length - 1] : '';
+          const next = i + 1 < arr.length ? arr[i + 1] : '';
+          let qa = false;
+          if (!state.sOpen && (c === "'" || c === '＇' || c === '′' || c === '´' || c === '`')){
+            for (let k = i + 1; k < arr.length && k < i + 20; k++){
+              const x = arr[k];
+              if (/[。！？\n]/.test(x)) break;
+              if (x === "'" || x === '＇' || x === '′' || x === '´' || x === '`'){ qa = true; break; }
+            }
+          }
+          out.push(sjNormalizePunctToken(c, prev, next, state, { chinese: true, quoteAhead: qa }));
+        }
+        outParts.push(out.join('').replace(/([，。；：、])\1+/g, '$1'));
+      }
+      return outParts.join('');
+    } catch (e) { return s; }
+  }
+  function normalizeRecognitionPunctuation(rec){
+    try {
+      if (!rec || !rec.results || !rec.results.length) return;
+      const rs = rec.results;
+      const rawLabels = rs.map(r => (r && r.best && r.best.item && r.best.item.s && r.best.item.s.label) || '');
+      const joined = rawLabels.join('');
+      const hanN = (joined.match(/[\u3400-\u9fff]/g) || []).length;
+      if (!(hanN >= 2 || (hanN >= 1 && rs.length >= 3))) return;
+      const out = [];
+      const state = { dOpen: false, sOpen: false };
+      for (let i = 0; i < rs.length; i++){
+        const r = rs[i];
+        const raw = rawLabels[i];
+        if (!raw || !r || !r.best || !r.best.item || !r.best.item.s){ out.push(raw); continue; }
+        if (Array.from(raw).length !== 1){ out.push(raw); continue; }
+        let prev = '';
+        for (let k = out.length - 1; k >= 0; k--){ if (out[k]){ prev = out[k]; break; } }
+        let next = '';
+        for (let k = i + 1; k < rs.length; k++){ if (rawLabels[k]){ next = rawLabels[k]; break; } }
+        let qa = false;
+        if (!state.sOpen && (raw === "'" || raw === '＇' || raw === '′' || raw === '´' || raw === '`')){
+          for (let k = i + 1; k < rs.length && k < i + 20; k++){
+            const x = rawLabels[k];
+            if (!x) continue;
+            if (/[。！？\n]/.test(x)) break;
+            if (x === "'" || x === '＇' || x === '′' || x === '´' || x === '`'){ qa = true; break; }
+          }
+        }
+        const norm = sjNormalizePunctToken(raw, prev, next, state, { chinese: true, geom: sjSliceGeom(rec, i), quoteAhead: qa });
+        if (norm && norm !== raw){
+          try { r.best.item.s.label = norm; r._punctNormFrom = raw; } catch (e) {}
+          out.push(norm);
+        } else {
+          out.push(Array.from(raw)[0]);
+        }
+      }
+    } catch (e) {}
+  }
+  window.__SJ_NORMALIZE_PUNCTUATION__ = normalizePunctuationText;
   function glyphFeatureFromSliceRaw(slice, model, mode){
     const m = model || loadedGlyphModel; if (!m || !lastResult || !lastResult.cleanInk) return null;
     const binaryMode = mode === 'binary';
@@ -4280,15 +4561,41 @@
     }
     const C = m.C, D = m.D;
     for (let c = 0; c < C; c++) outScores[c] = -1;
-    for (let li = 0; li < m.lists.length; li++){
-      const { bytes, norms } = m.lists[li];
-      const loadedMask = li.loaded || null;
+    // 原始大模型常见形态：4 组 400 维原型全部加载、无 extraLists。把 4 组点积合并到同一次 q[i] 读取循环里，
+    // 每字符只遍历 400 次（原来 4 组各遍历 400 次），浮点累加顺序与分组逐一计算完全一致，结果不变、耗时约降一半。
+    let _fast4 = false;
+    try {
+      if (m.lists.length === 4 && !(m.extraLists && m.extraLists.length)){
+        // 只缓存“已全量加载”这个正向状态；分片是按需加载的，初始只加载第一片，后续片到齐后要能重新切到合并点积快路径
+        if (m.__sjFull4 !== 1){
+          let full = true;
+          for (const li of m.lists){ const lm = li.loaded; if (lm && lm.length === C){ for (let c = 0; c < C; c++) if (!lm[c]){ full = false; break; } } if (!full) break; }
+          if (full) m.__sjFull4 = 1;
+        }
+        _fast4 = (m.__sjFull4 === 1);
+      }
+    } catch (e) { _fast4 = false; }
+    if (_fast4){
+      const l0 = m.lists[0], l1 = m.lists[1], l2 = m.lists[2], l3 = m.lists[3];
+      const b0 = l0.bytes, b1 = l1.bytes, b2 = l2.bytes, b3 = l3.bytes;
+      const n0 = l0.norms, n1 = l1.norms, n2 = l2.norms, n3 = l3.norms;
       for (let c = 0; c < C; c++){
-        if (loadedMask && !loadedMask[c]) continue; // 分片按块加载：未加载字符范围先跳过
-        let dot = 0; const off = c * D;
-        for (let i = 0; i < D; i++) dot += q[i] * bytes[off + i];
-        const score = dot / norms[c];
-        if (score > outScores[c]) outScores[c] = score;
+        const off = c * D; let d0 = 0, d1 = 0, d2 = 0, d3 = 0;
+        for (let i = 0; i < D; i++){ const qi = q[i]; const j = off + i; d0 += qi * b0[j]; d1 += qi * b1[j]; d2 += qi * b2[j]; d3 += qi * b3[j]; }
+        let sc = d0 / n0[c]; const s1 = d1 / n1[c]; if (s1 > sc) sc = s1; const s2 = d2 / n2[c]; if (s2 > sc) sc = s2; const s3 = d3 / n3[c]; if (s3 > sc) sc = s3;
+        outScores[c] = sc;
+      }
+    } else {
+      for (let li = 0; li < m.lists.length; li++){
+        const { bytes, norms } = m.lists[li];
+        const loadedMask = li.loaded || null;
+        for (let c = 0; c < C; c++){
+          if (loadedMask && !loadedMask[c]) continue; // 分片按块加载：未加载字符范围先跳过
+          let dot = 0; const off = c * D;
+          for (let i = 0; i < D; i++) dot += q[i] * bytes[off + i];
+          const score = dot / norms[c];
+          if (score > outScores[c]) outScores[c] = score;
+        }
       }
     }
     const _radCfg = (runtimeLogic() && runtimeLogic().radical_expert) || {};
@@ -5105,6 +5412,8 @@
     const rules = (((runtimeLogic() || {}).post_rules || {}).long_sentence_fixes) || [];
     for (const r of rules){
       if (!r || !r.pattern) continue;
+      // 单引号/反引号在汉字间→逗号 的旧规则会误伤成对的单引号（如 ‘字’），由 normalizePunctuationText 按开合状态统一处理
+      if (r.pattern.indexOf("['’`]") >= 0) continue;
       try { s = s.replace(new RegExp(r.pattern, r.flags || 'g'), r.repl || ''); } catch (e) {}
     }
     // 验证码伪标点/算术题尾噪清理：参数来自模型 runtime_logic.post_rules.captcha_artifacts
@@ -5123,6 +5432,7 @@
         }
       } catch (e) {}
     }
+    try { s = normalizePunctuationText(s); } catch (e) {}
     return s;
   }
   /* ---------- Tesseract.js 教师模型（V38.3：默认关闭，只作教师反哺训练，不改写识别结果） ----------
@@ -6443,34 +6753,11 @@
       }
     } catch (e) {}
     if (dEls.confSummary) dEls.confSummary.textContent = '命中 ' + valid.length + ' 片：高 ' + high + ' / 中 ' + mid + ' / 低 ' + low + ' · 当前区间 ' + Math.round(min) + '%~' + Math.round(max) + '% 显示 ' + picked.length + ' 片';
+    // 中文正文标点归一（逐片标签层，覆盖全部 rec.results；纯英文/数字/验证码不改变）
+    normalizeRecognitionPunctuation(rec);
     // 验证码/字母行后处理：同形大小写按切片墨迹高度归一 + 纯数字串里的 1/l/I 与 0/O/o 消歧（不查表，只看形态高度与数字上下文）
     let labels0 = picked.map(r => normalizeLatinWidth(r.best.item.s.label));
     const labelsRaw = labels0.slice();
-    // 中文正文标点归一（仅当整行汉字≥2，不改纯英文/数字串）：低位紧凑小标点按几何形状归为「，」或「。」，
-    // 其它常见兼容/异体标点码位按语义归一，不查表、不依赖具体样本
-    try {
-      const hanN = labels0.filter(ch => /[\u3400-\u9fff]/.test(ch)).length;
-      if (hanN >= 2){
-        const punctMap = { '︖':'？','﹖':'？','﹔':'；','⁏':'；','﹕':'：','∶':'：','⁚':'：','﹐':'，','﹑':'、','﹒':'。','︒':'。','◦':'。' };
-        labels0 = labels0.map((ch, i) => {
-          if (punctMap[ch]) return punctMap[ch];
-          const r = picked[i]; const sl = r && rec.slices[r.index]; const cell = sl && sl.cell; const cs = sl && sl.comps;
-          if (!cell || !cs || !cs.length) return ch;
-          let mnx = 1e9, mxx = -1, mny = 1e9, mxy = -1;
-          for (const cp of cs){ if (cp.minX < mnx) mnx = cp.minX; if (cp.maxX > mxx) mxx = cp.maxX; if (cp.minY < mny) mny = cp.minY; if (cp.maxY > mxy) mxy = cp.maxY; }
-          if (mxx < 0) return ch;
-          const lineH = Math.max(1, Number(cell.lineH || cell.h || 1));
-          const cyRef = (cell.lineCy != null) ? (Number(cell.lineCy) - (Number(cell.y) || 0)) : (Number(cell.h) / 2);
-          const lineTop = cyRef - lineH / 2;
-          const hh = mxy - mny + 1, ww = mxx - mnx + 1;
-          const topRel = (mny - lineTop) / lineH, botRel = (mxy + 1 - lineTop) / lineH;
-          if (hh <= lineH * 0.36 && ww <= hh * 1.8 && topRel >= 0.45 && botRel >= 0.80 && botRel <= 1.15){
-            return ww >= hh * 0.72 ? '。' : '，';
-          }
-          return ch;
-        });
-      }
-    } catch (e) {}
     // 英文/数字混排词间空格恢复：仅对同一行内“多个紧邻字间隙 + 至少一个明显词间隙”的排印行启用，
     // 验证码（字符均匀大间隔、无紧邻字对）不启用；不改汉字行
     try {
@@ -7572,8 +7859,16 @@
     if (window.__SHUANGJI_STROKE_CODEX_B64__) return Promise.resolve(true);
     return loadWebScriptOnce('stroke_codex_data.js', () => !!window.__SHUANGJI_STROKE_CODEX_B64__);
   }
+  let _auxDataReadyPromise = null;
   function ensureRecognitionAuxDataLoaded(){
-    return Promise.all([ensureFontAlignHdDataLoaded(), ensureStrokeCodexDataLoaded()]).then(() => true);
+    if (window.__SHUANGJI_FONT_ALIGN_HD_GZ_B64__ && window.__SHUANGJI_STROKE_CODEX_B64__) return Promise.resolve(true);
+    if (_auxDataReadyPromise) return _auxDataReadyPromise;
+    _auxDataReadyPromise = Promise.all([ensureFontAlignHdDataLoaded(), ensureStrokeCodexDataLoaded()]).then(() => {
+      const ok = !!(window.__SHUANGJI_FONT_ALIGN_HD_GZ_B64__ && window.__SHUANGJI_STROKE_CODEX_B64__);
+      if (!ok) _auxDataReadyPromise = null;
+      return ok;
+    }, (e) => { _auxDataReadyPromise = null; throw e; });
+    return _auxDataReadyPromise;
   }
   let _auxDataPreloadStarted = false;
   function preloadRecognitionAuxData(){
@@ -7624,7 +7919,24 @@
     return JSON.parse(new TextDecoder('utf-8').decode(buf));
   }
   let _bigModelLoadPromise = null;
-  async function loadBigModel(silent){
+  let _bigModelLoadedKey = '';
+  function bigModelLoadKey(){
+    try {
+      const qm = getQuantModelsConfig();
+      const id = getSelectedQuantId() || qm.defaultId || 'raw';
+      return id + '|' + String(location.protocol || '') + '|' + String(window.__SHUANGJI_BIG_MODEL_RESOURCE__ || '');
+    } catch (e) { return ''; }
+  }
+  function bigModelAlreadyLoaded(key){
+    if (!key || _bigModelLoadedKey !== key) return false;
+    if (window.__SHUANGJI_ONE_BIG_MODEL__) return true;
+    try { return !!(loadedGlyphModels && loadedGlyphModels.length); } catch (e) { return false; }
+  }
+  async function loadBigModel(silent, opts){
+    const force = !!(opts && opts.force);
+    const key = bigModelLoadKey();
+    // 幂等：同一档位/资源的大模型已经加载完成时直接复用内存里的模型和已加载分片，不再重复 fetch/解码/重置按需分片进度
+    if (!force && bigModelAlreadyLoaded(key)) return true;
     // 同一页面只允许一个大模型加载任务在途：raw 原始大模型体积大，避免上传图片触发的加载与启动加载并发重复解码导致内存翻倍/识别无结果
     if (_bigModelLoadPromise) return _bigModelLoadPromise;
     _bigModelLoadPromise = (async function(){
@@ -7634,7 +7946,9 @@
         if (window.__SJ_MODEL_SCRIPTS_READY__ && typeof window.__SJ_MODEL_SCRIPTS_READY__.then === 'function') await window.__SJ_MODEL_SCRIPTS_READY__;
         else if (window.__SJ_SCRIPTS_READY__ && typeof window.__SJ_SCRIPTS_READY__.then === 'function') await window.__SJ_SCRIPTS_READY__;
       } catch (e) {}
-      return await loadBigModelInner(silent);
+      const ok = await loadBigModelInner(silent);
+      if (ok) _bigModelLoadedKey = key;
+      return ok;
     })();
     try { return await _bigModelLoadPromise; }
     finally { _bigModelLoadPromise = null; try { if (typeof window.__SJ_MARK_MODEL_DONE__ === 'function') window.__SJ_MARK_MODEL_DONE__(); } catch (e) {} }
@@ -8001,6 +8315,7 @@
     try {
       const m = loadGlyphModelObject(big);
       loadedGlyphModels = []; addLoadedGlyphModel(m);
+      try { _bigModelLoadedKey = bigModelLoadKey(); } catch (e2) {}
       const blob = new Blob([JSON.stringify(big)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'big_model.json';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
@@ -8637,6 +8952,37 @@
   // 无头运行接口（Node.js/前端离线基准共用同一套识别规则，不依赖浏览器 DOM）
   window.__SJ_HEADLESS_STATUS__ = () => ({ models: loadedGlyphModels.length, blackBox: (window.__SJ_BLACKBOX_API__ ? window.__SJ_BLACKBOX_API__.list().length : 0), big: !!window.__SHUANGJI_ONE_BIG_MODEL__, logic: !!runtimeLogic(), quant: (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || '', status: els.modelStatus ? els.modelStatus.textContent : '', lastText: window.__SJ_LAST_FINAL_TEXT__ || '', lastError: window.__SJ_HEADLESS_LAST_ERROR__ || '' });
   window.__SJ_HEADLESS_CAPABILITIES__ = function(){ return sjEngineCapabilities(); };
+  // 无头布局诊断（不跑模型识别）：返回缩放后的尺寸、版式类型与切片 cell，用于干净文档页的拆行/逐字切片基线统计
+  window.__SJ_HEADLESS_LAYOUT__ = function(width, height, rgba){
+    try {
+      const w = width | 0, h = height | 0;
+      if (!(w > 0) || !(h > 0) || !rgba || rgba.length < w * h * 4) return { error: 'invalid image data', cells: [], slices: 0 };
+      let imgData = null;
+      try { if (typeof ImageData !== 'undefined') imgData = new ImageData(rgba instanceof Uint8ClampedArray ? rgba : new Uint8ClampedArray(rgba), w, h); } catch (e) { imgData = null; }
+      if (!imgData) imgData = { width: w, height: h, data: rgba };
+      setImageData(imgData, 'headless-layout');
+      if (renderTimer){ clearTimeout(renderTimer); renderTimer = null; }
+      processImage();
+      const lr = lastResult || {}; const slices = lr.slices || [];
+      const cells = slices.map(s => ({ x: s.cell.x, y: s.cell.y, w: s.cell.w, h: s.cell.h, lineH: s.cell.lineH || 0, lineCy: s.cell.lineCy || 0 }));
+      // 每个检测行带内的真实墨迹紧致框 [x0,y0,x1,y1]（用于和真值 tight bbox 对齐评估拆行；不依赖模型/文本）
+      const rowMap = new Map();
+      for (const s of slices){ const k = s.cell.y | 0; if (!rowMap.has(k)) rowMap.set(k, []); rowMap.get(k).push(s.cell); }
+      const H0 = lr.h || h, W0 = lr.w || w, raw = lr.rawInk || lr.cleanInk || null;
+      const rowBoxes = [];
+      for (const [ky, cs] of Array.from(rowMap.entries()).sort((a, b) => a[0] - b[0])){
+        let hmax = 0; for (const c of cs) if (c.h > hmax) hmax = c.h;
+        if (!raw){ rowBoxes.push({ y: ky, bbox: [0, ky, W0, ky + hmax] }); continue; }
+        let x0 = W0, y0 = ky + hmax, x1 = -1, y1 = -1;
+        for (let yy = ky; yy < Math.min(H0, ky + hmax); yy++){
+          const base = yy * W0;
+          for (let xx = 0; xx < W0; xx++) if (raw[base + xx]){ if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+        }
+        rowBoxes.push({ y: ky, bbox: x1 >= 0 ? [x0, y0, x1 + 1, y1 + 1] : [0, ky, W0, ky + hmax] });
+      }
+      return { w: W0, h: H0, layoutType: (lr.layout && lr.layout.type) || '', layoutLabel: (lr.layout && lr.layout.label) || '', slices: slices.length, cells, rowBoxes };
+    } catch (e) { return { error: String(e && e.stack || e), cells: [], slices: 0 }; }
+  };
   window.__SJ_HEADLESS_RECOGNIZE__ = async function(width, height, rgba, options){
     const _run = async function(){
       const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -8914,7 +9260,7 @@
       } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
     },
     reloadModels: async function () {
-      var ok = false; try { ok = await loadBigModel(false); } catch (e) { ok = false; }
+      var ok = false; try { ok = await loadBigModel(false, { force: true }); } catch (e) { ok = false; }
       return { ok: !!ok, status: this.status() };
     },
     loadAllGlyphModels: async function () {

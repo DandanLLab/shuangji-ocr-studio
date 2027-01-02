@@ -3,20 +3,25 @@
   'use strict';
   const N = 32, BITS = N * N, BYTES = BITS / 8;
   function b64bytes(s){ const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  let _decodePromise = null;
   async function decode(){
     if (window.__SJ_FONT_ALIGN_HD_OBJ__) return window.__SJ_FONT_ALIGN_HD_OBJ__;
+    if (_decodePromise) return _decodePromise;
     if (!window.__SHUANGJI_FONT_ALIGN_HD_GZ_B64__) throw new Error('no font align hd data');
-    const gz = b64bytes(window.__SHUANGJI_FONT_ALIGN_HD_GZ_B64__);
-    let raw;
-    if (typeof DecompressionStream === 'function'){
-      const ds = new DecompressionStream('gzip');
-      const ab = await new Response(new Blob([gz]).stream().pipeThrough(ds)).arrayBuffer();
-      raw = new Uint8Array(ab);
-    } else { throw new Error('DecompressionStream unavailable'); }
-    const cps = window.__SHUANGJI_FONT_ALIGN_HD_CODEPOINTS__ || [];
-    const index = new Map(); for (let i = 0; i < cps.length; i++) if (!index.has(cps[i])) index.set(cps[i], i);
-    const obj = { N, C: cps.length, fams: window.__SHUANGJI_FONT_ALIGN_HD_FAMS__ || [], bytes: raw, index };
-    window.__SJ_FONT_ALIGN_HD_OBJ__ = obj; return obj;
+    _decodePromise = (async function(){
+      const gz = b64bytes(window.__SHUANGJI_FONT_ALIGN_HD_GZ_B64__);
+      let raw;
+      if (typeof DecompressionStream === 'function'){
+        const ds = new DecompressionStream('gzip');
+        const ab = await new Response(new Blob([gz]).stream().pipeThrough(ds)).arrayBuffer();
+        raw = new Uint8Array(ab);
+      } else { throw new Error('DecompressionStream unavailable'); }
+      const cps = window.__SHUANGJI_FONT_ALIGN_HD_CODEPOINTS__ || [];
+      const index = new Map(); for (let i = 0; i < cps.length; i++) if (!index.has(cps[i])) index.set(cps[i], i);
+      const obj = { N, C: cps.length, fams: window.__SHUANGJI_FONT_ALIGN_HD_FAMS__ || [], bytes: raw, index };
+      window.__SJ_FONT_ALIGN_HD_OBJ__ = obj; return obj;
+    })().catch(function(e){ _decodePromise = null; throw e; });
+    return _decodePromise;
   }
   const KD = 4096; const DISTW = new Float32Array(KD);
   for (let d = 0; d < KD; d++) DISTW[d] = Math.exp(-Math.sqrt(d) / 2.4);

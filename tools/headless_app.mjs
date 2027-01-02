@@ -14,14 +14,81 @@ const DEFAULTS = { thresholdSlider: '128', denoiseSlider: '0', sliceSlider: '0',
 const CHECKS = new Set(['cleanTraj','cleanIsolated','skipClean','keepGlyph','rememberTraj']);
 function makeCtx(canvas){
   const noop = ()=>{};
-  return new Proxy({ canvas, fillStyle:'#000', strokeStyle:'#000', font:'14px sans-serif', textAlign:'left', globalAlpha:1, lineWidth:1, shadowBlur:0, shadowColor:'#000' }, {
+  // 无头 Canvas 2D 像素状态：支持 putImageData / drawImage(缩放) / getImageData，
+  // 供 setImageData 对超长图（最长边 >1500）做与浏览器一致的等比缩小；此前桩直接返回空白，
+  // 会让 1240x1754 这类竖版页图在无头/CLI 中整图变成空像素。
+  const st = { pixels: null, w: 0, h: 0 };
+  const ensure = () => {
+    const cw = Math.max(1, canvas.width | 0), ch = Math.max(1, canvas.height | 0);
+    if (!st.pixels || st.w !== cw || st.h !== ch){ st.pixels = new Uint8ClampedArray(cw * ch * 4); st.w = cw; st.h = ch; }
+    return st;
+  };
+  const base = {
+    __state: st, canvas,
+    fillStyle:'#000', strokeStyle:'#000', font:'14px sans-serif', textAlign:'left', globalAlpha:1, lineWidth:1, shadowBlur:0, shadowColor:'#000',
+    createImageData(w, h){ return { width: w|0, height: h|0, data: new Uint8ClampedArray(Math.max(1,w|0) * Math.max(1,h|0) * 4) }; },
+    putImageData(img, dx, dy){
+      const s = ensure(); const x0 = dx | 0, y0 = dy | 0;
+      if (!img || !img.data) return;
+      for (let y = 0; y < img.height; y++){
+        const ty = y0 + y; if (ty < 0 || ty >= s.h) continue;
+        for (let x = 0; x < img.width; x++){
+          const tx = x0 + x; if (tx < 0 || tx >= s.w) continue;
+          const si = (y * img.width + x) * 4, di = (ty * s.w + tx) * 4;
+          s.pixels[di] = img.data[si]; s.pixels[di+1] = img.data[si+1]; s.pixels[di+2] = img.data[si+2]; s.pixels[di+3] = img.data[si+3];
+        }
+      }
+    },
+    getImageData(x, y, w, h){
+      const s = ensure(); const x0 = x | 0, y0 = y | 0, ww = Math.max(1, w | 0), hh = Math.max(1, h | 0);
+      const out = new Uint8ClampedArray(ww * hh * 4);
+      for (let yy = 0; yy < hh; yy++){
+        const sy = y0 + yy; if (sy < 0 || sy >= s.h) continue;
+        for (let xx = 0; xx < ww; xx++){
+          const sx = x0 + xx; if (sx < 0 || sx >= s.w) continue;
+          const si = (sy * s.w + sx) * 4, di = (yy * ww + xx) * 4;
+          out[di] = s.pixels[si]; out[di+1] = s.pixels[si+1]; out[di+2] = s.pixels[si+2]; out[di+3] = s.pixels[si+3];
+        }
+      }
+      return { width: ww, height: hh, data: out };
+    },
+    drawImage(src, ...a){
+      const dst = ensure();
+      let sState = null;
+      try { sState = src && src.__ctx && src.__ctx.__state; } catch(e){}
+      if (!sState || !sState.pixels) return;
+      const sw0 = sState.w, sh0 = sState.h;
+      let sx = 0, sy = 0, sw = sw0, sh = sh0, dx = 0, dy = 0, dw = dst.w, dh = dst.h;
+      if (a.length === 2){ dx = a[0]; dy = a[1]; dw = sw0; dh = sh0; }
+      else if (a.length === 4){ dx = a[0]; dy = a[1]; dw = a[2]; dh = a[3]; }
+      else if (a.length === 8){ sx = a[0]; sy = a[1]; sw = a[2]; sh = a[3]; dx = a[4]; dy = a[5]; dw = a[6]; dh = a[7]; }
+      if (sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0) return;
+      // 双线性缩放（浏览器 canvas 2D 缩小的近似），保持灰度抗锯齿，避免最近邻造成笔画粗细跳变
+      for (let yy = 0; yy < Math.round(dh); yy++){
+        const ty = dy + yy; if (ty < 0 || ty >= dst.h) continue;
+        const fy = ((yy + 0.5) * sh / dh - 0.5) + sy; const y0 = Math.floor(fy); const wy = fy - y0;
+        for (let xx = 0; xx < Math.round(dw); xx++){
+          const tx = dx + xx; if (tx < 0 || tx >= dst.w) continue;
+          const fx = ((xx + 0.5) * sw / dw - 0.5) + sx; const x0 = Math.floor(fx); const wx = fx - x0;
+          const xi0 = Math.max(0, Math.min(sw0 - 1, x0)), xi1 = Math.max(0, Math.min(sw0 - 1, x0 + 1));
+          const yi0 = Math.max(0, Math.min(sh0 - 1, y0)), yi1 = Math.max(0, Math.min(sh0 - 1, y0 + 1));
+          const di = (ty * dst.w + tx) * 4;
+          for (let c = 0; c < 4; c++){
+            const p00 = sState.pixels[(yi0 * sw0 + xi0) * 4 + c], p10 = sState.pixels[(yi0 * sw0 + xi1) * 4 + c];
+            const p01 = sState.pixels[(yi1 * sw0 + xi0) * 4 + c], p11 = sState.pixels[(yi1 * sw0 + xi1) * 4 + c];
+            const v = (p00 * (1 - wx) + p10 * wx) * (1 - wy) + (p01 * (1 - wx) + p11 * wx) * wy;
+            dst.pixels[di + c] = Math.round(v);
+          }
+        }
+      }
+    },
+    measureText(s){ return { width: String(s||'').length * 8 }; },
+    createLinearGradient(){ return { addColorStop: noop }; }, createRadialGradient(){ return { addColorStop: noop }; },
+    getTransform(){ return { a:1,b:0,c:0,d:1,e:0,f:0 }; },
+  };
+  return new Proxy(base, {
     get(t,k){
       if (k in t) return t[k];
-      if (k === 'createImageData') return (w,h)=> ({ width:w, height:h, data:new Uint8ClampedArray(w*h*4) });
-      if (k === 'getImageData') return (x,y,w,h)=> ({ width:w, height:h, data:new Uint8ClampedArray(w*h*4) });
-      if (k === 'measureText') return (s)=> ({ width: String(s||'').length * 8 });
-      if (k === 'createLinearGradient' || k === 'createRadialGradient') return ()=> ({ addColorStop:noop });
-      if (k === 'getTransform') return ()=> ({ a:1,b:0,c:0,d:1,e:0,f:0 });
       return noop;
     },
     set(t,k,v){ t[k]=v; return true; }
