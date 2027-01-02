@@ -1,25 +1,69 @@
-name: Close issues and pull requests
+name: Guard team-only pull requests
 on:
-  issues:
-    types: [opened, reopened]
   pull_request_target:
     types: [opened, reopened]
+
+# 本仓库策略禁止第三方 Actions：全部使用 run shell/python 标准库，不引用 actions/*。
+# Issues / Discussions 已开放，不再自动关闭；社区内容由 community-guard.yml 做项目相关性与广告拦截。
 permissions:
-  issues: write
   pull-requests: write
+  issues: write
+  contents: read
+
 jobs:
-  close:
+  guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/github-script@v7
-        with:
-          script: |
-            if (context.eventName === 'issues') {
-              const n = context.payload.issue.number;
-              await github.rest.issues.update({ owner: context.repo.owner, repo: context.repo.repo, issue_number: n, state: 'closed', state_reason: 'not_planned' });
-              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: n, body: '本仓库不接收 Issue 提交，问题单已自动关闭。' });
-            } else {
-              const n = context.payload.pull_request.number;
-              await github.rest.pulls.update({ owner: context.repo.owner, repo: context.repo.repo, pull_number: n, state: 'closed' });
-              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: n, body: '本仓库不接收 Pull Request 提交，PR 已自动关闭。' });
-            }
+      - name: Enforce PR roster policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          EVENT_PATH: ${{ github.event_path }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.request
+
+          token = os.environ['GH_TOKEN']
+          repo_full = os.environ['GITHUB_REPOSITORY']
+          payload = json.load(open(os.environ['EVENT_PATH'], encoding='utf-8'))
+          api = 'https://api.github.com'
+
+          def call(method, path, body=None):
+              data = json.dumps(body).encode('utf-8') if body is not None else None
+              req = urllib.request.Request(
+                  api + path,
+                  data=data,
+                  method=method,
+                  headers={
+                      'Authorization': 'Bearer ' + token,
+                      'Accept': 'application/vnd.github+json',
+                      'Content-Type': 'application/json',
+                      'X-GitHub-Api-Version': '2022-11-28',
+                      'User-Agent': 'shuangji-pr-guard',
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      raw = resp.read().decode('utf-8')
+                      return resp.status, (json.loads(raw) if raw else {})
+              except urllib.error.HTTPError as e:
+                  raw = e.read().decode('utf-8', 'replace')
+                  print(f'GitHub API {method} {path} -> HTTP {e.code}: {raw[:500]}', file=sys.stderr)
+                  raise
+
+          pr = payload['pull_request']
+          n = pr['number']
+          assoc = (pr.get('author_association') or '').upper()
+          allowed = {'OWNER', 'MEMBER', 'COLLABORATOR'}
+          if assoc in allowed:
+              print(f'PR #{n} by roster member ({assoc}) -> keep open')
+              raise SystemExit(0)
+
+          try:
+              call('POST', f'/repos/{repo_full}/issues/{n}/comments', {
+                  'body': '本仓库 Pull Request 仅限仓库名单成员提交（需先申请加入团队并通过审核）。当前账号不在仓库名单中，PR 已自动关闭。如需提交，请先联系仓库维护者申请加入团队。'
+              })
+          finally:
+              call('PATCH', f'/repos/{repo_full}/pulls/{n}', {'state': 'closed'})
+          print(f'PR #{n} by non-roster account ({assoc or "UNKNOWN"}) -> closed')
+          PY

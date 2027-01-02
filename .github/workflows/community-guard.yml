@@ -1,0 +1,531 @@
+name: Guard community relevance and ads
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+
+# 本仓库禁止第三方 Actions：全部使用 python3 标准库，不引用 actions/*。
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check project relevance, ads and pollution
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_PATH: ${{ github.event_path }}
+        run: |
+          python3 - <<'PY'
+          import collections
+          import json
+          import os
+          import re
+          import sys
+          import unicodedata
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          token = os.environ.get('GH_TOKEN', '')
+          repo_full = os.environ['GITHUB_REPOSITORY']
+          event = os.environ['EVENT_NAME']
+          payload = json.load(open(os.environ['EVENT_PATH'], encoding='utf-8'))
+          dry = os.environ.get('DRY_RUN') == '1'
+          api_base = 'https://api.github.com'
+
+          TRUSTED = {'OWNER', 'MEMBER', 'COLLABORATOR', 'BOT'}
+          BOT_LOGINS = {'github-actions[bot]'}
+
+          PROJECT_RE = re.compile(r'霜迹|双迹|雙跡|shuangji|snowglyph', re.I)
+          PREFIX_RE = re.compile(r'^[\s#>*\-【\[（(]*\s*(?:霜迹|双迹|雙跡|shuangji|snowglyph)', re.I)
+          REPO_LINK = 'github.com/dandanllab/shuangji-ocr-studio'
+
+          # 只允许项目核心词进入新建 Issue；泛词（模型、训练、浏览器、前端等）不算。
+          CORE_TERMS = [
+              'ocr', '文字识别', '字符识别', '文本识别', '光学字符识别', '图像识别',
+              '验证码', 'captcha', '噪点', '雪花噪点', '去噪', '字根', '五笔', '五笔字根',
+              '字根拆解', '笔画', '偏旁', '部首', '字形', '字形码表', '码表', '字库',
+              '字体库', '字体覆盖', '字体文件', '字体数据集', '扩展字体', '手绘元件', '手绘组件',
+              '叠字', '切片', '切片识别', '长图切片', '模型专家', '专家模型', '教师模型',
+              '教师蒸馏', '蒸馏合并', '离线蒸馏', '模型量化', '量化压缩', '量化变体', '分片',
+              '基准测试', '冒烟测试', '强制门禁', '强制基准', '离线识别', '离线模型', '离线前端',
+              '在线模型', '纯前端', '运行时包', 'tesseract', 'paddleocr', 'ddddocr', '万卷云舟',
+              '墨听', '有声漫', '漫画对话', '对话框识别', '文档识别', '油猴', '浏览器插件',
+              '全字符表', '字符表', '码点', '编码映射', '识别准确率', '识别模型', '识别引擎',
+              '识别模块', '识别算法', '识别结果', '验证码识别', '手绘', '生僻字', 'unicode',
+          ]
+
+          CONTEXT_TERMS = CORE_TERMS + [
+              '模型', '训练', '浏览器', '离线', '前端', '后端', '代码', '测试', '基准', '报错',
+              '错误', '安装', '运行', '版本', '配置', '参数', '优化', '性能', '内存', '缓存',
+              '加载', '界面', '按钮', '手机', '安卓', '文档', '示例', '样本', '截图', '复现',
+              '修复', '更新', '合并', '推送', '仓库', '开源', '下载', '链接', '说明', '功能',
+              '建议', '问题', '方案', '思路', '实现', '结果', '输出', '输入', '日志', '字符',
+              '汉字', '识别', '图片', '文字', '字体', '速度', '准确率', '效果', '程序', '脚本',
+              '工具', '项目', '作者', '大佬', '楼主', '为什么', '怎么', '能否', '可以', '需要',
+              '希望', '支持', '感觉', '觉得', '应该', '可能', '这个', '这里', '请问', '讨论',
+          ]
+
+          SHORT_ALLOW_RE = re.compile(
+              r'^.{0,24}(谢谢|感谢|多谢|支持|顶|同问|同求|已解决|解决了|收到|明白|同意|附议|复现了|'
+              r'我也遇到|mark|thanks|fixed|me too|\+1|辛苦|学习了|收藏|不错|厉害|666|哈哈|233|hhh|'
+              r'lol|可以|有用|牛)[!！。.,，\s~～、😂😄👍🙏]*$',
+              re.I,
+          )
+
+          CONTACT_RE = re.compile(
+              r'(?:微信|威信|薇信|v信|vx|wx|weixin|wechat|qq|扣扣|tg|telegram|纸飞机|飞机|whatsapp)'
+              r'\s*(?:号|群|群组)?\s*[:：\-—]?\s*([a-z0-9_\-]{5,})',
+              re.I,
+          )
+          SOLICIT_RE = re.compile(
+              r'加我|加个|加一下|加(?:微信|威信|vx|wx|qq|tg|telegram)|私聊|私信|滴滴|扫码|'
+              r'添加好友|来撩|敲门|联系我|找我|带你|带带|拉你|进群',
+              re.I,
+          )
+
+          COMMERCIAL_TERMS = [
+              '兼职', '刷单', '日赚', '月入', '副业', '带单', '导师', '回本', '稳赚', '躺赚',
+              '薅羊毛', '优惠券', '返利', '返佣', '贷款', '秒批', '下款', '博彩', '赌博', '菠菜',
+              '棋牌', '彩票', '色情', '裸聊', '约炮', '看片', '资源群', '福利群', '开车群', '代写',
+              '代考', '代刷', '代办', '办证', '发票', '套现', '洗钱', '引流', '推广', '广告投放',
+              '软文', '外链', '接单', '接码', '养号', '群控', '黑产', '开盒', '社工库', '查档',
+              '征信修复', '空投', '币圈', '炒币', '带单老师', '交易所', '钱包地址', '私钥',
+              '助记词', 'usdt', 'trc20', '杀猪盘', '刷量', '买粉', '涨粉', '代运营', '官网搭建',
+              '源码出售', '有偿', '付费进群', '门槛费', '会员群', '内部资源', '每日更新', '出售',
+              '低价', '免费领取', '加群', '拉群', '进群', '资源分享', '网赚', '零投入', '高回报',
+          ]
+          COMMERCIAL_RE = re.compile(
+              r'\b(?:crypto|bitcoin|btc|eth|usdt|forex|casino|betting|porn|xxx|viagra|payday|'
+              r'loan|replica|buy followers|promo code|telegram channel|onlyfans|warez|crack|keygen)\b',
+              re.I,
+          )
+          POLLUTION_TERMS = [
+              '破解版', '注册机', '激活码', '外挂', '木马', '钓鱼', '盗号', '盗版', '黑号',
+              '撞库', '脱裤', '免杀', '远控', '监听', '偷拍', '迷药', '毒品', '枪支', '代孕',
+              '卖号', '租号', '买号', '解封', '改定位', '身份信息', '银行卡四要素', '四件套',
+              '跑分', '水房',
+          ]
+          DEFENSIVE_RE = re.compile(
+              r'拦截|过滤|屏蔽|删除|检测|禁用|阻止|广告拦截|污染拦截|规则|策略|治理|举报|封禁|踢出|拉黑',
+              re.I,
+          )
+
+          URL_RE = re.compile(r'https?://[^\s<>"\'）)】]+|www\.[^\s<>"\'）)】]+', re.I)
+          SHORT_HOSTS = {
+              'bit.ly', 't.cn', 'tinyurl.com', 'goo.gl', 'is.gd', 'rebrand.ly', 'cutt.ly',
+              'shorturl.at', 'rb.gy', 'ow.ly', 'buff.ly', 'linktr.ee', 't.me', 'wa.me',
+              'telegraph.ph', 's.id', 'v.gd', 'soo.gd', 'u.nu', 'clck.ru', 'shorte.st',
+          }
+          SAFE_SUFFIXES = (
+              'github.com', 'githubusercontent.com', 'github.io', 'gitee.com', 'feishu.cn',
+              'larksuite.com', 'shuangji',
+          )
+
+          def clean_text(value):
+              if not value:
+                  return ''
+              text = unicodedata.normalize('NFKC', str(value))
+              text = re.sub(r'[\u200b-\u200f\u202a-\u202e\u2060\ufeff]', '', text)
+              return text
+
+          def plain_text(value):
+              text = clean_text(value)
+              text = re.sub(r'```[\s\S]*?```', ' ', text)
+              text = re.sub(r'`[^`]*`', ' ', text)
+              return text
+
+          def compact(value):
+              text = plain_text(value).lower()
+              text = re.sub(r'[\s*_~>#]+', '', text)
+              return text
+
+          def strip_md_head(value):
+              return re.sub(r'^[\s#>*\-]+', '', clean_text(value)).strip()
+
+          NEGATION_RE = re.compile(
+              r'(?:与|跟|和).{0,12}(?:ocr|文字识别|霜迹|项目).{0,8}无关|'
+              r'(?:不是|不聊|不讨论|非)(?:ocr|霜迹|本项目)|无关内容|不相关',
+              re.I,
+          )
+
+          def project_relevance(title, body):
+              combined = clean_text((title or '') + '\n' + (body or ''))
+              for piece in (title, body):
+                  head = strip_md_head(piece or '')[:120]
+                  if head and PREFIX_RE.match(head):
+                      return True, 'project_prefix', True
+              if NEGATION_RE.search(combined):
+                  return False, 'negated_project_topic', False
+              if PROJECT_RE.search(combined):
+                  return True, 'project_name', True
+              if REPO_LINK in combined.lower():
+                  return True, 'repo_link', True
+              packed = compact(combined)
+              hits = [term for term in CORE_TERMS if term in packed]
+              if hits:
+                  return True, 'domain:' + ','.join(hits[:5]), False
+              return False, 'off_topic', False
+
+          def comment_relevance(text):
+              raw = clean_text(text)
+              packed = compact(raw)
+              if PROJECT_RE.search(raw):
+                  return True, 'project_name'
+              hits = [term for term in CORE_TERMS if term in packed]
+              if hits:
+                  return True, 'domain:' + ','.join(hits[:4])
+              ctx = [term for term in CONTEXT_TERMS if term in packed]
+              if ctx:
+                  return True, 'thread_context'
+              if SHORT_ALLOW_RE.match(raw.strip()):
+                  return True, 'short_interaction'
+              return False, 'off_topic'
+
+          def is_safe_host(host):
+              host = (host or '').lower().strip('.')
+              return any(host == suffix or host.endswith('.' + suffix) for suffix in SAFE_SUFFIXES)
+
+          def analyze_spam(text, project_context=False, defensive=False):
+              raw = clean_text(text)
+              plain = plain_text(text)
+              packed = compact(text)
+              scores = {}
+              reasons = []
+
+              contact_handle = bool(CONTACT_RE.search(plain))
+              solicit = bool(SOLICIT_RE.search(plain))
+              commercial_hits = []
+              for term in COMMERCIAL_TERMS:
+                  if term.lower() in packed:
+                      commercial_hits.append(term)
+              for match in COMMERCIAL_RE.findall(plain):
+                  commercial_hits.append(match.lower())
+              commercial_hits = sorted(set(commercial_hits))
+
+              pollution_hits = [term for term in POLLUTION_TERMS if term in packed]
+
+              urls = URL_RE.findall(raw)
+              external_hosts = []
+              suspect_hosts = []
+              for url in urls:
+                  probe = url if re.match(r'^https?://', url, re.I) else 'http://' + url
+                  try:
+                      host = (urllib.parse.urlparse(probe).hostname or '').lower()
+                  except Exception:
+                      host = ''
+                  if not host or is_safe_host(host):
+                      continue
+                  external_hosts.append(host)
+                  if (host in SHORT_HOSTS or re.match(r'^\d+\.\d+\.\d+\.\d+$', host)
+                          or '.xn--' in host or host.startswith('xn--')):
+                      suspect_hosts.append(host)
+
+              discount = 0.35 if (project_context or defensive) else 1.0
+              if contact_handle:
+                  scores['contact'] = 4.8
+                  reasons.append('contact_handle')
+              elif solicit:
+                  scores['contact'] = 1.0
+                  reasons.append('private_contact_intent')
+
+              if commercial_hits:
+                  scores['commercial'] = round(min(4.8, len(commercial_hits) * 1.1 * discount), 2)
+                  reasons.append('commercial:' + ','.join(commercial_hits[:5]))
+
+              if pollution_hits:
+                  poll_mult = 0.7 if project_context else 1.0
+                  scores['pollution'] = round(min(4.0, len(pollution_hits) * 2.5 * poll_mult), 2)
+                  reasons.append('pollution:' + ','.join(pollution_hits[:4]))
+
+              link_score = 0.0
+              if suspect_hosts:
+                  link_score += min(3.2, 2.2 * len(set(suspect_hosts)))
+                  reasons.append('suspect_link:' + ','.join(sorted(set(suspect_hosts))[:3]))
+              counts = collections.Counter(external_hosts)
+              if any(c >= 3 for c in counts.values()):
+                  link_score += 2.0
+                  reasons.append('duplicate_link')
+              if len(external_hosts) >= 6:
+                  link_score += 2.5
+                  reasons.append('many_links')
+              elif len(external_hosts) >= 3:
+                  link_score += 1.5
+                  reasons.append('several_links')
+              if link_score > 0:
+                  scores['link'] = round(min(4.5, link_score), 2)
+
+              fmt_score = 0.0
+              if len(re.findall(r'#[^\s#]{1,30}', plain)) >= 5:
+                  fmt_score += 1.0
+                  reasons.append('many_hashtags')
+              if len(re.findall(r'@[A-Za-z0-9_\-]{2,}', plain)) >= 5:
+                  fmt_score += 1.0
+                  reasons.append('many_mentions')
+              if re.search(r'([^\n])\1{29,}', raw):
+                  fmt_score += 1.2
+                  reasons.append('char_flood')
+              if re.search(r'[!！?？]{10,}', raw):
+                  fmt_score += 1.0
+                  reasons.append('punct_flood')
+              if len(re.findall(r'[\U0001F300-\U0001FAFF]', raw)) >= 18:
+                  fmt_score += 0.8
+                  reasons.append('emoji_flood')
+              if fmt_score > 0:
+                  scores['format'] = round(min(2.5, fmt_score), 2)
+
+              total = round(sum(scores.values()), 2)
+              cats = len(scores)
+
+              spam = False
+              if project_context:
+                  if contact_handle and (solicit or commercial_hits or link_score > 0):
+                      spam = True
+                  if pollution_hits and scores.get('pollution', 0) >= 2.0:
+                      spam = True
+                  if total >= 6.8 and cats >= 2:
+                      spam = True
+                  if len(commercial_hits) >= 4 and not defensive and scores.get('commercial', 0) >= 3.0:
+                      spam = True
+              else:
+                  if contact_handle:
+                      spam = True
+                  if pollution_hits and scores.get('pollution', 0) >= 2.0:
+                      spam = True
+                  if len(commercial_hits) >= 2 and scores.get('commercial', 0) >= 2.0 and not defensive:
+                      spam = True
+                  if solicit and commercial_hits and not defensive:
+                      spam = True
+                  if link_score >= 2.2 and scores.get('commercial', 0) >= 1.0 and not defensive:
+                      spam = True
+                  if total >= 5.2 and cats >= 2:
+                      spam = True
+                  if total >= 6.5:
+                      spam = True
+              return spam, total, reasons, scores
+
+          def record(action, target, detail='', score=None, reasons=None):
+              parts = ['community-guard', f'action={action}', f'event={event}', f'target={target}']
+              if score is not None:
+                  parts.append(f'score={score}')
+              if reasons:
+                  parts.append('reasons=' + '|'.join(reasons))
+              if detail:
+                  parts.append(f'detail={detail}')
+              line = ' '.join(parts)
+              print(line)
+              summary_path = os.environ.get('GITHUB_STEP_SUMMARY')
+              if summary_path:
+                  try:
+                      with open(summary_path, 'a', encoding='utf-8') as fh:
+                          fh.write('- ' + line + '\n')
+                  except Exception:
+                      pass
+
+          def api(method, path, body=None, ok=(200, 201, 204), tolerate=False):
+              if dry:
+                  print(f'[dry-run] {method} {path} body={json.dumps(body, ensure_ascii=False)[:220] if body else ""}')
+                  return 200, {}
+              data = json.dumps(body).encode('utf-8') if body is not None else None
+              req = urllib.request.Request(
+                  api_base + path,
+                  data=data,
+                  method=method,
+                  headers={
+                      'Authorization': 'Bearer ' + token,
+                      'Accept': 'application/vnd.github+json',
+                      'Content-Type': 'application/json',
+                      'X-GitHub-Api-Version': '2022-11-28',
+                      'User-Agent': 'shuangji-community-guard',
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      raw = resp.read().decode('utf-8')
+                      return resp.status, (json.loads(raw) if raw else {})
+              except urllib.error.HTTPError as exc:
+                  raw = exc.read().decode('utf-8', 'replace')
+                  if tolerate and exc.code in (404, 422):
+                      return exc.code, {}
+                  raise RuntimeError(f'GitHub API {method} {path} -> HTTP {exc.code}: {raw[:300]}') from exc
+
+          def graphql(query, variables=None, tolerate=False):
+              if dry:
+                  print(f'[dry-run] GQL {query[:100]} vars={json.dumps(variables or {}, ensure_ascii=False)[:180]}')
+                  return {}
+              data = json.dumps({'query': query, 'variables': variables or {}}).encode('utf-8')
+              req = urllib.request.Request(
+                  'https://api.github.com/graphql',
+                  data=data,
+                  method='POST',
+                  headers={
+                      'Authorization': 'Bearer ' + token,
+                      'Accept': 'application/json',
+                      'Content-Type': 'application/json',
+                      'User-Agent': 'shuangji-community-guard',
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      result = json.loads(resp.read().decode('utf-8'))
+              except urllib.error.HTTPError as exc:
+                  raw = exc.read().decode('utf-8', 'replace')
+                  raise RuntimeError(f'GitHub GraphQL -> HTTP {exc.code}: {raw[:300]}') from exc
+              if result.get('errors'):
+                  if tolerate:
+                      return result
+                  raise RuntimeError('GitHub GraphQL errors: ' + json.dumps(result['errors'], ensure_ascii=False)[:300])
+              return result.get('data', {})
+
+          def ensure_label_and_apply(number, label, color, description):
+              try:
+                  api('POST', f'/repos/{repo_full}/labels', {
+                      'name': label, 'color': color, 'description': description,
+                  }, tolerate=True)
+                  api('POST', f'/repos/{repo_full}/issues/{number}/labels', {'labels': [label]})
+              except Exception as exc:
+                  print(f'label apply failed for #{number}: {exc}', file=sys.stderr)
+
+          def close_and_lock(number, label='spam'):
+              try:
+                  api('PATCH', f'/repos/{repo_full}/issues/{number}', {
+                      'state': 'closed', 'state_reason': 'not_planned',
+                  })
+              except Exception as exc:
+                  print(f'close failed for #{number}: {exc}', file=sys.stderr)
+              try:
+                  api('PUT', f'/repos/{repo_full}/issues/{number}/lock', {'lock_reason': 'spam'})
+              except Exception as exc:
+                  print(f'lock failed for #{number}: {exc}', file=sys.stderr)
+              if label == 'spam':
+                  ensure_label_and_apply(number, 'spam', 'b60205', '自动拦截的广告/污染内容')
+              else:
+                  ensure_label_and_apply(number, 'off-topic', 'd4c5f9', '与当前项目无关的内容')
+
+          def delete_issue(issue, label='spam'):
+              number = issue.get('number')
+              node_id = issue.get('node_id')
+              deleted = False
+              if node_id:
+                  try:
+                      graphql(
+                          'mutation($id:ID!){deleteIssue(input:{issueId:$id}){clientMutationId}}',
+                          {'id': node_id},
+                      )
+                      deleted = True
+                  except Exception as exc:
+                      print(f'deleteIssue failed for #{number}: {exc}', file=sys.stderr)
+              if not deleted:
+                  close_and_lock(number, label)
+
+          def delete_comment(kind, obj):
+              cid = obj.get('id')
+              try:
+                  if kind == 'review':
+                      api('DELETE', f'/repos/{repo_full}/pulls/comments/{cid}')
+                  else:
+                      api('DELETE', f'/repos/{repo_full}/issues/comments/{cid}')
+                  return
+              except Exception as exc:
+                  print(f'comment REST delete failed ({kind} {cid}): {exc}', file=sys.stderr)
+              node_id = obj.get('node_id')
+              if node_id:
+                  mutation = 'deletePullRequestReviewComment' if kind == 'review' else 'deleteIssueComment'
+                  try:
+                      graphql(
+                          f'mutation($id:ID!){{{mutation}(input:{{id:$id}}){{clientMutationId}}}}',
+                          {'id': node_id},
+                      )
+                      return
+                  except Exception as exc:
+                      print(f'comment GraphQL delete failed ({kind} {cid}): {exc}', file=sys.stderr)
+
+          def is_bot(user):
+              if not user:
+                  return True
+              login = (user.get('login') or '').lower()
+              return user.get('type') == 'Bot' or login.endswith('[bot]') or login in BOT_LOGINS
+
+          # ---------------- event dispatch ----------------
+          if event == 'issues':
+              issue = payload['issue']
+              assoc = (issue.get('author_association') or '').upper()
+              if is_bot(issue.get('user')) or assoc in TRUSTED:
+                  print(f'issue #{issue.get("number")} trusted/bot ({assoc}) -> skip')
+                  raise SystemExit(0)
+              title = issue.get('title') or ''
+              body = issue.get('body') or ''
+              relevant, rel_reason, owned = project_relevance(title, body)
+              defensive = bool(DEFENSIVE_RE.search(plain_text(title + '\n' + body)))
+              spam, score, reasons, _ = analyze_spam(title + '\n' + body, project_context=owned, defensive=defensive)
+              target = f'issue#{issue.get("number")}'
+              if spam:
+                  print(f'issue #{issue.get("number")} SPAM score={score} reasons={reasons}')
+                  record('delete_issue_spam', target, score=score, reasons=reasons)
+                  delete_issue(issue, 'spam')
+              elif not relevant:
+                  print(f'issue #{issue.get("number")} OFF-TOPIC reason={rel_reason} score={score}')
+                  record('delete_issue_off_topic', target, detail=rel_reason, score=score, reasons=reasons)
+                  delete_issue(issue, 'off-topic')
+              else:
+                  print(f'issue #{issue.get("number")} keep relevance={rel_reason} owned={owned} spam_score={score}')
+
+          elif event == 'issue_comment':
+              comment = payload['comment']
+              issue = payload.get('issue') or {}
+              assoc = (comment.get('author_association') or '').upper()
+              if is_bot(comment.get('user')) or assoc in TRUSTED:
+                  print(f'issue_comment {comment.get("id")} trusted/bot ({assoc}) -> skip')
+                  raise SystemExit(0)
+              body = comment.get('body') or ''
+              relevant, rel_reason = comment_relevance(body)
+              parent_text = (issue.get('title') or '') + '\n' + (issue.get('body') or '')
+              project_ctx = bool(PROJECT_RE.search(body) or PROJECT_RE.search(parent_text))
+              defensive = bool(DEFENSIVE_RE.search(plain_text(parent_text + '\n' + body)))
+              spam, score, reasons, _ = analyze_spam(body, project_context=project_ctx, defensive=defensive)
+              target = f'issue_comment#{comment.get("id")}'
+              if spam:
+                  print(f'issue_comment {comment.get("id")} SPAM score={score} reasons={reasons}')
+                  record('delete_comment_spam', target, score=score, reasons=reasons)
+                  delete_comment('issue', comment)
+              elif not relevant:
+                  print(f'issue_comment {comment.get("id")} OFF-TOPIC reason={rel_reason} score={score}')
+                  record('delete_comment_off_topic', target, detail=rel_reason, score=score, reasons=reasons)
+                  delete_comment('issue', comment)
+              else:
+                  print(f'issue_comment {comment.get("id")} keep relevance={rel_reason} spam_score={score}')
+
+          elif event == 'pull_request_review_comment':
+              comment = payload['comment']
+              assoc = (comment.get('author_association') or '').upper()
+              if is_bot(comment.get('user')) or assoc in TRUSTED:
+                  print(f'review_comment {comment.get("id")} trusted/bot ({assoc}) -> skip')
+                  raise SystemExit(0)
+              body = comment.get('body') or ''
+              relevant, rel_reason = comment_relevance(body)
+              pr_text = ((payload.get('pull_request') or {}).get('title') or '') + '\n' + ((payload.get('pull_request') or {}).get('body') or '')
+              project_ctx = bool(PROJECT_RE.search(body) or PROJECT_RE.search(pr_text))
+              defensive = bool(DEFENSIVE_RE.search(plain_text(pr_text + '\n' + body)))
+              spam, score, reasons, _ = analyze_spam(body, project_context=project_ctx, defensive=defensive)
+              target = f'review_comment#{comment.get("id")}'
+              if spam:
+                  print(f'review_comment {comment.get("id")} SPAM score={score} reasons={reasons}')
+                  record('delete_review_comment_spam', target, score=score, reasons=reasons)
+                  delete_comment('review', comment)
+              elif not relevant:
+                  print(f'review_comment {comment.get("id")} OFF-TOPIC reason={rel_reason} score={score}')
+                  record('delete_review_comment_off_topic', target, detail=rel_reason, score=score, reasons=reasons)
+                  delete_comment('review', comment)
+              else:
+                  print(f'review_comment {comment.get("id")} keep relevance={rel_reason} spam_score={score}')
+          PY

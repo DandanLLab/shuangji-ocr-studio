@@ -1,0 +1,43 @@
+name: 功能建议
+description: 为霜迹 OCR 工坊提出字根、笔画、字体、模型或前端功能建议
+title: "【霜迹】建议: "
+labels: []
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 想解决什么问题？例如字根拆解、笔画覆盖、扩展字体、验证码去噪、离线模型等
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: 涉及模块
+      multiple: true
+      options:
+        - 字根 / 五笔拆解
+        - 笔画 / 字形码表
+        - 字体库 / 扩展字体
+        - 噪点 / 验证码
+        - 模型专家 / 训练 / 蒸馏
+        - 离线前端 / 运行时包
+        - 基准测试 / 强制门禁
+        - 墨听 / 有声漫下游
+        - 其他项目相关模块
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望行为
+      description: 希望新增或调整什么？可以附上示例输入输出
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 建议与霜迹项目直接相关，不含广告或无关推广
+          required: true

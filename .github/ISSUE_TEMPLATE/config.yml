@@ -1,2 +1,5 @@
 blank_issues_enabled: false
-contact_links: []
+contact_links:
+  - name: 📖 社区规则与广告拦截说明
+    url: https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/COMMUNITY.md
+    about: 发帖前请阅读：只讨论当前项目相关内容，无关、广告与污染内容会被自动拦截

@@ -1,0 +1,42 @@
+name: 项目讨论
+description: 霜迹 OCR 工坊相关的使用提问、经验交流与一般讨论
+title: "【霜迹】"
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本仓库只讨论霜迹 OCR 工坊相关内容。请保留标题中的 `【霜迹】` 前缀或写明项目名／模块名；与项目无关、广告与引流内容会被自动拦截。
+  - type: dropdown
+    id: topic
+    attributes:
+      label: 话题类型
+      options:
+        - 使用提问
+        - 经验交流
+        - 识别效果与样本分析
+        - 字根 / 笔画 / 字体 / 码表
+        - 模型训练 / 专家 / 蒸馏 / 量化
+        - 离线前端 / 运行时包 / 基准测试
+        - 墨听 / 有声漫等下游集成
+    validations:
+      required: true
+  - type: textarea
+    id: content
+    attributes:
+      label: 讨论内容
+      description: 请描述你的问题、现象或想法；可附样本、截图与复现信息
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / 环境（可选）
+      description: 霜迹.html 版本、Git 提交、浏览器或运行方式
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 内容与霜迹项目直接相关，不含无关推广、广告或私域引流
+          required: true
