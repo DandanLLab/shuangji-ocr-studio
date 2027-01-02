@@ -304,7 +304,7 @@ a:hover{text-decoration:underline}
     var summary = plainSummary(mdText);
     var desc = (heading ? heading + '：' : '') + (summary || '霜迹 OCR 工坊文档中心：直接渲染 docs/ 下已有 Markdown 文档。');
     if (desc.length > 160) desc = desc.slice(0, 158) + '…';
-    var isDefault = doc === DEFAULT_DOC && !new URLSearchParams(location.search).get('doc');
+    var isDefault = doc === DEFAULT_DOC;
     var url = isDefault ? SITE + 'docs/' : SITE + 'docs/?doc=' + encodeURIComponent(doc);
     document.title = title;
     setMeta('meta[name="description"]', desc);
