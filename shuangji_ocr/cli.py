@@ -9,6 +9,7 @@ from . import __version__
 from .ocr import create_ocr
 from ._bridge import ShuangjiError
 from ._runtime import runtime_info
+from ._native_backend import native_backend_info
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -27,7 +28,9 @@ def _build_parser() -> argparse.ArgumentParser:
     for key, flag in (("cleanTraj", "clean-traj"), ("cleanIsolated", "clean-isolated"), ("skipClean", "skip-clean"), ("keepGlyph", "keep-glyph")):
         p.add_argument("--" + flag, dest=key, action="store_true", default=None, help="启用 " + key)
         p.add_argument("--no-" + flag, dest=key, action="store_false", help="关闭 " + key)
-    p.add_argument("--runtime-info", action="store_true", help="输出运行时定位与已安装检测信息（JSON，不加载模型）")
+    p.add_argument("--native-backend", action="store_true", help="自动启动本机原生后端并启用原生加速")
+    p.add_argument("--native-provider", default=None, help="原生计算设备 auto/cpu/gpu/npu（配合 --native-backend）")
+    p.add_argument("--runtime-info", action="store_true", help="输出运行时定位与已安装检测与原生库信息（JSON，不加载模型）")
     p.add_argument("--version", "-v", action="version", version="霜迹 Python 库 v%s（引擎 V38.3 / API v1.1.0）" % __version__)
     return p
 
@@ -36,7 +39,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
     if args.runtime_info:
-        info: dict = {"python": runtime_info()}
+        info: dict = {"python": runtime_info(), "nativeBackend": native_backend_info()}
         try:
             info["node"] = create_ocr(quant=args.quant).runtime_info()
         except Exception as e:
@@ -49,7 +52,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     opts = {k: getattr(args, k) for k in ("threshold", "denoise", "sliceCount", "simThreshold", "maxArea", "cleanTraj", "cleanIsolated", "skipClean", "keepGlyph") if getattr(args, k) is not None}
     out = []
     try:
-        ocr = create_ocr(quant=args.quant, default_options=opts)
+        ocr = create_ocr(quant=args.quant, default_options=opts, native_backend=args.native_backend, native_provider=args.native_provider)
     except ShuangjiError as e:
         print("ERROR: " + str(e), file=sys.stderr)
         return 2

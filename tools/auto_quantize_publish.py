@@ -84,10 +84,9 @@ def main():
         else:
             print('!! --no-gate：已跳过强制基准（仅本地调试，禁止用于发布）')
 
-    ver_path = os.path.join(ROOT, 'VERSION')
-    version = open(ver_path, encoding='utf-8').read().strip() if os.path.exists(ver_path) else 'V38.3'
-    if not version.upper().startswith('V'):
-        version = 'V' + version
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from release_version import resolve_release_version
+    version = 'V' + resolve_release_version(ROOT)
     out = {'format': 'shuangji-release-manifest', 'version': version, 'time': time.strftime('%Y-%m-%d %H:%M:%S'),
            'steps': steps, 'gate': gate_result, 'quant': None, 'package': None}
     mp = os.path.join(ROOT, 'model/quant_variants_manifest.json')

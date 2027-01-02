@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-V38.5-0ea5e9?style=for-the-badge">
+  <img alt="version" src="https://img.shields.io/badge/version-V38.6-0ea5e9?style=for-the-badge">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge">
   <img alt="offline" src="https://img.shields.io/badge/offline-file%3A%2F%2F-0f172a?style=for-the-badge&logo=html5&logoColor=white">
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A518-339933?style=for-the-badge&logo=nodedotjs&logoColor=white">
@@ -84,6 +84,27 @@ npm install github:DandanLLab/shuangji-ocr-studio
 - Windows 使用 `install.bat`；Linux / macOS 也可用 `bash install.sh`。
 - 安装脚本自动检测并跳过已安装依赖，按需安装原生加速库的构建前置；`--dry-run` 只预览，`--core-only` 不装 ddddocr / onnxruntime。
 - 完整安装方式（npm / Python / tarball / wheel / 数据目录 / 任意目录训练）见 [`docs/安装与库调用说明.md`](docs/安装与库调用说明.md)。
+- 单独装库脚本：`./install_pip.sh`（pip）、`./install_npm.sh`（npm）、`./pack_libs.sh`（一次生成完整 `.whl` + `.tgz` 到 `dist/`）；默认安装的包已内置完整运行时与原生库 `backend_native/bin/`。
+
+### 方式二之后 · 已经在代码库中怎么引入
+
+```js
+// Node.js（ESM；CommonJS 用 await import('shuangji-ocr-studio')）
+import { createOCR, createFull } from 'shuangji-ocr-studio';
+const ocr = await createOCR({ nativeBackend: true }); // 自动用包内原生库加速；不传则纯离线
+console.log((await ocr.recognizeFile('图片.png')).text);
+ocr.close();
+```
+
+```python
+# Python（pip 安装的完整 wheel 自带运行时与原生库）
+from shuangji_ocr import create_ocr, native_backend_info
+ocr = create_ocr(native_backend=True)   # 不传 native_backend=True 则纯本地离线
+print(ocr.recognize_file("图片.png")["text"])
+ocr.close()
+```
+
+浏览器页面直接自托管引入：`<script src="./node_modules/shuangji-ocr-studio/web/shuangji_ocr_api.js"></script>`；只启后端：`npx shuangji-backend --port 8787`。完整对照表与可运行示例见 [`docs/安装与库调用说明.md`](docs/安装与库调用说明.md)、[`examples/import_in_existing_project.mjs`](examples/import_in_existing_project.mjs)、[`examples/import_in_existing_project.py`](examples/import_in_existing_project.py)。
 
 ### 方式三 · 网页直接引入（预训练模型 · 无需自己训练）
 

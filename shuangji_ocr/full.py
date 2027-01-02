@@ -62,6 +62,7 @@ class ShuangjiFull(ShuangjiOCR):
 
     def _api(self) -> NodeBridge:
         if self._bridge is None:
+            self._prepare_backend()
             self._bridge = self._new_bridge()
         return self._bridge
 

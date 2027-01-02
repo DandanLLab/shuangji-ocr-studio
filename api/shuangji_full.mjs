@@ -24,6 +24,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initHeadless, decodeImageBuffer, getSandbox, configureBackend, getHeadlessBackendStatus } from '../tools/headless_app.mjs';
 import { findRuntimeRoot, runtimeInfo, dataPaths, ensureDataDirs } from './shuangji_runtime.mjs';
+import { nativeBackendInfo, startNativeBackend } from './shuangji_native.mjs';
+export { nativeBackendInfo, startNativeBackend } from './shuangji_native.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const _ROOT_HIT = findRuntimeRoot();
@@ -87,8 +89,14 @@ function finish(r, t0, opts) {
 export async function createFull(options = {}) {
   const quant = options.quant || 'raw';
   const silent = options.silent !== false;
+  let backendCfg = backendConfigFrom(options);
+  let nativeHandle = null;
+  if (options.nativeBackend === true && !backendCfg.backendUrl) {
+    nativeHandle = await startNativeBackend(Object.assign({ engine: options.nativeEngine || 'auto', provider: options.nativeProvider, python: options.python }, options.nativeBackendOptions || {}));
+    backendCfg = Object.assign({}, backendCfg, { backendUrl: nativeHandle.url, backendKey: nativeHandle.key, backendAccel: true });
+  }
   const c = await ensureCore(quant, silent);
-  configureBackend(backendConfigFrom(options));
+  configureBackend(backendCfg);
   const sb = c.sb;
   const full = sb.ShuangjiFull;
   if (!full) throw new Error('全量 API 不可用：web/app.js 未暴露 window.ShuangjiFull（请确认使用 V38.3 源码）');
@@ -196,9 +204,10 @@ export async function createFull(options = {}) {
     getBackendUrl: async function () { return callFull('getBackendUrl', []); },
     setBackendUrl: async function (url) { return callFull('setBackendUrl', [url]); },
     backendStatus: function () { return getHeadlessBackendStatus(); },
+    nativeBackendStatus: function () { return nativeHandle ? { active: true, engine: nativeHandle.engine, url: nativeHandle.url, root: nativeHandle.root, library: nativeHandle.library, binary: nativeHandle.binary, pid: nativeHandle.pid } : { active: false, info: nativeBackendInfo() }; },
     setBackend: function (opts) { return configureBackend(backendConfigFrom(opts || {})); },
     backendCall: async function (p, body) { return callFull('backendCall', [p, body]); },
-    close() { /* 共用引擎单例；接口对齐用 */ }
+    close() { if (nativeHandle) { try { nativeHandle.stop(); } catch (e) {} nativeHandle = null; } /* 共用引擎单例；接口对齐用 */ }
   };
   return api;
 }
@@ -214,10 +223,10 @@ function isCliEntry() {
 if (isCliEntry()) {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
     console.log('霜迹 OCR 工坊 · Node 全量 API v' + API_VERSION + '（引擎 V' + ENGINE_VERSION + '）\n\n作为代码包引入：\n  import { createFull } from \'./api/shuangji_full.mjs\';\n  const full = await createFull({ quant: \'raw\', silent: true, defaultOptions: { threshold: 128 } });\n  console.log(await full.capabilities());      // 全部方法与参数\n  console.log((await full.recognizeFile(\'图片.png\')).text);\n\n轻量推理（只有推理）请用 api/shuangji_ocr.mjs 或 web/shuangji_ocr_api.js。\n');
-    process.exit(0);
+  } else if (process.argv.includes('--version') || process.argv.includes('-v')) { console.log('v' + API_VERSION + ' / engine ' + ENGINE_VERSION); }
+  else if (process.argv.includes('--runtime-info')) { const info = runtimeInfo(); console.log(JSON.stringify(info, null, 2)); process.exitCode = info.ok ? 0 : 2; }
+  else {
+    console.error('这是 Node 全量 API 代码包（import { createFull } from "./api/shuangji_full.mjs"）；命令行单图推理请用 api/shuangji_ocr.mjs，查看帮助加 --help');
+    process.exitCode = 1;
   }
-  if (process.argv.includes('--version') || process.argv.includes('-v')) { console.log('v' + API_VERSION + ' / engine ' + ENGINE_VERSION); process.exit(0); }
-  if (process.argv.includes('--runtime-info')) { const info = runtimeInfo(); console.log(JSON.stringify(info, null, 2)); process.exit(info.ok ? 0 : 2); }
-  console.error('这是 Node 全量 API 代码包（import { createFull } from "./api/shuangji_full.mjs"）；命令行单图推理请用 api/shuangji_ocr.mjs，查看帮助加 --help');
-  process.exit(1);
 }

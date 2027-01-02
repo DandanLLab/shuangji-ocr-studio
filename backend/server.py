@@ -424,7 +424,14 @@ def effective_auth():
     except Exception:
         return {}
     auth = dict(cfg.get('auth') or {})
+    env_disabled = str(os.environ.get('SHUANGJI_AUTH_DISABLED') or '').strip().lower()
+    if env_disabled in ('1', 'true', 'yes', 'on', 'disable', 'disabled'):
+        auth['enabled'] = False
     if not auth.get('enabled'):
+        return auth
+    env_key = str(os.environ.get('SHUANGJI_API_KEY') or '').strip()
+    if env_key:
+        auth['apiKey'] = env_key
         return auth
     key = str(auth.get('apiKey') or '').strip()
     if key: return auth
@@ -1135,7 +1142,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--host', default=cfg.get('host') or '127.0.0.1')
     ap.add_argument('--port', type=int, default=int(cfg.get('port') or 8787))
+    ap.add_argument('--api-key', default='', help='override backend API key for this process only')
+    ap.add_argument('--no-auth', action='store_true', help='disable API key protection for this process only')
     a = ap.parse_args()
+    if a.no_auth:
+        os.environ['SHUANGJI_AUTH_DISABLED'] = '1'
+    if a.api_key:
+        os.environ['SHUANGJI_API_KEY'] = str(a.api_key)
     srv = None; chosen = a.port
     explicit_port = '--port' in sys.argv
     if cfg.get('dynamicPort', True) and not explicit_port:
@@ -1147,6 +1160,10 @@ def main():
             except OSError: continue
     if srv is None:
         srv = ThreadingHTTPServer((a.host, a.port), Handler); chosen = a.port
+    try:
+        chosen = int(srv.server_address[1])
+    except Exception:
+        pass
     print(f'Shuangji backend service started: http://{a.host}:{chosen}  root: {ROOT}')
     _auth = effective_auth()
     if NATIVE_BRIDGE is not None:

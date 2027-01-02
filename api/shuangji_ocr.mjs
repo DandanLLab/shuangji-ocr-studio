@@ -23,6 +23,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initHeadless, recognizeFile, decodeImageBuffer, getSandbox, configureBackend, getHeadlessBackendStatus } from '../tools/headless_app.mjs';
 import { findRuntimeRoot, runtimeInfo, dataPaths, ensureDataDirs } from './shuangji_runtime.mjs';
+import { nativeBackendInfo, startNativeBackend } from './shuangji_native.mjs';
+export { nativeBackendInfo, startNativeBackend } from './shuangji_native.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const _ROOT_HIT = findRuntimeRoot();
@@ -131,7 +133,12 @@ export async function createOCR(options = {}) {
   const quant = options.quant || 'raw';
   const silent = options.silent !== false;
   const defaultOptions = mergeOptions(options.defaultOptions || options.recognizeDefaults || {}, {});
-  const backendCfg = backendConfigFrom(options);
+  let backendCfg = backendConfigFrom(options);
+  let nativeHandle = null;
+  if (options.nativeBackend === true && !backendCfg.backendUrl) {
+    nativeHandle = await startNativeBackend(Object.assign({ engine: options.nativeEngine || 'auto', provider: options.nativeProvider, python: options.python }, options.nativeBackendOptions || {}));
+    backendCfg = Object.assign({}, backendCfg, { backendUrl: nativeHandle.url, backendKey: nativeHandle.key, backendAccel: true });
+  }
   const c = await ensureCore(quant, silent);
   configureBackend(backendCfg);
   const sb = c.sb;
@@ -149,6 +156,7 @@ export async function createOCR(options = {}) {
       try { return sb.__SJ_HEADLESS_STATUS__ ? JSON.parse(JSON.stringify(sb.__SJ_HEADLESS_STATUS__())) : c.st; } catch (e) { return c.st; }
     },
     backendStatus() { return getHeadlessBackendStatus(); },
+    nativeBackendStatus() { return nativeHandle ? { active: true, engine: nativeHandle.engine, url: nativeHandle.url, root: nativeHandle.root, library: nativeHandle.library, binary: nativeHandle.binary, pid: nativeHandle.pid } : { active: false, info: nativeBackendInfo() }; },
     setBackend(options = {}) { return configureBackend(backendConfigFrom(options)); },
     capabilities() {
       try {
@@ -186,7 +194,10 @@ export async function createOCR(options = {}) {
       }
       return out;
     },
-    close() { /* 共用引擎单例，close 仅用于接口对齐；如需彻底退出进程请直接 process.exit */ }
+    close() {
+      if (nativeHandle) { try { nativeHandle.stop(); } catch (e) {} nativeHandle = null; }
+      /* 共用引擎单例；如需彻底退出进程请直接 process.exit */
+    }
   };
   return engine;
 }
@@ -196,9 +207,11 @@ function splitConvenienceOptions(options = {}) {
   const o = Object.assign({}, options || {});
   const createOpts = { quant: o.quant, silent: o.silent, defaultOptions: o.defaultOptions,
     backendUrl: o.backendUrl, backendKey: o.backendKey, apiKey: o.apiKey, backendAccel: o.backendAccel,
-    lineBlockContext: o.lineBlockContext, backend: o.backend };
+    lineBlockContext: o.lineBlockContext, backend: o.backend,
+    nativeBackend: o.nativeBackend, nativeBackendOptions: o.nativeBackendOptions, nativeEngine: o.nativeEngine, nativeProvider: o.nativeProvider };
   delete o.quant; delete o.silent; delete o.defaultOptions;
   delete o.backendUrl; delete o.backendKey; delete o.apiKey; delete o.backendAccel; delete o.lineBlockContext; delete o.backend;
+  delete o.nativeBackend; delete o.nativeBackendOptions; delete o.nativeEngine; delete o.nativeProvider;
   return { createOpts, recOpts: o };
 }
 export async function recognizeFileApi(file, options = {}) { const s = splitConvenienceOptions(options); const e = await createOCR(s.createOpts); return e.recognizeFile(file, s.recOpts); }
@@ -234,6 +247,7 @@ function usageText() {
   --api-key <key>              后端 API Key（也可用环境变量 SHUANGJI_BACKEND_KEY，避免出现在命令行历史）
   --no-backend-accel           只连接后端但不启用原生特征加速
   --line-block-context <0|1>   启用后端整行/整块上下文重排（默认 0；也可写 --no-line-block-context）
+  --native-backend             自动启动本机原生后端并启用原生加速（安装包内直接可用）
 
 输出参数：
   --json, -j                   输出完整 JSON（单图对象 / 多图数组；含 text/slices/detail/summary/ms/apiMs/options）
@@ -254,7 +268,7 @@ function usageText() {
 }
 
 function parseCliArgs(argv) {
-  const out = { files: [], json: false, quiet: false, help: false, version: false, capabilities: false, runtimeInfo: false, quant: 'raw', recognize: {}, backendUrl: '', backendKey: '', backendAccel: undefined, lineBlockContext: undefined, errors: [] };
+  const out = { files: [], json: false, quiet: false, help: false, version: false, capabilities: false, runtimeInfo: false, quant: 'raw', recognize: {}, backendUrl: '', backendKey: '', backendAccel: undefined, lineBlockContext: undefined, nativeBackend: false, errors: [] };
   const boolFlags = { '--clean-traj': 'cleanTraj', '--clean-isolated': 'cleanIsolated', '--skip-clean': 'skipClean', '--keep-glyph': 'keepGlyph' };
   const noBoolFlags = { '--no-clean-traj': 'cleanTraj', '--no-clean-isolated': 'cleanIsolated', '--no-skip-clean': 'skipClean', '--no-keep-glyph': 'keepGlyph' };
   const valFlags = { '--threshold': 'threshold', '--denoise': 'denoise', '--slice-count': 'sliceCount', '--sim-threshold': 'simThreshold', '--max-area': 'maxArea' };
@@ -300,6 +314,7 @@ function parseCliArgs(argv) {
       else if (bk === 'context') out.lineBlockContext = /^(1|true|yes|on)$/i.test(String(val));
       continue;
     }
+    if (key === '--native-backend') { out.nativeBackend = true; continue; }
     if (key === '--no-backend-accel') { out.backendAccel = false; continue; }
     if (key === '--no-line-block-context') { out.lineBlockContext = false; continue; }
     if (key === '--quant') {
@@ -322,32 +337,38 @@ function isCliEntry() {
 if (isCliEntry()) {
   const argv = process.argv.slice(2);
   const cli = parseCliArgs(argv);
-  if (cli.help) { console.log(usageText()); process.exit(0); }
-  if (cli.version) { console.log('霜迹轻量推理接口 v' + API_VERSION + '（引擎 V' + ENGINE_VERSION + '）'); process.exit(0); }
-  if (cli.runtimeInfo) { const info = runtimeInfo(); console.log(JSON.stringify(info, null, 2)); process.exit(info.ok ? 0 : 2); }
-  if (cli.capabilities) {
+  if (cli.help) { console.log(usageText()); }
+  else if (cli.version) { console.log('霜迹轻量推理接口 v' + API_VERSION + '（引擎 V' + ENGINE_VERSION + '）'); }
+  else if (cli.runtimeInfo) { const info = runtimeInfo(); console.log(JSON.stringify(info, null, 2)); process.exitCode = info.ok ? 0 : 2; }
+  else if (cli.capabilities) {
     const caps = await capabilitiesApi({ quant: cli.quant });
     console.log(JSON.stringify(caps, null, 2));
-    process.exit(0);
   }
-  if (cli.errors.length) { console.error('参数错误：' + cli.errors.join('；') + '\n\n' + usageText()); process.exit(1); }
-  if (!cli.files.length) { console.error(usageText()); process.exit(1); }
-  const backendKey = cli.backendKey || process.env.SHUANGJI_BACKEND_KEY || '';
-  const engine = await createOCR({ quant: cli.quant, silent: true, defaultOptions: cli.recognize,
-    backendUrl: cli.backendUrl, backendKey, backendAccel: cli.backendAccel, lineBlockContext: cli.lineBlockContext });
-  const out = [];
-  for (const f of cli.files) {
+  else if (cli.errors.length) { console.error('参数错误：' + cli.errors.join('；') + '\n\n' + usageText()); process.exitCode = 1; }
+  else if (!cli.files.length) { console.error(usageText()); process.exitCode = 1; }
+  else {
+    const backendKey = cli.backendKey || process.env.SHUANGJI_BACKEND_KEY || '';
+    const engine = await createOCR({ quant: cli.quant, silent: true, defaultOptions: cli.recognize,
+      backendUrl: cli.backendUrl, backendKey, backendAccel: cli.backendAccel, lineBlockContext: cli.lineBlockContext,
+      nativeBackend: cli.nativeBackend });
+    const out = [];
     try {
-      const r = await engine.recognizeFile(path.resolve(f));
-      const item = Object.assign({ file: f, ok: !r.error }, r, { file: f, ok: !r.error, error: r.error || undefined });
-      if (cli.backendUrl) item.backend = engine.backendStatus();
-      out.push(item);
-    } catch (e) {
-      out.push({ file: f, ok: false, error: String((e && e.stack) || e) });
+      for (const f of cli.files) {
+        try {
+          const r = await engine.recognizeFile(path.resolve(f));
+          const item = Object.assign({ file: f, ok: !r.error }, r, { file: f, ok: !r.error, error: r.error || undefined });
+          if (cli.backendUrl || cli.nativeBackend) item.backend = engine.backendStatus();
+          out.push(item);
+        } catch (e) {
+          out.push({ file: f, ok: false, error: String((e && e.stack) || e) });
+        }
+      }
+      if (cli.json) console.log(JSON.stringify(out.length === 1 ? out[0] : out, null, 2));
+      else if (out.length === 1) { if (out[0].ok) console.log(out[0].text); else { console.error('ERROR: ' + out[0].error); process.exitCode = 2; } }
+      else for (const o of out) console.log((o.ok ? o.text : 'ERROR: ' + o.error) + '\t' + o.file);
+      process.exitCode = out.every(x => x.ok) ? 0 : 2;
+    } finally {
+      try { engine.close(); } catch (e) {}
     }
   }
-  if (cli.json) console.log(JSON.stringify(out.length === 1 ? out[0] : out, null, 2));
-  else if (out.length === 1) { if (out[0].ok) console.log(out[0].text); else { console.error('ERROR: ' + out[0].error); process.exitCode = 2; } }
-  else for (const o of out) console.log((o.ok ? o.text : 'ERROR: ' + o.error) + '\t' + o.file);
-  process.exit(out.every(x => x.ok) ? 0 : 2);
 }

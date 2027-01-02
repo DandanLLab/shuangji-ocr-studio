@@ -1,7 +1,7 @@
 {
   "name": "shuangji-ocr-studio",
   "version": "1.1.0",
-  "description": "霜迹 OCR 工坊：自研离线 OCR 库（通用大模型 + 21 专家 + SJS3.1 笔画码表），提供轻量推理 API、全量 API、浏览器 SDK 与 Node/Python 训练入口",
+  "description": "霜迹 OCR 工坊：自研离线 OCR 库（通用大模型 + 24 专家 + SJS3.1 笔画码表），提供轻量推理 API、全量 API、浏览器 SDK 与 Node/Python 训练入口",
   "keywords": [
     "ocr",
     "chinese-ocr",
@@ -36,12 +36,12 @@
   "engines": {
     "node": ">=18"
   },
-  "main": "./api/shuangji_ocr.mjs",
-  "module": "./api/shuangji_ocr.mjs",
+  "main": "./api/shuangji_index.mjs",
+  "module": "./api/shuangji_index.mjs",
   "exports": {
     ".": {
-      "import": "./api/shuangji_ocr.mjs",
-      "default": "./api/shuangji_ocr.mjs"
+      "import": "./api/shuangji_index.mjs",
+      "default": "./api/shuangji_index.mjs"
     },
     "./light": "./api/shuangji_ocr.mjs",
     "./full": "./api/shuangji_full.mjs",
@@ -50,18 +50,25 @@
     "./browser": "./web/shuangji_ocr_api.js",
     "./browser/full": "./web/shuangji_full_api.js",
     "./python": "./shuangji_ocr/__init__.py",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./native": "./api/shuangji_native.mjs",
+    "./index": "./api/shuangji_index.mjs"
   },
   "bin": {
     "shuangji-ocr": "./api/shuangji_ocr.mjs",
-    "shuangji-train": "./tools/train_cli.mjs"
+    "shuangji-train": "./tools/train_cli.mjs",
+    "shuangji-backend": "./api/shuangji_backend_cli.mjs"
   },
   "scripts": {
     "selftest": "node tools/ocr_api_selftest.mjs",
     "selftest:full": "node tools/full_api_selftest.mjs",
     "selftest:python": "python3 tools/python_api_selftest.py",
     "selftest:browser": "python3 tools/dual_api_browser_selftest.py",
-    "test": "node tools/ocr_api_selftest.mjs"
+    "test": "node tools/ocr_api_selftest.mjs",
+    "backend": "node api/shuangji_backend_cli.mjs",
+    "native:info": "node api/shuangji_native.mjs",
+    "pack:libs": "python3 tools/build_packages.py",
+    "install:libs": "python3 install_lib.py both"
   },
   "files": [
     "api/",
@@ -86,6 +93,32 @@
     "!**/__pycache__/**",
     "!**/*.pyc",
     "!shuangji_ocr/_install_config.py",
-    "!tools/*.bak*"
+    "!tools/*.bak*",
+    "backend/",
+    "backend_native/bin/",
+    "backend_native/src/",
+    "backend_native/plugins/",
+    "backend_native/Cargo.toml",
+    "backend_native/Cargo.lock",
+    "backend_native/README.md",
+    "config.json",
+    "install.py",
+    "install_lib.py",
+    "install_pip.sh",
+    "install_pip.bat",
+    "install_npm.sh",
+    "install_npm.bat",
+    "install.sh",
+    "install.bat",
+    "start.py",
+    "start.sh",
+    "start.bat",
+    "requirements.txt",
+    "!backend/runtime_auth.json",
+    "!backend/__pycache__/**",
+    "!backend_native/target/**",
+    "!backend_native/plugins/*.so",
+    "!backend_native/plugins/*.dylib",
+    "!backend_native/plugins/*.dll"
   ]
 }

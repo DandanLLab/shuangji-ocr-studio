@@ -33,6 +33,12 @@ def is_runtime_root(p: Any) -> bool:
     )
 
 
+def bundled_runtime_root() -> Optional[pathlib.Path]:
+    """pip 完整 wheel 内置的运行时目录（shuangji_ocr/_runtime_bundle）。"""
+    d = pathlib.Path(__file__).resolve().parent / "_runtime_bundle"
+    return d.resolve() if is_runtime_root(d) else None
+
+
 def _installed_config_root() -> Optional[pathlib.Path]:
     try:
         from . import _install_config  # type: ignore
@@ -103,6 +109,10 @@ def find_runtime_root() -> Tuple[Optional[pathlib.Path], str]:
     pkg_parent = pathlib.Path(__file__).resolve().parent.parent
     if is_runtime_root(pkg_parent):
         return pkg_parent, "package"
+    # 2.5) pip 完整 wheel 内置运行时（拷到别的机器也能独立运行）
+    bundled = bundled_runtime_root()
+    if bundled is not None:
+        return bundled, "bundled"
     # 3) pip 构建时写入的源码根（同一台机器上 pip install . 后可直接用）
     ir = _installed_config_root()
     if ir:
@@ -170,6 +180,7 @@ def runtime_info() -> Dict[str, Any]:
             pass
 
     add(pathlib.Path(__file__).resolve().parent.parent)
+    add(bundled_runtime_root())
     if root:
         add(root)
     cur = pathlib.Path.cwd().resolve()

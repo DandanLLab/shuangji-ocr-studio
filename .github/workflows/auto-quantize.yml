@@ -34,8 +34,8 @@ jobs:
           RUN_GATE: ${{ inputs.run_gate || 'true' }}
         run: |
           set -e
-          VER="$(tr -d ' \r\n\t' < VERSION 2>/dev/null | sed 's/^[Vv]//')"
-          if [ -z "$VER" ]; then VER="38.3"; fi
+          VER="$(python3 tools/release_version.py --root .)"
+          if [ -z "$VER" ]; then echo "ERROR: 无法从 docs/模型迭代日志.md 解析发布版本号"; exit 1; fi
           if [ -f model/big_model.json ] && [ -f model/glyph_codec.bin ]; then
             echo "检测到完整模型资源：执行 8 档量化 + 审计 + 门禁 + 打包"
             python3 -m pip install -q -r requirements.txt
@@ -50,7 +50,7 @@ jobs:
             echo "仓库为轻量源码树（大模型二进制与数据集未入库）：执行静态校验并生成构建产物"
             python3 -m compileall -q tools backend shuangji_ocr
             node --check web/app.js
-            for f in api/shuangji_ocr.mjs api/shuangji_full.mjs api/shuangji_bridge.mjs api/shuangji_runtime.mjs web/shuangji_ocr_api.js web/shuangji_full_api.js tools/headless_app.mjs tools/train_cli.mjs; do
+            for f in api/shuangji_ocr.mjs api/shuangji_full.mjs api/shuangji_bridge.mjs api/shuangji_runtime.mjs api/shuangji_native.mjs api/shuangji_backend_cli.mjs api/shuangji_index.mjs web/shuangji_ocr_api.js web/shuangji_full_api.js tools/headless_app.mjs tools/train_cli.mjs; do
               if [ -f "$f" ]; then node --check "$f"; fi
             done
             python3 -m pip install -q -r requirements.txt
@@ -64,8 +64,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          VER="$(tr -d ' \r\n\t' < VERSION 2>/dev/null | sed 's/^[Vv]//')"
-          if [ -z "$VER" ]; then VER="38.3"; fi
+          VER="$(python3 tools/release_version.py --root .)"
+          if [ -z "$VER" ]; then echo "ERROR: 无法从 docs/模型迭代日志.md 解析发布版本号"; exit 1; fi
           TAG="$(python3 tools/github_release_publish.py --resolve-tag --version "$VER")"
           if [ -z "$TAG" ]; then TAG="v${VER}-1"; fi
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
@@ -94,17 +94,12 @@ jobs:
             ls -la "dist/shuangji-ocr-studio_V${VER}_source.zip"
           fi
 
-      - name: Pack npm tarball and Python wheel (optional release assets)
+      - name: Build complete npm tarball and Python wheel (with native backend)
         run: |
           set -e
           mkdir -p dist
-          if [ -f package.json ]; then
-            npm pack --pack-destination dist >/dev/null 2>&1 || echo "npm pack skipped/failed"
-          fi
           python3 -m pip install -q --upgrade setuptools wheel >/dev/null 2>&1 || true
-          if [ -f pyproject.toml ] || [ -f setup.py ]; then
-            python3 -m pip wheel --no-build-isolation --no-deps . -w dist >/dev/null 2>&1 || echo "pip wheel skipped/failed"
-          fi
+          python3 tools/build_packages.py --root . --out dist
           ls -lh dist | head -30
 
       - name: Write release manifest
@@ -114,7 +109,8 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, json, hashlib, time, subprocess
-          ver = os.environ.get('VER', '38.3')
+          ver = os.environ.get('VER', '').strip()
+          if not ver: raise SystemExit('VER 未设置：应从 docs/模型迭代日志.md 解析')
           tag = os.environ.get('TAG', 'v%s-1' % ver)
           def sha256(p):
               h = hashlib.sha256()
@@ -171,7 +167,7 @@ jobs:
           EOF
           )"
           ASSETS=()
-          for f in dist/*.zip dist/*.tgz dist/*.whl dist/release_manifest.json model/quant_variants_manifest.json reports/mandatory_benchmark_result.json; do
+          for f in dist/*.zip dist/*.tgz dist/*.whl dist/release_manifest.json dist/packages_manifest.json model/quant_variants_manifest.json reports/mandatory_benchmark_result.json; do
             if [ -f "$f" ]; then ASSETS+=("$f"); fi
           done
           if [ "${#ASSETS[@]}" -eq 0 ]; then echo "no release assets found"; exit 1; fi

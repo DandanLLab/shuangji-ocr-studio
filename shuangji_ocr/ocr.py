@@ -36,6 +36,8 @@ class ShuangjiOCR:
       backend_key=None   后端 API Key（也读取环境变量 SHUANGJI_BACKEND_KEY）
       backend_accel=None 是否启用原生加速（None=按 backend_url 自动；False=只连接不加速）
       line_block_context=None 是否启用后端整行/整块上下文重排（默认 False）
+      native_backend=False 自动启动本机原生后端（Python 后端 + ctypes 原生库）并启用原生加速
+      native_provider=None 原生加速设备 auto/cpu/gpu/npu（native_backend=True 时可用）
     识别参数（recognize 的 options 或关键字参数）：
       threshold 0..255 / denoise 0..8 / sliceCount 0..12 / simThreshold 0.35..0.90 / maxArea 4..200
       cleanTraj / cleanIsolated / skipClean / keepGlyph（bool）
@@ -58,6 +60,8 @@ class ShuangjiOCR:
         backend_key: Optional[str] = None,
         backend_accel: Optional[bool] = None,
         line_block_context: Optional[bool] = None,
+        native_backend: bool = False,
+        native_provider: Optional[str] = None,
         **_: Any,
     ):
         self.quant = quant or "raw"
@@ -68,9 +72,28 @@ class ShuangjiOCR:
         self.backend_key = backend_key
         self.backend_accel = backend_accel
         self.line_block_context = line_block_context
+        self.native_backend = bool(native_backend)
+        self.native_provider = native_provider
+        self._native_handle = None
         self._bridge: Optional[NodeBridge] = None
 
     # ---- 生命周期 ----
+    def _prepare_backend(self) -> None:
+        """native_backend=True 且未显式给 backend_url 时，自动启动本机原生后端。"""
+        if self._native_handle is not None:
+            return
+        if not self.native_backend or self.backend_url:
+            return
+        from ._native_backend import start_native_backend
+        handle = start_native_backend(provider=self.native_provider)
+        self._native_handle = handle
+        self.backend_url = handle.url
+        self.backend_key = handle.key
+        if self.backend_accel is None:
+            self.backend_accel = True
+        if self.line_block_context is None:
+            self.line_block_context = True
+
     def _new_bridge(self) -> NodeBridge:
         return NodeBridge(
             quant=self.quant, node=self.node,
@@ -80,6 +103,7 @@ class ShuangjiOCR:
 
     def _api(self) -> NodeBridge:
         if self._bridge is None:
+            self._prepare_backend()
             self._bridge = self._new_bridge()
             if self.default_options:
                 # 轻量引擎通过上层 defaultOptions 传参：走 status 前的 setParams 不可用（轻量无 setParams），
@@ -93,6 +117,11 @@ class ShuangjiOCR:
                 self._bridge.close()
             finally:
                 self._bridge = None
+        if self._native_handle is not None:
+            try:
+                self._native_handle.stop()
+            finally:
+                self._native_handle = None
 
     def __enter__(self) -> "ShuangjiOCR":
         return self

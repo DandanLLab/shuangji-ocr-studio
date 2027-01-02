@@ -25,11 +25,14 @@ import urllib.request
 def read_version(explicit=''):
     ver = (explicit or '').strip()
     if not ver:
-        p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'VERSION')
-        if os.path.exists(p):
-            ver = open(p, encoding='utf-8').read().strip()
-    ver = re.sub(r'^[Vv]', '', ver)
-    return ver or '38.3'
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        sys.path.insert(0, os.path.join(root, 'tools'))
+        from release_version import resolve_release_version
+        ver = resolve_release_version(root)
+    ver = re.sub(r'^[Vv]', '', ver).strip()
+    if not ver:
+        raise SystemExit('无法从 docs/模型迭代日志.md 解析发布版本号')
+    return ver
 
 
 def get_repo(explicit=''):
@@ -273,7 +276,7 @@ def main():
     ap = argparse.ArgumentParser(description='GitHub Release 自动同步（幂等）')
     ap.add_argument('--resolve-tag', action='store_true', help='只解析当前版本应复用的滚动标签并打印')
     ap.add_argument('--tag', default='', help='Release 标签；留空自动解析')
-    ap.add_argument('--version', default='', help='版本号（默认读 VERSION）')
+    ap.add_argument('--version', default='', help='版本号（默认从 docs/模型迭代日志.md 最新版本标题解析）')
     ap.add_argument('--title', default='', help='Release 标题')
     ap.add_argument('--notes', default='', help='Release 说明')
     ap.add_argument('--notes-file', default='', help='从文件读取 Release 说明')
