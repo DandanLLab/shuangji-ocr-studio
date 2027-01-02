@@ -54,9 +54,33 @@ def compute_frontend_version(root):
     if commit:
         jd = 'https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@%s/web/model_shards/' % commit
         info['cdnCommit'] = commit
-        info['cdnBases'] = [jd, jd.replace('https://cdn.jsdelivr.net/', 'https://fastly.jsdelivr.net/'),
-                            jd.replace('https://cdn.jsdelivr.net/', 'https://testingcf.jsdelivr.net/'),
-                            jd.replace('https://cdn.jsdelivr.net/', 'https://gcore.jsdelivr.net/')]
+        raw_gh = 'https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/%s/web/model_shards/' % commit
+        raw_rel = 'raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/%s/web/model_shards/' % commit
+        info['cdnBases'] = [
+            jd,
+            jd.replace('https://cdn.jsdelivr.net/', 'https://fastly.jsdelivr.net/'),
+            jd.replace('https://cdn.jsdelivr.net/', 'https://testingcf.jsdelivr.net/'),
+            jd.replace('https://cdn.jsdelivr.net/', 'https://gcore.jsdelivr.net/'),
+            raw_gh,
+            'https://github.com/DandanLLab/shuangji-ocr-studio/raw/%s/web/model_shards/' % commit,
+            # 常见 GitHub 加速镜像（浏览器端全链路测速后按最快优先使用，失败自动跳过）
+            'https://ghproxy.imciel.com/https://' + raw_rel,
+            'https://gh-proxy.com/https://' + raw_rel,
+            'https://ghproxy.net/https://' + raw_rel,
+            'https://ghfast.top/https://' + raw_rel,
+            'https://ghproxy.cc/https://' + raw_rel,
+            'https://mirror.ghproxy.com/https://' + raw_rel,
+            'https://gh.llkk.cc/https://' + raw_rel,
+            'https://hub.gitmirror.com/https://' + raw_rel,
+            'https://ghp.ci/https://' + raw_rel,
+            'https://github.moeyy.xyz/https://' + raw_rel,
+            'https://gh-proxy.net/https://' + raw_rel,
+            'https://cdn.statically.io/gh/DandanLLab/shuangji-ocr-studio/%s/web/model_shards/' % commit,
+            'https://raw.githack.com/DandanLLab/shuangji-ocr-studio/%s/web/model_shards/' % commit,
+            'https://gitclone.com/github.com/DandanLLab/shuangji-ocr-studio/raw/%s/web/model_shards/' % commit,
+            # Gitee 只读镜像：raw 直链无 CORS，走 Gitee API contents（返回 base64 JSON，代码内自动解码）
+            'https://gitee.com/api/v5/repos/DandanLLab/shuangji-ocr-studio/contents/web/model_shards/',
+        ]
     return info
 
 def write_frontend_version(root):

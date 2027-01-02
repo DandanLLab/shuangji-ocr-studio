@@ -66,49 +66,99 @@
     add(shardBaseUrl());
     return arr;
   }
-  // 多源测速：CDN 与同源站点同时取 256KB 探针，谁先完成用谁做主源；结果按前端版本记忆，刷新不重复探测。
-  // 某个源失败/被拦截时自动切下一个，避免慢源拖住首屏。
+  // Gitee 镜像：raw 直链无 CORS 头，浏览器改用 Gitee API contents（返回 base64 JSON，带 Access-Control-Allow-Origin: *）
+  function isGiteeContentsApi(url) {
+    return /^https:\/\/gitee\.com\/api\/v5\/repos\/[^/]+\/[^/]+\/contents\//i.test(String(url || ''));
+  }
+  function normalizeFetchUrl(url) {
+    var s = String(url || '');
+    if (isGiteeContentsApi(s) && !/[?&]ref=/.test(s)) s += (s.indexOf('?') >= 0 ? '&' : '?') + 'ref=master';
+    return s;
+  }
+  function decodeGiteeContents(ab) {
+    try {
+      var obj = JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(ab)));
+      if (!obj || typeof obj.content !== 'string') throw new Error('缺少 content');
+      var bin = atob(obj.content.replace(/\s+/g, ''));
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out.buffer;
+    } catch (e) {
+      throw new Error('Gitee API 分片解码失败：' + String((e && e.message) || e));
+    }
+  }
+  function decodeIfGitee(url, ab) {
+    return isGiteeContentsApi(url) ? decodeGiteeContents(ab) : ab;
+  }
+  // 全链路测速：所有候选源同时拉 96KB 探针，全部完成后按耗时从快到慢排序，最快源优先；
+  // 排序结果写入 localStorage（按前端版本缓存），刷新页面不再重复测速；某源失败自动走下一名。
   function pickPreferredBases(bases) {
     if (!bases || bases.length <= 1) return Promise.resolve(bases || []);
     var ver = (typeof window !== 'undefined' && window.__SJ_FRONTEND_VERSION__) ? String(window.__SJ_FRONTEND_VERSION__) : 'v1';
     var key = 'shuangji_shard_pref_base_' + ver;
     try {
-      var saved = localStorage.getItem(key) || '';
-      if (saved && bases.indexOf(saved) >= 0) {
-        var re = [saved]; for (var i = 0; i < bases.length; i++) if (bases[i] !== saved) re.push(bases[i]);
-        return Promise.resolve(re);
+      var raw = localStorage.getItem(key) || '';
+      if (raw) {
+        var saved = raw.charAt(0) === '[' ? JSON.parse(raw) : [raw];
+        if (Array.isArray(saved)) {
+          var valid = [];
+          for (var si = 0; si < saved.length; si++) if (bases.indexOf(saved[si]) >= 0 && valid.indexOf(saved[si]) < 0) valid.push(saved[si]);
+          if (valid.length) {
+            for (var bi = 0; bi < bases.length; bi++) if (valid.indexOf(bases[bi]) < 0) valid.push(bases[bi]);
+            return Promise.resolve(valid);
+          }
+        }
       }
     } catch (e) {}
     return new Promise(function (resolve) {
-      var done = false, pending = bases.length, ctrls = [];
-      var timer = null;
-      function finish(win) {
+      var done = false, settled = 0, results = [], ctrls = [], timer = null;
+      var PROBE_BYTES = 98304, MIN_OK = 32768;
+      function finishAll() {
         if (done) return;
         done = true;
         if (timer) clearTimeout(timer);
         for (var ci = 0; ci < ctrls.length; ci++) { try { ctrls[ci].abort(); } catch (e) {} }
-        if (win) {
-          try { localStorage.setItem(key, win); } catch (e) {}
-          var ordered = [win]; for (var bi = 0; bi < bases.length; bi++) if (bases[bi] !== win) ordered.push(bases[bi]);
-          resolve(ordered);
-        } else resolve(bases.slice());
+        results.sort(function (x, y) {
+          if (x.ok !== y.ok) return x.ok ? -1 : 1;
+          if (x.ok) return x.ms - y.ms;
+          return 0;
+        });
+        var ordered = [];
+        for (var ri = 0; ri < results.length; ri++) if (results[ri].ok && ordered.indexOf(results[ri].base) < 0) ordered.push(results[ri].base);
+        for (var oi = 0; oi < bases.length; oi++) if (ordered.indexOf(bases[oi]) < 0) ordered.push(bases[oi]);
+        try {
+          window.__SJ_SHARD_SPEED_TEST__ = results.map(function (r) { return { base: r.base, ok: r.ok, ms: Math.round(r.ms), bytes: r.bytes, speedKBps: r.ms > 0 ? Math.round(r.bytes / r.ms) : 0 }; });
+        } catch (e) {}
+        if (ordered.length && results.length && results[0].ok) {
+          try { localStorage.setItem(key, JSON.stringify(ordered)); } catch (e) {}
+        }
+        resolve(ordered.length ? ordered : bases.slice());
       }
       if (typeof AbortController === 'undefined' || typeof fetch !== 'function') { resolve(bases.slice()); return; }
-      timer = setTimeout(function () { finish(''); }, 4500);
+      timer = setTimeout(finishAll, 4500);
       bases.forEach(function (base) {
         var url;
-        try { url = new URL('raw/base-00.bin.gz', base).href; } catch (e) { if (--pending === 0) finish(''); return; }
+        var isGitee = isGiteeContentsApi(base);
+        try {
+          url = new URL(isGitee ? 'raw/experts/teacher-long-text-00.bin.gz' : 'raw/base-00.bin.gz', base).href;
+          url = normalizeFetchUrl(url);
+        } catch (e) {
+          results.push({ base: base, ok: false, ms: 999999, bytes: 0 });
+          if (++settled === bases.length) finishAll();
+          return;
+        }
         var ctrl = new AbortController(); ctrls.push(ctrl);
         var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-        fetch(url, { headers: { Range: 'bytes=0-262143' }, cache: 'no-store', signal: ctrl.signal }).then(function (r) {
+        var headers = isGitee ? {} : { Range: 'bytes=0-' + (PROBE_BYTES - 1) };
+        fetch(url, { headers: headers, cache: 'no-store', signal: ctrl.signal }).then(function (r) {
           if (!r || (r.status !== 206 && r.status !== 200)) throw new Error('HTTP ' + (r ? r.status : '?'));
           if (!r.body || typeof r.body.getReader !== 'function') {
-            return r.arrayBuffer().then(function (ab) { return { bytes: Math.min(262144, ab.byteLength) }; });
+            return r.arrayBuffer().then(function (ab) { return { bytes: Math.min(PROBE_BYTES, ab.byteLength) }; });
           }
           var reader = r.body.getReader(), got = 0;
           function pump() {
             return reader.read().then(function (res) {
-              if (res.done || got >= 262144) { try { reader.cancel(); } catch (e) {} return { bytes: got }; }
+              if (res.done || got >= PROBE_BYTES) { try { reader.cancel(); } catch (e) {} return { bytes: got }; }
               if (res.value && res.value.byteLength) got += res.value.byteLength;
               return pump();
             });
@@ -116,10 +166,13 @@
           return pump();
         }).then(function (info) {
           var ms = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
-          var ok = info.bytes >= 65536 || (info.bytes >= 16384 && ms < 1500);
-          if (ok) finish(base);
-          else if (--pending === 0) finish('');
-        }).catch(function () { if (--pending === 0) finish(''); });
+          var ok = info.bytes >= MIN_OK || (info.bytes >= 8192 && ms < 1200);
+          results.push({ base: base, ok: ok, ms: ms, bytes: info.bytes });
+          if (++settled === bases.length) finishAll();
+        }).catch(function () {
+          results.push({ base: base, ok: false, ms: 999999, bytes: 0 });
+          if (++settled === bases.length) finishAll();
+        });
       });
     });
   }
@@ -144,8 +197,9 @@
       // 20 秒内几乎没有进展（<8KB）就断开并换新连接，用 Range 断点续传
       if (ctrl) slowTimer = setTimeout(function () { if (received - before < 8192) { abortReason = abortReason || '连接过慢'; try { ctrl.abort(); } catch (e) {} } }, idleMs);
       var headers = {};
-      if (received > 0) headers['Range'] = 'bytes=' + received + '-';
-      var u = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now();
+      if (received > 0 && !isGiteeContentsApi(url)) headers['Range'] = 'bytes=' + received + '-';
+      var baseU = normalizeFetchUrl(url);
+      var u = baseU + (baseU.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now();
       return fetch(u, { cache: 'default', headers: headers, signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
         if (r && r.status === 416 && total && received >= total) { cleanup(); return true; }
         if (!r || !(r.ok || r.status === 206)) throw new Error('HTTP ' + (r ? r.status : '?') + ' ' + url);
@@ -178,7 +232,7 @@
         var out = new Uint8Array(received), off = 0;
         for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
         report(true);
-        return out.buffer;
+        return decodeIfGitee(url, out.buffer);
       }).catch(function (e) {
         var msg = String((e && e.message) || e);
         if (received > progressedAt) { failStreak = 0; progressedAt = received; } else failStreak++;
@@ -309,7 +363,7 @@
       // 多源场景下快速失败：连接停滞/超时几秒就交给外层切备用地址，避免卡在 0% 上百秒
       var ff = !!(opts && (opts._failFast || opts.failFast));
       var subOpts = ff ? { idleMs: 7000, maxFailStreak: 1, maxTries: 1 } : null;
-      if (size >= 1048576 && /^https?:/i.test(url)) {
+      if (size >= 1048576 && /^https?:/i.test(url) && !isGiteeContentsApi(url)) {
         job = fetchRangeParallel(url, size, prog, subOpts).catch(function (e) {
           if (ff && !(e && e.code === 'NORANGE')) throw e;
           // 并行分块失败（不支持 Range/某块多次超时）：退回单连接断点续传整片，不直接判定失败
@@ -375,7 +429,7 @@
     }
     function fetchFromUrl(url, fopts) {
       var pool = null;
-      if (!(fopts && fopts._noPool) && !(opts && opts.useWorkers === false) && /^https?:/i.test(url)) {
+      if (!(fopts && fopts._noPool) && !(opts && opts.useWorkers === false) && /^https?:/i.test(url) && !isGiteeContentsApi(url)) {
         try {
           var accel = window.__SJ_MOBILE_ACCEL__;
           pool = accel && typeof accel.getPool === 'function' ? accel.getPool() : null;
@@ -484,11 +538,12 @@
       }
       var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
       var tid = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) {} }, timeoutMs || 6500);
-      return fetch(url, { cache: 'default', signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
+      return fetch(normalizeFetchUrl(url), { cache: 'default', signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
         clearTimeout(tid);
         if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
         return r.arrayBuffer();
       }, function (e) { clearTimeout(tid); throw e; }).then(function (ab) {
+        ab = decodeIfGitee(url, ab);
         var copy = ab.slice(0);
         cachePutBuffer(url, copy);
         return JSON.parse(new TextDecoder('utf-8').decode(ab));
