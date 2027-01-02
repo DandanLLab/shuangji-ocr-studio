@@ -31,14 +31,39 @@
   }
   function fetchOk(url) {
     var tries = 0;
+    function once(limitTotal) {
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timedOut = '', idleTimer = null, totalTimer = null;
+      function cleanup() { if (idleTimer) clearTimeout(idleTimer); if (totalTimer) clearTimeout(totalTimer); }
+      function armIdle() { if (!ctrl) return; if (idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function () { timedOut = timedOut || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, 20000); }
+      armIdle();
+      if (ctrl && limitTotal > 0) totalTimer = setTimeout(function () { timedOut = timedOut || '连接过慢'; try { ctrl.abort(); } catch (e) {} }, limitTotal);
+      var u = tries > 1 ? url + (url.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now() : url;
+      return fetch(u, { cache: 'default', signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
+        if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?') + ' ' + url);
+        if (!r.body || typeof r.body.getReader !== 'function') return r.arrayBuffer();
+        var reader = r.body.getReader(), chunks = [], got = 0;
+        function pump() {
+          return reader.read().then(function (res) {
+            if (res.done) {
+              cleanup();
+              var out = new Uint8Array(got), off = 0;
+              for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
+              return out.buffer;
+            }
+            if (res.value && res.value.byteLength) { chunks.push(res.value); got += res.value.byteLength; armIdle(); }
+            return pump();
+          });
+        }
+        return pump();
+      }).catch(function (e) { cleanup(); throw (timedOut ? new Error(timedOut) : e); });
+    }
     function go() {
       tries++;
-      return fetch(url, { cache: 'default' }).then(function (r) {
-        if (r && r.ok) return r.arrayBuffer();
-        throw new Error('HTTP ' + (r ? r.status : '?') + ' ' + url);
-      }).catch(function (e) {
-        // GitHub Pages 偶发 503 / 网络抖动：退避重试 4 次
-        if (tries < 4) return new Promise(function (res) { setTimeout(res, 300 * tries); }).then(go);
+      // GitHub Pages 偶发 503 / 截断限速：前 5 次单连接限时（过慢/停滞就换新连接重试），最后一次只检测停滞
+      var limitTotal = tries < 6 ? 60000 : 0;
+      return once(limitTotal).catch(function (e) {
+        if (tries < 6) return new Promise(function (res) { setTimeout(res, 300 * Math.min(tries, 5)); }).then(go);
         throw e;
       });
     }
