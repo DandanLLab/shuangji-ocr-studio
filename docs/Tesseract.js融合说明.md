@@ -8,6 +8,7 @@
 
 - **默认关闭，不加载**：配置 `enabled=false`，旧 V38.2 的 `shuangji_tesseract_aux` 默认开启键不再读取；开关关闭时不会加载任何 Tesseract 资源，教师按钮禁用。
 - **只作教师，反哺训练**：开启后只做教师打分、教师打标并保存样本（标签 `tesseract_teacher`）、难例 JSONL 导出、行/词框校验；**不再改写运行时识别结果**（V38.2 的低置信自动校正已移除，主引擎始终是自研统一大模型 + 专家 + 规则）。
+- **自定义 LSTM 手动载入**：在「加载模型/权重/适配器」里手动选择 `.traineddata` / `.traineddata.gz` 后，通过 `tesseract_aux.loadCustomModel(file)` 以黑盒模型登记（`recognizeBlackBox()` 显式调用）；模型只保存在当前页面内存，刷新后恢复默认配置，不写入仓库目录、不自动扫描。
 - **不进入诚实基准**：无头诚实基准（942/120/808）不加载 `tesseract_aux.js`，衡量的是主引擎本身。
 
 ## 1. 他的思路（Tesseract.js / Tesseract LSTM）

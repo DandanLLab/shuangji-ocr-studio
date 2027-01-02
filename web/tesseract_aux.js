@@ -17,7 +17,7 @@
 (function (root) {
   'use strict';
 
-  var state = { worker: null, loading: null, busy: false, ready: false, err: '', mode: '', last: null, workerUrl: '' };
+  var state = { worker: null, loading: null, busy: false, ready: false, err: '', mode: '', last: null, workerUrl: '', customLang: null };
 
   function cfg() {
     try { return (((root.__SHUANGJI_CONFIG__ || {}).frontend || {}).tesseractAux) || {}; } catch (e) { return {}; }
@@ -486,6 +486,7 @@
 
   function baseOptions() {
     var c = cfg();
+    if (state.customLang) return { lang: state.customLang.code, oem: c.oem != null ? c.oem : 1, gzip: false };
     return {
       lang: c.lang || 'chi_sim+eng',
       oem: c.oem != null ? c.oem : 1
@@ -512,6 +513,11 @@
     var bin = root.atob(b64), len = bin.length, out = new Uint8Array(len);
     for (var i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
     return out;
+  }
+  function bytesToB64(u8) {
+    var s = '', chunk = 0x8000;
+    for (var i = 0; i < u8.length; i += chunk) s += String.fromCharCode.apply(null, u8.subarray(i, Math.min(u8.length, i + chunk)));
+    return root.btoa(s);
   }
   function gunzipText(u8) {
     if (typeof root.DecompressionStream === 'undefined') return Promise.reject(new Error('浏览器不支持 DecompressionStream，无法解压离线 Tesseract 资源'));
@@ -555,6 +561,7 @@
       if (!files['worker.min.js'] || !files['core-lstm.wasm.js']) throw new Error('离线资源包缺少 worker/core');
       var langMap = {};
       for (var k in files) { if (/\.traineddata\.gz$/.test(k)) langMap[k] = files[k].b64; }
+      if (state.customLang && state.customLang.data) langMap[state.customLang.code + '.traineddata'] = bytesToB64(state.customLang.data);
       return Promise.all([
         gunzipText(b64ToBytes(files['worker.min.js'].b64)),
         gunzipText(b64ToBytes(files['core-lstm.wasm.js'].b64))
@@ -584,6 +591,7 @@
           corePath: BASE + 'core/tesseract-core-lstm.wasm.js',
           langPath: 'sj-offline-lang',
           cacheMethod: 'none',
+          gzip: o.gzip !== false,
           workerBlobURL: true,
           logger: function () {},
           errorHandler: function (e) { state.err = String((e && e.message) || e); }
@@ -599,7 +607,11 @@
     if (state.worker) return Promise.resolve(state.worker);
     if (state.loading) return state.loading;
     var p;
-    if (isFileProto()) {
+    if (state.customLang) {
+      // 手动载入的 LSTM 黑盒模型：走本地离线资源包 + Blob Worker，把选中的 traineddata 注入 worker fetch 映射
+      state.mode = 'manual-custom-lstm';
+      p = createWorkerOffline();
+    } else if (isFileProto()) {
       state.mode = 'offline-bundle';
       p = createWorkerOffline();
     } else {
@@ -742,6 +754,36 @@
     });
   }
 
+  // 手动载入/替换 LSTM 黑盒模型文件（.traineddata / .traineddata.gz）。只保存在当前页面内存，刷新后回到默认配置。
+  function loadCustomModel(file) {
+    if (!file) return Promise.reject(new Error('缺少 LSTM 模型文件'));
+    var reader = (typeof file.arrayBuffer === 'function')
+      ? file.arrayBuffer()
+      : new Promise(function (res, rej) { var fr = new root.FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = function () { rej(new Error('读取模型文件失败')); }; fr.readAsArrayBuffer(file); });
+    return reader.then(function (buf) {
+      var u8 = new Uint8Array(buf || []);
+      if (!u8.length) throw new Error('LSTM 模型文件为空');
+      try { if (state.worker) state.worker.terminate(); } catch (e) {}
+      if (state.workerUrl) { try { root.URL.revokeObjectURL(state.workerUrl); } catch (e2) {} state.workerUrl = ''; }
+      state.worker = null; state.loading = null; state.ready = false; state.err = ''; state.last = null; state.busy = false;
+      state.customLang = { code: 'sjs_custom', data: u8, name: file.name || 'custom.traineddata' };
+      state.mode = 'manual-custom-lstm';
+      return ensureWorker().then(function () {
+        return { ok: true, name: state.customLang.name, bytes: u8.length, mode: state.mode };
+      }).catch(function (e) {
+        state.err = String((e && e.message) || e);
+        state.worker = null; state.loading = null; state.ready = false;
+        throw new Error('LSTM 模型载入失败：' + state.err);
+      });
+    });
+  }
+  function unloadCustomModel() {
+    try { if (state.worker) state.worker.terminate(); } catch (e) {}
+    if (state.workerUrl) { try { root.URL.revokeObjectURL(state.workerUrl); } catch (e2) {} state.workerUrl = ''; }
+    state.worker = null; state.loading = null; state.ready = false; state.err = ''; state.busy = false; state.last = null; state.customLang = null; state.mode = '';
+    return true;
+  }
+
   var api = {
     version: '2.0',
     alg: 'teacher-score-align-vote-bbox-verify',
@@ -752,8 +794,10 @@
     recognize: recognize,
     evaluateTeacher: evaluateTeacher,
     refineFromImageData: refineFromImageData,
-    reset: function () { try { if (state.worker) state.worker.terminate(); } catch (e) {} state.worker = null; state.loading = null; state.ready = false; state.busy = false; },
-    status: function () { return { version: '2.0', ready: state.ready, busy: state.busy, err: state.err, base: BASE, mode: state.mode, supported: supported(), enabled: enabled(), role: 'teacher-training-only', fileProto: isFileProto() }; },
+    loadCustomModel: loadCustomModel,
+    unloadCustomModel: unloadCustomModel,
+    reset: function () { unloadCustomModel(); },
+    status: function () { return { version: '2.0', ready: state.ready, busy: state.busy, err: state.err, base: BASE, mode: state.mode, supported: supported(), enabled: enabled(), role: 'teacher-training-only', fileProto: isFileProto(), custom: !!state.customLang, customModel: state.customLang ? state.customLang.name : '' }; },
     // 纯算法（Node 自测/基准复用）
     normText: normText,
     normConf: normConf,

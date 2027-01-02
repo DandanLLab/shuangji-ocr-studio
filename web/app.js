@@ -7124,13 +7124,36 @@
       if (!d || !d.ok) throw new Error('后端接收失败');
       return d;
     }
+    async function loadLocalAdapterScriptFile(file){
+      const text = await file.text();
+      const before = (window.__SHUANGJI_MODEL_ADAPTERS__ || []).length;
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/javascript' }));
+      try {
+        await new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = url;
+          s.onload = () => { try { s.remove(); } catch (e) {} res(true); };
+          s.onerror = () => { try { s.remove(); } catch (e) {} rej(new Error('适配器脚本执行失败')); };
+          (document.head || document.body || document.documentElement).appendChild(s);
+        });
+      } finally { try { URL.revokeObjectURL(url); } catch (e) {} }
+      const after = (window.__SHUANGJI_MODEL_ADAPTERS__ || []).length;
+      return Math.max(0, after - before);
+    }
     els.modelFileInput.addEventListener('change', async () => {
       const files = Array.from(els.modelFileInput.files || []);
       if (!files.length) return;
-      let nativeOk = 0, backendOk = 0, skippedNoBackend = 0; const msgs = [];
+      let nativeOk = 0, blackBoxOk = 0, adapterScripts = 0, backendOk = 0, skippedNoBackend = 0; const msgs = [], blackNames = [], failedNativeMsgs = [], unsupportedMsgs = [];
       for (const f of files){
         try {
           const ext = (f.name.split('.').pop() || '').toLowerCase();
+          // 本地适配器脚本：手动选择后才注册，模型文件与脚本都不进仓、不自动扫描目录
+          if (ext === 'js' || ext === 'mjs'){
+            const n = await loadLocalAdapterScriptFile(f);
+            adapterScripts++;
+            msgs.push('已手动载入适配器脚本 ' + f.name + (n ? '（注册 ' + n + ' 个适配器）' : '（未注册新适配器）'));
+            continue;
+          }
           let handledNative = false;
           if (ext === 'json' || ext === 'jsonl'){
             const text = await f.text();
@@ -7140,14 +7163,10 @@
               handleModelFileText(text); nativeOk++; handledNative = true;
               // 已开启后端：前端直接添加的大模型/原型模型也同步导入后端模型目录（model/）并自动并入后端大模型
               if (getBackendUrl()){ try { const d = await sendModelFileToBackend(f); if (d && d.ok) msgs.push(d.note || ('后端已导入 ' + f.name)); } catch (e2) { /* 后端失败不影响前端加载 */ } }
-            } else {
-              // 合法/不合法 JSON 但不是霜迹模型：交给后端判断与转换
-              const d = await sendModelFileToBackend(f);
-              backendOk++; msgs.push(d.note || ('后端已接收 ' + f.name));
-              handledNative = true;
             }
+            // 其他 JSON 不直接交后端：先走纯前端适配器（通用权重 JSON / 外部字形张量包），都不匹配再回退后端
           }
-          // 前端自定义适配器钩子：允许维护者用 JS 适配器解析特殊/非内置权重格式
+          // 前端外部模型适配器钩子：白盒转原型模型，或黑盒模型登记（默认自研大模型不变）
           if (!handledNative){
             const ads = window.__SHUANGJI_MODEL_ADAPTERS__ || [];
             for (const ad of ads){
@@ -7155,25 +7174,45 @@
                 const mt = ad && ad.match ? await ad.match(f.name, f.type || '') : false;
                 if (!mt) continue;
                 const res = await ad.load(f, f.name);
-                if (res && res.model){ addLoadedGlyphModel(loadGlyphModelObject(res.model)); nativeOk++; handledNative = true; msgs.push((ad.name || '自定义适配器') + '：' + (res.note || '已加载')); }
-                else if (res && Array.isArray(res.models)){ res.models.forEach(mm => addLoadedGlyphModel(loadGlyphModelObject(mm))); nativeOk += res.models.length; handledNative = true; msgs.push((ad.name || '自定义适配器') + '：' + (res.note || '已加载 ' + res.models.length + ' 个模型')); }
+                if (!res) continue;
+                if (res.blackBox){
+                  const bb = window.__SJ_BLACKBOX_API__;
+                  if (!bb || typeof bb.add !== 'function') throw new Error('黑盒模型注册表未就绪');
+                  const entry = bb.add(Object.assign({}, res.blackBox, { adapter: (res.blackBox && res.blackBox.adapter) || ad.name || '自定义适配器' }));
+                  blackBoxOk++; handledNative = true; blackNames.push(entry.name);
+                  msgs.push((ad.name || '自定义适配器') + '：' + (res.note || ('已手动载入黑盒模型 ' + entry.name)));
+                } else if (res.model){ addLoadedGlyphModel(loadGlyphModelObject(res.model)); nativeOk++; handledNative = true; msgs.push((ad.name || '自定义适配器') + '：' + (res.note || '已加载')); }
+                else if (Array.isArray(res.models)){ res.models.forEach(mm => addLoadedGlyphModel(loadGlyphModelObject(mm))); nativeOk += res.models.length; handledNative = true; msgs.push((ad.name || '自定义适配器') + '：' + (res.note || '已加载 ' + res.models.length + ' 个模型')); }
                 if (handledNative) break;
-              } catch (e) { msgs.push((ad && ad.name || '自定义适配器') + ' 失败：' + (e.message || e)); }
+              } catch (e) { failedNativeMsgs.push(f.name + '：' + (e.message || e)); msgs.push((ad && ad.name || '自定义适配器') + ' 失败：' + (e.message || e)); }
             }
           }
           if (!handledNative){
-            // 外部权重：前端跑不了。未开启后端 → 直接跳过；已开启后端 → 交给后端模型目录加载/转换
-            const d = await sendModelFileToBackend(f);
-            if (d && d.skipped){ skippedNoBackend++; msgs.push('跳过 ' + f.name + '（前端无法运行，未开启后端服务）'); }
-            else { backendOk++; msgs.push(d.note || ('后端已加载 ' + f.name)); }
+            // 外部权重：先检测前端能否运行并给出明确提示；未开启后端 → 跳过并提示；已开启后端 → 交给后端模型目录加载/转换
+            let det = null;
+            try { if (window.__SJ_BLACKBOX_API__ && typeof window.__SJ_BLACKBOX_API__.detect === 'function') det = await window.__SJ_BLACKBOX_API__.detect(f, f.name); } catch (eDet) {}
+            let d = null, backendErr = '';
+            try { d = await sendModelFileToBackend(f); } catch (eBE) { backendErr = String((eBE && eBE.message) || eBE); }
+            if (!d || d.skipped || !d.ok){
+              skippedNoBackend++;
+              const reason = failedNativeMsgs.length ? failedNativeMsgs[failedNativeMsgs.length - 1] : ((det && !det.runnable && det.reason) ? det.reason : '前端适配器未识别该格式');
+              unsupportedMsgs.push(f.name + '（' + reason + '）');
+              msgs.push('跳过 ' + f.name + '（前端无法运行：' + reason + (backendErr ? '；后端不可用：' + backendErr : '') + '）');
+            } else {
+              backendOk++;
+              msgs.push(((det && !det.runnable) ? '前端无法运行（' + det.reason + '），已转交后端：' : '') + (d.note || ('后端已加载 ' + f.name)));
+            }
           }
         } catch (e) { alert(f.name + ' 加载失败：' + (e.message || e)); }
       }
       els.modelFileInput.value = '';
       const parts = [];
       if (nativeOk) parts.push('前端直接加载 ' + nativeOk + ' 个模型（当前共 ' + getGlyphModelList().length + ' 个一起参与识别）');
+      if (blackBoxOk) parts.push('手动载入黑盒模型 ' + blackBoxOk + ' 个：' + blackNames.join('、') + '（不替换默认自研大模型）');
+      if (adapterScripts) parts.push('手动载入适配器脚本 ' + adapterScripts + ' 个');
       if (backendOk) parts.push('交给后端模型目录加载/处理 ' + backendOk + ' 个模型/权重');
-      if (skippedNoBackend) parts.push('跳过 ' + skippedNoBackend + ' 个外部权重（未开启后端）');
+      if (unsupportedMsgs.length) parts.push('前端无法运行 ' + unsupportedMsgs.length + ' 个：' + unsupportedMsgs.join('；'));
+      else if (skippedNoBackend) parts.push('跳过 ' + skippedNoBackend + ' 个外部权重（未开启后端）');
       if (els.modelStatus) els.modelStatus.textContent = parts.join(' · ') || '';
       if (msgs.length && dEls.backendStatus) dEls.backendStatus.textContent = msgs.slice(-2).join('；');
     });
@@ -8120,8 +8159,10 @@
   if (els.unloadModelBtn){
     els.unloadModelBtn.addEventListener('click', () => {
       loadedGlyphModel = null; loadedGlyphModels = []; loadedNoiseModel = null; lastRecognition = null;
+      try { if (window.__SJ_BLACKBOX_API__) window.__SJ_BLACKBOX_API__.clear(); } catch (e) {}
+      try { if (window.__SJ_TESSERACT_AUX__ && window.__SJ_TESSERACT_AUX__.unloadCustomModel) window.__SJ_TESSERACT_AUX__.unloadCustomModel(); } catch (e) {}
       if (dEls.confPanel) dEls.confPanel.style.display = 'none';
-      if (els.modelStatus) els.modelStatus.textContent = '已卸载通用模型（字形/噪点）：识别将回到当前数据集匹配';
+      if (els.modelStatus) els.modelStatus.textContent = '已卸载通用模型（字形/噪点）与手动载入的黑盒模型：识别将回到当前数据集匹配';
     });
   }
 
@@ -8284,7 +8325,7 @@
   }
 
   // 无头运行接口（Node.js/前端离线基准共用同一套识别规则，不依赖浏览器 DOM）
-  window.__SJ_HEADLESS_STATUS__ = () => ({ models: loadedGlyphModels.length, big: !!window.__SHUANGJI_ONE_BIG_MODEL__, logic: !!runtimeLogic(), quant: (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || '', status: els.modelStatus ? els.modelStatus.textContent : '', lastText: window.__SJ_LAST_FINAL_TEXT__ || '', lastError: window.__SJ_HEADLESS_LAST_ERROR__ || '' });
+  window.__SJ_HEADLESS_STATUS__ = () => ({ models: loadedGlyphModels.length, blackBox: (window.__SJ_BLACKBOX_API__ ? window.__SJ_BLACKBOX_API__.list().length : 0), big: !!window.__SHUANGJI_ONE_BIG_MODEL__, logic: !!runtimeLogic(), quant: (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || '', status: els.modelStatus ? els.modelStatus.textContent : '', lastText: window.__SJ_LAST_FINAL_TEXT__ || '', lastError: window.__SJ_HEADLESS_LAST_ERROR__ || '' });
   window.__SJ_HEADLESS_CAPABILITIES__ = function(){ return sjEngineCapabilities(); };
   window.__SJ_HEADLESS_RECOGNIZE__ = async function(width, height, rgba, options){
     const _run = async function(){
@@ -8498,7 +8539,7 @@
       return Object.assign({}, base, {
         tier: 'full', apiVersion: '1.1.0',
         methods: ['status', 'capabilities', 'getParams', 'setParams', 'resetParams', 'listDenoiseTemplates', 'applyDenoiseTemplate',
-          'getQuantConfig', 'switchQuant', 'listModels', 'reloadModels', 'loadAllGlyphModels',
+          'getQuantConfig', 'switchQuant', 'listModels', 'listBlackBoxModels', 'recognizeBlackBox', 'reloadModels', 'loadAllGlyphModels',
           'recognizePixels', 'recognizeImageData', 'recognizeInput', 'recognizeBatch', 'getLastRecognition', 'getCurrentImage', 'loadImagePixels', 'loadImage',
           'listDatasets', 'getActiveDataset', 'setActiveDataset', 'listSamples', 'importDatasetText', 'exportDatasets', 'datasetCounts', 'saveSample', 'saveRecognitionAsSamples', 'removeSample',
           'trainActiveDataset', 'trainAndExportModel', 'trainSmallModel',
@@ -8546,7 +8587,21 @@
     listModels: function () {
       var out = [];
       try { (loadedGlyphModels || []).forEach(function (m) { out.push({ name: (m && m.name) || '', big: !!(window.__SJ_HEADLESS_STATUS__ && isBigGlyphModel && isBigGlyphModel(m)), charset: m && m.charset ? (m.charset.length || 0) : 0, source: (m && (m.source || m.format)) || '' }); }); } catch (e) {}
-      return { count: out.length, models: out, big: !!(window.__SHUANGJI_ONE_BIG_MODEL__), quant: (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || 'raw' };
+      var bb = [];
+      try { if (window.__SJ_BLACKBOX_API__) bb = window.__SJ_BLACKBOX_API__.list(); } catch (e2) {}
+      return { count: out.length, models: out, blackBox: bb, big: !!(window.__SHUANGJI_ONE_BIG_MODEL__), quant: (window.__SJ_QUANT_ACTIVE__ && window.__SJ_QUANT_ACTIVE__.id) || 'raw' };
+    },
+    listBlackBoxModels: function () {
+      try { var arr = window.__SJ_BLACKBOX_API__ ? window.__SJ_BLACKBOX_API__.list() : []; return { count: arr.length, models: arr }; } catch (e) { return { count: 0, models: [] }; }
+    },
+    recognizeBlackBox: async function (idOrName, input, options) {
+      var api = window.__SJ_BLACKBOX_API__;
+      if (!api || typeof api.recognize !== 'function') return { ok: false, error: '黑盒模型注册表未就绪' };
+      try {
+        var img = await sjImageDataFromInput(input);
+        var out = await api.recognize(idOrName, img, options || {});
+        return Object.assign({ ok: true, model: idOrName }, out || {});
+      } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
     },
     reloadModels: async function () {
       var ok = false; try { ok = await loadBigModel(false); } catch (e) { ok = false; }

@@ -1,25 +1,141 @@
-// 前端自定义模型适配器钩子：用于把特殊/非内置权重（JSON/文本格式）在前端解析成霜迹原型模型。
-// 用法：把自定义适配器 push 进来（也可在页面里或单独脚本里追加），例如：
-// window.__SHUANGJI_MODEL_ADAPTERS__.push({
-//   name: 'my_weights',
-//   match: (filename, mime) => /\.myw$/i.test(filename),
-//   load: async (file) => {
-//     const obj = JSON.parse(await file.text());
-//     // TODO: 转成霜迹原型模型对象 {format:'snow-glyph-prototype-model', feature:{width:20,height:20}, charset:'...', prototypes:{centroid:[...]}}
-//     return { model: obj, note: '已由 my_weights 适配器加载' };
-//   }
-// });
-// 返回 { model } 时会自动 addLoadedGlyphModel；返回 { models:[...] } 可一次加载多个。
-// 非文本/二进制/框架权重（.onnx/.pt/.h5/.npy 等）由前端自动交后端 backend/adapters/ 钩子处理。
+// 前端外部模型兼容层：仓库只带适配代码，不携带第三方模型文件。
+// 用户手动选择模型文件/适配器脚本后才生效，默认加载始终是霜迹自研通用大模型。
+//
+// 1) 白盒原型转换：适配器返回 { model } 或 { models:[...] }，自动并入字形模型列表。
+// 2) 黑盒模型：适配器返回 { blackBox:{ name, format, recognize } }，登记到黑盒模型注册表，
+//    由 window.__SJ_BLACKBOX_API__ / ShuangjiFull.listBlackBoxModels()/recognizeBlackBox() 调用。
+// 3) 适配器脚本：在「加载模型/权重文件」里直接手动选择本地 .js/.mjs 适配器脚本即可注册，
+//    脚本中把适配器 push 到 window.__SHUANGJI_MODEL_ADAPTERS__。
 window.__SHUANGJI_MODEL_ADAPTERS__ = window.__SHUANGJI_MODEL_ADAPTERS__ || [];
+window.__SHUANGJI_BLACKBOX_MODELS__ = window.__SHUANGJI_BLACKBOX_MODELS__ || [];
 
-// 内置：纯前端把常见开源权重 JSON（{charset, prototypes/embeddings/weights:[[...],...]} 或 [{label,vector}]）
-// 转成霜迹字形原型模型 snow-glyph-prototype-model，不需要后端，导入后在「加载模型/权重文件」直接生效。
 (function(){
   function bytesToB64(u8){
     let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
     return btoa(s);
   }
+  function b64Len(s){ try { return atob(String(s || '')).length; } catch (e) { return -1; } }
+
+  // ---------------- 黑盒模型注册表（不参与默认自研大模型的识别仲裁） ----------------
+  let blackBoxSeq = 0;
+  function blackBoxList(){
+    return (window.__SHUANGJI_BLACKBOX_MODELS__ || []).map(function (m) {
+      return { id: m.id, name: m.name, format: m.format || '', source: m.source || '', adapter: m.adapter || '' };
+    });
+  }
+  function blackBoxAdd(desc){
+    if (!desc || typeof desc.recognize !== 'function') throw new Error('黑盒模型描述缺少 recognize 函数');
+    const name = String(desc.name || ('黑盒模型 ' + (++blackBoxSeq)));
+    const entry = Object.assign({}, desc, {
+      id: String(desc.id || ('blackbox-' + (++blackBoxSeq))),
+      name: name,
+      format: String(desc.format || 'blackbox'),
+      source: String(desc.source || ''),
+      adapter: String(desc.adapter || '')
+    });
+    const arr = window.__SHUANGJI_BLACKBOX_MODELS__ = window.__SHUANGJI_BLACKBOX_MODELS__ || [];
+    const old = arr.findIndex(function (m) { return m.id === entry.id || m.name === entry.name; });
+    if (old >= 0) arr[old] = entry; else arr.push(entry);
+    return entry;
+  }
+  function blackBoxFind(idOrName){
+    const arr = window.__SHUANGJI_BLACKBOX_MODELS__ || [];
+    return arr.find(function (m) { return m.id === idOrName || m.name === idOrName; }) || null;
+  }
+  function blackBoxClear(){
+    const arr = window.__SHUANGJI_BLACKBOX_MODELS__;
+    if (arr) arr.length = 0;
+    return true;
+  }
+  async function blackBoxRecognize(idOrName, source, opts){
+    const m = blackBoxFind(idOrName);
+    if (!m) throw new Error('未找到黑盒模型：' + idOrName);
+    const out = await m.recognize(source, opts || {});
+    return out == null ? { text: '', confidence: 0 } : out;
+  }
+  // ---------------- 前端可运行性检测 ----------------
+  function tesseractRunnable(){
+    try { return !!(window.__SJ_TESSERACT_AUX__ && window.__SJ_TESSERACT_AUX__.supported && window.__SJ_TESSERACT_AUX__.supported()); } catch (e) { return false; }
+  }
+  function supportedFormats(){
+    return [
+      { format: 'snow-glyph-prototype-model', exts: ['.json', '.jsonl'], runnable: true, engine: '内置原型解码', note: '霜迹原生白盒模型' },
+      { format: 'open-weights-json', exts: ['.json'], runnable: true, engine: '内置纯前端适配器', note: '通用权重矩阵/向量 JSON 转原型' },
+      { format: 'external-glyph-tensor-v1', exts: ['.tpocr', '.json'], runnable: true, engine: '内置外部张量包适配器', note: '外部字形张量包转原型，模型文件手动选择、不入库' },
+      { format: 'tesseract-traineddata', exts: ['.traineddata', '.traineddata.gz'], runnable: tesseractRunnable(), engine: 'Tesseract.js LSTM (WASM)', note: '黑盒 LSTM 模型手动载入，不替换默认自研大模型' },
+      { format: 'blackbox-adapter-script', exts: ['.js', '.mjs'], runnable: true, engine: '本地适配器脚本', note: '手动选择脚本注册适配器，可接 ONNX/Paddle/TensorFlow.js/自定义黑盒模型' }
+    ];
+  }
+  async function detectModelFile(file, filename){
+    const name = String(filename || (file && file.name) || '');
+    const low = name.toLowerCase();
+    const ext = (low.split('.').pop() || '');
+    const base = { name: name, format: '', runnable: false, reason: '', engine: '' };
+    if (/\.traineddata(\.gz)?$/.test(low)){
+      var okT = tesseractRunnable();
+      return Object.assign(base, { format: 'tesseract-traineddata', kind: 'blackbox', runnable: okT, engine: 'Tesseract.js LSTM (WASM)', reason: okT ? '' : '当前浏览器缺少 Worker/WebAssembly 或 Tesseract.js 运行时，无法运行 LSTM 黑盒模型' });
+    }
+    if (ext === 'tpocr'){
+      return Object.assign(base, { format: 'external-glyph-tensor-v1', kind: 'whitebox', runnable: true, engine: '内置外部张量包适配器' });
+    }
+    if (ext === 'json' || ext === 'jsonl'){
+      var text = ''; try { text = await file.text(); } catch (e) {}
+      var obj = null; try { obj = JSON.parse(text); } catch (e2) {}
+      if (obj && typeof obj === 'object' && !Array.isArray(obj)){
+        if (obj.format === 'external-glyph-tensor-v1' || obj.format === 'acme-glyph-tensor-v1') return Object.assign(base, { format: 'external-glyph-tensor-v1', kind: 'whitebox', runnable: true, engine: '内置外部张量包适配器' });
+        if (obj.format === 'snow-glyph-prototype-model' || obj.format === 'snow-glyph-codec' || obj.format === 'snow-noise-prototype-model' || obj.format === 'snow-noise-trajectory-model'){
+          return Object.assign(base, { format: obj.format, kind: 'whitebox', runnable: true, engine: '霜迹原生模型加载器' });
+        }
+        if (obj.format === 'graph-model' || obj.format === 'layers-model' || obj.modelTopology || obj.weightsManifest){
+          return Object.assign(base, { format: 'tensorflowjs-model-json', kind: 'blackbox', runnable: false, engine: 'TensorFlow.js', reason: '检测到 TensorFlow.js 黑盒模型（model.json + 权重分片），当前前端未内置 tf.js 运行时/适配器；请手动载入对应本地适配器脚本，或离线转换后再用' });
+        }
+      }
+      // generic weight JSON detection using same logic shape
+      var hasWeights = false;
+      if (Array.isArray(obj)){
+        hasWeights = obj.some(function (item) { return item && (item.label != null || item.char != null) && Array.isArray(item.vector || item.embedding); });
+      } else if (obj && typeof obj === 'object'){
+        var mat = obj.prototypes || obj.embeddings || obj.weights || obj.matrix || obj.centroids;
+        var cs = obj.charset || obj.chars || obj.labels || obj.classes;
+        hasWeights = !!(mat && cs);
+      }
+      if (hasWeights) return Object.assign(base, { format: 'open-weights-json', kind: 'whitebox', runnable: true, engine: '内置开源权重 JSON 转换器' });
+      return Object.assign(base, { format: 'unknown-json', kind: 'unknown', runnable: false, engine: '', reason: 'JSON 结构不是霜迹模型/通用权重/外部张量包，前端无法识别' });
+    }
+    if (ext === 'onnx'){
+      var hasOrt = !!(window.ort && window.ort.InferenceSession);
+      return Object.assign(base, { format: 'onnx', kind: 'blackbox', runnable: false, engine: 'onnxruntime-web', reason: hasOrt ? '检测到 ONNX 模型，但当前未注册该模型的预处理/后处理适配器；请手动载入 ONNX 适配器脚本' : '检测到 ONNX 黑盒模型（ddddocr/PaddleOCR.js 等常用格式），当前前端未加载 onnxruntime-web 运行时与模型适配器；请手动载入本地 ONNX 适配器脚本，或开启后端/离线转换' });
+    }
+    if (ext === 'pt' || ext === 'pth' || ext === 'ckpt'){
+      return Object.assign(base, { format: 'pytorch', kind: 'blackbox', runnable: false, engine: 'PyTorch', reason: '检测到 PyTorch 权重（.pt/.pth/.ckpt），浏览器前端不能直接运行；请离线转换为 ONNX/霜迹原型模型，或通过后端教师/转换流程处理' });
+    }
+    if (ext === 'pdparams' || ext === 'pdmodel' || ext === 'pdiparams'){
+      return Object.assign(base, { format: 'paddle', kind: 'blackbox', runnable: false, engine: 'PaddlePaddle', reason: '检测到 PaddlePaddle 权重，浏览器前端不能直接运行；请使用 PaddleOCR.js 的 ONNX 资产或离线转换' });
+    }
+    if (ext === 'h5' || ext === 'keras' || ext === 'tflite'){
+      return Object.assign(base, { format: 'tensorflow', kind: 'blackbox', runnable: false, engine: 'TensorFlow', reason: '检测到 TensorFlow/Keras/TFLite 权重，浏览器前端不能直接运行；请转换后使用' });
+    }
+    if (ext === 'npy' || ext === 'npz'){
+      return Object.assign(base, { format: 'numpy', kind: 'whitebox-raw', runnable: false, engine: 'NumPy', reason: '检测到 NumPy 权重矩阵，浏览器前端不能直接读取；请先转成通用权重 JSON 或使用离线转换脚本' });
+    }
+    if (ext === 'pb' || ext === 'safetensors'){
+      return Object.assign(base, { format: ext, kind: 'blackbox', runnable: false, engine: '', reason: '检测到 ' + ext.toUpperCase() + ' 权重，浏览器前端不能直接运行；请转换后使用' });
+    }
+    return Object.assign(base, { format: ext || 'unknown', kind: 'unknown', runnable: false, engine: '', reason: '无法识别的前端模型格式（' + (ext || '无扩展名') + '）；支持：霜迹 JSON、通用权重 JSON、.tpocr 张量包、.traineddata/.traineddata.gz（LSTM 黑盒）、.js/.mjs 适配器脚本' });
+  }
+
+  window.__SJ_BLACKBOX_API__ = {
+    version: '1.0',
+    list: blackBoxList,
+    add: blackBoxAdd,
+    find: blackBoxFind,
+    clear: blackBoxClear,
+    recognize: blackBoxRecognize,
+    detect: detectModelFile,
+    supportedFormats: supportedFormats
+  };
+
+  // ---------------- 通用权重 JSON -> 霜迹原型模型 ----------------
   function vecTo400(v){
     let a = Array.from(v || [], x => Number(x) || 0);
     if (a.length === 400) return a;
@@ -77,10 +193,94 @@ window.__SHUANGJI_MODEL_ADAPTERS__ = window.__SHUANGJI_MODEL_ADAPTERS__ || [];
     };
     return { model, note: '通用权重 JSON 已转成霜迹字形原型模型（' + labels.length + ' 类）' };
   }
-  window.__SHUANGJI_MODEL_ADAPTERS__ = window.__SHUANGJI_MODEL_ADAPTERS__ || [];
-  window.__SHUANGJI_MODEL_ADAPTERS__.push({
+
+  // ---------------- 外部字形张量包 -> 霜迹原型模型 ----------------
+  // 公开交换格式（文件扩展名 .tpocr）：{ format:'external-glyph-tensor-v1', name, tensors:[{char, data_b64}] }
+  // data_b64 为 20×20=400 维 uint8 特征（base64）。兼容本地测试格式 acme-glyph-tensor-v1。
+  async function loadExternalTensorPack(file, filename){
+    let obj = null; try { obj = JSON.parse(await file.text()); } catch (e) { return null; }
+    if (!obj || !/^(external-glyph-tensor-v1|acme-glyph-tensor-v1)$/.test(String(obj.format || ''))) return null;
+    const tensors = Array.isArray(obj.tensors) ? obj.tensors : [];
+    if (!tensors.length) throw new Error('外部张量包缺少 tensors');
+    const fw = Number((obj.feature && obj.feature.width) || 20) || 20;
+    const fh = Number((obj.feature && obj.feature.height) || 20) || 20;
+    const dim = fw * fh;
+    const chars = [], centroid = [];
+    for (const item of tensors){
+      const ch = String(item && (item.char != null ? item.char : item.label != null ? item.label : '') || '');
+      if (!ch || Array.from(ch).length !== 1) throw new Error('外部张量包 char 必须为单个字符');
+      if (item && item.data_b64 != null){
+        const got = b64Len(item.data_b64);
+        if (got !== dim) throw new Error('外部张量包特征维度应为 ' + dim + '，实际 ' + got);
+        chars.push(ch); centroid.push(String(item.data_b64));
+      } else if (item && Array.isArray(item.vector || item.embedding || item.data)){
+        chars.push(ch); centroid.push(bytesToB64(normalizeToBytes(item.vector || item.embedding || item.data)));
+      } else throw new Error('外部张量包条目缺少 data_b64 或 vector');
+    }
+    const model = {
+      format: 'snow-glyph-prototype-model', version: '3',
+      name: String(obj.modelName || obj.name || ('外部字型张量包 · ' + filename.replace(/\.[^.]+$/, ''))),
+      feature: { type: 'gray', width: fw, height: fh, normalize: 'l2', order: 'row-major' },
+      charset: chars.join(''), prototypes: { centroid },
+      source: 'external-glyph-tensor-pack', adapter: 'external-glyph-tensor-v1'
+    };
+    return { model, note: '外部字形张量包已转成霜迹原型模型（' + chars.length + ' 字；模型文件仅本地手动载入）' };
+  }
+
+  // ---------------- Tesseract LSTM 黑盒模型（手动选择 .traineddata / .traineddata.gz） ----------------
+  async function toTesseractSource(src){
+    if (!src) return src;
+    if (src && typeof src.getContext === 'function') return src;
+    if (src && src.width && src.height && src.data && typeof document !== 'undefined'){
+      const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height;
+      const ctx = cv.getContext('2d');
+      const id = ctx.createImageData(src.width, src.height);
+      id.data.set(src.data);
+      ctx.putImageData(id, 0, 0);
+      return cv;
+    }
+    return src;
+  }
+  async function loadTesseractLstm(file, filename){
+    const aux = window.__SJ_TESSERACT_AUX__;
+    if (!aux || typeof aux.loadCustomModel !== 'function') throw new Error('当前页面未加载 Tesseract.js 运行时，无法手动载入 LSTM 模型');
+    const info = await aux.loadCustomModel(file);
+    const name = 'Tesseract LSTM 黑盒模型 · ' + (info.name || filename);
+    return {
+      blackBox: {
+        id: 'tesseract-lstm:' + (info.name || filename),
+        name: name,
+        format: 'tesseract-traineddata',
+        source: filename,
+        adapter: 'tesseract-lstm-manual',
+        recognize: async function (src, opts) {
+          const out = await aux.recognize(await toTesseractSource(src), opts || {});
+          return {
+            text: String((out && (out.text || out.normText)) || ''),
+            confidence: out && out.effectiveConfidence != null ? out.effectiveConfidence : ((out && out.confidence) || 0),
+            raw: out || null
+          };
+        }
+      },
+      note: '已手动载入 LSTM 训练数据 ' + (info.name || filename) + '（黑盒模型，不替换默认自研大模型）'
+    };
+  }
+
+  const ads = window.__SHUANGJI_MODEL_ADAPTERS__;
+  // 顺序：先识别专用格式，通用 JSON 适配器兜底
+  ads.push({
+    name: '外部字形张量包适配器（.tpocr / external-glyph-tensor-v1）',
+    match: (filename) => /\.tpocr$/i.test(filename || '') || /\.json$/i.test(filename || ''),
+    load: loadExternalTensorPack
+  });
+  ads.push({
     name: '开源权重 JSON 转换器（纯前端）',
     match: (filename) => /\.json$/i.test(filename || ''),
-    load: async (file, filename) => loadGenericJson(file, filename)
+    load: loadGenericJson
+  });
+  ads.push({
+    name: 'Tesseract LSTM 黑盒模型（手动载入 traineddata）',
+    match: (filename) => /\.traineddata(?:\.gz)?$/i.test(filename || ''),
+    load: loadTesseractLstm
   });
 })();
