@@ -263,41 +263,33 @@
     "reports/ 基准图片/中间日志、dataset/ 图片与字体二进制、dataset/glyph_sets 训练张量（JSONL 标注已单独白名单）"
   ],
   "third_party_bundled": {
-    "note": "随仓库内置的第三方源码镜像与 Tesseract.js 教师模型（Apache-2.0，默认关闭，只反哺训练不改结果；保留上游许可，非项目自研）",
-    "upstream_tesseract_js": {
-      "repo": "https://github.com/naptha/tesseract.js",
-      "commit": "a1ca80d9e31c34512d0ded75ff8821ddcf3f2f91",
-      "license": "Apache-2.0",
-      "dir": "third_party/tesseract.js",
-      "files": 106,
-      "bytes": 39379817
-    },
+    "note": "随仓库内置的第三方通用运行时与适配层（只保留运行时，不含任何第三方模型/语言包文件；保留上游许可，非项目自研）",
     "runtime_vendor": {
       "dir": "web/vendor/tesseract",
-      "component": "tesseract.js 7.0.0 + tesseract.js-core 7.0.0 + @tesseract.js-data chi_sim/eng 4.0.0_best_int",
+      "component": "tesseract.js 7.0.0 + tesseract.js-core 7.0.0（仅通用运行时，不含任何 .traineddata/.traineddata.gz 语言包模型）",
       "license": "Apache-2.0",
-      "files": 10,
-      "bytes": 24792851,
+      "files": 8,
+      "bytes": 13892189,
       "cdn": "无（默认 CDN 占位已替换为本地不可达地址，调用始终传本地路径/内嵌包）"
     },
     "files": [
       {
         "file": "web/tesseract_aux.js",
-        "bytes": 38531,
+        "bytes": 41016,
         "license": "MIT（项目自研）",
-        "note": "Tesseract.js 教师模型 v2.0（默认关闭、只反哺训练不改结果：教师打分/逐片打标/难例/行框校验，v2.0）"
+        "note": "Tesseract.js 教师模型 v2.0（默认关闭、只反哺训练不改结果；仓库只带通用运行时，LSTM 模型需手动选择）"
       },
       {
         "file": "web/vendor/tesseract/offline_bundle.js",
-        "bytes": 8222507,
+        "bytes": 1993486,
         "license": "Apache-2.0（上游资产内嵌，脚本自研）",
-        "note": "Tesseract.js 离线内嵌资源包（worker + lstm 内核 + chi_sim/eng）"
+        "note": "Tesseract.js 通用运行时离线内嵌包（worker + lstm 内核；不含任何语言包/模型）"
       },
       {
         "file": "tools/build_tesseract_offline_bundle.py",
-        "bytes": 3049,
+        "bytes": 2886,
         "license": "MIT（项目自研）",
-        "note": "离线内嵌资源包生成脚本"
+        "note": "Tesseract.js 通用运行时离线内嵌包生成脚本（不打包语言包模型）"
       },
       {
         "file": "web/shuangji_ocr_api.js",
@@ -311,7 +303,25 @@
         "license": "MIT（项目自研）",
         "note": "Node 轻量推理 API 与 CLI（包装 tools/headless_app.mjs 同源引擎）"
       }
-    ]
+    ],
+    "generic_runtimes": {
+      "onnxruntime-web": {
+        "dir": "web/vendor/onnxruntime",
+        "version": "1.31.1",
+        "license": "MIT",
+        "files": 5,
+        "bytes": 14928758,
+        "component": "ONNX Runtime Web CPU/WASM 通用运行时（ort.wasm.min.js → ort.min.js + wasm，不含任何 .onnx 模型）"
+      },
+      "tensorflow.js": {
+        "dir": "web/vendor/tensorflow",
+        "version": "4.22.0",
+        "license": "Apache-2.0",
+        "files": 3,
+        "bytes": 1481451,
+        "component": "TensorFlow.js 通用浏览器运行时（不含模型权重）"
+      }
+    }
   },
   "packages_and_install_whitelisted": [
     {

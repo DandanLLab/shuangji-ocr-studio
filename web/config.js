@@ -333,7 +333,6 @@ window.__SHUANGJI_CONFIG__ = {
       "enabled": false,
       "role": "teacher",
       "mode": "teacher-training-only",
-      "lang": "chi_sim+eng",
       "oem": 1,
       "psm": "7",
       "maxChars": 48,
@@ -348,7 +347,7 @@ window.__SHUANGJI_CONFIG__ = {
       "timeoutMs": 20000,
       "offlineBundle": "web/vendor/tesseract/offline_bundle.js",
       "vendorDir": "web/vendor/tesseract",
-      "note": "Tesseract.js 教师模型：默认关闭、不加载；显式开启后仅用于教师打分、教师打标保存样本、难例挖掘与行/词框校验，只反哺数据集与训练，不改写运行时识别结果；纯本地资源、零 CDN、file:// 离线可用。"
+      "note": "Tesseract.js 教师模型：默认关闭、不加载；显式开启后仅用于教师打分、教师打标保存样本、难例挖掘与行/词框校验，只反哺数据集与训练，不改写运行时识别结果；仓库只带通用运行时、零 CDN、file:// 离线可用；不内置任何 .traineddata/.traineddata.gz 语言包模型，LSTM 模型需在页面手动选择载入（仅内存、不入库）。"
     }
   },
   "training": {

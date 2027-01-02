@@ -53,6 +53,92 @@ window.__SHUANGJI_BLACKBOX_MODELS__ = window.__SHUANGJI_BLACKBOX_MODELS__ || [];
     const out = await m.recognize(source, opts || {});
     return out == null ? { text: '', confidence: 0 } : out;
   }
+  // ---------------- 通用运行时适配层（只带运行时，不带任何模型文件） ----------------
+  // 已内置的通用运行时（按需懒加载、零 CDN）：
+  //   tesseract.js 7.0.0   / web/vendor/tesseract/   仅运行时（worker/core），不含 .traineddata 模型
+  //   onnxruntime-web 1.31.1 / web/vendor/onnxruntime/ 仅 CPU/WASM 运行时，不含 .onnx 模型
+  //   tensorflow.js 4.22.0 / web/vendor/tensorflow/  仅浏览器运行时，不含模型权重
+  // 模型文件仍需用户手动选择，并配合对应的模型适配器脚本；默认自研大模型不变。
+  const runtimeState = { scripts: {}, custom: {} };
+  function runtimeBase(sub){
+    var base = '';
+    try { if (window.__SJ_SCRIPT_BASE_URL__) base = String(window.__SJ_SCRIPT_BASE_URL__); } catch (e) {}
+    if (!base){ try { var cs = document.currentScript; if (cs && cs.src) base = String(cs.src).replace(/[^/]*$/, ''); } catch (e) {} }
+    if (base) return base.replace(/[^/]*$/, '') + 'vendor/' + sub + '/';
+    return './web/vendor/' + sub + '/';
+  }
+  function loadRuntimeScript(src){
+    if (runtimeState.scripts[src]) return runtimeState.scripts[src];
+    runtimeState.scripts[src] = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { try { s.remove(); } catch (e) {} res(true); };
+      s.onerror = function () { try { s.remove(); } catch (e) {} delete runtimeState.scripts[src]; rej(new Error('运行时加载失败：' + src)); };
+      (document.head || document.body || document.documentElement).appendChild(s);
+    });
+    return runtimeState.scripts[src];
+  }
+  function ensureTesseractRuntime(){
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    return loadRuntimeScript(runtimeBase('tesseract') + 'tesseract.min.js').then(function () {
+      if (!window.Tesseract) throw new Error('tesseract.min.js 已加载但未导出 Tesseract');
+      return window.Tesseract;
+    });
+  }
+  function ensureOnnxRuntime(){
+    var base = runtimeBase('onnxruntime');
+    function setup(ort){
+      if (ort && ort.env && ort.env.wasm){
+        try { ort.env.wasm.wasmPaths = base; } catch (e) {}
+        try { if (ort.env.wasm.numThreads == null) ort.env.wasm.numThreads = 1; } catch (e) {}
+      }
+      return ort;
+    }
+    if (window.ort && window.ort.InferenceSession) return Promise.resolve(setup(window.ort));
+    return loadRuntimeScript(base + 'ort.min.js').then(function () {
+      if (!window.ort || !window.ort.InferenceSession) throw new Error('ort.min.js 已加载但未导出 onnxruntime-web');
+      return setup(window.ort);
+    });
+  }
+  function ensureTensorflowRuntime(){
+    if (window.tf && window.tf.tensor) return Promise.resolve(window.tf);
+    return loadRuntimeScript(runtimeBase('tensorflow') + 'tf.min.js').then(function () {
+      if (!window.tf || !window.tf.tensor) throw new Error('tf.min.js 已加载但未导出 TensorFlow.js');
+      return window.tf;
+    });
+  }
+  function runtimeList(){
+    var out = [
+      { id: 'tesseract.js', name: 'Tesseract.js LSTM', version: '7.0.0', kind: 'ocr-runtime', bundled: true, modelsBundled: false, formats: ['.traineddata', '.traineddata.gz'], loaded: typeof window.Tesseract !== 'undefined', note: '通用运行时（worker + LSTM 内核）；不含任何语言包模型，LSTM 模型需手动选择' },
+      { id: 'onnxruntime-web', name: 'ONNX Runtime Web', version: '1.31.1', kind: 'inference-runtime', bundled: true, modelsBundled: false, formats: ['.onnx'], loaded: !!(window.ort && window.ort.InferenceSession), note: '通用 CPU/WASM 推理运行时；不含任何 ONNX 模型，需配模型适配器脚本' },
+      { id: 'tensorflow.js', name: 'TensorFlow.js', version: '4.22.0', kind: 'inference-runtime', bundled: true, modelsBundled: false, formats: ['model.json', '.bin'], loaded: !!(window.tf && window.tf.tensor), note: '通用浏览器推理运行时；不含模型权重，需配模型适配器脚本' }
+    ];
+    Object.keys(runtimeState.custom).forEach(function (k) {
+      var r = runtimeState.custom[k] || {};
+      out.push({ id: k, name: r.name || k, version: r.version || '', kind: r.kind || 'custom-runtime', bundled: false, modelsBundled: false, formats: r.formats || [], loaded: r.loaded === true, note: r.note || '本地适配器脚本注册的运行时' });
+    });
+    return out;
+  }
+  function runtimeStatus(){
+    var o = {};
+    runtimeList().forEach(function (r) { o[r.id] = r; });
+    return o;
+  }
+  function ensureRuntime(id){
+    var k = String(id || '').toLowerCase();
+    if (k === 'tesseract.js' || k === 'tesseract') return ensureTesseractRuntime();
+    if (k === 'onnxruntime-web' || k === 'onnxruntime' || k === 'ort') return ensureOnnxRuntime();
+    if (k === 'tensorflow.js' || k === 'tfjs' || k === 'tensorflow') return ensureTensorflowRuntime();
+    if (runtimeState.custom[k] && typeof runtimeState.custom[k].load === 'function') return Promise.resolve(runtimeState.custom[k].load());
+    return Promise.reject(new Error('未注册的运行时：' + id));
+  }
+  function registerRuntime(id, desc){
+    var k = String(id || '').trim(); if (!k) throw new Error('运行时 id 不能为空');
+    runtimeState.custom[k.toLowerCase()] = Object.assign({}, desc || {}, { id: k });
+    return true;
+  }
+  window.__SJ_RUNTIME_API__ = { version: '1.0', list: runtimeList, status: runtimeStatus, ensure: ensureRuntime, register: registerRuntime };
+
   // ---------------- 前端可运行性检测 ----------------
   function tesseractRunnable(){
     try { return !!(window.__SJ_TESSERACT_AUX__ && window.__SJ_TESSERACT_AUX__.supported && window.__SJ_TESSERACT_AUX__.supported()); } catch (e) { return false; }
@@ -87,7 +173,7 @@ window.__SHUANGJI_BLACKBOX_MODELS__ = window.__SHUANGJI_BLACKBOX_MODELS__ || [];
           return Object.assign(base, { format: obj.format, kind: 'whitebox', runnable: true, engine: '霜迹原生模型加载器' });
         }
         if (obj.format === 'graph-model' || obj.format === 'layers-model' || obj.modelTopology || obj.weightsManifest){
-          return Object.assign(base, { format: 'tensorflowjs-model-json', kind: 'blackbox', runnable: false, engine: 'TensorFlow.js', reason: '检测到 TensorFlow.js 黑盒模型（model.json + 权重分片），当前前端未内置 tf.js 运行时/适配器；请手动载入对应本地适配器脚本，或离线转换后再用' });
+          return Object.assign(base, { format: 'tensorflowjs-model-json', kind: 'blackbox', runnable: false, engine: 'TensorFlow.js', runtime: 'tensorflow.js', runtimeBundled: true, reason: '检测到 TensorFlow.js 黑盒模型（model.json + 权重分片）；已内置 TensorFlow.js 4.22.0 通用运行时（按需懒加载），但该模型仍需对应的预处理/后处理适配器脚本；请先手动载入 .js 适配器脚本（用 __SJ_RUNTIME_API__.ensure(\'tensorflow.js\') 获取 tf），或离线转换后再用' });
         }
       }
       // generic weight JSON detection using same logic shape
@@ -104,7 +190,7 @@ window.__SHUANGJI_BLACKBOX_MODELS__ = window.__SHUANGJI_BLACKBOX_MODELS__ || [];
     }
     if (ext === 'onnx'){
       var hasOrt = !!(window.ort && window.ort.InferenceSession);
-      return Object.assign(base, { format: 'onnx', kind: 'blackbox', runnable: false, engine: 'onnxruntime-web', reason: hasOrt ? '检测到 ONNX 模型，但当前未注册该模型的预处理/后处理适配器；请手动载入 ONNX 适配器脚本' : '检测到 ONNX 黑盒模型（ddddocr/PaddleOCR.js 等常用格式），当前前端未加载 onnxruntime-web 运行时与模型适配器；请手动载入本地 ONNX 适配器脚本，或开启后端/离线转换' });
+      return Object.assign(base, { format: 'onnx', kind: 'blackbox', runnable: false, engine: 'onnxruntime-web', runtime: 'onnxruntime-web', runtimeBundled: true, runtimeLoaded: hasOrt, reason: hasOrt ? '检测到 ONNX 模型，onnxruntime-web 通用运行时已加载，但当前未注册该模型的预处理/后处理适配器；请手动载入 ONNX 模型适配器脚本' : '检测到 ONNX 黑盒模型（ddddocr/PaddleOCR.js 等常用格式）；已内置 onnxruntime-web 1.31.1 通用运行时（按需懒加载），但该模型仍需对应的预处理/后处理适配器脚本；请先手动载入 .js 适配器脚本（用 __SJ_RUNTIME_API__.ensure(\'onnxruntime-web\') 获取 ort），或开启后端/离线转换' });
     }
     if (ext === 'pt' || ext === 'pth' || ext === 'ckpt'){
       return Object.assign(base, { format: 'pytorch', kind: 'blackbox', runnable: false, engine: 'PyTorch', reason: '检测到 PyTorch 权重（.pt/.pth/.ckpt），浏览器前端不能直接运行；请离线转换为 ONNX/霜迹原型模型，或通过后端教师/转换流程处理' });
@@ -125,14 +211,17 @@ window.__SHUANGJI_BLACKBOX_MODELS__ = window.__SHUANGJI_BLACKBOX_MODELS__ || [];
   }
 
   window.__SJ_BLACKBOX_API__ = {
-    version: '1.0',
+    version: '1.1',
     list: blackBoxList,
     add: blackBoxAdd,
     find: blackBoxFind,
     clear: blackBoxClear,
     recognize: blackBoxRecognize,
     detect: detectModelFile,
-    supportedFormats: supportedFormats
+    supportedFormats: supportedFormats,
+    runtimes: runtimeList,
+    runtimeStatus: runtimeStatus,
+    ensureRuntime: ensureRuntime
   };
 
   // ---------------- 通用权重 JSON -> 霜迹原型模型 ----------------

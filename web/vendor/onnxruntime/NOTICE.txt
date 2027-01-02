@@ -1,0 +1,4 @@
+ONNX Runtime Web 1.31.1 CPU/WASM runtime distribution (ort.wasm.min.js -> ort.min.js + ort-wasm-simd-threaded.mjs/.wasm)
+Project: https://github.com/microsoft/onnxruntime
+License: MIT (see LICENSE.onnxruntime.txt)
+Only the generic browser runtime is bundled here; no ONNX model files are included.

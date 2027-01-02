@@ -20,19 +20,19 @@
 
 `docs/开源项目与模型转换.md` 记录的 ddddocr、PaddleOCR、EasyOCR、Tesseract、EMNIST、Chars74K 及验证码数据集等仅作为转换/蒸馏/对照说明；仓库不包含这些项目的代码或原始数据副本，使用时请遵守各项目许可。
 
-## 前端内置的 Tesseract.js 教师模型（Apache-2.0，默认关闭）
+## 前端内置的 Tesseract.js 通用运行时（Apache-2.0，默认关闭；不含模型文件）
 
 | 组件 | 版本 / 来源 | 许可 | 仓库位置 |
 |---|---|---|---|
 | tesseract.js | 7.0.0（npm `tesseract.js`） | Apache-2.0 | `web/vendor/tesseract/tesseract.min.js`、`worker.min.js`、`LICENSE.tesseract.js.md` |
 | tesseract.js-core | 7.0.0（npm `tesseract.js-core`，LSTM 内核 3 档） | Apache-2.0 | `web/vendor/tesseract/core/tesseract-core-*-lstm.wasm.js`、`LICENSE.tesseract.js-core.txt` |
-| 语言包 chi_sim / eng | `@tesseract.js-data/chi_sim`、`@tesseract.js-data/eng` 4.0.0_best_int | Apache-2.0 | `web/vendor/tesseract/lang/*.traineddata.gz` |
-| 离线内嵌资源包 | 由 `tools/build_tesseract_offline_bundle.py` 从上述本地资源生成 | — | `web/vendor/tesseract/offline_bundle.js`（file:// 双击打开用） |
-| 上游完整源码镜像 | https://github.com/naptha/tesseract.js @ `a1ca80d9e31c34512d0ded75ff8821ddcf3f2f91` | Apache-2.0（见该目录 `LICENSE.md`） | `third_party/tesseract.js/`（含 `UPSTREAM.json` 记录来源与提交） |
+| 离线内嵌资源包 | 由 `tools/build_tesseract_offline_bundle.py` 从上述通用运行时生成（仅 worker + lstm 内核，无语言包） | — | `web/vendor/tesseract/offline_bundle.js`（file:// 双击打开用） |
+| ONNX Runtime Web | 1.31.1（npm `onnxruntime-web`，CPU/WASM 通用运行时） | MIT | `web/vendor/onnxruntime/`（`ort.min.js` + wasm 运行时 + LICENSE/NOTICE，不含任何 ONNX 模型） |
+| TensorFlow.js | 4.22.0（npm `@tensorflow/tfjs`，浏览器通用运行时） | Apache-2.0 | `web/vendor/tensorflow/tf.min.js` + LICENSE/NOTICE（不含任何模型权重） |
 
 - 仅用作**默认关闭的教师模型**（`web/tesseract_aux.js` v2.0：只有用户显式打开开关才加载，仅做教师打分/教师打标保存样本/难例 JSONL/行框校验来反哺训练，**不改写运行时识别结果**，主引擎仍是项目自研通用大模型）。
 - vendor 构建产物中默认的 CDN 占位地址已替换为本地不可达占位（实际调用始终显式传入本地 `web/vendor/tesseract/...` 路径或内嵌资源包），**运行时零 CDN、不联网**。
-- 上游源码镜像仅作对照、审计与合并留档，不参与前端运行。
+- 仓库只保留通用运行时，不携带任何第三方 `.traineddata` / `.traineddata.gz`、ONNX、TensorFlow.js 模型文件；模型文件只能由用户在页面手动选择载入。
 
 ## 合成数据与基准
 

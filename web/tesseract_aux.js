@@ -4,15 +4,14 @@
  *       才把它当作教师模型使用 —— 目的是反哺我们的数据集与模型训练（教师打分、教师打标保存样本、
  *       难例 JSONL 导出、行/词框校验切片漏切多切），绝不改写运行时识别结果（主引擎仍是自研统一大模型）。
  *
- * 纯本地资源、零 CDN、可离线（含 file:// 双击打开）：
- *   1) HTTP/局域网（web/vendor/tesseract/ 下按文件加载）：
- *        tesseract.min.js / worker.min.js              tesseract.js 7.0.0（Apache-2.0）
- *        core/tesseract-core-*‑lstm.wasm.js            tesseract.js-core 7.0.0（Apache-2.0，按浏览器 SIMD 能力自动选档）
- *        lang/chi_sim.traineddata.gz / eng...          @tesseract.js-data 4.0.0_best_int（Apache-2.0）
- *   2) file:// 双击打开（浏览器禁止 fetch/Worker 读本地文件）：
- *        懒加载同目录 offline_bundle.js（内嵌 worker + lstm 内核 + 中英语言包），
- *        页面内解压后以 Blob Worker 启动，worker 内 fetch 被本地映射表接管，全程不联网。
- *     两种方式都失败时静默跳过，不影响主引擎识别结果。
+ * 纯本地通用运行时、零 CDN、可离线（含 file:// 双击打开）：
+ *   仓库只带通用运行时（tesseract.min.js / worker.min.js / core LSTM wasm），
+ *   不内置任何 .traineddata / .traineddata.gz 语言包模型；LSTM 模型必须由用户在页面
+ *   「加载模型/权重/适配器」中手动选择，只保存在当前页面内存，不自动扫描目录、不入仓库。
+ *   1) HTTP/局域网：按需加载 web/vendor/tesseract/ 下的 tesseract.min.js 与离线内嵌运行时包；
+ *   2) file:// 双击打开：懒加载 offline_bundle.js（仅 worker + lstm 内核，无语言包），
+ *      页面内解压后以 Blob Worker 启动，worker 内 fetch 由本地映射表只接管用户手动选中的模型。
+ *     未手动载入 LSTM 模型时会明确提示，不影响主引擎识别结果。
  */
 (function (root) {
   'use strict';
@@ -486,26 +485,8 @@
 
   function baseOptions() {
     var c = cfg();
-    if (state.customLang) return { lang: state.customLang.code, oem: c.oem != null ? c.oem : 1, gzip: false };
-    return {
-      lang: c.lang || 'chi_sim+eng',
-      oem: c.oem != null ? c.oem : 1
-    };
-  }
-
-  // 方式一：HTTP/局域网 —— 直接加载 vendor 文件
-  function createWorkerHttp() {
-    return ensureTesseractGlobal().then(function (T) {
-      var o = baseOptions();
-      return T.createWorker(o.lang, o.oem, {
-        workerPath: BASE + 'worker.min.js',
-        corePath: BASE + 'core',
-        langPath: BASE + 'lang',
-        workerBlobURL: true,
-        logger: function () {},
-        errorHandler: function (e) { state.err = String((e && e.message) || e); }
-      });
-    });
+    if (!state.customLang) throw new Error('未内置 LSTM 模型文件；请先在「加载模型/权重/适配器」中手动选择 .traineddata / .traineddata.gz');
+    return { lang: state.customLang.code, oem: c.oem != null ? c.oem : 1, gzip: false };
   }
 
   /* 方式二：file:// 纯离线 —— 解压内嵌 offline_bundle.js，Blob Worker 启动；worker 内 fetch 由本地映射表接管 */
@@ -560,8 +541,8 @@
       var files = bundle.files || {};
       if (!files['worker.min.js'] || !files['core-lstm.wasm.js']) throw new Error('离线资源包缺少 worker/core');
       var langMap = {};
-      for (var k in files) { if (/\.traineddata\.gz$/.test(k)) langMap[k] = files[k].b64; }
       if (state.customLang && state.customLang.data) langMap[state.customLang.code + '.traineddata'] = bytesToB64(state.customLang.data);
+      if (!Object.keys(langMap).length) throw new Error('未内置 LSTM 模型文件；请先手动选择 .traineddata / .traineddata.gz');
       return Promise.all([
         gunzipText(b64ToBytes(files['worker.min.js'].b64)),
         gunzipText(b64ToBytes(files['core-lstm.wasm.js'].b64))
@@ -606,22 +587,15 @@
   function ensureWorker() {
     if (state.worker) return Promise.resolve(state.worker);
     if (state.loading) return state.loading;
-    var p;
-    if (state.customLang) {
-      // 手动载入的 LSTM 黑盒模型：走本地离线资源包 + Blob Worker，把选中的 traineddata 注入 worker fetch 映射
-      state.mode = 'manual-custom-lstm';
-      p = createWorkerOffline();
-    } else if (isFileProto()) {
-      state.mode = 'offline-bundle';
-      p = createWorkerOffline();
-    } else {
-      state.mode = 'http-vendor';
-      p = createWorkerHttp().catch(function (e1) {
-        // 本地 HTTP 也读不到 vendor（例如只拷贝了离线资源包）→ 退回内嵌离线包
-        state.mode = 'offline-bundle-fallback';
-        return createWorkerOffline();
-      });
+    if (!state.customLang) {
+      var err = new Error('未内置 LSTM 模型文件；请先在「加载模型/权重/适配器」中手动选择 .traineddata / .traineddata.gz');
+      state.err = err.message;
+      state.ready = false;
+      return Promise.reject(err);
     }
+    // 手动载入的 LSTM 黑盒模型：走本地通用运行时离线包 + Blob Worker，把选中的 traineddata 注入 worker fetch 映射
+    state.mode = 'manual-custom-lstm';
+    var p = createWorkerOffline();
     state.loading = p.then(function (w) {
       state.worker = w; state.ready = true; state.err = ''; return w;
     });

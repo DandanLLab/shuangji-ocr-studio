@@ -1,9 +1,0 @@
-{
-  "name": "naptha/tesseract.js 上游源码镜像",
-  "repo": "https://github.com/naptha/tesseract.js",
-  "commit": "a1ca80d9e31c34512d0ded75ff8821ddcf3f2f91",
-  "cloned_at": "2027-01-01",
-  "license": "Apache-2.0 (see LICENSE.md)",
-  "purpose": "霜迹 OCR 工坊前端辅助引擎：仅在低置信/候选接近/空结果时做双引擎一致性校验与回退重排；运行时直接使用的是 web/vendor/tesseract/ 的构建产物与内嵌离线包，本目录为上游完整源码镜像（含 src/tests/examples/docs/scripts），便于审计、对照与二次改造，不参与前端运行时加载。",
-  "note": "仓库内 vendor 构建产物（tesseract.min.js / worker.min.js / core / lang）来自 tesseract.js 7.0.0、tesseract.js-core 7.0.0 与 @tesseract.js-data 4.0.0_best_int；本目录源码为上游 master 最新快照，仅作源码对照与合并留档。"
-}

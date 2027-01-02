@@ -1,0 +1,4 @@
+TensorFlow.js 4.22.0 runtime distribution (dist/tf.min.js)
+Project: https://github.com/tensorflow/tfjs
+License: Apache-2.0 (see LICENSE.tensorflow.js.txt)
+Only the generic browser runtime is bundled here; no model weights or model files are included.
