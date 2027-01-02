@@ -39,7 +39,6 @@
 - [整行/整块上下文与后端加速](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/整行整块上下文编码与后端加速说明.md)
 - [Tesseract.js 教师模型](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/Tesseract.js融合说明.md)
 - [发布工作流与自动标签（含 GitHub Pages 文档中心与预览部署）](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/发布工作流与自动标签.md)
-- [干净文档模式主线（P0）](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/干净文档模式主线.md)
 - [干净文档语料与训练计划](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/干净文档语料与训练计划.md)
 - [项目介绍与主流 OCR 对比](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/项目介绍与主流OCR对比.md)
 
