@@ -654,6 +654,60 @@
     // ===== 持久缓存：前端脚本与模型分片首次加载后存入浏览器 Cache Storage，刷新页面直接命中本地缓存 =====
     // 缓存版本由 web/sj_frontend_version.json 决定（前端核心文件 + 前端所引用的大模型元数据/分片任一变化才更新），
     // 版本没变就一直复用本地缓存（不再重新下载），版本变化才清理旧缓存并重新拉取。
+    function isGiteeContentsUrl(u){ try { return !!(window.__SJ_GITEE_API_RE__ && window.__SJ_GITEE_API_RE__.test(String(u || ''))); } catch (e) { return false; } }
+    function normalizeGiteeFetchUrl(u){ var s = String(u || ''); if (isGiteeContentsUrl(s) && !/[?&]ref=/.test(s)) s += (s.indexOf('?') >= 0 ? '&' : '?') + 'ref=master'; return s; }
+    function decodeGiteeBody(ab){
+      var obj = JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(ab)));
+      if (!obj || typeof obj.content !== 'string') throw new Error('Gitee API 内容格式错误');
+      var bin = atob(obj.content.replace(/\s+/g, ''));
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return new TextDecoder('utf-8').decode(out);
+    }
+    function fetchVersionJsonOne(url, timeoutMs, externalSignal){
+      return new Promise(function(resolve, reject){
+        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var done = false;
+        var tid = setTimeout(function(){ if (done) return; done = true; try { if (ctrl) ctrl.abort(); } catch (e) {} reject(new Error('版本清单超时')); }, timeoutMs || 3500);
+        if (externalSignal && ctrl) { try { externalSignal.addEventListener('abort', function(){ if (done) return; done = true; clearTimeout(tid); try { ctrl.abort(); } catch (e) {} reject(new Error('aborted')); }); } catch (e) {} }
+        var _baseU = normalizeGiteeFetchUrl(url);
+        var u = _baseU + (_baseU.indexOf('?') >= 0 ? '&' : '?') + '_v=' + Date.now();
+        fetch(u, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined }).then(function(r){
+          if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
+          return r.arrayBuffer();
+        }).then(function(ab){
+          if (done) return;
+          done = true; clearTimeout(tid);
+          var txt = isGiteeContentsUrl(url) ? decodeGiteeBody(ab) : new TextDecoder('utf-8').decode(new Uint8Array(ab));
+          var j = JSON.parse(txt);
+          if (!j || !j.version) throw new Error('版本清单无效');
+          resolve(j);
+        }).catch(function(e){ if (done) return; done = true; clearTimeout(tid); reject(e); });
+      });
+    }
+    function fetchVersionJson(){
+      return fetchVersionJsonOne(scriptUrl('sj_frontend_version.json') + '?t=' + Date.now(), 2600).then(function(j){
+        try { window.__SJ_VERSION_SOURCE_BASE__ = scriptBaseUrl; } catch (e) {}
+        return j;
+      }, function(){
+        var mirrors = [];
+        try { mirrors = (window.__SJ_VERSION_MIRRORS__ || []).slice(); } catch (e) {}
+        if (!mirrors.length) return null;
+        return new Promise(function(resolve){
+          var done = false, pending = mirrors.length, ctrls = [];
+          var timer = setTimeout(function(){ if (done) return; done = true; for (var i = 0; i < ctrls.length; i++) { try { ctrls[i].abort(); } catch (e) {} } resolve(null); }, 4500);
+          mirrors.forEach(function(u){
+            var c = (typeof AbortController !== 'undefined') ? new AbortController() : null; if (c) ctrls.push(c);
+            fetchVersionJsonOne(u, 4200, c ? c.signal : null).then(function(j){
+              if (done) return; done = true; clearTimeout(timer);
+              for (var i = 0; i < ctrls.length; i++) { try { ctrls[i].abort(); } catch (e) {} }
+              try { window.__SJ_VERSION_SOURCE_BASE__ = new URL('.', normalizeGiteeFetchUrl(u).split('?')[0]).href; } catch (e) { window.__SJ_VERSION_SOURCE_BASE__ = ''; }
+              resolve(j);
+            }).catch(function(){ if (--pending === 0 && !done) { done = true; clearTimeout(timer); resolve(null); } });
+          });
+        });
+      });
+    }
     var _assetCache = null, _assetCachePromise = null;
     function cacheStats(){ return window.__SJ_CACHE_STATS__ = window.__SJ_CACHE_STATS__ || { versionCheck: '', hits: 0, misses: 0, cacheName: '' }; }
     function initFrontendCache(){
@@ -663,16 +717,7 @@
         try {
           if (!/^https?:$/.test(location.protocol) || typeof caches === 'undefined') return null;
           var ver = null, verJson = null;
-          for (var vtry = 0; vtry < 3 && !verJson; vtry++){
-            try {
-              var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-              var tid = setTimeout(function(){ try { if (ctrl) ctrl.abort(); } catch (e) {} }, 6000);
-              var r = await fetch(scriptUrl('sj_frontend_version.json') + '?t=' + Date.now() + '_' + vtry, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
-              clearTimeout(tid);
-              if (r && r.ok){ var j = await r.json(); if (j && j.version){ ver = String(j.version); verJson = j; } }
-            } catch (e) {}
-            if (!verJson) await new Promise(function(res){ setTimeout(res, 350); });
-          }
+          try { verJson = await fetchVersionJson(); if (verJson && verJson.version) ver = String(verJson.version); } catch (e) {}
           var stored = '';
           try { stored = localStorage.getItem('shuangji_frontend_cache_version') || ''; } catch (e) {}
           if (ver && stored && ver !== stored){
@@ -693,6 +738,16 @@
           var useVer = ver || stored || 'v1';
           if (ver){ try { localStorage.setItem('shuangji_frontend_cache_version', ver); } catch (e) {} }
           window.__SJ_FRONTEND_VERSION__ = useVer;
+          try {
+            var _savedPref = localStorage.getItem('shuangji_shard_pref_base_' + useVer) || '';
+            if (_savedPref && _savedPref.charAt(0) === '[') _savedPref = JSON.parse(_savedPref)[0] || '';
+            var _arr = window.__SHUANGJI_FRONTEND_CDN_BASES__;
+            if (_savedPref && Array.isArray(_arr)) {
+              var _pb = String(_savedPref).replace(/model_shards\/?$/, '');
+              var _pi = _arr.indexOf(_pb);
+              if (_pi > 0) { _arr.splice(_pi, 1); _arr.unshift(_pb); }
+            }
+          } catch (e) {}
           var c = null;
           try { c = await caches.open('shuangji-frontend-' + useVer); } catch (e) { c = null; }
           _assetCache = c;
@@ -720,25 +775,35 @@
       return cacheGetScriptText(url).then(function(hit){
         if (hit != null){ try { cacheStats().hits++; } catch (e) {} return hit; }
         try { cacheStats().misses++; } catch (e) {}
-        return fetchScriptTextNetwork(url, name, maxAttempts).then(function(text){
+        return fetchScriptTextNetwork(name, maxAttempts).then(function(text){
           cachePutScriptText(url, text);
           return text;
         });
       });
     }
-    function fetchScriptTextNetwork(url, name, maxAttempts){
-      var chunks = [], received = 0, total = 0, tries = 0, err = '', failStreak = 0, chunksProgressedAt = 0;
+    function scriptCandidateUrls(name){
+      var urls = [];
+      var bases = [];
+      try { bases = (window.__SHUANGJI_FRONTEND_CDN_BASES__ || []).slice(); } catch (e) {}
+      for (var i = 0; i < bases.length; i++) {
+        try { var u = new URL(name, bases[i]).href; if (urls.indexOf(u) < 0) urls.push(u); } catch (e) {}
+      }
+      var primary = scriptUrl(name); if (urls.indexOf(primary) < 0) urls.push(primary);
+      return urls;
+    }
+    function fetchScriptOneUrl(url){
+      var idleMs = 10000, maxTries = 3, chunks = [], received = 0, total = 0, tries = 0, err = '', failStreak = 0, chunksProgressedAt = 0;
+      var isGitee = isGiteeContentsUrl(url);
       function attempt(){
         var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-        var abortReason = '', idleTimer = null, slowTimer = null, before = received;
-        function clean(){ if(idleTimer) clearTimeout(idleTimer); if(slowTimer) clearTimeout(slowTimer); }
-        function armIdle(){ if(!ctrl) return; if(idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function(){ abortReason = abortReason || '网络停滞'; try{ctrl.abort();}catch(e){} }, 20000); }
+        var abortReason = '', idleTimer = null, before = received;
+        function clean(){ if (idleTimer) clearTimeout(idleTimer); }
+        function armIdle(){ if (!ctrl) return; if (idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function(){ abortReason = abortReason || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, idleMs); }
         armIdle();
-        // 25 秒内几乎没进展（<16KB）就断开换新连接，用 Range 断点续传保留已下载部分
-        if(ctrl) slowTimer = setTimeout(function(){ if(received - before < 16384){ abortReason = abortReason || '连接过慢'; try{ctrl.abort();}catch(e){} } }, 25000);
         var headers = {};
-        if(received > 0) headers['Range'] = 'bytes=' + received + '-';
-        var u = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now();
+        if (received > 0 && !isGitee) headers['Range'] = 'bytes=' + received + '-';
+        var baseU = normalizeGiteeFetchUrl(url);
+        var u = baseU + (baseU.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now();
         return fetch(u, { cache: 'default', headers: headers, signal: ctrl ? ctrl.signal : undefined }).then(function(r){
           if (r && r.status === 416 && total && received >= total) { clean(); return true; }
           if (!r || !(r.ok || (r.status === 206))) throw new Error('HTTP ' + (r ? r.status : '?'));
@@ -769,17 +834,35 @@
         return attempt().then(function(){
           var out = new Uint8Array(received), off = 0;
           for (var i = 0; i < chunks.length; i++){ out.set(chunks[i], off); off += chunks[i].byteLength; }
+          if (isGitee) return decodeGiteeBody(out.buffer);
           return new TextDecoder('utf-8').decode(out);
         }).catch(function(e){
           err = String((e && e.message) || e);
           var progressed = received > (chunksProgressedAt || 0);
           if (progressed) { failStreak = 0; chunksProgressedAt = received; } else failStreak++;
-          // 连续 5 次毫无进展（如持续 503/断网）即报错，避免无限等待；有断点续传进展时允许最多 30 次重连
-          if (/^HTTP 4\d\d/.test(err) || failStreak >= 5 || tries >= maxAttempts){ var fe = new Error(err); fe.attempts = tries; throw fe; }
-          return delay(Math.min(300 * tries, 1500)).then(go);
+          if (/^HTTP 4\d\d/.test(err) || failStreak >= 2 || tries >= maxTries){ var fe = new Error(err); fe.attempts = tries; throw fe; }
+          return delay(Math.min(250 * tries, 900)).then(go);
         });
       }
       return go();
+    }
+    function fetchScriptTextNetwork(name, maxAttempts){
+      var urls = scriptCandidateUrls(name);
+      var round = 0, lastErr = null;
+      function roundTry(){
+        round++;
+        var idx = 0;
+        function next(){
+          if (idx >= urls.length){
+            if (round < 2) return delay(200 * round).then(roundTry);
+            throw lastErr || new Error('所有源均加载失败');
+          }
+          var u = urls[idx++];
+          return fetchScriptOneUrl(u).catch(function(e){ lastErr = e; return next(); });
+        }
+        return next();
+      }
+      return roundTry();
     }
     function runHttpLoader(){
       var names = steps.filter(function(s){ return s !== PREFETCH_STEP && s !== WAIT_MODEL_STEP; });

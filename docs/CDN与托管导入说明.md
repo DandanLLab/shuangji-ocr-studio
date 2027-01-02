@@ -140,3 +140,10 @@ console.log(r.text, r.slices, ocr.engineUrl); // ocr.engineUrl 为实际命中�
 - 仅部署版 `web/index.html` 启用：构建时 `web/sj_frontend_version.json` 附带固定提交的 `cdnBases`（jsDelivr 主、fastly 备用），指向 `web/model_shards/`；分片仍走原有 sha256 校验与 Cache Storage 持久缓存。
 - 首次加载会在 CDN 与同源站点之间并发测速（256KB 探针）选主源，单分片失败自动切换备用地址；CDN 不可用/超时快速回退同源站点。
 - 根目录单文件 `霜迹.html` 构建时移除 CDN 配置块，不含 CDN；本机/局域网/`file://` 启动（localhost、127.x、10.x、192.168.x、172.16-31.x、169.254.x、*.local、单段内网主机名）一律跳过 CDN，只用本机资源。
+
+### 极简在线体验页与前端 JS CDN 回退（追加）
+
+- 极简在线体验页：`web/try.html`（线上 `https://dandanllab.github.io/shuangji-ocr-studio/web/try.html`），打开后点击/拖入/粘贴图片即自动识别，无多余面板；固定版本演示页同步放入仓库 `web/fixed-demo.html`（线上 `https://dandanllab.github.io/shuangji-ocr-studio/web/fixed-demo.html`）。
+- 前端 JS 也接入多源回退：`web/index.html` 先尝试同源 `sj_frontend_version.json`，失败后并行请求 jsDelivr 系列、GitHub Raw、github.com raw、GitHub 加速镜像、statically/githack 与 Gitee API 镜像；拿到版本清单后，把版本清单来源作为首选 JS 源，并复用模型分片测速记住的优选源；脚本下载失败/停滞时逐个切换同一批镜像（Gitee API 返回的 base64 JSON 自动解码）。
+- 模型分片保持全链路测速排序：并发探测全部候选源后按耗时从快到慢，最快源优先并缓存排序；`web/try.html` 与 `examples/shuangji_ocr_cdn_loader.js` 的 SDK 脚本加载同样覆盖 jsDelivr 系列、GitHub Raw、Gitee 镜像和常见 GitHub 加速镜像。
+- 根目录离线 `霜迹.html` 构建时仍整段移除所有 CDN 配置，保持离线零 CDN。

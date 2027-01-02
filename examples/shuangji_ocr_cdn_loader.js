@@ -18,12 +18,25 @@
 (function (root) {
   'use strict';
   var FILE_PATH = 'DandanLLab/shuangji-ocr-studio@master/web/shuangji_ocr_api.js';
+  var RAW_REL = 'raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js';
   var CDN_LIST = [
     'https://cdn.jsdelivr.net/gh/' + FILE_PATH,
     'https://fastly.jsdelivr.net/gh/' + FILE_PATH,
     'https://gcore.jsdelivr.net/gh/' + FILE_PATH,
     'https://testingcf.jsdelivr.net/gh/' + FILE_PATH,
-    'https://cdn.jsdmirror.com/gh/' + FILE_PATH
+    'https://cdn.jsdmirror.com/gh/' + FILE_PATH,
+    'https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js',
+    'https://github.com/DandanLLab/shuangji-ocr-studio/raw/master/web/shuangji_ocr_api.js',
+    'https://gitee.com/DandanLLab/shuangji-ocr-studio/raw/master/web/shuangji_ocr_api.js',
+    'https://ghproxy.imciel.com/https://' + RAW_REL,
+    'https://gh-proxy.com/https://' + RAW_REL,
+    'https://ghproxy.net/https://' + RAW_REL,
+    'https://ghfast.top/https://' + RAW_REL,
+    'https://ghproxy.cc/https://' + RAW_REL,
+    'https://mirror.ghproxy.com/https://' + RAW_REL,
+    'https://hub.gitmirror.com/https://' + RAW_REL,
+    'https://cdn.statically.io/gh/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js',
+    'https://raw.githack.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js'
   ];
 
   function loadOne(url, timeoutMs) {

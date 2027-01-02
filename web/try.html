@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>霜迹 OCR · 在线识别体验</title>
+<style>
+  :root{ --bg:#0c1016; --text:#eef3f8; --muted:#8b98a9; --accent:#7cc4ff; --line:rgba(255,255,255,.08); }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;cursor:pointer;user-select:none}
+  main{width:100%;max-width:680px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+  h1{margin:0;font-size:15px;font-weight:500;letter-spacing:.35em;color:var(--muted)}
+  .hint{font-size:14px;color:var(--muted);line-height:1.7}
+  .hint b{color:var(--text);font-weight:500}
+  #preview{max-width:100%;max-height:32vh;border-radius:10px;display:none;object-fit:contain}
+  #preview.on{display:block}
+  #result{font-size:clamp(30px,7vw,54px);font-weight:600;line-height:1.45;letter-spacing:.12em;word-break:break-all;white-space:pre-wrap;min-height:1.45em;user-select:text;cursor:text}
+  #result.empty{font-size:14px;letter-spacing:0;font-weight:400;color:#5d6b7c;min-height:0}
+  #status{font-size:12px;color:var(--muted);min-height:18px;letter-spacing:.04em}
+  .links{position:fixed;left:0;right:0;bottom:16px;text-align:center;font-size:11px;color:#4f5d6d;user-select:none}
+  .links a{color:#6f8194;text-decoration:none;margin:0 7px}
+  .links a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <h1>霜迹 OCR</h1>
+  <div class="hint" id="hint"><b>点一下或把图片拖进来</b>，马上出字 · 支持拍照、粘贴、拖拽</div>
+  <img id="preview" alt="">
+  <div id="result" class="empty">选择一张带文字的图片</div>
+  <div id="status">正在加载识别引擎…</div>
+</main>
+<div class="links"><a href="./index.html">完整功能版</a><a href="./fixed-demo.html">固定版本演示页</a></div>
+<input type="file" id="fileInput" accept="image/*" hidden>
+
+<script>
+(function () {
+  'use strict';
+  var STATE = { ocr: null, ready: null, busy: false, lastFile: null };
+  var $ = function (id) { return document.getElementById(id); };
+  var body = document.body, fileInput = $('fileInput'), preview = $('preview'), result = $('result'), status = $('status'), hint = $('hint');
+
+  function setStatus(t) { status.textContent = t || ''; }
+
+  function injectScript(url, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script'), done = false;
+      var timer = setTimeout(function () { if (done) return; done = true; try { s.parentNode && s.parentNode.removeChild(s); } catch (e) {} reject(new Error('timeout')); }, timeoutMs || 3000);
+      s.src = url; s.async = true;
+      s.onload = function () { if (done) return; done = true; clearTimeout(timer); if (window.ShuangjiOCR) resolve(url); else reject(new Error('no sdk')); };
+      s.onerror = function () { if (done) return; done = true; clearTimeout(timer); try { s.parentNode && s.parentNode.removeChild(s); } catch (e) {} reject(new Error('error')); };
+      (document.head || document.documentElement).appendChild(s);
+    });
+  }
+
+  // JS SDK 多源：先同源，失败/超时就全部镜像并发抢最快（含 jsDelivr 系列、GitHub Raw、Gitee 镜像、各类 GitHub 加速镜像）
+  function loadSdk() {
+    if (window.ShuangjiOCR) return Promise.resolve('local');
+    return injectScript('./shuangji_ocr_api.js', 2200).then(function (u) { return u; }, function () {
+      var mirrors = [
+        'https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/shuangji_ocr_api.js',
+        'https://fastly.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/shuangji_ocr_api.js',
+        'https://testingcf.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/shuangji_ocr_api.js',
+        'https://gcore.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/shuangji_ocr_api.js',
+        'https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js',
+        'https://github.com/DandanLLab/shuangji-ocr-studio/raw/master/web/shuangji_ocr_api.js',
+        'https://gitee.com/DandanLLab/shuangji-ocr-studio/raw/master/web/shuangji_ocr_api.js',
+        'https://ghproxy.imciel.com/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js',
+        'https://gh-proxy.com/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js',
+        'https://ghproxy.net/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js',
+        'https://ghfast.top/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js',
+        'https://ghproxy.cc/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js',
+        'https://mirror.ghproxy.com/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js',
+        'https://hub.gitmirror.com/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js',
+        'https://cdn.statically.io/gh/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js',
+        'https://raw.githack.com/DandanLLab/shuangji-ocr-studio/master/web/shuangji_ocr_api.js'
+      ];
+      return new Promise(function (resolve, reject) {
+        var done = false, left = mirrors.length, scripts = [];
+        mirrors.forEach(function (url) {
+          var s = document.createElement('script'), settled = false;
+          var tid = setTimeout(function () { if (settled) return; settled = true; if (--left === 0 && !done) reject(new Error('sdk fail')); }, 7000);
+          s.src = url; s.async = true;
+          s.onload = function () {
+            if (settled) return; settled = true; clearTimeout(tid);
+            if (window.ShuangjiOCR && !done) { done = true; for (var i = 0; i < scripts.length; i++) { try { scripts[i].parentNode && scripts[i].parentNode.removeChild(scripts[i]); } catch (e) {} } resolve(url); }
+            else if (--left === 0 && !done) reject(new Error('sdk fail'));
+          };
+          s.onerror = function () {
+            if (settled) return; settled = true; clearTimeout(tid);
+            try { s.parentNode && s.parentNode.removeChild(s); } catch (e) {}
+            if (--left === 0 && !done) reject(new Error('sdk fail'));
+          };
+          scripts.push(s);
+          (document.head || document.documentElement).appendChild(s);
+        });
+      });
+    });
+  }
+
+  function ensureEngine() {
+    if (STATE.ready) return STATE.ready;
+    STATE.ready = loadSdk().then(function () {
+      var ocr = window.ShuangjiOCR.create({ engineUrl: './index.html?embed=1', bootTimeoutMs: 300000, modelLoadTimeoutMs: 300000, timeoutMs: 300000 });
+      STATE.ocr = ocr;
+      setStatus('正在加载模型，马上就好…');
+      return ocr.ready().then(function () { setStatus(''); hint.innerHTML = '<b>点一下或把图片拖进来</b>，马上出字 · 支持拍照、粘贴、拖拽'; return ocr; });
+    }).catch(function (e) {
+      setStatus('引擎加载失败，请刷新重试');
+      throw e;
+    });
+    return STATE.ready;
+  }
+
+  function runRecognize(file) {
+    if (!file) return;
+    STATE.lastFile = file;
+    try { preview.src = URL.createObjectURL(file); preview.classList.add('on'); } catch (e) {}
+    result.classList.remove('empty');
+    result.textContent = '识别中…';
+    setStatus('正在识别…');
+    ensureEngine().then(function (ocr) {
+      return ocr.recognize(file);
+    }).then(function (r) {
+      result.textContent = (r && r.text) ? r.text : '（没有识别到文字）';
+      var ms = r && r.ms ? Math.round(r.ms) : 0;
+      setStatus(ms ? ('用时 ' + ms + ' 毫秒 · 再点一下可换一张') : '再点一下可换一张');
+    }).catch(function (e) {
+      result.textContent = '识别失败';
+      setStatus(String((e && e.message) || e || '未知错误'));
+    });
+  }
+
+  body.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) return;
+    if (e.target === result && window.getSelection && String(window.getSelection()).length) return;
+    fileInput.click();
+  });
+  fileInput.addEventListener('change', function () { if (fileInput.files && fileInput.files[0]) runRecognize(fileInput.files[0]); fileInput.value = ''; });
+  body.addEventListener('dragover', function (e) { e.preventDefault(); });
+  body.addEventListener('drop', function (e) {
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f && /^image\//.test(f.type || '')) runRecognize(f);
+  });
+  window.addEventListener('paste', function (e) {
+    var items = (e.clipboardData && e.clipboardData.items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type && items[i].type.indexOf('image/') === 0) { var f = items[i].getAsFile(); if (f) { e.preventDefault(); runRecognize(f); return; } }
+    }
+  });
+  ensureEngine().catch(function () {});
+})();
+</script>
+</body>
+</html>
