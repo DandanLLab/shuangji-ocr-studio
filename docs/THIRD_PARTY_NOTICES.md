@@ -1,6 +1,6 @@
 # 第三方数据、字体与开源项目声明
 
-霜迹本体的前端、后端、训练与基准脚本以 MIT License 开源（见 `LICENSE`）。下列上游素材/项目**不改变其原有许可**，分发或再发布时请保留各自声明；详细来源 URL 与用途见 `model/stroke_codex_sources.json`、`docs/开源项目与模型转换.md` 与 `字体数据集制作说明.md`。
+霜迹本体的前端、后端、训练与基准脚本以 MIT License 开源（见 `LICENSE`）。下列上游素材/项目**不改变其原有许可**，分发或再发布时请保留各自声明；详细来源 URL 与用途见 `model/stroke_codex_sources.json`、`docs/开源项目与模型转换.md` 与 `数据集制作与分类指南.md`。
 
 ## 笔画码表（SJS3，`model/stroke_codex.bin`）上游
 
