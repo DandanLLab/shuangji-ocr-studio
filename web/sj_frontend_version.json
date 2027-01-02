@@ -1,14 +1,14 @@
 {
  "schema": "shuangji-frontend-cache-v1",
  "version": "c18a13415e7ecf48",
- "modelVersion": "bc60c9f07086ea26",
- "built": "2027-01-02T18:17:33Z",
+ "modelVersion": "c31fad2650f1e439",
+ "built": "2027-01-02T18:18:04Z",
  "files": 50,
- "cdnCommit": "aa9e5f5a6a94756697da03d04e439739d2748884",
+ "cdnCommit": "71bc74c08d31f1480255a1b5adde4e8f62bcd369",
  "cdnBases": [
-  "https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@aa9e5f5a6a94756697da03d04e439739d2748884/web/model_shards/",
-  "https://fastly.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@aa9e5f5a6a94756697da03d04e439739d2748884/web/model_shards/",
-  "https://testingcf.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@aa9e5f5a6a94756697da03d04e439739d2748884/web/model_shards/",
-  "https://gcore.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@aa9e5f5a6a94756697da03d04e439739d2748884/web/model_shards/"
+  "https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@71bc74c08d31f1480255a1b5adde4e8f62bcd369/web/model_shards/",
+  "https://fastly.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@71bc74c08d31f1480255a1b5adde4e8f62bcd369/web/model_shards/",
+  "https://testingcf.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@71bc74c08d31f1480255a1b5adde4e8f62bcd369/web/model_shards/",
+  "https://gcore.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@71bc74c08d31f1480255a1b5adde4e8f62bcd369/web/model_shards/"
  ]
 }
