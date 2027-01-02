@@ -983,6 +983,7 @@
     version: 3,
     defaultBaseUrl: shardBaseUrl,
     baseUrls: function () { return shardBaseUrls(); },
+    isLocalPage: isLocalPage,
     loadModel: loadModel,
     state: function () { return Object.assign({}, STATE); },
     accel: function () { return Object.assign({}, ACCEL); },

@@ -6969,6 +6969,12 @@
   // 按需分片识别：先用已加载片打分；不够确定就加载候选字所在片和专家片，
   // 当前片没有这个字就顺次加载下一片；全部基础片加载后仍不自信时再补齐专家片复算（与整包一致）。
   // 已加载候选字全部专家片且高置信时直接返回（稳态每片只打一次分，避免重复全量打分）。
+  function isLocalRunMode(){
+    try {
+      if (window.__SJ_MODEL_SHARDS__ && typeof window.__SJ_MODEL_SHARDS__.isLocalPage === 'function') return !!window.__SJ_MODEL_SHARDS__.isLocalPage();
+      return false;
+    } catch (e) { return false; }
+  }
   async function bestGlyphModelMatchOnDemand(slice){
     const api = activeShardOnDemandApi();
     if (!api) return bestGlyphModelMatch(slice);
@@ -6985,8 +6991,58 @@
         return (info.shards || []).every(s => s.loaded);
       } catch (e) { return false; }
     }
-    // 高置信早停：清晰样本已有高置信首选时直接用当前已加载片定案，
-    // 不再为候选字强制下载全部专家片/其它基础片（慢网下会多下几十 MB 导致识别超时）
+    // 本地/局域网运行：本机读取分片很快，先把候选字全部专家片和基础片补齐再定案，精度优先（与整包一致）。
+    if (isLocalRunMode()){
+      if (shardProgressiveConfident(gm) && gm.char && charAllLoaded(gm.char)) return gm;
+      const triedChars = Object.create(null);
+      let lastChar = gm && gm.char;
+      for (let step = 0; step < 18; step++){
+        const candidateChars = [];
+        if (gm && gm.char) candidateChars.push(gm.char);
+        if (!shardProgressiveConfident(gm)){
+          const cands = (gm && gm.candidates) || [];
+          for (let ci = 0; ci < Math.min(3, cands.length); ci++){
+            const ch = cands[ci] && cands[ci].char;
+            if (ch && candidateChars.indexOf(ch) < 0) candidateChars.push(ch);
+          }
+        }
+        const beforeStats = statsOf();
+        const beforeKey = beforeStats ? (beforeStats.loadedBlocks * 1000000 + beforeStats.loadedExpertShards) : 0;
+        let addedChar = false;
+        for (const ch of candidateChars){
+          if (triedChars[ch]) continue;
+          triedChars[ch] = true;
+          try { await api.ensureChar(ch); addedChar = true; } catch (e) {}
+        }
+        const afterStats = statsOf();
+        const afterKey = afterStats ? (afterStats.loadedBlocks * 1000000 + afterStats.loadedExpertShards) : 0;
+        if (addedChar && afterKey !== beforeKey) gm = bestGlyphModelMatch(slice);
+        if (shardProgressiveConfident(gm) && (!gm.char || charAllLoaded(gm.char))) break;
+        if (gm && gm.char && gm.char !== lastChar){ lastChar = gm.char; continue; }
+        let hasMore = false;
+        try { hasMore = api.hasUnloadedBlocks(); } catch (e) { hasMore = false; }
+        if (!hasMore){
+          if (!api.__expertsReady){
+            try { await api.ensureAll(); api.__expertsReady = true; } catch (e) {}
+            gm = bestGlyphModelMatch(slice);
+          }
+          break;
+        }
+        let blk = null;
+        try { blk = await api.ensureNextBlock(); } catch (e) { blk = null; }
+        if (!blk){
+          try { await api.ensureAll(); api.__expertsReady = true; } catch (e) {}
+          gm = bestGlyphModelMatch(slice);
+          break;
+        }
+        gm = bestGlyphModelMatch(slice);
+        lastChar = gm && gm.char;
+      }
+      try { window.__SJ_SHARD_LAST_STATS__ = api.stats ? api.stats() : null; } catch (e) {}
+      return gm;
+    }
+    // 在线/慢网运行：高置信早停，专家分片按优先级逐片加载；清晰样本高置信后直接定案，
+    // 不为候选字强制下载全部专家片/其它基础片（避免多下几十 MB 触发识别超时）。
     if (shardProgressiveConfident(gm) && gm.char) return gm;
     const charDone = Object.create(null);
     let lastChar = gm && gm.char;
