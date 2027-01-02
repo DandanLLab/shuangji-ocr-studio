@@ -1,7 +1,7 @@
 {
   "name": "shuangji-ocr-studio",
   "version": "1.1.0",
-  "description": "霜迹 OCR 工坊：自研离线 OCR 库（通用大模型 + 24 专家 + SJS3.1 笔画码表），提供轻量推理 API、全量 API、浏览器 SDK 与 Node/Python 训练入口",
+  "description": "霜迹 OCR 工坊（Shuangji OCR Studio）：字型库 + 字形解码器 + 可训练工坊，自研离线 OCR 库（通用大模型 + 24 专家 + SJS3.1 笔画码表），提供浏览器 SDK、轻量/全量 API 与 Node/Python 训练入口",
   "keywords": [
     "ocr",
     "chinese-ocr",
@@ -21,6 +21,9 @@
     "mixture-of-experts",
     "self-hosted",
     "computer-vision",
+    "onnxruntime-web",
+    "tesseract",
+    "chinese-characters",
     "shuangji"
   ],
   "license": "MIT",

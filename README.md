@@ -17,7 +17,8 @@
 </p>
 
 <p align="center">
-  <sub>字型库 · 字形解码 · 离线 OCR · 中文文字识别 · 雪花噪点去噪 · 彩底白字 · 浏览器内训练 · 验证码识别 · 量化模型 · file:// 离线网页</sub>
+  <sub>字型库 · 字形解码 · 离线 OCR · 中文文字识别 · 雪花噪点去噪 · 彩底白字 · 浏览器内训练 · 验证码识别 · 量化模型 · file:// 离线网页</sub><br>
+  <sub>Shuangji OCR Studio · offline OCR · Chinese OCR · browser OCR · glyph recognition · OCR training · captcha OCR · pure frontend</sub>
 </p>
 
 <p align="center">
@@ -157,7 +158,7 @@ ocr.close()
 
 ## 文档导航
 
-完整分类索引见 [`docs/项目概览与文档导航.md`](docs/项目概览与文档导航.md)；首页只保留本页，详细说明都在 `docs/`。
+完整分类索引见 [`docs/项目概览与文档导航.md`](docs/项目概览与文档导航.md)；在线文档中心直接渲染 `docs/` 现有 Markdown：[https://dandanllab.github.io/shuangji-ocr-studio/docs/](https://dandanllab.github.io/shuangji-ocr-studio/docs/)。首页只保留本页，详细说明都在 `docs/`。
 
 | 想了解 | 从这里看 |
 |---|---|
@@ -176,6 +177,12 @@ ocr.close()
 | Tesseract.js 教师模型 | [`docs/Tesseract.js融合说明.md`](docs/Tesseract.js融合说明.md) |
 | 全量字根拆解与五笔编码 | [`docs/字根拆解与五笔编码说明.md`](docs/字根拆解与五笔编码说明.md) · [`web/radical_lookup.html`](web/radical_lookup.html) |
 | 文档中心、GitHub Pages 托管与预览部署 | [在线文档中心](https://dandanllab.github.io/shuangji-ocr-studio/docs/)（直接渲染 `docs/*.md`） · [`docs/发布工作流与自动标签.md`](docs/发布工作流与自动标签.md) |
+
+---
+
+## 搜索关键词与别名
+
+霜迹 OCR 工坊（Shuangji OCR Studio）· 中文 OCR · 离线 OCR · 浏览器 OCR · 纯前端 OCR · file:// 离线文字识别 · 雪花噪点识别 · 彩底白字 · 干扰线 / 验证码识别 · 长图切片 · 单字 / 形近字识别 · 字形识别 / 字形解码 / 字型库 / 字体识别 · OCR 训练 / 浏览器自训 · 教师模型 · 量化模型 · 24 专家 MoE 统一仲裁 · ONNX Runtime Web · Tesseract.js。
 
 ---
 
