@@ -541,38 +541,57 @@
       boot.phase = 'done';
       if (!window.ShuangjiEngine) failBoot('引擎脚本未正确初始化（window.ShuangjiEngine 缺失）');
     }
-    function fetchScriptText(name, triesMax){
-      var url = scriptUrl(name), err = '', tries = 0;
-      function once(limitTotal){
+    function fetchScriptText(name, maxAttempts){
+      var url = scriptUrl(name), chunks = [], received = 0, total = 0, tries = 0, err = '', failStreak = 0, chunksProgressedAt = 0;
+      function attempt(){
         var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-        var timedOut = '', idleTimer = null, totalTimer = null;
-        function cleanup(){ if(idleTimer) clearTimeout(idleTimer); if(totalTimer) clearTimeout(totalTimer); }
-        function armIdle(){ if(!ctrl) return; if(idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function(){ timedOut = timedOut || '网络停滞'; try{ctrl.abort();}catch(e){} }, 15000); }
+        var abortReason = '', idleTimer = null, slowTimer = null, before = received;
+        function clean(){ if(idleTimer) clearTimeout(idleTimer); if(slowTimer) clearTimeout(slowTimer); }
+        function armIdle(){ if(!ctrl) return; if(idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function(){ abortReason = abortReason || '网络停滞'; try{ctrl.abort();}catch(e){} }, 20000); }
         armIdle();
-        if(ctrl && limitTotal > 0) totalTimer = setTimeout(function(){ timedOut = timedOut || '连接过慢'; try{ctrl.abort();}catch(e){} }, limitTotal);
-        var u = tries > 1 ? url + (url.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now() : url;
-        return fetch(u, { cache: 'default', signal: ctrl ? ctrl.signal : undefined }).then(function(r){
-          if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
-          if (!r.body || typeof r.body.getReader !== 'function') return r.text();
-          var reader = r.body.getReader(), chunks = [];
+        // 25 秒内几乎没进展（<16KB）就断开换新连接，用 Range 断点续传保留已下载部分
+        if(ctrl) slowTimer = setTimeout(function(){ if(received - before < 16384){ abortReason = abortReason || '连接过慢'; try{ctrl.abort();}catch(e){} } }, 25000);
+        var headers = {};
+        if(received > 0) headers['Range'] = 'bytes=' + received + '-';
+        var u = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now();
+        return fetch(u, { cache: 'default', headers: headers, signal: ctrl ? ctrl.signal : undefined }).then(function(r){
+          if (r && r.status === 416 && total && received >= total) { clean(); return true; }
+          if (!r || !(r.ok || (r.status === 206))) throw new Error('HTTP ' + (r ? r.status : '?'));
+          var cr = r.headers.get('content-range');
+          var cl = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+          if (r.status === 200){ if (received > 0){ chunks = []; received = 0; } total = cl; }
+          else if (cr){ var m = /bytes\s+\d+-\d+\/(\d+)/.exec(cr); if (m) total = parseInt(m[1], 10) || total; else if (cl) total = received + cl; }
+          else if (cl) total = received + cl;
+          if (!r.body || typeof r.body.getReader !== 'function'){
+            return r.arrayBuffer().then(function(ab){ var u8 = new Uint8Array(ab); chunks.push(u8); received += u8.byteLength; clean(); return true; });
+          }
+          var reader = r.body.getReader();
           function pump(){
             return reader.read().then(function(res){
-              if (res.done) { cleanup(); return new Blob(chunks).text(); }
-              if (res.value && res.value.byteLength) { chunks.push(res.value); armIdle(); }
+              if (res.done){ clean(); return true; }
+              if (res.value && res.value.byteLength){ chunks.push(res.value); received += res.value.byteLength; armIdle(); }
               return pump();
             });
           }
           return pump();
-        }).catch(function(e){ cleanup(); throw (timedOut ? new Error(timedOut) : e); });
+        }).catch(function(e){ clean(); throw (abortReason ? new Error(abortReason) : e); }).then(function(){
+          if (total && received < total) throw new Error('下载不完整 ' + received + '/' + total);
+          return true;
+        });
       }
       function go(){
         tries++;
-        // 前几次给单次连接设总时限（遭遇限速/截断就换新连接重试）；最后一次只检测网络停滞，保证慢网最终能加载完
-        var limitTotal = tries < triesMax ? 45000 : 0;
-        return once(limitTotal).catch(function(e){
+        return attempt().then(function(){
+          var out = new Uint8Array(received), off = 0;
+          for (var i = 0; i < chunks.length; i++){ out.set(chunks[i], off); off += chunks[i].byteLength; }
+          return new TextDecoder('utf-8').decode(out);
+        }).catch(function(e){
           err = String((e && e.message) || e);
-          if (tries < triesMax) return delay(300 * tries).then(go);
-          throw new Error(err);
+          var progressed = received > (chunksProgressedAt || 0);
+          if (progressed) { failStreak = 0; chunksProgressedAt = received; } else failStreak++;
+          // 连续 5 次毫无进展（如持续 503/断网）即报错，避免无限等待；有断点续传进展时允许最多 30 次重连
+          if (/^HTTP 4\d\d/.test(err) || failStreak >= 5 || tries >= maxAttempts){ var fe = new Error(err); fe.attempts = tries; throw fe; }
+          return delay(Math.min(300 * tries, 1500)).then(go);
         });
       }
       return go();
@@ -582,7 +601,7 @@
       boot.total = names.length;
       var cache = {};
       function ensure(name){
-        if (!cache[name]) cache[name] = fetchScriptText(name, 5).then(function(t){ return t; });
+        if (!cache[name]) cache[name] = fetchScriptText(name, 30).then(function(t){ return t; });
         return cache[name];
       }
       names.forEach(function(n){ ensure(n).catch(function(){}); });
@@ -592,7 +611,7 @@
           if (step === PREFETCH_STEP) { prefetchModel(); continue; }
           var code;
           try { code = await ensure(step); }
-          catch (e) { failBoot(step + ' 加载失败（已重试 5 次）：' + ((e && e.message) || e)); return; }
+          catch (e) { failBoot(step + ' 加载失败（已重试 ' + ((e && e.attempts) || 5) + ' 次）：' + ((e && e.message) || e)); return; }
           try {
             var el = document.createElement('script');
             el.textContent = code + '\n//# sourceURL=' + scriptUrl(step);
