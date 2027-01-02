@@ -26,7 +26,8 @@
   function vendorBase() {
     try {
       var cs = document.currentScript;
-      if (cs && cs.src) return String(cs.src).replace(/[^/]*$/, '') + 'vendor/tesseract/';
+      var baseSrc = (typeof window !== 'undefined' && window.__SJ_SCRIPT_BASE_URL__) || (cs && cs.src) || '';
+      if (baseSrc) return String(baseSrc).replace(/[^/]*$/, '') + 'vendor/tesseract/';
     } catch (e) {}
     return './web/vendor/tesseract/';
   }

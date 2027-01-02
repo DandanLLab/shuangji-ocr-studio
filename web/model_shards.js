@@ -24,16 +24,25 @@
       if (rt) return new URL('./model_shards/', resolveUrl(rt, locHref)).href;
     } catch (e) {}
     try {
-      var sc = document.currentScript && document.currentScript.src;
+      var sc = window.__SJ_SCRIPT_BASE_URL__ || (document.currentScript && document.currentScript.src);
       if (sc) return new URL('./model_shards/', resolveUrl(sc, locHref)).href;
     } catch (e) {}
     return resolveUrl('./web/model_shards/', locHref);
   }
   function fetchOk(url) {
-    return fetch(url, { cache: 'default' }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
-      return r.arrayBuffer();
-    });
+    var tries = 0;
+    function go() {
+      tries++;
+      return fetch(url, { cache: 'default' }).then(function (r) {
+        if (r && r.ok) return r.arrayBuffer();
+        throw new Error('HTTP ' + (r ? r.status : '?') + ' ' + url);
+      }).catch(function (e) {
+        // GitHub Pages 偶发 503 / 网络抖动：退避重试 4 次
+        if (tries < 4) return new Promise(function (res) { setTimeout(res, 300 * tries); }).then(go);
+        throw e;
+      });
+    }
+    return go();
   }
   function maybeGunzip(ab) {
     var u = new Uint8Array(ab);

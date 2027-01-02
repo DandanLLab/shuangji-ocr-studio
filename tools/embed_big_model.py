@@ -69,7 +69,7 @@ def main():
           '// 首选加载独立运行时二进制资源 web/big_model_runtime.bin.gz（未量化 raw 原型的预解码无损包，加速首屏加载）；\n'
           '// 若运行时包不可用则回退 web/big_model_data.bin.gz（原始大模型 JSON 的 gzip 无损包）；\n'
           '// 若环境不支持 fetch/本地文件读取，自动回退加载拆分后的 web/big_model_data_fallback*.js（每片 <100MiB，file:// 双击也能用）。\n'
-          '(function(){try{var s=document.currentScript&&document.currentScript.src;'
+          '(function(){try{var s=window.__SJ_SCRIPT_BASE_URL__||(document.currentScript&&document.currentScript.src);'
           "window.__SHUANGJI_BIG_MODEL_RUNTIME__=s?new URL('./big_model_runtime.bin.gz',s).href:'./web/big_model_runtime.bin.gz';"
           "window.__SHUANGJI_BIG_MODEL_RESOURCE__=s?new URL('./big_model_data.bin.gz',s).href:'./web/big_model_data.bin.gz';"
           "window.__SHUANGJI_BIG_MODEL_FALLBACK_PARTS__=s?[new URL('./big_model_data_fallback.js',s).href,new URL('./big_model_data_fallback_2.js',s).href]:['./web/big_model_data_fallback.js','./web/big_model_data_fallback_2.js'];"

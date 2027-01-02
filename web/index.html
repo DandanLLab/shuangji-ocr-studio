@@ -454,50 +454,165 @@
   </div>
 </div>
 
-<script src="./big_model_data.js"></script>
-  <script src="./config.js"></script>
-  <script src="./line_block_context_data.js"></script>
-  <script src="./line_block_context.js"></script>
-  <script>
-  // 通用大模型预取：趁着其它脚本还在下载/执行，先把默认 raw 大模型 gzip 资源请求发出去（HTTP/HTTPS 才预取）。
-  // 预取结果交给 app.js 的 tryLoadRawModelResource 复用；加载失败或无预取时按原逻辑重新 fetch。
-  (function(){try{
-    if(!/^https?:$/.test(location.protocol)) return;
-    var cfg=window.__SHUANGJI_CONFIG__||{}; var fe=cfg.frontend||{}; var ml=fe.modelLoad||{};
-    if(ml.hideLocalModel===true) return;
-    var q=fe.quantModels||{}; var variants=Array.isArray(q.variants)?q.variants:[];
-    var ids=variants.map(function(v){return v&&v.id;}).filter(Boolean);
-    var id=q.defaultId||'raw';
-    try{
-      var uq=new URLSearchParams(location.search).get('quant');
-      var saved=localStorage.getItem(q.storageKey||'shuangji_quant_model');
-      if(uq&&(!ids.length||ids.indexOf(uq)>=0)) id=uq;
-      else if(saved&&(!ids.length||ids.indexOf(saved)>=0)) id=saved;
-    }catch(e){}
-    if(id!=='raw') return;
-    var url=window.__SHUANGJI_BIG_MODEL_RUNTIME__||window.__SHUANGJI_BIG_MODEL_RESOURCE__; if(!url) return;
-    window.__SJ_BIG_MODEL_PREFETCH_URL__=url;
-    window.__SJ_BIG_MODEL_PREFETCH__=fetch(url,{cache:'default'}).catch(function(){return null;});
-  }catch(e){}})();
-  </script>
-  <script src="./context_model.js"></script>
-  <script src="./targeted_reranker.js"></script>
-  <script src="./custom_model_adapters.js"></script>
-  <script src="./builtin_datasets_data.js"></script>
-  <script src="./glyph_codec.js"></script>
-  <script src="./model_shards.js"></script>
-  <script src="./stroke_codex.js"></script>
-  <script src="./stroke_brush_data.js"></script>
-<script src="./dataset_bank.js"></script>
-<script src="./dataset_bank_data.js"></script>
-  <script src="./error_brush_specialist_data.js"></script>
-  <script src="./handdrawn_stroke_data.js"></script>
-  <script src="./font_align_hd.js"></script>
-<script src="./font_stroke_coupling_data.js"></script>
-<script src="./font_stroke_coupling.js"></script>
-  <script src="./mandatory_gate_status.js"></script>
-  <script src="./tesseract_aux.js"></script>
-  <script src="./app.js"></script>
-  <script src="./shuangji_ocr_api.js"></script>
+<script>
+  /* 启动引导：按 order 加载 web/ 脚本；每个脚本失败自动重试（GitHub Pages 偶发 503），
+     HTTP(S) 下先并行 fetch 预取再按序内联执行（带重试），file:// 下按序插入 <script>。
+     加载期间替引擎桥回应父窗口 ping/status（带进度），失败时上报 boot-error，SDK 不再无限“加载中”。 */
+  (function(){
+    'use strict';
+    window.__SJ_SCRIPT_BASE__ = window.__SJ_SCRIPT_BASE__ || './';
+    window.__SJ_EXTRA_SCRIPTS__ = window.__SJ_EXTRA_SCRIPTS__ || [];
+    var SCRIPT_BASE = window.__SJ_SCRIPT_BASE__;
+    var EXTRA_BEFORE_APP = window.__SJ_EXTRA_SCRIPTS__ || [];
+    var boot = window.__SJ_BOOT__ = window.__SJ_BOOT__ || { phase: 'boot', error: '', loaded: 0, total: 0, current: '' };
+    function bootStatus(){
+      var st = '引擎加载中 ' + boot.loaded + '/' + boot.total + (boot.current ? ' · ' + boot.current : '');
+      if (boot.error) st = '引擎脚本加载失败：' + boot.error;
+      return { models: 0, big: false, logic: false, quant: '', status: st, lastText: '', lastError: boot.error || '',
+        booting: !boot.error, bootFailed: !!boot.error, bootLoaded: boot.loaded, bootTotal: boot.total };
+    }
+    window.__SJ_BOOT_STATUS__ = bootStatus;
+    try {
+      window.addEventListener('message', function(ev){
+        var d = ev.data; if (!d || d.__shuangji !== 'request' || !ev.source) return;
+        if (window.__SJ_EMBED_BRIDGE_READY__) return;
+        if (d.method === 'ping' || d.method === 'status') {
+          var target = '*'; try { if (ev.origin && ev.origin !== 'null') target = ev.origin; } catch (e) {}
+          try { ev.source.postMessage({ __shuangji: 'response', id: d.id, ok: true, result: bootStatus() }, target); } catch (e) {}
+        }
+      });
+    } catch (e) {}
+    var GROUP_A = ['big_model_data.js','config.js','line_block_context_data.js','line_block_context.js'];
+    var GROUP_B = ['context_model.js','targeted_reranker.js','custom_model_adapters.js','builtin_datasets_data.js','glyph_codec.js','model_shards.js','stroke_codex.js','stroke_brush_data.js','dataset_bank.js','dataset_bank_data.js','error_brush_specialist_data.js','handdrawn_stroke_data.js','font_align_hd.js','font_stroke_coupling_data.js','font_stroke_coupling.js','mandatory_gate_status.js','tesseract_aux.js'];
+    var PREFETCH_STEP = '@@PREFETCH__MODEL__@@';
+    var steps = GROUP_A.concat([PREFETCH_STEP], EXTRA_BEFORE_APP.concat(GROUP_B), ['app.js'], ['shuangji_ocr_api.js']);
+    var scriptBaseUrl = SCRIPT_BASE;
+    try { scriptBaseUrl = new URL(SCRIPT_BASE, document.baseURI || location.href).href; } catch (e) {}
+    try { window.__SJ_SCRIPT_BASE_URL__ = scriptBaseUrl; } catch (e) {}
+    function scriptUrl(name){ try { return new URL(name, scriptBaseUrl).href; } catch (e) { return scriptBaseUrl + name; } }
+    function delay(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+    function prefetchModel(){
+      try{
+        if(!/^https?:$/.test(location.protocol)) return;
+        var cfg=window.__SHUANGJI_CONFIG__||{}; var fe=cfg.frontend||{}; var ml=fe.modelLoad||{};
+        if(ml.hideLocalModel===true) return;
+        var q=fe.quantModels||{}; var variants=Array.isArray(q.variants)?q.variants:[];
+        var ids=variants.map(function(v){return v&&v.id;}).filter(Boolean);
+        var id=q.defaultId||'raw';
+        try{
+          var uq=new URLSearchParams(location.search).get('quant');
+          var saved=localStorage.getItem(q.storageKey||'shuangji_quant_model');
+          if(uq&&(!ids.length||ids.indexOf(uq)>=0)) id=uq;
+          else if(saved&&(!ids.length||ids.indexOf(saved)>=0)) id=saved;
+        }catch(e){}
+        if(id!=='raw') return;
+        var url=window.__SHUANGJI_BIG_MODEL_RUNTIME__||window.__SHUANGJI_BIG_MODEL_RESOURCE__; if(!url) return;
+        window.__SJ_BIG_MODEL_PREFETCH_URL__=url;
+        window.__SJ_BIG_MODEL_PREFETCH__=(function(){
+          var tries=0;
+          function go(){
+            tries++;
+            return fetch(url,{cache:'default'}).then(function(r){
+              if (r && r.ok) return r;
+              if (tries < 4) { return delay(400 * tries).then(go); }
+              return r;
+            }).catch(function(){
+              if (tries < 4) return delay(400 * tries).then(go);
+              return null;
+            });
+          }
+          return go();
+        })().catch(function(){return null;});
+      }catch(e){}
+    }
+    function failBoot(msg){
+      if (boot.error) return;
+      boot.error = String(msg || '未知错误');
+      window.__SJ_BOOT_ERROR__ = boot.error;
+      try { var el = document.getElementById('modelStatus'); if (el) el.textContent = '引擎脚本加载失败：' + boot.error + '（请刷新页面重试）'; } catch (e) {}
+      try { if (window.parent && window.parent !== window) window.parent.postMessage({ __shuangji: 'boot-error', error: boot.error }, '*'); } catch (e) {}
+    }
+    function finishBootCheck(){
+      if (boot.error) return;
+      boot.phase = 'done';
+      if (!window.ShuangjiEngine) failBoot('引擎脚本未正确初始化（window.ShuangjiEngine 缺失）');
+    }
+    function fetchScriptText(name, triesMax){
+      var url = scriptUrl(name), err = '';
+      var tries = 0;
+      function go(){
+        tries++;
+        return fetch(url, { cache: 'default' }).then(function(r){
+          if (r && r.ok) return r.text();
+          err = 'HTTP ' + (r ? r.status : '?');
+          if (tries < triesMax) return delay(250 * tries).then(go);
+          throw new Error(err);
+        }).catch(function(e){
+          if (e && /^HTTP /.test(e.message || '')) throw e;
+          err = String((e && e.message) || e);
+          if (tries < triesMax) return delay(250 * tries).then(go);
+          throw new Error(err);
+        });
+      }
+      return go();
+    }
+    function runHttpLoader(){
+      var names = steps.filter(function(s){ return s !== PREFETCH_STEP; });
+      boot.total = names.length;
+      var cache = {};
+      function ensure(name){
+        if (!cache[name]) cache[name] = fetchScriptText(name, 5).then(function(t){ return t; });
+        return cache[name];
+      }
+      names.forEach(function(n){ ensure(n).catch(function(){}); });
+      (async function(){
+        for (var i = 0; i < steps.length; i++){
+          var step = steps[i];
+          if (step === PREFETCH_STEP) { prefetchModel(); continue; }
+          var code;
+          try { code = await ensure(step); }
+          catch (e) { failBoot(step + ' 加载失败（已重试 5 次）：' + ((e && e.message) || e)); return; }
+          try {
+            var el = document.createElement('script');
+            el.textContent = code + '\n//# sourceURL=' + scriptUrl(step);
+            document.head.appendChild(el);
+          } catch (e) { failBoot(step + ' 执行失败：' + ((e && e.message) || e)); return; }
+          boot.loaded++; boot.current = step;
+        }
+        finishBootCheck();
+      })().catch(function(e){ failBoot((e && e.message) || String(e)); });
+    }
+    function runFileLoader(){
+      var names = steps.filter(function(s){ return s !== PREFETCH_STEP; });
+      boot.total = names.length;
+      var chain = Promise.resolve();
+      steps.forEach(function(step){
+        if (step === PREFETCH_STEP) { chain = chain.then(function(){ prefetchModel(); }); return; }
+        chain = chain.then(function(){
+          return new Promise(function(resolve, reject){
+            var tries = 0;
+            function attempt(){
+              tries++;
+              var el = document.createElement('script');
+              el.src = scriptUrl(step) + (tries > 1 ? (('?_r=' + tries + '_' + Date.now())) : '');
+              el.async = false;
+              el.onload = function(){ boot.loaded++; boot.current = step; resolve(); };
+              el.onerror = function(){
+                if (el.parentNode) el.parentNode.removeChild(el);
+                if (tries < 4) setTimeout(attempt, 250 * tries);
+                else reject(new Error(step + ' 脚本加载失败'));
+              };
+              (document.head || document.documentElement).appendChild(el);
+            }
+            attempt();
+          });
+        });
+      });
+      chain.then(finishBootCheck).catch(function(e){ failBoot((e && e.message) || String(e)); });
+    }
+    if (/^https?:$/.test(location.protocol) && typeof fetch === 'function') runHttpLoader();
+    else runFileLoader();
+  })();
+</script>
 </body>
 </html>

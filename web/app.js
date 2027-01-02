@@ -7239,15 +7239,25 @@
     if (_webScriptLoading[name]) return _webScriptLoading[name];
     const p = new Promise((resolve) => {
       let done = false;
+      let tries = 0;
       const finish = (ok) => { if (done) return; done = true; let got = !!ok; try { got = got || !!(checkFn && checkFn()); } catch (e) {} resolve(got); };
-      try {
-        const sc = document.createElement('script');
-        sc.src = resolveWebAssetUrl(name); sc.async = true;
-        sc.onload = () => finish(true);
-        sc.onerror = () => finish(false);
-        (document.head || document.documentElement).appendChild(sc);
-        setTimeout(() => finish(false), 60000);
-      } catch (e) { finish(false); }
+      const attempt = () => {
+        tries++;
+        try {
+          const sc = document.createElement('script');
+          const baseUrl = resolveWebAssetUrl(name);
+          sc.src = tries > 1 ? (baseUrl + (baseUrl.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now()) : baseUrl;
+          sc.async = true;
+          sc.onload = () => finish(true);
+          sc.onerror = () => {
+            try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (e) {}
+            if (tries < 4) setTimeout(attempt, 300 * tries); else finish(false);
+          };
+          (document.head || document.documentElement).appendChild(sc);
+          setTimeout(() => finish(false), 60000);
+        } catch (e) { finish(false); }
+      };
+      attempt();
     }).then((ok) => { if (!ok) delete _webScriptLoading[name]; return ok; });
     _webScriptLoading[name] = p;
     return p;
@@ -7360,8 +7370,20 @@
           try { r = await _pf; } catch (e) { r = null; }
         }
         // 不使用 no-store：允许浏览器 HTTP 缓存/协商缓存复用已下载的大模型资源
-        if (!r || !r.ok) r = await fetch(url, { cache: 'default' });
-        return r;
+        // GitHub Pages 偶发 503：网络错误或 5xx 时退避重试（最多 4 次），仍失败再交给上层回退其他模型文件
+        let lastErr = null;
+        for (let attempt = 0; attempt < 4; attempt++){
+          if (r && r.ok) return r;
+          try {
+            const resp = await fetch(url, { cache: 'default' });
+            if (resp && resp.ok) return resp;
+            lastErr = new Error('HTTP ' + (resp ? resp.status : '?') + ' ' + url);
+            r = resp;
+          } catch (e) { lastErr = e; }
+          await new Promise((res) => setTimeout(res, 350 * (attempt + 1)));
+        }
+        if (r && r.ok) return r;
+        throw (lastErr || new Error('模型资源加载失败：' + url));
       }
       function parseRuntimePackBuffer(ab){
         // 预解码运行时二进制包：未量化 raw 原型逐字节无损；跳过 273MB JSON 文本解码/base64 逐条解码
@@ -8734,6 +8756,7 @@
     }
   };
   (function initEmbedBridge(){
+    try { window.__SJ_EMBED_BRIDGE_READY__ = true; } catch (e) {}
     var embedMode = false;
     try { embedMode = /(?:\?|&)embed=1(?:&|$)/.test(location.search || ''); } catch (e) {}
     if (embedMode) {
