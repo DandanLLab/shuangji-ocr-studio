@@ -2,7 +2,7 @@
  "format": "shuangji-mandatory-gate-result",
  "version": "1.1",
  "method": "headless-node",
- "time": "2027-01-02 15:17:04",
+ "time": "2027-01-02 17:05:21",
  "passed": true,
  "manifest": "model/mandatory_benchmark.json",
  "total": 843,

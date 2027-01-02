@@ -61,7 +61,7 @@
 下面这些属于附带能力、边界说明或外围生态，**不是霜迹的主线，也不作为主要对比对象**：
 
 - 整页 PDF / Office 转 Markdown、版面分析、表格 / 公式 / 票据卡证结构化——主线和实现都不做，需要时用 MinerU、Docling、Marker、PaddleOCR-VL 或云 OCR；
-- 通用长句 / 整页印刷体通用识别——PaddleOCR、Tesseract、EasyOCR、RapidOCR 更合适；霜迹只保留文本输出和弱项规则，不做大语言模型主导；
+- 通用整页版面 / 表格 / PDF 转 Markdown——PaddleOCR、Tesseract、EasyOCR、RapidOCR 或文档解析工具更合适；霜迹当前工作主线是**验证码 + 干净文本**（单行长句、干净小说、干净单栏横排文档页逐行逐字），水印/截图/噪点/装饰字体/英文数字混排不再开弱项专项；
 - 云 OCR API、系统端侧 SDK（Apple Vision、Google ML Kit）——属于外部选型参照，不是霜迹要替代的产品；
 - 教师模型——ddddocr、Tesseract.js、ONNX、LLM/VLM 只用于打分、打标、难例和训练数据，不改写运行时识别结果；PaddleOCR / EasyOCR / RapidOCR 等可通过标签导出和 `convert_opensource.py` 转成训练数据，不成为运行时依赖。
 
