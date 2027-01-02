@@ -5,12 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "shuangji-ocr"
 version = "1.1.0"
-description = "霜迹 OCR 工坊 Python 库：自研离线 OCR（通用大模型 + 18 专家 + 笔画码表），提供轻量推理 API 与全量 API"
+description = "霜迹 OCR 工坊 Python 库：自研离线 OCR（通用大模型 + 21 专家 + 笔画码表），提供轻量推理 API 与全量 API"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
 authors = [{ name = "DandanLLab" }]
-keywords = ["ocr", "chinese-ocr", "offline", "shuangji", "snow-noise"]
+keywords = [
+  "ocr", "chinese-ocr", "offline-ocr", "browser-ocr", "ocr-training",
+  "custom-ocr", "font-recognition", "glyph-recognition", "captcha-ocr",
+  "noise-reduction", "snow-noise", "local-first", "pure-frontend",
+  "file-protocol", "model-quantization", "mixture-of-experts", "self-hosted",
+  "computer-vision", "shuangji",
+]
 classifiers = [
   "Programming Language :: Python :: 3",
   "License :: OSI Approved :: MIT License",

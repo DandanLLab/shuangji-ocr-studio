@@ -1,0 +1,12 @@
+{
+ "format": "shuangji-model-manifest-v1",
+ "version": 1,
+ "id": "pq8-20",
+ "kind": "quant",
+ "label": "8-bit · PQ 20×256（高保真）",
+ "index": {
+  "file": "index.json",
+  "bytes": 85567,
+  "sha256": "3d9322b9ed074bc46790d6ed0c3582f8439682c5fa364b655483a2134858dd5f"
+ }
+}

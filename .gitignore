@@ -95,6 +95,11 @@ reports/*
 !reports/full_benchmark_honest_v377.json
 !reports/full_benchmark_honest_v377_summary.json
 !reports/mandatory_benchmark_result.json
+!reports/radical_precise_test_report.json
+!reports/radical_expert_report.json
+!reports/teacher_long_text_three_way_report.json
+!reports/teacher_long_text_expert_report.json
+!reports/denoise_experts_report.json
 !reports/release_manifest.json
 !reports/全维度实测报告_V35.md
 reports/**/*.log
@@ -114,3 +119,10 @@ build/
 *.egg-info/
 shuangji_ocr/_install_config.py
 dist/
+
+
+# 原生薄壳生成的前端壳资源（由 tools/build_native_android.sh / CI 构建时生成，不进仓库）
+native/android-webview/app/src/main/assets/www/
+
+# 分片增量构建缓存（本地构建用，不入库）
+web/model_shards/.shard_build_cache.json

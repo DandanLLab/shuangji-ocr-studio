@@ -1,0 +1,114 @@
+{
+ "format": "shuangji-denoise-experts-report",
+ "created": "2027-01-02 04:15:11",
+ "experts": [
+  {
+   "id": "clean_guard",
+   "name": "无噪点/干净图守卫专家",
+   "type": "clean_guard",
+   "priority": 95,
+   "weight": 1.0,
+   "prototypes": 0,
+   "rule_only": true,
+   "metrics": {
+    "rule_only": true,
+    "samples": 0
+   }
+  },
+  {
+   "id": "glyph_protect",
+   "name": "字形/部首/标点保护专家",
+   "type": "glyph_protect",
+   "priority": 92,
+   "weight": 1.0,
+   "prototypes": 0,
+   "rule_only": true,
+   "metrics": {
+    "rule_only": true
+   }
+  },
+  {
+   "id": "color_bg",
+   "name": "彩底/多底色归一化专家",
+   "type": "color_bg",
+   "priority": 90,
+   "weight": 1.0,
+   "prototypes": 0,
+   "rule_only": true,
+   "metrics": {
+    "rule_only": true
+   }
+  },
+  {
+   "id": "snow_trajectory",
+   "name": "长图雪花轨迹专家",
+   "type": "snow_trajectory",
+   "priority": 70,
+   "weight": 1.0,
+   "prototypes": 4,
+   "rule_only": false,
+   "metrics": {
+    "samples": 65,
+    "prototypes": 4,
+    "feature": "32x32 binary mask L2 cosine"
+   }
+  },
+  {
+   "id": "snow_square",
+   "name": "方形单字雪花专家",
+   "type": "snow_square",
+   "priority": 68,
+   "weight": 1.0,
+   "prototypes": 4,
+   "rule_only": false,
+   "metrics": {
+    "samples": 33,
+    "prototypes": 4,
+    "feature": "32x32 binary mask L2 cosine"
+   }
+  },
+  {
+   "id": "snow_crystal",
+   "name": "六角星芒雪花专家",
+   "type": "snow_crystal",
+   "priority": 66,
+   "weight": 0.96,
+   "prototypes": 4,
+   "rule_only": false,
+   "metrics": {
+    "samples": 36,
+    "prototypes": 4,
+    "synthetic": true
+   }
+  },
+  {
+   "id": "snow_speck",
+   "name": "细碎散点/椒盐噪点专家",
+   "type": "snow_speck",
+   "priority": 64,
+   "weight": 0.98,
+   "prototypes": 3,
+   "rule_only": false,
+   "metrics": {
+    "samples": 36,
+    "prototypes": 3,
+    "synthetic": true
+   }
+  },
+  {
+   "id": "neighbor_isolated",
+   "name": "孤立微点/邻域去噪专家",
+   "type": "neighbor_isolated",
+   "priority": 60,
+   "weight": 0.95,
+   "prototypes": 0,
+   "rule_only": true,
+   "metrics": {
+    "rule_only": true
+   }
+  }
+ ],
+ "aggregate_prototypes": 15,
+ "out_dir": "model/denoise_experts",
+ "note": "去噪拆分为 8 个独立专家并全部注册；原型类 4 个专家各 4 原型（共16），规则类 4 个专家；旧版 2 均值原型兼容保留在聚合文件"
+}

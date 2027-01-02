@@ -1,0 +1,29 @@
+{
+ "format": "shuangji-radical-expert",
+ "created": "2027-01-02 04:09:35",
+ "out": "model/experts/radical_expert.json",
+ "prototypes": 16160,
+ "target_chars": 405,
+ "covered_chars": 405,
+ "uncovered_chars": "",
+ "fonts": {
+  "dataset/fonts/public_extra/LXGWWenKai-Regular.ttf": 2025,
+  "../../../../../../usr/share/fonts/truetype/unifont/unifont.ttf": 2025,
+  "../../../../../../usr/share/fonts/truetype/wqy/wqy-zenhei.ttc": 2020,
+  "../../../../../../usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc": 2020,
+  "../../../../../../usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc": 2020,
+  "../../../../../../usr/share/fonts/truetype/arphic/uming.ttc": 1920,
+  "../../../../../../usr/share/fonts/truetype/arphic/ukai.ttc": 1920,
+  "../../../../../../usr/share/fonts/opentype/ipaexfont-gothic/ipaexg.ttf": 1495,
+  "dataset/fonts/harmonyos/HarmonyOS_SansSC_Regular.ttf": 445,
+  "dataset/fonts/public_extra/MiSans-Regular.ttf": 270
+ },
+ "sizes": [
+  20,
+  24,
+  32,
+  48,
+  64
+ ],
+ "elapsed_s": 64.0
+}

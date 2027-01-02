@@ -1,0 +1,18 @@
+{
+ "format": "shuangji-teacher-long-text-slices",
+ "version": "1.0",
+ "created": "2027-01-02 04:14:21",
+ "name": "教师反哺 · 长文本教师切片（三元校对）",
+ "samples": 729,
+ "images": 60,
+ "fields": [
+  "image",
+  "image_width",
+  "image_height",
+  "bbox",
+  "text",
+  "label",
+  "three_way"
+ ],
+ "note": "由 teacher_three_way_compare.py 生成：本地/Tesseract教师/GT 三元对齐后保留校对正确的切片；教师符号框已做行框合法性校验，用于长文本专项训练反哺。"
+}

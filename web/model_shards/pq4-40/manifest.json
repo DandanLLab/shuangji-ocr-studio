@@ -1,0 +1,12 @@
+{
+ "format": "shuangji-model-manifest-v1",
+ "version": 1,
+ "id": "pq4-40",
+ "kind": "quant",
+ "label": "4-bit · PQ 40×16（超紧凑 · 最小体积）",
+ "index": {
+  "file": "index.json",
+  "bytes": 85590,
+  "sha256": "49a752c0eaa0af59452e1c31390090fb92615c858a5069c44f5e0b07985378c6"
+ }
+}

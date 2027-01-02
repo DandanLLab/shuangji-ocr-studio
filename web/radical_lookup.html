@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>霜迹 · 全量字根拆解与五笔编码查询</title>
+<style>
+  :root { --bg:#f4f7fb; --card:#fff; --ink:#10233b; --muted:#5d728c; --line:#dbe6f2; --accent:#0f766e; --accent2:#0e4f7a; --warn:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif; background:linear-gradient(180deg,#eaf2f9 0,#f7fafc 260px); color:var(--ink); }
+  header { padding:24px 18px 12px; max-width:980px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:24px; letter-spacing:.02em; }
+  .sub { color:var(--muted); font-size:13px; line-height:1.7; }
+  main { max-width:980px; margin:0 auto; padding:8px 18px 40px; }
+  .search { display:flex; gap:10px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:0 8px 24px rgba(18,45,75,.06); }
+  .search input { flex:1; min-width:220px; font-size:17px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; outline:none; }
+  .search input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(15,118,110,.12); }
+  button { font-size:14px; padding:11px 16px; border-radius:10px; border:1px solid transparent; cursor:pointer; background:var(--accent); color:#fff; }
+  button.ghost { background:#fff; color:var(--accent2); border-color:var(--line); }
+  .quick { display:flex; gap:8px; flex-wrap:wrap; margin:12px 2px 0; align-items:center; color:var(--muted); font-size:13px; }
+  .quick button { padding:7px 11px; font-size:14px; background:#fff; color:var(--accent2); border-color:var(--line); }
+  .stats { margin:14px 0 18px; color:var(--muted); font-size:12px; line-height:1.7; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-top:14px; box-shadow:0 6px 20px rgba(18,45,75,.05); }
+  .hero-char { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .glyph { width:112px; height:112px; border-radius:18px; background:#f0f7f6; border:1px solid #cce7e4; display:flex; align-items:center; justify-content:center; font-size:68px; line-height:1; color:#0c3b3a; }
+  .meta { flex:1; min-width:220px; }
+  .meta .ids { font-size:22px; font-weight:600; margin-bottom:8px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { display:inline-flex; align-items:center; justify-content:center; min-width:34px; padding:5px 9px; border-radius:9px; background:#eef5fb; border:1px solid #d6e6f5; color:#123d61; font-size:15px; }
+  .chip.root { background:#f2f8f6; border-color:#cfe6e0; color:#0e5c52; }
+  .chip.ops { background:#fff7ed; border-color:#fde2bf; color:#9a4b08; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:16px; }
+  .box { border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:#fcfdff; }
+  .box h3 { margin:0 0 8px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.04em; }
+  .box .big { font-size:20px; font-weight:600; letter-spacing:.04em; }
+  .code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:15px; word-break:break-all; }
+  .wubi-line { display:flex; gap:8px; align-items:center; margin:6px 0; font-size:14px; }
+  .wubi-line b { width:48px; color:var(--muted); font-weight:500; }
+  .wubi-line span { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:16px; color:#0d4f4a; }
+  .muted { color:var(--muted); font-size:12px; line-height:1.7; }
+  .list { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; margin-top:12px; }
+  .item { border:1px solid var(--line); border-radius:12px; padding:10px; background:#fff; cursor:pointer; text-align:left; }
+  .item:hover { border-color:#9ccfc7; }
+  .item b { font-size:26px; display:block; line-height:1.3; }
+  .item small { color:var(--muted); font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; }
+  .warn { color:var(--warn); font-size:12px; margin-top:8px; }
+  footer { max-width:980px; margin:0 auto; padding:0 18px 30px; color:var(--muted); font-size:12px; line-height:1.8; }
+  footer a { color:var(--accent2); }
+  .exp-tree { margin-top:10px; }
+  .exp-row { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; padding:5px 0; border-top:1px dashed #e6eef7; }
+  .exp-row:first-child { border-top:0; }
+  .exp-char { font-size:22px; font-weight:700; color:#0c3b3a; }
+  .exp-char[data-ch] { cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px; }
+  .exp-children { margin-left:18px; padding-left:12px; border-left:2px solid #cfe3f3; }
+  .exp-atom { color:var(--muted); font-size:12px; }
+  .exp-note { color:var(--muted); font-size:12px; margin-top:6px; }
+  .hd-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 6px 2px 3px; }
+  .hd-chip img { width:22px; height:22px; object-fit:contain; background:#fff; border-radius:4px; }
+  .hd-chip em { font-style:normal; font-size:11px; color:var(--muted); }
+  .stk-level { display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-top:1px dashed #e6eef7; }
+  .stk-level:first-of-type { border-top:0; }
+  .stk-tag { flex:0 0 34px; font-weight:700; color:#0c3b3a; font-size:12px; padding-top:16px; }
+  .stk-imgs { display:flex; gap:12px; flex-wrap:wrap; }
+  .stk-item { margin:0; text-align:center; }
+  .stk-item img { width:76px; height:76px; object-fit:contain; background:#fff; border:1px solid #e1ecf5; border-radius:8px; cursor:pointer; display:block; }
+  .stk-item figcaption { font-size:14px; margin-top:3px; color:var(--ink); }
+  .stk-miss { width:76px; height:76px; display:flex; align-items:center; justify-content:center; border:1px dashed #c8d7e5; border-radius:8px; color:var(--muted); font-size:22px; background:#f8fbfe; }
+  @media (max-width:560px){ h1{font-size:20px} .glyph{width:88px;height:88px;font-size:54px} .meta .ids{font-size:18px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>霜迹 · 全量字根拆解与五笔编码</h1>
+  <div class="sub">输入一个汉字查 IDS 拆解、一级部件、递归字根、霜迹字根码与 86/98/06 三版五笔码；也可输入五笔码或字根序列反查汉字。</div>
+</header>
+<main>
+  <div class="search">
+    <input id="q" type="text" maxlength="16" placeholder="输入汉字（森） / 五笔码（sssu） / 字根（木木木）" autocomplete="off">
+    <button id="go">查询</button>
+    <button id="rand" class="ghost">随机一字</button>
+  </div>
+  <div class="quick"><span>试试：</span><span id="quick"></span></div>
+  <div class="stats" id="stats">正在加载全量字根数据…</div>
+  <div id="out"></div>
+</main>
+<footer>
+  数据：CHISE/CHISE-IDS（IDS，GPL-2.0-or-later）· FlyingOE/UnicodeCJK-WuBi（86/98/06 五笔码，来源见上游 README）。字根表按需加载，不进主识别首屏，不参与识别改写。许可与覆盖说明见 <code>docs/字根拆解与五笔编码说明.md</code>、<code>docs/THIRD_PARTY_NOTICES.md</code>。
+</footer>
+<script src="radical_decomposition_data.js"></script>
+<script src="handdrawn_components.js"></script>
+<script src="stacked_handdrawn.js"></script>
+<script>
+(function(){
+  var D = window.__SJ_RADICAL_DECOMPOSITION__ || null;
+  var $ = function(id){ return document.getElementById(id); };
+  var out = $('out'), statEl = $('stats');
+  if (!D || !D.entries){ statEl.textContent = '字根数据文件未加载：请确认 web/radical_decomposition_data.js 存在。'; return; }
+  var E = D.entries, keys = Object.keys(E);
+  var st = D.stats || {};
+  var HD = window.__SJ_HANDDRAWN_COMPONENTS__ || null;
+  var HD_BY_CODE = {};
+  if (HD && HD.byToken) Object.keys(HD.byToken).forEach(function(k){ var it = HD.byToken[k]; if (it && it.code) HD_BY_CODE[it.code] = it; });
+  var STK = window.__SJ_STACKED_HANDDRAWN__ || null;
+  statEl.textContent = '覆盖字符表 ' + st.charset_total + ' 字：CJK 汉字 ' + st.cjk_total + ' 全量拆解（结构拆解 ' + st.structured + '，原子字 ' + st.atomic_single + '），非汉字 ' + st.non_cjk_atomic + ' 按原子字符；字根 ' + st.unique_roots + ' 个；五笔 86 ' + st.wubi['86_covered'] + ' / 98 ' + st.wubi['98_covered'] + ' / 06 ' + st.wubi['06_covered'] + '；未解析占位 ' + (st.raw_unresolved_chars_before_fallback != null ? (st.raw_unresolved_chars_before_fallback + ' → ' + st.unresolved_cdp_chars) : st.unresolved_cdp_chars) + (st.handdrawn_resolved_chars != null ? ('（其中手绘补全 ' + st.handdrawn_resolved_chars + ' 字 · ' + st.handdrawn_components + ' 个手绘元件）') : '') + '。';
+  var audit = D.wubi_mapping_audit || null;
+  if (audit) {
+    var al = audit.alignment || {};
+    var line = '<br>字根↔五笔映射审计（只认可验证前缀，不把识别码当字根）：';
+    ['86','98','06'].forEach(function(v){
+      if (al[v]) line += ' ' + v + ' 版验证前缀 ' + al[v].verified_pct + '%（不一致 ' + ((al[v].status_counts || {}).root_prefix_mismatch || 0) + '）';
+    });
+    var vd = audit.version_code_differences || {};
+    if (vd['86_vs_98']) line += '；三版整字码不同率：86↔98 ' + vd['86_vs_98'].different_pct + '%，86↔06 ' + vd['86_vs_06'].different_pct + '%，98↔06 ' + vd['98_vs_06'].different_pct + '%';
+    statEl.innerHTML += line;
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmtIds(s){ return esc(s).replace(/&amp;([^;]+);/g, function(m, body){ var it = HD && HD.byToken && HD.byToken['&' + body + ';']; return it ? ('[' + it.code + '手绘]') : m; }); }
+  function chipOne(x, cls){
+    var it = HD_BY_CODE[x];
+    if (it) return '<span class="chip ' + (cls || '') + ' hd-chip" title="' + esc(it.label) + '"><img src="' + it.png + '" alt="' + esc(it.code) + '"><em>' + esc(it.code) + '</em></span>';
+    return '<span class="chip ' + (cls || '') + '">' + esc(x) + '</span>';
+  }
+  function chips(arr, cls){ return (arr || []).map(function(x){ return chipOne(x, cls); }).join(''); }
+  function treeLeaves(node){
+    if (typeof node === 'string') return node === '◇' ? ['◇'] : [node];
+    if (Array.isArray(node)) {
+      var out = [];
+      for (var i = 1; i < node.length; i++) out = out.concat(treeLeaves(node[i]));
+      return out;
+    }
+    return [];
+  }
+  function renderExpansion(ch, depth, path, budget){
+    if (budget.n++ > 80) return '';
+    var hd = HD_BY_CODE[ch];
+    if (hd) return '<div class="exp-row"><span class="chip root hd-chip" title="' + esc(hd.label) + '"><img src="' + hd.png + '" alt="' + esc(hd.code) + '"><em>' + esc(hd.code) + '</em></span><span class="exp-atom">手绘未编码元件（非 Unicode 编码）</span></div>';
+    var e = E[ch];
+    var row = '<div class="exp-row">';
+    if (e) row += '<span class="exp-char" data-ch="' + esc(ch) + '">' + esc(ch) + '</span>';
+    else row += '<span class="exp-char">' + esc(ch) + '</span>';
+    if (!e) {
+      row += '<span class="exp-atom">未编码部件 / 占位符，无更下级可编码拆解</span></div>';
+      return row;
+    }
+    if (typeof e.tree === 'string') {
+      row += '<span class="exp-atom">原子字根（上游无更下级 Unicode 部件拆解）</span></div>';
+      return row;
+    }
+    row += '<span class="muted">' + fmtIds(e.ids) + (e.decomp_source ? ' · ' + esc(e.decomp_source) : '') + '</span></div>';
+    var leaves = treeLeaves(e.tree);
+    if (!leaves.length) return row;
+    if (path.indexOf(ch) >= 0) { row += '<div class="exp-note">检测到循环拆解，停止向下</div>'; return row; }
+    var childPath = path.concat([ch]);
+    var kids = '';
+    for (var i = 0; i < leaves.length; i++) kids += renderExpansion(leaves[i], depth + 1, childPath, budget);
+    return row + '<div class="exp-children">' + kids + '</div>';
+  }
+  function expansionHtml(ch){
+    var budget = {n: 0};
+    var html = renderExpansion(ch, 0, [], budget);
+    if (budget.n > 80) html += '<div class="exp-note">层级过多，仅显示前 80 个节点。</div>';
+    return '<div class="card"><div class="muted" style="font-weight:600;color:var(--ink);font-size:13px">逐级拆解（字根自身再拆）</div><div class="exp-tree">' + html + '</div><div class="exp-note">规则：拿到一个部件后，如果它本身也是一条拆解记录（E[字]），就继续往下一层展开；直到原子字根或未编码占位符。点击带下划线的部件可跳转查看。</div></div>';
+  }
+  function stackedHtml(ch){
+    if (!STK || !STK.chars || !STK.chars[ch]) return '';
+    var info = STK.chars[ch];
+    var lv = info.levels || [];
+    var total = 0; lv.forEach(function(l){ total += l.length; });
+    var rows = lv.map(function(lev, i){
+      var cells = lev.map(function(x){
+        if (x.img) return '<figure class="stk-item"><img src="' + x.img + '" alt="' + esc(x.ch) + '" data-ch="' + esc(x.ch) + '" loading="lazy"><figcaption>' + esc(x.ch) + '</figcaption></figure>';
+        return '<figure class="stk-item"><div class="stk-miss">' + esc(x.ch) + '</div><figcaption>' + esc(x.ch) + '</figcaption></figure>';
+      }).join('');
+      return '<div class="stk-level"><div class="stk-tag">L' + i + '</div><div class="stk-imgs">' + cells + '</div></div>';
+    }).join('');
+    return '<div class="card"><div class="muted" style="font-weight:600;color:var(--ink);font-size:13px">叠字逐层手绘 · ' + esc(info.ids || '') + '（' + lv.length + ' 层 / ' + total + ' 个节点）</div>' + rows + '<div class="exp-note">第 0 层是整字，下一层是直接部件，再往下逐层展开；点击任意小图可跳到该字的字根详情。楷体优先，缺字用宋体或按 IDC 布局合成示意，仅展示用。</div></div>';
+  }
+  function detail(ch){
+    var e = E[ch];
+    if (!e) return null;
+    var tree = Array.isArray(e.tree) ? e.tree[0] : '原子';
+    var parts = e.parts && e.parts.length ? e.parts.join(' + ') : ch;
+    var rootsHtml = chips(e.roots, 'root');
+    var rootOrder = (e.roots || []).map(function(r, i){ var it = HD_BY_CODE[r]; return (i + 1) + '·' + (it ? esc(it.code) + '（手绘）' : esc(r)); }).join('　');
+    var wubiRow = function(label, val){
+      return '<div class="wubi-line"><b>' + label + '</b><span>' + (val ? esc(val) : '—') + '</span></div>';
+    };
+    var unresolved = (e.roots || []).indexOf('◇') >= 0;
+    var auditMaps = (D.wubi_mapping_audit && D.wubi_mapping_audit.root_key_maps) || null;
+    var mapBox = '';
+    if (auditMaps) {
+      var seen = {}, uniq = [];
+      (e.roots || []).forEach(function(r){ if (!seen[r]) { seen[r] = 1; uniq.push(r); } });
+      var rows = uniq.map(function(r){
+        var cells = ['86','98','06'].map(function(v){
+          var m = auditMaps[v] && auditMaps[v][r];
+          return (m && m.v) ? m.k : '—';
+        });
+        return '<div class="wubi-line"><b>' + esc(r) + '</b><span>' + cells.join(' / ') + '</span></div>';
+      }).join('');
+      mapBox = '<div class="box"><h3>字根→键位映射（86 / 98 / 06，仅 verified）</h3>' + rows + '<div class="muted">由整字码前缀统计验证（支持≥2 次且一致率≥90%）；「—」表示该版证据不足，不猜测。末笔识别码不当作字根。</div></div>';
+    }
+    return '<div class="card">' +
+      '<div class="hero-char"><div class="glyph">' + esc(ch) + '</div>' +
+      '<div class="meta"><div class="ids">' + fmtIds(e.ids) + '</div>' +
+      '<div class="chips">' + chips(e.parts) + '</div>' +
+      '<div class="muted" style="margin-top:6px">U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') + ' · 顶层结构 ' + esc(tree) + (e.decomp_source ? ' · 拆解来源 ' + esc(e.decomp_source) : '') + '</div></div></div>' +
+      '<div class="grid">' +
+        '<div class="box"><h3>一级部件</h3><div class="big">' + esc(parts) + '</div></div>' +
+        '<div class="box"><h3>字根序列（递归到底，按结构顺序保留次数）</h3><div class="chips">' + rootsHtml + '</div><div class="muted" style="margin-top:6px">字根顺序：' + (rootOrder || '—') + '</div>' + (unresolved ? '<div class="warn">含上游未编码部件 ◇，不伪造具体字根；五笔码仍按上游完整表给出。</div>' : '') + '</div>' +
+        '<div class="box"><h3>霜迹字根码（根频码）</h3><div class="code">' + esc(e.code) + '</div><div class="muted">按字频排序的根码，最多前 3 + 末根，类似五笔四码。</div></div>' +
+        '<div class="box"><h3>全版本五笔码</h3>' + wubiRow('86 版', e.wubi86) + wubiRow('98 版', e.wubi98) + wubiRow('06 版', e.wubi06) + '<div class="muted">统一回退：' + esc(e.wubi || '—') + '</div></div>' +
+        mapBox +
+      '</div></div>' + expansionHtml(ch) + stackedHtml(ch);
+  }
+  function listResults(arr, title){
+    var html = '<div class="card"><div class="muted">' + esc(title) + '</div><div class="list">';
+    arr.forEach(function(ch){
+      var e = E[ch];
+      html += '<button class="item" data-ch="' + esc(ch) + '"><b>' + esc(ch) + '</b><small>' + esc(e.wubi || e.code) + '<br>' + esc((e.roots || []).join(' ').slice(0, 18)) + '</small></button>';
+    });
+    html += '</div></div>';
+    return html;
+  }
+  function showChar(ch){ var h = detail(ch); out.innerHTML = h || ('<div class="card">没有「' + esc(ch) + '」的字根记录（非 CJK 字符按原子字符处理）。</div>'); }
+  function run(q){
+    q = (q || '').trim();
+    if (!q) return;
+    if (Array.from(q).length === 1 && E[q]) { showChar(q); return; }
+    if (/^[a-zA-Z]{1,6}$/.test(q)) {
+      var lc = q.toLowerCase();
+      var hits = keys.filter(function(ch){ var e = E[ch]; return [e.wubi86, e.wubi98, e.wubi06, e.wubi].some(function(w){ return w && w.indexOf(lc) === 0; }); }).slice(0, 48);
+      if (!hits.length) hits = keys.filter(function(ch){ var e = E[ch]; return [e.wubi86, e.wubi98, e.wubi06, e.wubi].some(function(w){ return w && w.indexOf(lc) >= 0; }); }).slice(0, 48);
+      out.innerHTML = hits.length ? listResults(hits, '五笔码匹配「' + q + '」：' + hits.length + ' 个（最多显示 48 个）') : '<div class="card">没有匹配该五笔码的汉字。</div>';
+      return;
+    }
+    var hits2 = keys.filter(function(ch){ return (E[ch].roots || []).join('') === q; }).slice(0, 48);
+    if (!hits2.length) hits2 = keys.filter(function(ch){ return (E[ch].roots || []).join('').indexOf(q) >= 0; }).slice(0, 48);
+    out.innerHTML = hits2.length ? listResults(hits2, '字根序列匹配「' + q + '」：' + hits2.length + ' 个（最多显示 48 个）') : '<div class="card">没有匹配该字根序列的汉字。可输入单字、五笔码或字根序列。</div>';
+  }
+  var quick = ['地','花','好','森','字','根','你','测','试','龙','鑫','龘'];
+  $('quick').innerHTML = quick.map(function(c){ return '<button data-ch="' + c + '">' + c + '</button>'; }).join(' ');
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest && ev.target.closest('[data-ch]');
+    if (b){ var ch = b.getAttribute('data-ch'); $('q').value = ch; showChar(ch); window.scrollTo({top:0,behavior:'smooth'}); }
+  });
+  $('go').onclick = function(){ run($('q').value); };
+  $('q').addEventListener('keydown', function(e){ if (e.key === 'Enter') run($('q').value); });
+  $('rand').onclick = function(){ var ch = keys[Math.floor(Math.random() * keys.length)]; $('q').value = ch; showChar(ch); };
+  showChar('森');
+})();
+</script>
+</body>
+</html>

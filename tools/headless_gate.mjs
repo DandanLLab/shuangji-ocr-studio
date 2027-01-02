@@ -7,8 +7,10 @@ function arg(name, def=null){ const i=process.argv.indexOf(name); return i>=0 &&
 const limit = arg('--limit', null); const ids = String(arg('--ids','')||'').split(',').filter(Boolean);
 const outPath = path.resolve(ROOT, String(arg('--out','reports/headless_mandatory_result.json')));
 const writeOfficial = !!arg('--write-official', false); const resume = !!arg('--resume', false); const batch = Number(arg('--batch', 0)) || 0;
+const sliceStart = Number(arg('--start', 0)) || 0; const sliceEndArg = arg('--end', null);
 const man = JSON.parse(fs.readFileSync(path.join(ROOT,'model/mandatory_benchmark.json'),'utf8'));
 let recs = man.records;
+if (sliceEndArg !== null || sliceStart > 0){ const e = sliceEndArg !== null ? Number(sliceEndArg) : recs.length; recs = recs.slice(sliceStart, isFinite(e) ? e : recs.length); }
 if (ids.length) recs = recs.filter(r => ids.includes(String(r.id)) || ids.includes(String(r.label)));
 if (limit && Number(limit)>0) recs = recs.slice(0, Number(limit));
 const t0 = Date.now();
@@ -27,13 +29,14 @@ for (const r of recs){
   doneKeys.add(dk);
   out.push({ dataset:r.dataset, id:r.id, image:r.image, label:r.label, got, ms: Date.now()-_t0, timeout:false, slices:res.slices, error:res.error||undefined, pass });
   n++;
+  if (typeof global.gc === 'function' && n % 5 === 0) { try { global.gc(); } catch(e) {} }
   if (out.length % 25 === 0){ fs.writeFileSync(outPath, JSON.stringify({format:'shuangji-headless-mandatory', time:new Date().toISOString(), total:recs.length, done:out.length, passed:ok, records:out}, null, 1)); console.error(`[headless_gate] ${out.length}/${recs.length} passed ${ok} elapsed ${((Date.now()-t0)/1000).toFixed(1)}s last ${r.dataset} ${r.label}→${got}`); }
   if (batch && n >= batch){ console.error(`[headless_gate] batch limit ${batch} reached, saved ${out.length} records`); break; }
 }
 const mk = (r)=>`${r.dataset}|${r.id}|${r.image}|${r.label}`;
 const roleByKey = new Map(man.records.map(r => [mk(r), String(r.mandatory_role||'').split('+')]));
 const fmt = (x)=>({ dataset:x.dataset, id:x.id, label:x.label, got:x.got, passed:x.pass, error:x.error });
-const incomplete = man.records.some(m => !doneKeys.has(mk(m)));
+const incomplete = recs.some(m => !doneKeys.has(mk(m)));
 const outAll = man.records.map(m => { const x = out.find(y => y.dataset===m.dataset && y.id===m.id && y.image===m.image && y.label===m.label); return x ? Object.assign({}, x, { roles: roleByKey.get(mk(m)) || [] }) : null; }).filter(Boolean);
 const uRecs = outAll.filter(x => x.roles.includes('universal'));
 const pRecs = outAll.filter(x => x.roles.includes('pitfall'));

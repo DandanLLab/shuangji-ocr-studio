@@ -1,0 +1,14 @@
+{
+ "format": "shuangji-teacher-long-text-expert",
+ "created": "2027-01-02 04:15:18",
+ "out": "model/experts/teacher_long_text_slices_expert.json",
+ "samples_in": 729,
+ "prototypes": 669,
+ "chars": 82,
+ "skipped": 0,
+ "by_source": {
+  "local_slice": 513,
+  "teacher_symbol": 156
+ },
+ "max_per_char": 12
+}

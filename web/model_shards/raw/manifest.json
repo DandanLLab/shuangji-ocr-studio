@@ -1,0 +1,12 @@
+{
+ "format": "shuangji-model-manifest-v1",
+ "version": 1,
+ "id": "raw",
+ "kind": "raw",
+ "label": "未量化原始大模型（分片加载 · 逐字节等同 SJRP 整包）",
+ "index": {
+  "file": "index.json",
+  "bytes": 83233,
+  "sha256": "93fc43cb66139c37c3db76650da6e4c89f32fab280e4a1f166e8c4f89fb25579"
+ }
+}

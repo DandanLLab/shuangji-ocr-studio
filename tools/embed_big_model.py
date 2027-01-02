@@ -30,7 +30,14 @@ def main():
     experts = []
     for i, e in enumerate(extras):
         nm = e.get('name', '')
-        if 'MiSans' in nm: eid, etype, pri = 'font-misans', 'font', 60
+        if '部首专项专家' in nm: eid, etype, pri = 'radical-specialist', 'radical_specialist', 35
+        elif '横线字符专项专家' in nm: eid, etype, pri = 'horizontal-line-specialist', 'horizontal_line', 58
+        elif '长文本教师切片反哺专家' in nm: eid, etype, pri = 'teacher-long-text', 'teacher_long_text', 59
+        elif '字根结构专家' in nm: eid, etype, pri = 'radical-structure-full', 'radical_structure', 36
+        elif '笔画轨迹专家' in nm and '全字符' in nm: eid, etype, pri = 'stroke-sjs3-full', 'stroke', 45
+        elif '笔画轨迹专家' in nm: eid, etype, pri = 'stroke-sjs3-common', 'stroke', 44
+        elif '扩展字体集专家' in nm: eid, etype, pri = 'extended-font-full', 'extended_font', 54
+        elif 'MiSans' in nm: eid, etype, pri = 'font-misans', 'font', 60
         elif 'HarmonyOS' in nm: eid, etype, pri = 'font-harmonyos', 'font', 60
         elif '开源公开字体数据包（分字体原型' in nm: eid, etype, pri = 'font-noto-ukai-split', 'font', 55
         elif '开源公开字体数据包' in nm: eid, etype, pri = 'font-noto-ukai-avg', 'font', 30
@@ -43,13 +50,17 @@ def main():
         e['expert_id'] = eid; e['expert_type'] = etype
         experts.append({'id': eid, 'type': etype, 'name': nm, 'extra_index': i, 'priority': pri, 'charset': len(e.get('charset', '')), 'prototypes': len(e.get('centroid') or [])})
     modules = [{'id': 'glyph-base', 'type': 'glyph', 'name': '通用字形基础码表', 'charset': len(big.get('charset', ''))}]
-    if big.get('noise_model'): modules.append({'id': 'noise', 'type': 'noise', 'name': '噪点识别专家（码表）', 'classes': len((big.get('noise_model') or {}).get('labels') or [])})
+    if big.get('noise_model'):
+        _nm = big.get('noise_model') or {}
+        _ne = _nm.get('experts') or []
+        modules.append({'id': 'noise', 'type': 'noise_experts', 'name': '去噪专家模型（干净守卫/字形保护/彩底归一化/雪花轨迹/方形雪花/星芒/散点/邻域微点）', 'classes': len(_nm.get('labels') or []), 'experts': len(_ne) if _ne else 0,
+                        'expert_ids': [e.get('id') for e in _ne] if _ne else []})
     if big.get('trajectory_model'): modules.append({'id': 'trajectory', 'type': 'trajectory', 'name': '噪点轨迹专家', 'classes': len((big.get('trajectory_model') or {}).get('labels') or [])})
     if big.get('slice_bundles'): modules.append({'id': 'slices', 'type': 'slice', 'name': '自动切片/数据集样本专家', 'bundles': len(big.get('slice_bundles') or [])})
     big['experts'] = {'format': 'shuangji-expert-moe-v1', 'note': '所有子模型（字形/字体/数据集/验证码/噪点/轨迹/切片）统一合并到本大模型；按专家分类与优先级统一路由，前端导入图片后自动切片并交给大模型专家处理', 'modules': modules, 'experts': experts}
     raw = json.dumps(big, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     gz_path = os.path.join(ROOT, 'web', 'big_model_data.bin.gz')
-    gz_bytes = gzip.compress(raw, 6)
+    gz_bytes = gzip.compress(raw, 9, mtime=0)
     tmp = gz_path + '.tmp'
     with open(tmp, 'wb') as f: f.write(gz_bytes)
     os.replace(tmp, gz_path)
@@ -57,23 +68,40 @@ def main():
     js = ('// 自动生成：' + time.strftime('%Y-%m-%d %H:%M:%S') + '（由 tools/embed_big_model.py 生成；运行时二进制包由 tools/build_runtime_pack.mjs 生成）\n'
           '// 首选加载独立运行时二进制资源 web/big_model_runtime.bin.gz（未量化 raw 原型的预解码无损包，加速首屏加载）；\n'
           '// 若运行时包不可用则回退 web/big_model_data.bin.gz（原始大模型 JSON 的 gzip 无损包）；\n'
-          '// 若环境不支持 fetch/本地文件读取，自动回退加载 web/big_model_data_fallback.js（原始内嵌 base64 gzip 状态，file:// 双击也能用）。\n'
+          '// 若环境不支持 fetch/本地文件读取，自动回退加载拆分后的 web/big_model_data_fallback*.js（每片 <100MiB，file:// 双击也能用）。\n'
           '(function(){try{var s=document.currentScript&&document.currentScript.src;'
           "window.__SHUANGJI_BIG_MODEL_RUNTIME__=s?new URL('./big_model_runtime.bin.gz',s).href:'./web/big_model_runtime.bin.gz';"
           "window.__SHUANGJI_BIG_MODEL_RESOURCE__=s?new URL('./big_model_data.bin.gz',s).href:'./web/big_model_data.bin.gz';"
-          "window.__SHUANGJI_BIG_MODEL_FALLBACK__=s?new URL('./big_model_data_fallback.js',s).href:'./web/big_model_data_fallback.js';"
+          "window.__SHUANGJI_BIG_MODEL_FALLBACK_PARTS__=s?[new URL('./big_model_data_fallback.js',s).href,new URL('./big_model_data_fallback_2.js',s).href]:['./web/big_model_data_fallback.js','./web/big_model_data_fallback_2.js'];"
+          "window.__SHUANGJI_BIG_MODEL_FALLBACK__=window.__SHUANGJI_BIG_MODEL_FALLBACK_PARTS__[0];"
           'window.__SHUANGJI_BIG_MODEL_SOURCE_SIZE__=' + str(len(gz_bytes)) + ';'
-          '}catch(e){window.__SHUANGJI_BIG_MODEL_RUNTIME__=\'./web/big_model_runtime.bin.gz\';window.__SHUANGJI_BIG_MODEL_RESOURCE__=\'./web/big_model_data.bin.gz\';window.__SHUANGJI_BIG_MODEL_FALLBACK__=\'./web/big_model_data_fallback.js\';window.__SHUANGJI_BIG_MODEL_SOURCE_SIZE__=' + str(len(gz_bytes)) + ';}})();\n')
+          '}catch(e){window.__SHUANGJI_BIG_MODEL_RUNTIME__=\'./web/big_model_runtime.bin.gz\';window.__SHUANGJI_BIG_MODEL_RESOURCE__=\'./web/big_model_data.bin.gz\';window.__SHUANGJI_BIG_MODEL_FALLBACK_PARTS__=[\'./web/big_model_data_fallback.js\',\'./web/big_model_data_fallback_2.js\'];window.__SHUANGJI_BIG_MODEL_FALLBACK__=\'./web/big_model_data_fallback.js\';window.__SHUANGJI_BIG_MODEL_SOURCE_SIZE__=' + str(len(gz_bytes)) + ';}})();\n')
     open(out, 'w', encoding='utf-8').write(js)
-    # 回退原始状态：把压缩数据 base64 写进独立 JS，仅当环境不能 fetch 资源文件时才加载
-    fb_path = os.path.join(ROOT, 'web', 'big_model_data_fallback.js')
+    # 回退原始状态：base64 拆成多片独立 JS（单片 <100MiB，适配 GitHub 单文件限制），按顺序拼接同一全局字符串
     gz64 = base64.b64encode(gz_bytes).decode('ascii')
-    fb = '// 自动生成（回退内嵌状态）：' + time.strftime('%Y-%m-%d %H:%M:%S') + '\n'
-    fb += '// 仅当 web/big_model_data.bin.gz 无法通过 fetch 读取（如 file:// 被浏览器限制）时由 app.js 动态加载。\n'
-    fb += 'window.__SHUANGJI_BIG_MODEL_GZ_B64__ = "' + gz64 + '";\n'
-    tmpfb = fb_path + '.tmp'
-    with open(tmpfb, 'w', encoding='utf-8') as f: f.write(fb)
-    os.replace(tmpfb, fb_path)
-    print('已生成', gz_path, round(os.path.getsize(gz_path) / 1048576, 2), 'MB ;', out, round(os.path.getsize(out) / 1024, 1), 'KB ; 回退', fb_path, round(os.path.getsize(fb_path) / 1048576, 2), 'MB')
+    CHUNK = 80_000_000  # 80M 字符（约 76.3MiB）
+    parts = [gz64[i:i + CHUNK] for i in range(0, len(gz64), CHUNK)]
+    fb_paths = []
+    for idx, part in enumerate(parts):
+        name = 'big_model_data_fallback.js' if idx == 0 else ('big_model_data_fallback_%d.js' % (idx + 1))
+        fp = os.path.join(ROOT, 'web', name)
+        fb_paths.append(fp)
+        fb = '// 自动生成（回退内嵌状态，分片 %d/%d）：%s\n' % (idx + 1, len(parts), time.strftime('%Y-%m-%d %H:%M:%S'))
+        fb += '// 仅当 web/big_model_data.bin.gz 无法通过 fetch 读取（如 file:// 被浏览器限制）时由 app.js 按序动态加载并拼接。\n'
+        if idx == 0:
+            fb += 'window.__SHUANGJI_BIG_MODEL_GZ_B64__ = "' + part + '";\n'
+        else:
+            fb += 'window.__SHUANGJI_BIG_MODEL_GZ_B64__ = (window.__SHUANGJI_BIG_MODEL_GZ_B64__ || "") + "' + part + '";\n'
+        tmpfb = fp + '.tmp'
+        with open(tmpfb, 'w', encoding='utf-8') as f: f.write(fb)
+        os.replace(tmpfb, fp)
+    # 清理旧的多余分片（例如上次拆成 3 片，这次只有 2 片）
+    for stale in range(len(parts) + 1, 16):
+        sp = os.path.join(ROOT, 'web', 'big_model_data_fallback_%d.js' % stale)
+        if os.path.isfile(sp):
+            try: os.remove(sp)
+            except Exception: pass
+    fb_path = fb_paths[0]
+    print('已生成', gz_path, round(os.path.getsize(gz_path) / 1048576, 2), 'MB ;', out, round(os.path.getsize(out) / 1024, 1), 'KB ; 回退分片', [os.path.basename(x) + '=' + str(round(os.path.getsize(x) / 1048576, 2)) + 'MB' for x in fb_paths])
 if __name__ == '__main__':
     main()

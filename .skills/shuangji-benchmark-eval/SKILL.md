@@ -14,9 +14,9 @@
 ## 必跑基准（按顺序）
 1. 语法：`node --check web/app.js`（无报错）。
 2. 数据集校验：`node tools/verify_dataset.mjs`（期望：校验通过）。
-3. 离线前端自检：页面 `#offlineSelfCheckBtn` 点击后 `#offlineSelfCheckResult` 期望 `pageerrors 0`；命令：`NODE_PATH=/opt/vm/preinstall/npm-global/lib/node_modules node tools/smoke_selfcheck.mjs`。当前实测 7/8（长图示例「雪花噪点清」为已知弱项，输出「挈花属点m」），若该项修复则回到 8/8。
+3. 离线前端自检：页面 `#offlineSelfCheckBtn` 点击后 `#offlineSelfCheckResult` 期望 `pageerrors 0`；命令：`NODE_PATH=/opt/vm/preinstall/npm-global/lib/node_modules node tools/smoke_selfcheck.mjs`。当前实测 8/8（2027-01-02 收尾复测通过，pageerrors 0）。
 4. 用户素材基准：`node tools/smoke_benchmark.mjs`，期望 `4/4 PASS`（你 / 好 / 大家好，这是一个测试 / 这是一个测试），errors 0。
-5. 缩放素材基准：`NODE_PATH=/opt/vm/preinstall/npm-global/lib/node_modules node tools/smoke_benchmark_scaled.mjs`，先用 PIL 默认缩小从 `dataset/provided_materials/images/{icon_ni,icon_hao}.png` 生成 `/tmp/icon_{ni,hao}_{72,128}.png`；当前实测 3/4（icon_ni_72→仃、icon_ni_128→价，其余通过）。
+5. 缩放素材基准：`NODE_PATH=/opt/vm/preinstall/npm-global/lib/node_modules node tools/smoke_benchmark_scaled.mjs`，先用 PIL 默认缩小从 `dataset/provided_materials/images/{icon_ni,icon_hao}.png` 生成 `/tmp/icon_{ni,hao}_{72,128}.png`；当前实测 4/4（2027-01-02 收尾复测通过，errors 0）。
 6. 验证码评测：`python3 tools/test_captcha.py`（输出 `dataset/captcha/eval_report.json` 与 `dataset/captcha/测试报告.md`）。
 7. 大模型评估：`python3 tools/eval_accuracy.py`（输出 Top-1 准确率）。
 8. 校对逻辑抽测：页面内 `window.__SHUANGJI_PROOFREAD__('你号')` → 建议「你好」，`('今天天气狠好。会议纪耍已发送。')` → 返回 2 条建议；确认不会改写识别原文。
@@ -26,7 +26,7 @@
 
 ## 运行环境说明
 - Node Playwright 位于 `/opt/vm/preinstall/npm-global/lib/node_modules`，运行时加 `NODE_PATH=...`；Chromium 可执行文件 `/usr/local/bin/chromium`，启动参数需含 `--no-sandbox --disable-gpu --allow-file-access-from-files`。
-- 当前实测基线（2027-01-01 V35 最终代码）：用户素材 4/4、缩放素材 3/4（PIL 夹具）、离线自检 7/8（长图示例已知弱项）、pageerrors 0；验证码集整串 11/120（9.2%）、单字 176/580（30.3%）；大模型 Top-1 82.70%（237 样本）；943 全量 918/943=97.35%（平均 510ms / 中位 482ms）；独立集字体 284/288、形近字 106/114、变形 139/189。每次结果需写入 `docs/基准测试与评估说明.md`。
+- 当前实测基线（2027-01-02 最终代码）：用户素材 4/4、缩放素材 4/4、离线自检 8/8、file:// 冒烟 3/3、全量 942/942、强制门禁 843/843、验证码浏览器链路 120/120、分片校验 SHARDS OK（9 模型 · 24 专家 · 201.0 MB）。旧 `python3 tools/test_captcha.py` 仍是纯 Python 遗留路径 11/120；`eval_accuracy.py` 在 4GB 环境会 OOM。每次结果需写入 `docs/基准测试与评估说明.md`。
 
 ## 2026-12-31 最终状态（懒人包/鉴权/全字重）
 - 一键懒人包：`一键启动整合包.py/.sh/.bat` 自动环境检测（缺失依赖自动 pip 安装，`一键环境检测.py --check` 只检测）→ 启动后端 → 自动生成随机 Key（`config.json backend.auth.enabled=true` 默认，`apiKey` 为空时写 `backend/runtime_auth.json`）→ 自动打开浏览器 `?backend=...&key=...`，前端自动填入并清空隐藏地址栏 key；公开服务可改 `enabled:false`。

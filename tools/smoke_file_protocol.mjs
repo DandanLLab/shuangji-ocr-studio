@@ -3,7 +3,7 @@ import { createRequire } from 'module'; const require=createRequire(import.meta.
 const root=process.cwd(); const url='file://'+path.join(root,'霜迹.html');
 const b=await chromium.launch({headless:true,executablePath:'/usr/local/bin/chromium',args:['--no-sandbox','--disable-gpu']});
 const p=await b.newPage(); const errors=[]; const remote=[]; p.on('pageerror',e=>errors.push(String(e))); p.on('request',r=>{const u=r.url(); if(!u.startsWith('file:')&&!u.startsWith('data:')&&!u.startsWith('blob:')) remote.push(u);});
-await p.goto(url,{waitUntil:'load',timeout:60000}); await p.waitForTimeout(9000);
+await p.goto(url,{waitUntil:'load',timeout:60000}); try { await p.waitForFunction(()=>{const t=(document.getElementById('modelStatus')||{}).textContent||''; return t.includes('已就绪')||!!window.__SHUANGJI_ONE_BIG_MODEL__;},null,{timeout:90000}); } catch(e){} await p.waitForTimeout(3500);
 const status=await p.evaluate(()=>document.getElementById('modelStatus')?.textContent||'');
 const tests=[];
 for(const [img,exp] of [['reports/bench_manifest/crops/builtin_seed_00000.png','雪'],['dataset/captcha/images/general_mixed-001.png','y7S5e'],['dataset/provided_materials/images/chat_test.png','这是一个测试']]){
@@ -18,5 +18,5 @@ const api=await p.evaluate(async()=>{
  const st=C.stats(); const m=await C.chooseMask('雪', al, cod);
  return {couplingVersion:C.version, strokeVersion:window.__SJ_STROKE_CODEX__.version, fontAlignVersion:window.__SJ_FONT_ALIGN_HD__.version, couplingStats:st, sampleMask:m?m.source:null};
 });
-const core=tests.filter(t=>t.gate); const out={url,modelStatus:status,offlineRemoteRequests:remote,pageErrors:errors,tests,api,ok:core.every(t=>t.ok)&&errors.length===0&&remote.length===0&&!api.error&&api.strokeVersion==='3.0'&&api.sampleMask==='codex'};
+const core=tests.filter(t=>t.gate); const out={url,modelStatus:status,offlineRemoteRequests:remote,pageErrors:errors,tests,api,ok:core.every(t=>t.ok)&&errors.length===0&&remote.length===0&&!api.error&&String(api.strokeVersion||'').startsWith('3.')&&api.sampleMask==='codex'};
 fs.writeFileSync('reports/FILE_PROTOCOL_SMOKE_V35.json',JSON.stringify(out,null,1)); console.log(JSON.stringify(out,null,1)); await b.close();

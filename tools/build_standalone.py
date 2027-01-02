@@ -10,6 +10,8 @@ def main():
     html = open(os.path.join(WEB, 'index.html'), encoding='utf-8').read()
     # 样式改为相对根目录的 web/css/...
     html = re.sub(r'href="\./css/([^"]+)"', lambda m: 'href="./web/css/' + m.group(1) + '"', html)
+    # 静态资源（如 favicon）从 web/ 提升到根目录时同步改写相对路径
+    html = html.replace('href="../docs/', 'href="./docs/')
     # 脚本改为相对根目录的 web/...，并补齐提供的向量、常见句、字体库数据脚本
     def fix_script(m):
         src = m.group(1)

@@ -38,6 +38,20 @@
 
 `dataset/`、`reports/` 下的合成验证码、字体基准、变形基准、形近字基准由本项目脚本生成，可按 `基准测试与评估说明.md` 复现；已包含的第三方素材在 `dataset/datasets_index.json` 与各目录 README 中标注来源。
 
+## 全量字根拆解与五笔编码数据（`model/radical_decomposition.json`）
+
+| 上游 | 来源 | 许可 / 说明 | 用途 |
+|---|---|---|---|
+| CHISE/CHISE-IDS | https://github.com/chise/ids （`IDS-UCS-*.txt`） | GPL-2.0-or-later | 31,036 个 CJK 汉字的 IDS 结构、一级部件、递归字根序列 |
+| cjkvi/cjkvi-ids | https://github.com/cjkvi/cjkvi-ids （`ids.txt`，去除 `[GTKJV]` 来源标记） | GPLv2（来自 CHISE 项目） | 未解析 CDP 实体的回退拆解源；直接补全 494 字，并经递归子部件回退参与 4,799 字的补全 |
+| BabelStone IDS Database | https://www.babelstone.co.uk/CJK/IDS.TXT （Unicode 16.0，2025-06-27） | 文件头声明 IDS 数据为事实数据，个人/商业使用无需许可或署名；作者 Andrew West 放弃呈现格式版权 | 仅用于 CJKVI 仍含 `{nn}` 或句读占位的字，直接补全 36 字（如「帰、棄、辨」） |
+| FlyingOE/UnicodeCJK-WuBi | https://github.com/FlyingOE/UnicodeCJK-WuBi （`CJK*.txt`） | 上游 README 列出 86/98/06 各版来源，仓库未附明确 LICENSE 文件；正式再分发前需复核授权 | 每字 86/98/06 三版五笔码（当前字表 06 版 100% 覆盖） |
+
+- 该数据文件由 `tools/build_radical_decomposition.py` 生成，作为独立数据保留上游来源信息；主程序代码仍为 MIT。
+- 字根表仅用于查询、结构分析和训练辅助，不参与运行时识别改写，不影响默认诚实模式。
+- 原始 CHISE 拆解含未编码 CDP/GT 实体的 5,427 字经 CJKVI-ids、BabelStone IDS 与子部件递归回退补全 5,329 字；仍有 98 字（0.32%）的缺件在所有公开 IDS 源中都没有编码，保留 `◇` 占位并如实统计，不伪造为具体字根。
+- `reports/radical_wubi_mapping_audit.json` 为三版五笔码与字根前缀的统计审计；只把满足证据门槛的字根键位标为 verified，未 verified 的映射不作为事实展示。
+
 ## 免责声明
 
 本项目按“现状”提供，不附带任何明示或暗示担保；使用者应确保其输入图片、字体与训练数据拥有合法授权，并自行承担合规责任。

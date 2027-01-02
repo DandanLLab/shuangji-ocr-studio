@@ -1,0 +1,576 @@
+/* 霜迹模型分片加载器 v2
+ * 结构：顶层 manifest.json → 模型 manifest.json → 核心索引 index.json
+ * index.json 记录：核心子集 coreParts（charset/meta/runtime_logic/noise/trajectory/codebook/residual…）、
+ * 基础字符片 blocks、专家一级/二级片 experts。
+ * 支持 eager（显式 lazy:false：全部基础片+专家片并行加载）与 lazy（默认按需：先核心+首块+高优先级专家；
+ * 其余基础片/专家片通过 ensureNextBlock / ensureChar 按需加载，当前片没有该字符就查下一片/对应片）。
+ */
+(function () {
+  'use strict';
+  var TOP_CACHE = null;
+  var MANIFEST_CACHE = Object.create(null);
+  var STATE = { active: '', model: null, kind: '', loadedParts: 0, totalParts: 0, loadedBlocks: 0, totalBlocks: 0, loadedExpertShards: 0, totalExpertShards: 0, startedAt: 0, finishedAt: 0, error: '' };
+  var ACCEL = { workerShards: 0, workerBytes: 0, workerMs: 0, fallbackShards: 0 };
+
+  function resolveUrl(u, base) {
+    try { return new URL(String(u), base || (location && location.href) || undefined).href; }
+    catch (e) { return String(u || ''); }
+  }
+  function shardBaseUrl() {
+    var locHref = (location && location.href) ? location.href : undefined;
+    try {
+      if (window.__SHUANGJI_MODEL_SHARDS_URL__) return resolveUrl(String(window.__SHUANGJI_MODEL_SHARDS_URL__).replace(/\/?$/, '/'), locHref);
+      var rt = window.__SHUANGJI_BIG_MODEL_RUNTIME__;
+      if (rt) return new URL('./model_shards/', resolveUrl(rt, locHref)).href;
+    } catch (e) {}
+    try {
+      var sc = document.currentScript && document.currentScript.src;
+      if (sc) return new URL('./model_shards/', resolveUrl(sc, locHref)).href;
+    } catch (e) {}
+    return resolveUrl('./web/model_shards/', locHref);
+  }
+  function fetchOk(url) {
+    return fetch(url, { cache: 'default' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+      return r.arrayBuffer();
+    });
+  }
+  function maybeGunzip(ab) {
+    var u = new Uint8Array(ab);
+    if (!(u.length >= 2 && u[0] === 0x1f && u[1] === 0x8b)) return Promise.resolve(ab);
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('当前浏览器不支持 DecompressionStream'));
+    return new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
+  function sha256Hex(ab) {
+    try {
+      if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve('');
+      return crypto.subtle.digest('SHA-256', ab).then(function (buf) {
+        var b = new Uint8Array(buf), s = '';
+        for (var i = 0; i < b.length; i++) s += ('0' + b[i].toString(16)).slice(-2);
+        return s;
+      }).catch(function () { return ''; });
+    } catch (e) { return Promise.resolve(''); }
+  }
+  function fetchShardMain(url, rel, meta, opts) {
+    return fetchOk(url).then(function (ab) {
+      if (!(opts && opts.verify === false) && meta && meta.sha256) {
+        return sha256Hex(ab).then(function (h) {
+          if (h && h !== meta.sha256) throw new Error('分片 sha256 校验失败: ' + rel);
+          return maybeGunzip(ab);
+        });
+      }
+      return maybeGunzip(ab);
+    });
+  }
+  function fetchShard(base, rel, meta, opts) {
+    var url = new URL(rel, base).href;
+    var pool = null;
+    if (!(opts && opts.useWorkers === false) && /^https?:/i.test(url)) {
+      try {
+        var accel = window.__SJ_MOBILE_ACCEL__;
+        pool = accel && typeof accel.getPool === 'function' ? accel.getPool() : null;
+      } catch (e) { pool = null; }
+    }
+    if (!pool) return fetchShardMain(url, rel, meta, opts);
+    var verify = !(opts && opts.verify === false);
+    var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    return pool.fetchShard(url, verify && meta && meta.sha256 ? { sha256: meta.sha256 } : null).then(function (res) {
+      var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      ACCEL.workerShards++;
+      ACCEL.workerBytes += res.bytes || 0;
+      ACCEL.workerMs += now - t0;
+      return res.buf;
+    }).catch(function () {
+      ACCEL.fallbackShards++;
+      return fetchShardMain(url, rel, meta, opts);
+    });
+  }
+  function runPool(items, limit, fn) {
+    var idx = 0;
+    var n = Math.max(1, Math.min(limit || 6, items.length || 1));
+    function worker() {
+      if (idx >= items.length) return Promise.resolve();
+      var i = idx++;
+      return Promise.resolve().then(function () { return fn(items[i], i); }).then(worker);
+    }
+    var ps = [];
+    for (var k = 0; k < n; k++) ps.push(worker());
+    return Promise.all(ps);
+  }
+  function fetchJson(url) {
+    return fetchOk(url).then(function (ab) { return JSON.parse(new TextDecoder('utf-8').decode(ab)); });
+  }
+  function loadTop(base) {
+    if (TOP_CACHE) return Promise.resolve(TOP_CACHE);
+    return fetchJson(new URL('manifest.json', base).href + '?v=' + Date.now()).then(function (m) {
+      if (!m || m.format !== 'shuangji-model-shards-v1') throw new Error('不是有效的分片顶层清单');
+      TOP_CACHE = m; return m;
+    });
+  }
+  function loadModelIndex(base, entry) {
+    var key = base + '|' + entry.manifest;
+    if (MANIFEST_CACHE[key]) return Promise.resolve(MANIFEST_CACHE[key]);
+    var murl = new URL(entry.manifest, base).href + '?v=' + Date.now();
+    return fetchJson(murl).then(function (mf) {
+      if (!mf || mf.format !== 'shuangji-model-manifest-v1' || !mf.index) throw new Error('模型入口 manifest 格式错误');
+      var iurl = new URL(mf.index.file, new URL(entry.manifest, base)).href + '?v=' + Date.now();
+      return fetchJson(iurl).then(function (idx) {
+        if (!idx || idx.format !== 'shuangji-model-index-v1') throw new Error('核心索引 index.json 格式错误');
+        var r = { manifest: mf, index: idx };
+        MANIFEST_CACHE[key] = r; return r;
+      });
+    });
+  }
+  function jsonPart(buf, fallback) {
+    try { return JSON.parse(new TextDecoder('utf-8').decode(buf)); } catch (e) { return fallback; }
+  }
+  function nonEmptyObj(o) { return o && Object.keys(o).length ? o : null; }
+
+  function loadCoreParts(base, index, opts) {
+    var parts = index.coreParts || [];
+    var map = Object.create(null);
+    STATE.totalParts = parts.length; STATE.loadedParts = 0;
+    return runPool(parts, opts.concurrency || 6, function (p) {
+      return fetchShard(base, p.file, p, opts).then(function (buf) {
+        map[p.role || p.id] = map[p.role || p.id] || [];
+        map[p.role || p.id].push({ meta: p, buf: buf });
+        STATE.loadedParts++;
+      });
+    }).then(function () { return map; });
+  }
+  function assembleRawCore(partMap, index) {
+    var charsetBuf = partMap.charset && partMap.charset[0] ? partMap.charset[0].buf : null;
+    if (!charsetBuf) throw new Error('raw 核心缺少 charset 子集');
+    var charsetStr = new TextDecoder('utf-8').decode(charsetBuf);
+    var charset = Array.from(charsetStr);
+    var C = charset.length;
+    var metaArr = partMap.meta || [];
+    var meta = metaArr.length ? jsonPart(metaArr[0].buf, {}) : {};
+    var D = Number(meta.D || 400), fw = Number(meta.fw || 20), fh = Number(meta.fh || 20);
+    var lists = (index.baseLists || meta.baseLists || []).map(function (li) {
+      return { name: li.name || 'base', C: C, bytes: new Uint8Array(C * D), norms: new Float32Array(C), loaded: new Uint8Array(C) };
+    });
+    if (!lists.length) throw new Error('raw 核心索引缺少 baseLists');
+    var runtime_logic = nonEmptyObj(partMap.runtime_logic ? jsonPart(partMap.runtime_logic[0].buf, {}) : null);
+    var noise_model = nonEmptyObj(partMap.noise_model ? jsonPart(partMap.noise_model[0].buf, {}) : null);
+    var trajectory_model = nonEmptyObj(partMap.trajectory_model ? jsonPart(partMap.trajectory_model[0].buf, {}) : null);
+    var wm = partMap.weights_metrics ? jsonPart(partMap.weights_metrics[0].buf, {}) : {};
+    var obj = Object.assign({}, meta, { charset: charsetStr, runtime_logic: runtime_logic, noise_model: noise_model,
+      trajectory_model: trajectory_model, weights: wm.weights || null, metrics: wm.metrics || meta.metrics || {} });
+    return { charset: charset, charsetStr: charsetStr, C: C, D: D, fw: fw, fh: fh, meta: obj, lists: lists,
+      runtime_logic: runtime_logic, noise_model: noise_model, trajectory_model: trajectory_model, weights: wm.weights || null, metrics: obj.metrics || {} };
+  }
+  function applyRawBaseBlock(st, model, buf, block) {
+    var C = st.C, D = st.D, start = block.start, end = block.end, cnt = end - start;
+    var off = 0;
+    for (var li = 0; li < model.lists.length; li++) {
+      var L = model.lists[li];
+      var bytesLen = cnt * D;
+      L.bytes.set(new Uint8Array(buf, off, bytesLen), start * D);
+      off += bytesLen;
+      if (off % 4 !== 0) throw new Error('raw 分片对齐错误');
+      L.norms.set(new Float32Array(buf, off, cnt), start);
+      off += cnt * 4;
+      L.loaded.fill(1, start, end);
+    }
+  }
+  function applyRawExpertShard(model, ex, shard, buf) {
+    var D = model.D, cnt = shard.count;
+    var idxs = new Int32Array(buf, 0, cnt);
+    var bytesOff = cnt * 4;
+    var bytes = new Uint8Array(buf, bytesOff, cnt * D);
+    var normsOff = bytesOff + cnt * D;
+    var norms = new Float32Array(buf, normsOff, cnt);
+    model.extraLists.push({ name: ex.name || ex.id, expertType: ex.type || 'extra', expertId: ex.source_expert_id || ex.id || '', priority: ex.priority || 50, idxs: idxs, bytes: bytes, norms: norms, C: cnt });
+  }
+  function assembleQuantCore(partMap, index) {
+    var charsetBuf = partMap.charset && partMap.charset[0] ? partMap.charset[0].buf : null;
+    if (!charsetBuf) throw new Error('quant 核心缺少 charset 子集');
+    var charsetStr = new TextDecoder('utf-8').decode(charsetBuf);
+    var charset = Array.from(charsetStr);
+    var C = charset.length;
+    var meta = partMap.meta && partMap.meta.length ? jsonPart(partMap.meta[0].buf, {}) : {};
+    var M = Number(meta.nsub || index.nsub), K = Number(meta.k || index.k), sd = Number(meta.subdim || index.subdim), D = Number(meta.D || index.D || 400);
+    var codebookBuf = partMap.codebook && partMap.codebook[0] ? partMap.codebook[0].buf : null;
+    if (!codebookBuf) throw new Error('quant 核心缺少 codebook 子集');
+    var codebook = new Uint8Array(codebookBuf, 0, M * K * sd);
+    var cbNorms = new Float32Array(M * K);
+    for (var m = 0; m < M; m++) for (var k = 0; k < K; k++) {
+      var s = 0, o = (m * K + k) * sd;
+      for (var d = 0; d < sd; d++) { var v = codebook[o + d]; s += v * v; }
+      cbNorms[m * K + k] = s;
+    }
+    var residualBufs = (partMap.residual || []).slice().sort(function (a, b) { return (a.meta.start || 0) - (b.meta.start || 0); });
+    var rc = Number(index.residualCount || meta.residual_count || 0);
+    var residualIdx = new Uint16Array(rc), residualBytes = new Uint8Array(rc * D);
+    if (partMap.residual_index && partMap.residual_index[0] && partMap.residual_index[0].buf.byteLength >= rc * 2) {
+      residualIdx.set(new Uint16Array(partMap.residual_index[0].buf, 0, rc));
+    }
+    var filled = 0;
+    for (var ri = 0; ri < residualBufs.length; ri++) {
+      var rb = residualBufs[ri], cnt = Number(rb.meta.count || 0);
+      var start = Number(rb.meta.start != null ? rb.meta.start : filled);
+      var chunkIdx = new Uint16Array(rb.buf, 0, cnt);
+      if (!(partMap.residual_index && partMap.residual_index[0])) residualIdx.set(chunkIdx, start);
+      residualBytes.set(new Uint8Array(rb.buf, cnt * 2, cnt * D), start * D);
+      filled = Math.max(filled, start + cnt);
+    }
+    var residualNorms = new Float32Array(rc);
+    for (var r = 0; r < rc; r++) {
+      var ss = 0, ro = r * D;
+      for (var dd = 0; dd < D; dd++) { var vv = residualBytes[ro + dd]; ss += vv * vv; }
+      residualNorms[r] = Math.sqrt(ss) || 1;
+    }
+    var residualByChar = Object.create(null);
+    for (var ri2 = 0; ri2 < rc; ri2++) { var gi = residualIdx[ri2]; (residualByChar[gi] || (residualByChar[gi] = [])).push(ri2); }
+    var baseListMeta = (index.baseLists || []).filter(function (x) { return (x.kind || 'base') === 'base'; });
+    if (!baseListMeta.length) baseListMeta = (meta.lists || []).filter(function (x) { return (x.kind || 'base') === 'base'; });
+    var lists = baseListMeta.map(function (li) {
+      return { codec: true, codes: new Uint8Array(M * C), norms: new Float32Array(C), C: C, name: li.name || 'base', loaded: new Uint8Array(C) };
+    });
+    var runtime_logic = nonEmptyObj(partMap.runtime_logic ? jsonPart(partMap.runtime_logic[0].buf, {}) : null);
+    var noise_model = nonEmptyObj(partMap.noise_model ? jsonPart(partMap.noise_model[0].buf, {}) : null);
+    var trajRaw = partMap.trajectory_model ? jsonPart(partMap.trajectory_model[0].buf, {}) : null;
+    var trajectory_model = null;
+    if (trajRaw && Object.keys(trajRaw).length) {
+      // trajectory.json.gz 存的是 SJG2 的 trajectory_model_q（uint8 坐标），还原成运行时的 0..1 浮点块
+      if (trajRaw.trajectory_model_q) trajRaw = trajRaw.trajectory_model_q;
+      var traj = Object.assign({}, trajRaw); delete traj.trajectory_model_q;
+      if (Array.isArray(traj.patterns) && traj.patterns.length && Array.isArray((traj.patterns[0].blocks || [])[0])) {
+        traj.patterns = traj.patterns.map(function (p) {
+          return { fp: p.fp, w: p.w, h: p.h, blocks: (p.blocks || []).map(function (b) {
+            return { x: b[0] / 255, y: b[1] / 255, w: b[2] / 255, h: b[3] / 255 };
+          }) };
+        });
+      }
+      trajectory_model = traj;
+    }
+    var wm = partMap.weights_metrics ? jsonPart(partMap.weights_metrics[0].buf, {}) : {};
+    return { charset: charset, charsetStr: charsetStr, C: C, D: D, M: M, K: K, sd: sd, codebook: codebook, cbNorms: cbNorms,
+      residualIdx: residualIdx, residualBytes: residualBytes, residualNorms: residualNorms, residualByChar: residualByChar,
+      lists: lists, meta: meta, runtime_logic: runtime_logic, noise_model: noise_model, trajectory_model: trajectory_model,
+      weights: wm.weights || null, metrics: wm.metrics || meta.metrics || {} };
+  }
+  function applyQuantBaseBlock(st, model, buf, block) {
+    var C = st.C, M = st.M, start = block.start, end = block.end, cnt = end - start;
+    var u = new Uint8Array(buf), off = 0;
+    for (var li = 0; li < model.lists.length; li++) {
+      var L = model.lists[li];
+      for (var m = 0; m < M; m++) {
+        var src = u.subarray(off, off + cnt); off += cnt;
+        L.codes.set(src, m * C + start);
+      }
+      if (off % 4 !== 0) throw new Error('quant 分片对齐错误');
+      L.norms.set(new Float32Array(buf, off, cnt), start); off += cnt * 4;
+      L.loaded.fill(1, start, end);
+    }
+  }
+  function applyQuantExpertShard(model, st, ex, shard, buf) {
+    var M = st.M, cnt = shard.count, off = 0;
+    var idxs = new Int32Array(buf, 0, cnt); off += cnt * 4;
+    var codes = new Uint8Array(M * cnt);
+    for (var m = 0; m < M; m++) {
+      codes.set(new Uint8Array(buf, off, cnt), m * cnt); off += cnt;
+    }
+    if (off % 4 !== 0) throw new Error('quant 专家分片对齐错误');
+    var norms = new Float32Array(buf, off, cnt);
+    model.extraLists.push({ codec: true, codes: codes, norms: norms, C: cnt, idxs: idxs,
+      name: ex.name || ex.id || 'extra', expertType: ex.type || 'extra', expertId: ex.source_expert_id || ex.id || '', priority: ex.priority || 50 });
+  }
+
+  function loadModel(id, opts) {
+    opts = opts || {};
+    if (typeof fetch === 'undefined' || typeof DecompressionStream === 'undefined') return Promise.reject(new Error('当前环境不支持分片加载'));
+    if (location.protocol === 'file:' && opts.allowFile !== true) return Promise.reject(new Error('file:// 离线模式使用整包回退'));
+    var base = opts.baseUrl || shardBaseUrl();
+    if (base.charAt(base.length - 1) !== '/') base += '/';
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    STATE.active = id; STATE.error = ''; STATE.startedAt = t0;
+    STATE.loadedParts = 0; STATE.totalParts = 0; STATE.loadedBlocks = 0; STATE.totalBlocks = 0; STATE.loadedExpertShards = 0; STATE.totalExpertShards = 0;
+    var concurrency = opts.concurrency || 6;
+    return loadTop(base).then(function (top) {
+      var entry = null;
+      for (var i = 0; i < (top.models || []).length; i++) if (top.models[i].id === id) { entry = top.models[i]; break; }
+      if (!entry) throw new Error('分片清单中没有模型: ' + id);
+      return loadModelIndex(base, entry).then(function (mi) { return { top: top, entry: entry, manifest: mi.manifest, index: mi.index }; });
+    }).then(function (ctx) {
+      var entry = ctx.entry, mf = ctx.manifest, index = ctx.index;
+      var isRaw = entry.kind === 'raw' || index.kind === 'raw';
+      var lazy = opts.lazy !== false; // 默认按需分片：需要哪一片加载哪一片，不用不加载
+      // 模型内所有分片（coreParts / blocks / experts）都相对该模型目录（如 raw/ 或 pq8-40/）解析，不是分片根目录
+      var modelBase = new URL(entry.manifest, base).href.replace(/[^/]*$/, '');
+      return loadCoreParts(modelBase, index, opts).then(function (partMap) {
+        var model, st;
+        if (isRaw) {
+          st = assembleRawCore(partMap, index);
+          model = { name: st.meta.name || '通用字形模型', charset: st.charset, C: st.C, fw: st.fw, fh: st.fh, D: st.D,
+            lists: st.lists, extraLists: [], experts: st.meta.experts || null,
+            expertCount: ((st.meta.experts || {}).experts || []).length, metrics: st.metrics || {},
+            runtime_logic: st.runtime_logic, noise_model: st.noise_model, trajectory_model: st.trajectory_model,
+            weights: st.weights, sharded: true, shardedKind: 'raw' };
+        } else {
+          st = assembleQuantCore(partMap, index);
+          var meta = st.meta;
+          model = { format: 'snow-glyph-codec', codec: true, codecVersion: meta.version, name: meta.name || '通用字形模型',
+            charset: st.charset, C: st.C, fw: Number(meta.fw) || 20, fh: Number(meta.fh) || 20, D: st.D,
+            nsub: st.M, k: st.K, subdim: st.sd, codeBits: meta.code_bits || meta.bit_width || 8,
+            codebook: st.codebook, cbNorms: st.cbNorms, lists: st.lists, extraLists: [],
+            residualIdx: st.residualIdx, residualBytes: st.residualBytes, residualNorms: st.residualNorms, residualByChar: st.residualByChar,
+            experts: null, expertCount: (index.experts || []).length, metrics: st.metrics || {},
+            variantId: meta.variant_id || id, variantLabel: meta.variant_label || index.label || id,
+            bitWidth: meta.bit_width || meta.code_bits || 8, nVectors: index.nVectors || meta.n_vectors || 0,
+            reconCosineP05: index.reconCosineP05 || meta.recon_cosine_p05 || 0, residualCount: st.residualIdx.length,
+            quantSample: meta.quant_sample || 0, sourceBytes: index.sourceBytes || meta.source_bytes || 0,
+            reconCosine: index.reconCosine || meta.recon_cosine_mean || 0, noise_model: st.noise_model,
+            trajectory_model: st.trajectory_model, weights: st.weights, runtime_logic: st.runtime_logic,
+            sharded: true, shardedKind: 'quant' };
+        }
+        STATE.model = id; STATE.kind = isRaw ? 'raw' : 'quant';
+        STATE.totalBlocks = (index.blocks || []).length;
+        STATE.totalExpertShards = 0;
+        (index.experts || []).forEach(function (ex) { STATE.totalExpertShards += (ex.shards || []).length; });
+        var blocks = index.blocks || [];
+        var experts = index.experts || [];
+        var blockById = Object.create(null);
+        var blockByChar = new Int32Array(st.C);
+        for (var _bci = 0; _bci < st.C; _bci++) blockByChar[_bci] = -1;
+        blocks.forEach(function (blk, bi) {
+          blockById[blk.id] = blk;
+          var s0 = Math.max(0, blk.start | 0), e0 = Math.min(st.C, blk.end | 0);
+          for (var ci = s0; ci < e0; ci++) blockByChar[ci] = bi;
+        });
+        var loadedBlocks = Object.create(null);
+        var blockLoading = Object.create(null);
+        var loadedExpertShards = Object.create(null);
+        var expertShardLoading = Object.create(null);
+        var expertLoadedChars = Object.create(null);
+        var expertById = Object.create(null);
+        experts.forEach(function (ex) { expertById[ex.id] = ex; });
+        var charIndexMap = null;
+        var charShardLookup = null; // 全局字 -> [[expert,shard],...] 倒排表，O(1) 定位所有相关专家片
+        var hasUnrangedExpertShards = false;
+
+        function loadBlock(blk) {
+          if (!blk) return Promise.resolve(null);
+          if (loadedBlocks[blk.id]) return Promise.resolve(blk);
+          if (blockLoading[blk.id]) return blockLoading[blk.id];
+          blockLoading[blk.id] = fetchShard(modelBase, blk.file, blk, opts).then(function (buf) {
+            if (!loadedBlocks[blk.id]) {
+              if (isRaw) applyRawBaseBlock(st, model, buf, blk); else applyQuantBaseBlock(st, model, buf, blk);
+              loadedBlocks[blk.id] = true;
+              STATE.loadedBlocks++;
+            }
+            delete blockLoading[blk.id];
+            return blk;
+          }).catch(function (e) { delete blockLoading[blk.id]; throw e; });
+          return blockLoading[blk.id];
+        }
+        function noteExpertShardChars(ex, buf, sh) {
+          var cnt = sh.count | 0;
+          var arr = new Int32Array(buf, 0, cnt);
+          var set = expertLoadedChars[ex.id] || (expertLoadedChars[ex.id] = Object.create(null));
+          for (var i = 0; i < cnt; i++) set[arr[i]] = true;
+        }
+        function loadExpertShard(ex, sh) {
+          var key = ex.id + '|' + sh.file;
+          if (loadedExpertShards[key]) return Promise.resolve(sh);
+          if (expertShardLoading[key]) return expertShardLoading[key];
+          expertShardLoading[key] = fetchShard(modelBase, sh.file, sh, opts).then(function (buf) {
+            if (!loadedExpertShards[key]) {
+              noteExpertShardChars(ex, buf, sh);
+              if (isRaw) applyRawExpertShard(model, ex, sh, buf); else applyQuantExpertShard(model, st, ex, sh, buf);
+              loadedExpertShards[key] = true;
+              STATE.loadedExpertShards++;
+            }
+            delete expertShardLoading[key];
+            return sh;
+          }).catch(function (e) { delete expertShardLoading[key]; throw e; });
+          return expertShardLoading[key];
+        }
+        function loadExpertGroup(ex) {
+          return runPool(ex.shards || [], concurrency, function (sh) { return loadExpertShard(ex, sh); }).then(function () { return ex; });
+        }
+        function charIndexOf(ch) {
+          if (!charIndexMap) {
+            charIndexMap = Object.create(null);
+            for (var i = 0; i < st.charset.length; i++) charIndexMap[st.charset[i]] = i;
+          }
+          return charIndexMap[ch];
+        }
+        function shardContainsChar(sh, c) {
+          if (sh && sh.charRanges && sh.charRanges.length) {
+            for (var i = 0; i < sh.charRanges.length; i++) {
+              var rg = sh.charRanges[i];
+              if (c >= rg[0] && c <= rg[1]) return true;
+            }
+            return false;
+          }
+          if (sh && sh.charMin != null && sh.charMax != null) return c >= sh.charMin && c <= sh.charMax;
+          return true; // 旧版分片无字符区间索引时，需要加载后才能确认是否包含
+        }
+        function buildCharShardLookup() {
+          charShardLookup = new Map();
+          hasUnrangedExpertShards = false;
+          experts.forEach(function (ex) {
+            (ex.shards || []).forEach(function (sh) {
+              var rng = sh.charRanges;
+              if (!rng || !rng.length) { hasUnrangedExpertShards = true; return; }
+              for (var ri = 0; ri < rng.length; ri++) {
+                var a = rng[ri][0], b = rng[ri][1];
+                for (var c = a; c <= b; c++) {
+                  var arr = charShardLookup.get(c);
+                  if (!arr) { arr = []; charShardLookup.set(c, arr); }
+                  arr.push([ex, sh]);
+                }
+              }
+            });
+          });
+        }
+        // 快速反查：给出某个字所属的基础片 + 所有专家片（O(1) 倒排表，缺元数据的旧片才回退扫描）
+        function findCharShards(ch) {
+          var c = charIndexOf(ch);
+          if (c == null) return null;
+          if (!charShardLookup) buildCharShardLookup();
+          var bi = blockByChar[c];
+          var pairs = charShardLookup.get(c) || [];
+          var shards = [];
+          var seen = Object.create(null);
+          pairs.forEach(function (pair) {
+            var ex = pair[0], sh = pair[1], key = ex.id + '|' + sh.file;
+            if (seen[key]) return;
+            seen[key] = true;
+            shards.push({ expertId: ex.id, expertName: ex.name, expertType: ex.type, priority: Number(ex.priority || 50),
+                          shard: sh, loaded: !!loadedExpertShards[key] });
+          });
+          if (hasUnrangedExpertShards) {
+            experts.forEach(function (ex) {
+              (ex.shards || []).forEach(function (sh) {
+                if (sh.charRanges && sh.charRanges.length) return;
+                var key = ex.id + '|' + sh.file;
+                if (seen[key]) return;
+                seen[key] = true;
+                shards.push({ expertId: ex.id, expertName: ex.name, expertType: ex.type, priority: Number(ex.priority || 50),
+                              shard: sh, loaded: !!loadedExpertShards[key], unranged: true });
+              });
+            });
+          }
+          shards.sort(function (a, b) { return (b.priority - a.priority) || String(a.expertId).localeCompare(String(b.expertId)); });
+          return { char: ch, index: c, block: bi >= 0 ? blocks[bi] : null, shards: shards };
+        }
+        function ensureChar(ch, eopts) {
+          var c = charIndexOf(ch);
+          if (c == null) return Promise.resolve({ char: ch, loaded: false, reason: 'not_in_charset' });
+          if (!charShardLookup) buildCharShardLookup();
+          var work = [];
+          var bi = blockByChar[c];
+          if (bi >= 0) work.push(loadBlock(blocks[bi]));
+          if (!(eopts && eopts.experts === false)) {
+            var byExpert = new Map();
+            var pairs = charShardLookup.get(c) || [];
+            for (var pi = 0; pi < pairs.length; pi++) {
+              var ex = pairs[pi][0], sh = pairs[pi][1];
+              var key = ex.id + '|' + sh.file;
+              if (loadedExpertShards[key]) continue;
+              var loadedSet = expertLoadedChars[ex.id];
+              if (loadedSet && loadedSet[c]) continue;
+              var arr = byExpert.get(ex);
+              if (!arr) { arr = []; byExpert.set(ex, arr); }
+              if (arr.indexOf(sh) < 0) arr.push(sh);
+            }
+            if (hasUnrangedExpertShards) {
+              // 兼容旧分片：只有缺 charRanges 的片才扫描匹配
+              experts.forEach(function (ex) {
+                (ex.shards || []).forEach(function (sh) {
+                  if (sh.charRanges && sh.charRanges.length) return;
+                  if (!shardContainsChar(sh, c)) return;
+                  var key = ex.id + '|' + sh.file;
+                  if (loadedExpertShards[key]) return;
+                  var arr = byExpert.get(ex);
+                  if (!arr) { arr = []; byExpert.set(ex, arr); }
+                  if (arr.indexOf(sh) < 0) arr.push(sh);
+                });
+              });
+            }
+            byExpert.forEach(function (hit, ex) {
+              work.push(runPool(hit, Math.max(1, Math.min(concurrency, 3)), function (sh) { return loadExpertShard(ex, sh); }).catch(function (e) { STATE.error = String(e && e.message || e); }));
+            });
+          }
+          return Promise.all(work).then(function () {
+            var hitExperts = [];
+            Object.keys(expertLoadedChars).forEach(function (eid) { if (expertLoadedChars[eid] && expertLoadedChars[eid][c]) hitExperts.push(eid); });
+            return { char: ch, index: c, loaded: true, blockId: bi >= 0 ? blocks[bi].id : '', experts: hitExperts };
+          });
+        }
+        function ensureNextBlock() {
+          for (var i = 0; i < blocks.length; i++) if (!loadedBlocks[blocks[i].id]) return loadBlock(blocks[i]);
+          return Promise.resolve(null);
+        }
+        function ensureBlock(idOrIdx) {
+          var blk = (typeof idOrIdx === 'number') ? blocks[idOrIdx] : blockById[idOrIdx];
+          if (!blk) return Promise.reject(new Error('未知字符块: ' + idOrIdx));
+          return loadBlock(blk);
+        }
+        function ensureExpert(expertId) {
+          var ex = expertById[expertId] || experts.filter(function (x) { return x.id === expertId || x.source_expert_id === expertId; })[0];
+          if (!ex) return Promise.reject(new Error('未知专家: ' + expertId));
+          return loadExpertGroup(ex);
+        }
+        function ensureAll() {
+          var ps = [];
+          blocks.forEach(function (blk) { ps.push(loadBlock(blk)); });
+          experts.forEach(function (ex) { ps.push(loadExpertGroup(ex)); });
+          return Promise.all(ps).then(function () { return { blocks: blocks.length, experts: experts.length }; });
+        }
+        function hasUnloadedBlocks() {
+          for (var i = 0; i < blocks.length; i++) if (!loadedBlocks[blocks[i].id]) return true;
+          return false;
+        }
+        var firstBlocks = lazy ? blocks.slice(0, 1) : blocks;
+        var firstExperts = lazy ? experts.filter(function (ex) { return Number(ex.priority || 50) >= 80; }) : experts;
+        var initPromise = Promise.all([
+          runPool(firstBlocks, concurrency, loadBlock),
+          runPool(firstExperts, concurrency, loadExpertGroup)
+        ]);
+        return initPromise.then(function () {
+          STATE.finishedAt = (window.performance && performance.now) ? performance.now() : Date.now();
+          var info = isRaw
+            ? { id: 'raw', label: index.label || '未量化原始大模型（分片）', bits: 0, nsub: 0, k: 0, raw: true, sharded: true, dynamic: true, lazy: lazy, shardMs: Math.round(STATE.finishedAt - t0) }
+            : { id: model.variantId || id, label: model.variantLabel || index.label || id, bits: model.bitWidth || index.bits || 0,
+                nsub: model.nsub, k: model.k, cos: model.reconCosine || index.reconCosine || 0,
+                p05: model.reconCosineP05 || index.reconCosineP05 || 0, residual: model.residualCount || index.residualCount || 0,
+                raw: false, sharded: true, dynamic: true, lazy: lazy, shardMs: Math.round(STATE.finishedAt - t0) };
+          var obj = isRaw ? st.meta : model;
+          var accelInfo = null;
+          try { accelInfo = window.__SJ_MOBILE_ACCEL__ && window.__SJ_MOBILE_ACCEL__.probeSync ? window.__SJ_MOBILE_ACCEL__.probeSync() : null; } catch (e) {}
+          try { window.__SJ_MODEL_SHARDS_STATS__ = Object.assign({}, STATE, { models: (ctx.top.models || []).map(function (x) { return x.id; }), accel: Object.assign({}, ACCEL), mobileAccel: accelInfo }); } catch (e) {}
+          var api = {
+            dynamic: true,
+            model: model, state: st, manifest: mf, index: index, kind: isRaw ? 'raw' : 'quant', lazy: lazy,
+            ensureAll: ensureAll,
+            ensureChar: ensureChar,
+            findCharShards: findCharShards,
+            ensureExpert: ensureExpert,
+            ensureBlock: ensureBlock,
+            ensureNextBlock: ensureNextBlock,
+            hasUnloadedBlocks: hasUnloadedBlocks,
+            loadedBlockIds: function () { return Object.keys(loadedBlocks); },
+            stats: function () { return { loadedBlocks: STATE.loadedBlocks, totalBlocks: blocks.length, loadedExpertShards: STATE.loadedExpertShards, totalExpertShards: STATE.totalExpertShards, lazy: lazy, lookupBuilt: !!charShardLookup, unrangedExpertShards: hasUnrangedExpertShards }; }
+          };
+          return { model: model, obj: obj, kind: isRaw ? 'raw' : 'quant', info: info, manifest: mf, index: index, lazy: lazy, api: api };
+        });
+      });
+    }).catch(function (e) {
+      STATE.error = String(e && e.message || e);
+      throw e;
+    });
+  }
+
+  window.__SJ_MODEL_SHARDS__ = {
+    version: 3,
+    defaultBaseUrl: shardBaseUrl,
+    loadModel: loadModel,
+    state: function () { return Object.assign({}, STATE); },
+    accel: function () { return Object.assign({}, ACCEL); },
+    clearCache: function () { TOP_CACHE = null; for (var k in MANIFEST_CACHE) delete MANIFEST_CACHE[k]; }
+  };
+})();

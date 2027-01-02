@@ -6,6 +6,8 @@
   folder   目录即类别：<src>/<字或标签>/*.png|jpg...（Chars74K / 手写单字 / 分类数据集）
   jsonl    JSONL/JSON 记录：{image|path|file, label|text, bbox?}；也支持 dataset/captcha/captcha.jsonl
   txt      PaddleOCR rec 风格标签文件：每行「相对图片路径<TAB或空格>文字」（rec_gt.txt / labels.txt / train.txt）
+  dddd_trainer  dddd_trainer 约定：目录含 labels.txt（每行「相对 images/ 的路径<TAB>标签」，可多行多标签）+ images/ 目录
+  tesstrain     tesstrain 约定：目录内行图（.png/.tif/.bin.png/.nrm.png）+ 同名 .gt.txt 单行转写
   csv/csv  CSV/TSV：表头含 image/filename/path 与 label/text
   coco     COCO detection JSON（images + annotations，category 名或 text 作标签）
   idx      EMNIST / IDX 字节格式（*-images-idx3-ubyte + *-labels-idx1-ubyte，支持 .gz；默认按 EMNIST 映射成字符）
@@ -25,6 +27,8 @@
   python3 tools/convert_opensource.py --src dataset/captcha/captcha.jsonl --name captcha_pack
   python3 tools/convert_opensource.py --src dataset.zip --name open_ocr --mode both
   python3 tools/convert_opensource.py --src some_dir --format folder --only-model
+  python3 tools/convert_opensource.py --src data/ground-truth --name tesstrain_pack
+  python3 tools/convert_opensource.py --src images_set --name dddd_trainer_pack
 """
 import os, sys, json, base64, shutil, zipfile, tempfile, time, argparse, csv, gzip, struct, io
 import numpy as np
@@ -213,6 +217,63 @@ def discover_items(src, fmt, max_n=0):
                 if max_n and len(items) >= max_n: return items, fmt
         return items, fmt
 
+    if fmt == 'dddd_trainer':
+        # dddd_trainer: <src>/labels.txt 每行「相对 images/ 的路径<TAB>标签」，同一图片可有多行不同标签
+        labp = src if os.path.isfile(src) else os.path.join(src, 'labels.txt')
+        base_dir = os.path.dirname(labp) if os.path.isfile(src) else src
+        img_root = os.path.join(base_dir, 'images')
+        if not os.path.isfile(labp):
+            raise ValueError('dddd_trainer 格式需要 labels.txt：' + labp)
+        for raw in open(labp, encoding='utf-8-sig', errors='ignore').read().splitlines():
+            line = raw.strip()
+            if not line or line.startswith('#'): continue
+            if '\t' in line:
+                ip, lb = line.split('\t', 1)
+            else:
+                parts = line.split(None, 1)
+                if len(parts) < 2: continue
+                ip, lb = parts[0], parts[1]
+            ip, lb = ip.strip(), lb.strip()
+            if not lb: continue
+            cands = [ip if os.path.isabs(ip) else os.path.join(img_root, ip),
+                     ip if os.path.isabs(ip) else os.path.join(base_dir, ip)]
+            p0 = next((x for x in cands if os.path.exists(x)), None)
+            if p0 is None:
+                bn = os.path.basename(ip)
+                p0 = next((x for x in [os.path.join(img_root, bn), os.path.join(base_dir, bn)] if os.path.exists(x)), None)
+            add(p0, lb)
+            if max_n and len(items) >= max_n: return items, 'dddd_trainer'
+        return items, 'dddd_trainer'
+
+    if fmt == 'tesstrain':
+        # tesstrain: 行图 *.png / *.tif / *.bin.png / *.nrm.png + 同名 *.gt.txt 单行转写
+        gts = []
+        if os.path.isfile(src) and src.endswith('.gt.txt'):
+            gts = [src]
+        elif os.path.isdir(src):
+            for dirpath, _dirs, fs in os.walk(src):
+                for f in sorted(fs):
+                    if f.endswith('.gt.txt'):
+                        gts.append(os.path.join(dirpath, f))
+        for gt in sorted(gts):
+            d = os.path.dirname(gt); fn = os.path.basename(gt)
+            stem = fn[:-7]  # 去掉 .gt.txt -> 保留行图文件名（如 line_0001.png）
+            lb = ' '.join(x.strip() for x in open(gt, encoding='utf-8-sig', errors='ignore').read().splitlines() if x.strip()).strip()
+            if not lb: continue
+            imgp = None
+            for cand in (stem, stem + '.png', stem + '.tif'):
+                t = os.path.join(d, cand)
+                if os.path.exists(t): imgp = t; break
+            if imgp is None:
+                base_noext = os.path.splitext(stem)[0]
+                for f in os.listdir(d):
+                    if f.endswith('.gt.txt'): continue
+                    if os.path.splitext(f)[0] == base_noext and f.lower().endswith(IMG_EXT):
+                        imgp = os.path.join(d, f); break
+            add(imgp, lb)
+            if max_n and len(items) >= max_n: return items, 'tesstrain'
+        return items, 'tesstrain'
+
     if fmt == 'coco':
         jf = src if os.path.isfile(src) else None
         if not jf:
@@ -254,6 +315,8 @@ def auto_detect(src):
                     if isinstance(o, dict) and 'images' in o and 'annotations' in o: return 'coco'
                     if isinstance(o, dict) and 'datasets' in o and 'samples' in json.dumps(o)[:2000]: return 'web'
                 except Exception: pass
+        if any(f.endswith('.gt.txt') for f in fs): return 'tesstrain'
+        if os.path.isfile(os.path.join(src, 'labels.txt')) and os.path.isdir(os.path.join(src, 'images')): return 'dddd_trainer'
         if any(f.endswith(('.txt', '.tsv', '.csv')) for f in fs): return 'txt'
         subdirs = [d for d in fs if os.path.isdir(os.path.join(src, d))]
         if subdirs: return 'folder'
@@ -580,7 +643,7 @@ def main():
     ap = argparse.ArgumentParser(description='把开源 OCR/验证码/文字识别数据包转换为本包数据集与模型')
     ap.add_argument('--src', required=True, help='开源数据包路径（目录 / 文件 / .zip）')
     ap.add_argument('--name', default='', help='导入包名称，如 emnist_letters；默认取源目录名')
-    ap.add_argument('--format', default='auto', choices=['auto', 'folder', 'jsonl', 'txt', 'tsv', 'csv', 'coco', 'idx', 'web'])
+    ap.add_argument('--format', default='auto', choices=['auto', 'folder', 'jsonl', 'txt', 'tsv', 'csv', 'coco', 'idx', 'web', 'dddd_trainer', 'tesstrain'])
     ap.add_argument('--max', type=int, default=0, help='最多转换多少条样本（0=全部）')
     ap.add_argument('--mode', default='both', choices=['both', 'dataset', 'model', 'only-model'])
     ap.add_argument('--no-web', action='store_true', help='不生成 web_import.json')

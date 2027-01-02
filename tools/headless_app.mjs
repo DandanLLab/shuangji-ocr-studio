@@ -85,10 +85,15 @@ function runFile(rel, { required=true } = {}){
   catch(e){ if (required) throw new Error('load '+rel+': '+(e && e.stack || e)); else console.error('[warn] load '+rel+':', e.message); }
 }
 
-export async function initHeadless({ loadModel = true, quant = 'raw' } = {}){
+export async function initHeadless({ loadModel = true, quant = 'raw', shards = '' } = {}){
   sandbox.__SHUANGJI_BENCH_HONEST__ = true;
-  try { locStub.search = (quant && quant !== 'raw') ? ('?quant=' + encodeURIComponent(quant)) : (quant === 'raw' ? '?quant=raw' : ''); locStub.href = 'http://127.0.0.1:8796/%E9%9C%9C%E8%BF%B9.html' + locStub.search; } catch(e){}
-  const scripts = ['web/big_model_data.js','web/config.js','web/context_model.js','web/targeted_reranker.js','web/custom_model_adapters.js','web/builtin_datasets_data.js','web/glyph_codec.js','web/stroke_codex.js','web/stroke_codex_data.js','web/stroke_brush_data.js','web/dataset_bank.js','web/dataset_bank_data.js','web/font_align_hd_data.js','web/error_brush_specialist_data.js','web/handdrawn_stroke_data.js','web/font_align_hd.js','web/font_stroke_coupling_data.js','web/font_stroke_coupling.js','web/mandatory_gate_status.js','web/provided_vectors.js','web/builtin_sentences_data.js','web/builtin_fonts_data.js'];
+  try {
+    let q = (quant && quant !== 'raw') ? ('quant=' + encodeURIComponent(quant)) : (quant === 'raw' ? 'quant=raw' : '');
+    if (shards) q += (q ? '&' : '') + 'shards=' + encodeURIComponent(shards);
+    locStub.search = q ? ('?' + q) : '';
+    locStub.href = 'http://127.0.0.1:8796/%E9%9C%9C%E8%BF%B9.html' + locStub.search;
+  } catch(e){}
+  const scripts = ['web/big_model_data.js','web/model_shards.js','web/config.js','web/context_model.js','web/targeted_reranker.js','web/custom_model_adapters.js','web/builtin_datasets_data.js','web/glyph_codec.js','web/stroke_codex.js','web/stroke_codex_data.js','web/stroke_brush_data.js','web/dataset_bank.js','web/dataset_bank_data.js','web/font_align_hd_data.js','web/error_brush_specialist_data.js','web/handdrawn_stroke_data.js','web/font_align_hd.js','web/font_stroke_coupling_data.js','web/font_stroke_coupling.js','web/mandatory_gate_status.js','web/provided_vectors.js','web/builtin_sentences_data.js','web/builtin_fonts_data.js'];
   for (const s of scripts) { const _t=Date.now(); runFile(s, { required: ['web/config.js','web/stroke_codex.js'].includes(s) }); console.error('[script]', s, Date.now()-_t+'ms'); }
   try { if (sandbox.__SHUANGJI_CONFIG__ && sandbox.__SHUANGJI_CONFIG__.frontend) sandbox.__SHUANGJI_CONFIG__.frontend.autoRecognizeDelayMs = 1000000000; } catch(e){}
   sandbox.__SJ_LAST_FINAL_TEXT__ = '';

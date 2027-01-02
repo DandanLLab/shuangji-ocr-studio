@@ -1,0 +1,34 @@
+# 霜迹 OCR 工坊（Shuangji OCR Studio）
+
+> 离线噪点文字识别与模型训练工具：雪花噪点、彩底白字、干扰线、验证码、长图切片、单字识别；纯浏览器 `file://` 可运行、可自训、可量化导出。
+
+## 核心事实
+
+- 项目名：霜迹 OCR 工坊 / Shuangji OCR Studio
+- 仓库：https://github.com/DandanLLab/shuangji-ocr-studio
+- 在线入口：https://dandanllab.github.io/shuangji-ocr-studio/
+- 在线试用：https://dandanllab.github.io/shuangji-ocr-studio/web/index.html
+- 许可：MIT
+- 版本：V38.3（npm / pip 包版本 1.1.0）
+- 技术栈：原生 JavaScript + HTML/CSS + Python + Node.js；纯前端运行不依赖后端与外部 CDN
+- 模型架构：通用大模型统一仲裁 21 位专家（字形/部首/横线/长文本/教师长文本/去噪/水印/验证码等）
+- 训练能力：浏览器内自训练、数据集制作、Tesseract.js 默认关闭教师模型（只做打分、标注与三元对比，不改写运行时识别结果）、教师三元对比反哺长文本切片专家
+- 特色能力：雪花噪点轨迹与去噪专家拆分、彩底/多底色归一化与干净图守卫、部首低权重保护整字、横线/长破折号/等号/竖线中英混排、量化档位与运行时二进制包、843 条强制基准门禁
+- 接口：浏览器轻量 SDK / 全量 SDK、Node API、Python 包、CLI、npm / pip 安装
+- 运行方式：双击根目录 `霜迹.html`（file://）或打开 `web/index.html`；可选 `python3 一键启动整合包.py` 启动后端
+
+## 快速索引
+
+- [项目概览与文档导航](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/项目概览与文档导航.md)
+- [安装与库调用说明](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/安装与库调用说明.md)
+- [轻量推理接口与调用说明](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/轻量推理接口与调用说明.md)
+- [CDN 与托管导入说明](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/CDN与托管导入说明.md)
+- [项目详细说明与实现足迹](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/项目详细说明与实现足迹.md)
+- [专家模型说明](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/专家模型说明.md)
+- [模型迭代日志](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/模型迭代日志.md)
+- [实测结果与基准门禁](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/实测结果与基准门禁.md)
+- [Tesseract.js 融合说明](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/Tesseract.js融合说明.md)
+
+## 关键词
+
+离线 OCR、中文 OCR、浏览器 OCR、噪点文字识别、雪花噪点、彩底白字、去噪、验证码识别、长图文字识别、单字识别、字形识别、字体识别、字库、OCR 训练、浏览器内训练、教师模型、三元对比、量化模型、file:// 离线网页、Mixture of Experts、纯前端 OCR、开源 OCR。

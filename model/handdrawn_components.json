@@ -1,0 +1,1118 @@
+{
+ "format": "shuangji-handdrawn-components-v1",
+ "note": "为上游未编码 CDP/GT 部件分配内部手绘根码；PNG 为楷体/宋体代表字按 IDS 区域裁切的手绘示意，非 Unicode 编码。",
+ "count": 58,
+ "components": {
+  "&CDP-8CBB;": {
+   "code": "HD-01",
+   "token": "&CDP-8CBB;",
+   "label": "「島」中的未编码部件",
+   "source_char": "島",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.74
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-01.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAFE0lEQVR42u1aa2wUVRT+pioVE1HUFgtBC5FXWKqC9YFtjPGHxgT546+KqbUGa0pWBARbHsUmFkOT0pZVFjCFbauJ+IhQLaYFl25jBdoapA+3j+3WthS7xWhQ8VmvP3Zm9s7Mnced2f2j3B8793Hu+ebce86955xZgSCxJQlXAf7zANcaD58bnLHoTmcIxKhsBwDsGSH2izGA9BYFgwkCqJMFrbALYLzJV+TahmcTokUdsWp9qT0AwfAsEhTqEH8JWunGGwlQ03yKrigBWjRB8ffb1SIjS651uv5mSyTTPJcYS66xdpyYFAM1FeKwPkZqWhcX/gbii+N5xFnR1aKD0Ye7Sj0wFg5fmkrJusupBNHREmXngE+2PfdFZ1pUAgDwyO3vGsvzVa/mdQLQDQA4Ir537Qts6dvtAwAAWggh5OQWg/V9nQPgI6DoC6oBEDJc/4zZFvZZBbgQpT8aE+D8IQ23NZWBC4SQ9XRfo0WASZH+RUIIeZ/xqluPhqU5LYqBTywukUcW2n9Qzby8VTGnWTk6aXGTdRa5/CvNnFolxWmLAD4t881NzDmbOFw3CuB7Ffe9fab3BACg27Id0LOqQ1YuIgCYsG5oskUdPmc45YT19VGepveIzz25xrYV4POVYlidYk+XmdDguUupG222+HQZvxGlDF18V+btTILu2g2CsDcU62iTa7tdnBeOpqe/Rvap3XLnWj5nQwtQKLb8rylepEyzBR9zA+RElYgQ0l2jCQeOiURnOL0l+tK/CQDQs6tYu5Dex6RLvlHq2s9/6b/KpigNMJU0wi/BDVrmby7PmKXoCEqVtSn8cfL19MCWBUvmpWnpP5Uqr9gIxKcBAD5In35Lmi69tIw5i20AXAMAeFqXNtIfHJbqxXZSCUbx2mB7m4dq5i61AyDo0ITOtBxQO0S2kiH/MMbHz/qrGRc1R4KEUtkKdYd/h50Mir4d/E3z+Cbg1jJ+fvk63pCEBvgTANYAGGtrfkdNmJN57+JZwCPLsG6r3YTUHwBAvm7YqSbanumaJ91G3AGVyVmUt78jfiHUbyrmxQ9l3BHXnB0NsPvB7PgkBek4OWponqQ5812IW9FEmcWFeqQDPyenpnADJFnLc/ZXCMLCFa5U4S0ngTgAYJdWEfoUsXKrw0A8WdVua1IdbNnE2R7QR+rg6ZOHNTOqHG6y2BH+tmczi9776ELbAGPR387QyMABJm3Vyvsc2UFwiT5Zbtb9GY7t4EcdksKVKxbFxdBYADseuHuOJT4XezvPvwscW2UOUH9paipp2vQbZ9x82wIztkO/XP719x8iI/ukjqcQyNY1tMqoo2jFevqOv71Rd7vCeoY2qQ5gWCUc7O3yGVL4fPsK2EsUBfhJz+saHeobOmRpP176so6ppoJO4BgJ9feUc+pOOJ2xBwyXZOizMpvaOcxIzIoSfP64GA53bDRgsH7u3NRbZ4oqPDp8dpPmlNZI0CP1HCckqH/su73NzC9GpTraGQN4z0zqAs+JYasZDDRpAYy+ApV82GtqG4qDvd56QmpnQ8ja1dXANl+jDxR5WZnLrOvNX3TMa+FbpjdrKZ9iXqbqq1gA47OpTOJqfs2nzph8ptuSJu1C0RBZPcgPMB6rPqkXS5QBqAxFny+3c3q5tDC6uesJBe0puwCmyXHticIFsM30a6ycyUo/ZXkLRmPVh01dUVd1RCAArrsySh/BZL4BQPI2OZ5/Qs99T0i5+r+K/wHAv5Oo8XhQqpQkAAAAAElFTkSuQmCC"
+  },
+  "&CDP-8964;": {
+   "code": "HD-02",
+   "token": "&CDP-8964;",
+   "label": "「鸟」中的未编码部件",
+   "source_char": "鸟",
+   "crop_box": [
+    0.0,
+    0.0,
+    1.0,
+    0.7
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-02.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAEmklEQVR42u1aa0hUQRQ+WxFhFEhWUpRZ2cMeWtGDJIgi6E/9CyIKjV6bqRRB9rAiCiwqKSzQiuih9ICiotItKcXeTzHKbEV3dTfd7UXvFzT9uHfunbk7c++dubv/PH/uzOzM+eacM3POmZl1IYgtdYFOgE4Ap9SN90PjfUjJiAYCYtMNAABw30FOiQdwDk/gmkMAF2cnBwZpRf/gWBj5p15MqokFwAuiPLM1BgCVZKXaAQDPBi6y8iYl6hKUkZWqlOhLQArQMiT6O/kWuRNj4Ytma6VVKBauQl/4O2LjKjT+RxzzRywbVODClXnOnSlrFeEldH9abOLBcRwRRkQl4nAtEOJpte70BgDIrJU18kb+6nrlKd2lTy1PDqARAABWGpsfHl3N8IgCABchq0xX0FayS8OZdTz9brYNUAcAAAcQugQAUKz9fO+gXEiPAMB8PAAA5QghhEKe7Q6SBiPAY2LIE4RaL2/gMdy2fw1Vv27TBnu1Ecdu5LBZL9rj8SmdFxGtd+2uInNFFFa2MZ0VrLC9TPN5vNeefc33hmB/H9SymBdUtjNHLcUdPAKJl8vAPHfOlP5cFykQ7hDTCNsemcut0noRV6Fv14Jqy1Eq3RQBKLXvxHy2TYyQHvS15GS6pVqbpQLOAFxIVfZbv3RuVt2gfncK+ZIA1ZINAFDUwhZ7uX0TkPGAAtDSRjMbtzsAuKqJWBoxJiRgYwZAToTrMI6pUtuzkNAqwqSadncu8Pb4A/U7UTCrUBvO4rpb61PONsFtORXVaA1rOErCrUE5gAa9RQtrDeSQ2yI2ZtggQS/u2YeTPAcntggJKPyLqllZGtqC5FRE/+6NaAtyTG9bRTQNRxXL86lYoYW+kXIqyrSaUhYeGZaTIMFqRidwoa/c+SCe0Wld7xlpmN0T6fNBWKkfjJTyLQAA5F9upUL3JtHzQZua2DE6bcJMFy/WZ3ZOFKDJZPEx4yYSNPIPk6M/CyFZ9KT/1exuAS0xtuwSvkr4onzi2P1OGRsWygL05K02Q32YMMBn5dOD1zNM1Z6J37Z8Uj7deT37PiIqSyeIA3xQPl25XScTB8LdEvdF760AIE8rXegn4SpY0dFA6l6EbKn7InXwS7Pe2wWCMQ+g3vpg4BUBiIgHf0wVeh4AHg+Xui/y0h6DQwvqW+ZzfvL7vH/7jB7HBcAZ7UfzCY0jOHR8+/7j1++//363+g/pYSJzJBsAH4veWojc9uFdsD3EvyMpLHRvTDJTURPPU4T8/uYiO1ovKSnOYVwK8o++3uamxmLRQGxyKRgcqE45HG4LBEokLzO1G0UsgU8PUE99QV8ROKW6NFqCO/pPk+yMd/dPSIiP7xUXp6YzVWeO0x3S2xMpCVz25pWbNCQxkR1r6tPoumppVYKAFeec1ORk82R0/DP6SDXB4iVQV8bYMUNtPXTRMagsg3bXbIWcfCri17KJoYeN3vS5kfmBu0iU8lhhBqso/eFU/dUjY/IomZVJ+MlDDCglN112qlH+sYPwg8y3zPJ3s8Y7eotgZlEoatShMz1t/sQiS25FHy7Uda71U2PUqPNfCZ0Azuk/iCJBaa3CrtkAAAAASUVORK5CYII="
+  },
+  "&CDP-8B7C;": {
+   "code": "HD-03",
+   "token": "&CDP-8B7C;",
+   "label": "「即」中的未编码部件",
+   "source_char": "即",
+   "crop_box": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-03.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAEA0lEQVR42u1aX0yOURh/DqHFXJgtNkLEhGW00kW1Zly46MZdzKqlImUJUZvlz2oRKYUbGhcs2azG+tqoz1JKs7TUUln5vkThwt9hOC7O+//Ped/vnPe7oXPReZ/znPP8znue9zz/vhAG/7ZpMAXwzwMEcKztfPlhSaLlLMzW+suF9cWv6ROZAHrOKbeYO+QowGDNLt0p7BthA+gASHepRpoPmxz0CSYAsrZNJO/upqiyih0ACjHGuDVLK/LoQSVVzgLgElf3X9YIr36GMcaPFSPnmZRseBiFLUZ8NoAzOukXB0w2UMEEMKSWfl17p5Jk3lm2e6CQfslLZQ+zARSK690W+C7Gm9xEt1iS/D3mIhDVJ08sEAEM2QiobBv+IJjKnRAfStnNdTKZlGZssu3IsPBoa0kXRH2DbA6XuYp0gYbMt0KfxAGwlHQzDZljQr+JAyBY5bnvFyGEEKoYUwGkc/lk2Z90ZWkNg0BcpQqwF1UEQWucks4LyJGJZQ7ERaN748wvyGKuIzJ0k2VDGGP8xpYEqyOar6Hzo9aFab5Svshunvy4IyYyWsnykm4nH8BcIfKJ3bBCyxoh3Wo+gDnEHF8wYA2TLpwvup4NAAC/jFgC6Eo+gEC14Tdo4U4AGLVxZxKQGaYcIeTI4wQw/wi6SRfNCTDdlJNLuo2cADr1DtYeQQghdFqgQx3N0RpdlZLNsKcCSwAs/22sq9Hzt/MC/CGzPLUmuU0Mb5bZRl/dbJnTWSnZ0EjkX+sYw/cAoCSB21z/VJOZEeGhi8jjNrc7zlq+JcAP6Sk9KiJSxYqPd8LhfBeyg81hfqpVEIDyTL9VW74BAMBv/5VzvlrYVG6AL5TY1BGAzwYAXY8cBPgIAACzlEOTUbHo2KhtBFvBb53eemT22Sv/2AOoN0ouk3ucA2hS16TEt0/tdwrgoXqwQTrgbK8zAJ2a0VIbVRCfAHq1wykyQgpdAD3Th1ckCxxeTgsGMMc9+AT6ewAAMJCqIDI47oFbuFvq0ReavKeBXQe3DXbh2e/LLi2O6L1+qCikgghtl8d6mXUwqR2oRsdJHoghRqomQQ9vtUUkb4mrWjHGGN8UyVPMOlDtokW3KzFAPcCqA6/iuQ8lSFVecexQhvVBU19ACEYzMB7PBfXxqF6xivWIJB9WLO/onWoGKUoxlvexwcdRoptUAHCH1Rbpk8umrU4GXl162xfie1jhQ/E9h+X3HgpAmUb+FewswBON/Ha238PMlazR8PhChyO7ShWVhhnlmyvZ4uvn14FS/g3sB4ACWf4D7A+ADkn+Ux75Nr6i52uAp5lbcsHfd/PJB4qxQwAA9Yl88mm+yAMAJ3nl094APLXrt4A/ARxpU/9X8R8A/AULLkaeahFkLwAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8CAC;": {
+   "code": "HD-04",
+   "token": "&CDP-8CAC;",
+   "label": "「印」中的未编码部件",
+   "source_char": "印",
+   "crop_box": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-04.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADLUlEQVR42u1aTUhUURQ+tyyoFkZQNkVBLsSQVjGzKipaOEit2rSQyqKmRdE/WETQwjBJVFqFRFJEFpSQRS7K1CDQURQds+iXoWTETZAhJXJa3Pfm/cyb996999xFNXdz3ps57/veufeee35mGILesQAKBP88QZHsg93Dke1rwiii3HgNAHAyE6woO0UzAADNq+9rW4N5LvbW6CLoMmQb++CvyCSPCmZdTpRrsOC87XrjNL0FqU3OnUhugRMfxqgJTrvup4gd7a4IhgRBvwv+yBQtwRcnfOOkv7o4gQO+JVhdBf9iCP0ieQ+Gd2X0AceG/wzD4AsSWPj1GKePaJmI2OyIWpDO4t/DsvCP+W6Br5292ev35hNHxXad35d9AACJcUREfGPiv0A6gjMc8iwijhrwTcJ+E2gBAMCI8f6JtLDj+wcc5rwdiFJndkn7zWOMygSPsCfPDckMLYDggWoGiEFBn4UJ7CqevF93+r5LlSBoiibXKk5RYOLFFAkCj+vj1/N+NT49VxxZp1qA3M6j1559g1G1oD/kRTB2yeniSllFDsFEo8gsiGYVPc/rfHN5idzU0nt1zROhUzHxOsZh9nmCH+5Qz+wa8hrfMEiS2XlX2yd2xkqI8qKVufVHLFpK2EpYwUXf1qHvM2zp8lXrqXsVxVz8gM2aui3LuJjV1s4xFvmX7n7RrG6C37oJ5v56gvkCgewYrmV1WtqaRi1bBQA/tVnwiFUBwMErJAQLPeD3AAA03aSpk91v8tTIWlMVRIvstOAl4/gXsIKq0rcrJmNm97SSYJumuVhktRFqTPxMJYUffHMSZM6Vt/GrZiwRtDxPj5SLxVxcrTU/748ReXIvF0t4p9rEP4CxkIsXNnW8hdhlPdVKVcYidpiYdn8dQToCD6MPERbiOJCL36qnEM+OQbEELGCbPsndFLQBZ7frvl64mvW3IOGOL3EQHn4L9NCl+5G6neOErybvF31y4F+W6xf5rYHDgjvVGpohNifo3qEjLzplHT6y+P4WfC4V7oWLWbDB+D3rrTx+UEOKAQD0bNPXs0sCQIsKfmBLLdW+JQ46CZRH4X8V/wHBH9FVLxi+rLsMAAAAAElFTkSuQmCC"
+  },
+  "&CDP-8D55;": {
+   "code": "HD-05",
+   "token": "&CDP-8D55;",
+   "label": "「㢳」中的未编码部件",
+   "source_char": "㢳",
+   "crop_box": [
+    0.5,
+    0,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-05.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADhklEQVR42u1aS0hVQRj+TgqtWlXaS00MS8uNQbWoIBQMiigkKDdezbxJyK20FIUwisK4VNSiWxrdCHUjhGUWvspSelgJZZg9LEh7gJvARWU1Lc4513O8c65z5kGL/Df/3N9/5jv/zD/zP1AjUEszMA3w3wK8UQzwKVnztchBIFRq0/94foCIkoMFT3RWlKJVdokZoNFvsmYzUrEXXRGyIJoqfRYa5aVmJyoA6DEHAa+oE9HPIHQEIwsUAxA1F+2eOWhUdJNDrp+tCGDM4KWq3qIog+eqAjCPdgXLCh/4bzLTEVcm3nD/mpZHemjtdB1ANcdrCgDVDN//bguAsnw+C74yGGCu8oXDgtKYqQ0oMAfz+t1bwPD9Acs6HQ460Y7IPeORYwXRRvZYfmY07HDtRS7pglsvckveTtWJVxpzRIsCguMuoWfGr2MPmd8hr2qgfue3Snn7RrUgM0PiyXDnhN1AP8tjwrl8OwCgSRVAnWn/SRUAg1WWHc6XDhAW5oZlAtwvprjJY1kAj5xuRyDSrGhGb37YcpQmLt8+ei0wS/getPmoU0/0MsylWlA7lL0ylPZ0tdZTVPatXzOf/ybvB1B6hxDSeZg25citEfaTowJUOKdZjW7rTuoW/aHIfMuTkxZJK6FskXBJYlJ3Mc5IrdEAIDcuLmFh7FwAwA+gPVMygC2mxQIvMiVGtDBaDBz4V+2cm9IAXlGlFzdrn2UAVAG9NPmAF1jQJAEgBbhLk6cCwFYfT31gl/TRNYumjgmMAATAyzC94MR3+jlKqMkUtkd9Hku5og0Iu+neyYJ0e3TgfYt0Ol4RqSvW/ODX6m1Ch0xaADTbJCUTwcd1PKAAvAfgtQpqQuufIzIAyCRrO0Lr3+Zqa9JposP5OpR/v82S9BYdszYvRpcag90kiSfo07ao3apsTq7h7vw6VHitdgd9WiAxHsQAwFUAgJGgFpJ03ryItkWk2NQ2svc6oeY4hdYCQC1wVgcYyhGo0agWfNTVawEAp8QSLyrpWddBPwA8T1MR9A8BgB+An7Cv7wZgg8EHSxSlLRsBAB6SrDYvCipMvC7xILgB0LPTPHUA8TprUHcGpwEAOeoAjLh+WRlAgtGfUOemwYgpkASATTqrGFYFMGeXzsuU3eRCndW3igE4o64yeJYYwJizvumiHqEyducyzHbQ9/z8rRFo7J1bbfo/Q6YBhOkv+L+JLvDwFRgAAAAASUVORK5CYII="
+  },
+  "&CDP-8C69;": {
+   "code": "HD-06",
+   "token": "&CDP-8C69;",
+   "label": "「留」中的未编码部件",
+   "source_char": "留",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.5
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-06.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADKklEQVR42u1YTU9TQRQ99VdoYoyJOxN/gCuXLvwFflSjEiUIUWmsWJWgJiyqRiXBEKqYGAGxKimaJqQoYomKxJgg0FYsYEG0aNy7Ghcz7828+Xh9ii9xMbOZmfvu3DN35s65t40QhNvWwQJYAAtgASyABbAAFsAC/BcAhWq4AJGt6/fNrA2B+DYAQJKsoUX8i98I20VYRzTgxfmb5u8BN0xC8aCRD7NhANzr5ON3IURRXlQr//somt7Gx327A2730bNf2+uCeTDnasTmgu72Pl3Q7nlJBt2P3JOA1l/G+K6v1gRw6aE3kPGlB0els3rqDzDmnE4A49XhhO42zvgB3GVKk7WMV560GO87bwZopxq3fW0vj14/INs8VC8SvRfgfU/vBBvS93ts1WR6Ntd9SjZ9sGO0QgghBVdyyXtE9FGlXIbGK53pa1HdWcQzFYnfxfBngzQTz1CNLu3WG1TjsfQXTQIBsCRHkXh69V/1ZzOlAkxpMxRwUn0HfNG4+WbjrtIe1rd4FUpMXFQBxqTL0bfpIwDQU+YbavB8zygEBNm5fK3Y/yx5/Fr82EZll7mE54Mc7b7VIsxNAIAf7rwkfmQAO7RsSud3glFbSU/HqkzIaGcBAD89OTmSNPjxyRksiNKib8rcJfkOzAKnI31agDesv7hZlLLE2mpIOACAOsXj6JKpIlPyFSPtrCHhqEu6qahfse9wTkYLu2IASBovLSEDnNc6UNRIxUlOXTPCljTpT0jK1p0yT0gAC5pNOZTQ4ZGm9K+e6Q4ak76uAnLD0T/cCSFkRXMFRK3sVj2zZmeQEoQ3afdcWjnE+g3GumgvADwWBGWfeMZhQ+heIEYPNgLAMp9ntgBIKz4ep90tSfyW9TvNld0NAIi70wTlpg8AgP2ueJIufBjs7Xmm/aLColveFLw0bqg5nfq70QdgWFg5KJqJY0Cm/O8mB174AExwm82m0pix3BBb3jrP5OcM1TTUrF7i7pZMLNfEZ9ERQghxK6U2PwB2ffOOdtbIos50XAmxRVLziNx2RbXP3lJVIkjeTvzh72T7b4sFsAAWwAJYAAtgASyABXDab4BzAheaaKs0AAAAAElFTkSuQmCC"
+  },
+  "&CDP-89CC;": {
+   "code": "HD-07",
+   "token": "&CDP-89CC;",
+   "label": "「囬」中的未编码部件",
+   "source_char": "囬",
+   "crop_box": [
+    0.14,
+    0.14,
+    0.86,
+    0.86
+   ],
+   "path": [
+    1
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-07.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAABR0lEQVR42u3ZsUrDUBQG4P/E4mKnTArq0C4Fxc1F8BmcxEfQQV/BxcUHcFFcXUSwjr6AdHF06ySKi+CoqL3HIQ3mNsd6U29w+c+S5P7J+S5JCBciinorAQECBAgQIEDgH4Ft6dcKHJzgzAO651H7H+8D0x5wuyUX8fpf7gAYroca2WYG2MRR6uTv3XXqea9wOAQcAOzyNbWqUdjvO59TeVrP9q6WdPTpfIfdZT9UuduwgXaJb+ZJ25hbHrZK4VvwLXo1rggIw4E8lWqh8GtKgAABAgQmAgbW4GdEILUGW5VXFT/X6YKxqniJCBxyZfdbXa8MRmfiksfVeMDcbM236D14cEJAggf5sSNAgAABAuMAid9ZPODDPin/D+mqha7QUrLTHu4Tl3bKTXpOFMCayfecKESN8Aaii/NFgG8RAQIECBAgML6+AP96RQhV5ylwAAAAAElFTkSuQmCC"
+  },
+  "&CDP-8BD0;": {
+   "code": "HD-08",
+   "token": "&CDP-8BD0;",
+   "label": "「專」中的未编码部件",
+   "source_char": "專",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.5
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-08.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADnklEQVR42mP8z0BbwMQwasGoBaMWjFowasGoBYPFgisJjIw5yx+RZ8N/wuAOTO3S/6QDYnywH8aIZmx7SQsfHEZW30yiDxiJaVUwovBeiVI9kk+i8MSon4rMilC406ifD3pReO9okNH6kDnmpFjASGTTETmen0nSwILSHqSUjWDefPeDVVGa0nzw/////6cROoogIienJcJEluHRSKwFSK4+9v//uX40Z+6i3IIouGFLc7AExA6KLegks8ghuj5gxy89D5cEC2Gjrz55cG0SATXbPUi34O7r1y8eP1pI2AEl9mZ4iiesFpxdMIW4cCvQVNcUIyOjMRI2OlNHR1GW7ApnHl4d6bPPUFzhHLfC4yLSakxcZdHBdSgJJ0tXOIy6FjAwMLx48v7LHxYuPkENlIgh0QI8+UBCApkHa07E0qplJw6leWnddOQebBawUMGCZ8/uP3nycikDA8OMdMot4ECK9y8/Pl+5gdziyMjY5EupBRIMDAyPH9y61YVd2o/hniJZdTK8zsxvIOSEaeTVaDdI8OV90iy4vqaJ1HBcS2Tr+s6969dn4jUpRYifh4Ppz6fnE1DFG+swyqJ7HFJICi4+uH53Dm5zE5Tk5SWFRFAqTS8UFdlTUCP5FrSGWnN688Q8vG7uOPaYUMOJgYGBgaEFNQ56CFdhUPop4ZYZBDyBCEPzgQGeYNZQl9dlYGCYDuF+ITaiH0mj5AOsaspXXcJw4QMcHniKoy6G5eSb6mjyEyzMSSq8rqDx96HnZOReUt5O3GH8DIcPKlHNP4WR0V4hohNvJD4hKo5fYclojQ342w2McMk37z78EdBClX0uhavlAbfqNSL+8TmxHVYpJx9Gll2HqwBF4lTA5NcRlc5RAuJ/Do6yDtmCBzAFhViMPzEdW7A9x2b9ZpzFdSyOOuIYzs5HLrzERcqYuHs4R2FqkEqbx0vxNYQ2wZRNx1mDMWALZkRxjnvUILOmb8NrLCE0CZ8FU2EZDS6yC9Pk6kUnHuBJAXg7gc8xVW0mqrO3HS7dgy7Fgt5igJRoCjCWz/+tj5kk1NXx90q2wVnR+Dsg6/B03fH5AG5aIqF+MlRdKk5D4rGZfwxuwXlC/eQECDUbZ2BgbVwjygkDQo3fQCh9g6S2L7zCPUSwde0H66SRYsEeOMuW6AoqKRGHBaxQ+vb9u3d7GXDVYnjS9WqciQUx+Ht+cQlWy2PIHjcdHd4ftWDUglELRi0YtWDQWwAAIZ+fkZDEiu0AAAAASUVORK5CYII="
+  },
+  "&CDP-8C4F;": {
+   "code": "HD-09",
+   "token": "&CDP-8C4F;",
+   "label": "「祭」中的未编码部件",
+   "source_char": "祭",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.5
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-09.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADn0lEQVR42u2ZSU8UQRTH/z3xIAfPHjwb4mfw5tXED6CiqDGGPRIOMgZRFBJMDBIIUSDAAURG0VEUCIIiW1zYxBAFWTQ6wzIXD168zPPQ1d3V3bVMonMwqbpMLa/q1/XqvVeveyxCdksEBmAABmAABmAABmAAWQVUWKV9/4RA4tIAALhGf11kO9gFAFRbg9lS0QH2e7Q6S4B9TqXmUratqH4jK4BfXvV3VgA7XvVQ5qu9mskYsO7WUpmuPlNiHTlsXc3QD9zxeGbmPhF1Z3T7FxLLf3ek8zNYfKn1uP+hP+oBMc0GnbI5VCvSVo0WcIJJDsjXHmstVxzIPQ2AiZ2Sr6878nIloD2koOR8QgEoiq14k1h5qQIE9xkHgPx3QjPAjTnhpnoVgEHfBha8c5zihBIAgOis13NXZP9QbCBJtBYr8j/XCif2ZWzON+0cJ9enOuQHTKhJdHgd0mPf5qQSSjNVm8e0DBAVuYEIUKUG3JGsv+VKPFKHig+2VHE7AETjq0REZ/g4S/S2AEDRqn9emSOwoIlFohhR7DcOVu3nRdYcgS1SAyrd5xSeyhoRUS9rjAuCS+h5A+2hcDzkAfV2O3Xebn52JWbtjgukAXyz5Ub9vePh26M70LabUdIBbLkYSc6P08msjzDI708ByAMA3JU5hi+4rvIEAEAL6QC2qzTKPDtgIMsAgFIiojYA6CQdwNV0a0K4gabA3BE7mDKJXtIBeHc9PeL1z0mvz+sAgGaKBt1XCCgBAGy6nNfOQD7rmJBFrToAT0kHaAGAMiJ67hBe2AO7iuvTDaBPSAeY9qJUg18lzaEIzJVRe6ySdIAdACeTrK+CLfmMP5oG8Xz7GPBQB4gBw17nWXgW2K9JkNjwY52KkrKIyqpjsgVSoktAn9lddiLGfW2GNwlxfFEDaLnK9is2+6sifbwlTHp1AFbq7Lm1SiHH6tpUgCmhDjczS4EdQqPaTKMbspkDGsCCKJ3wA97Yb/eBwZ7MNkDU5RAuSlXEBIYolBzyF6O0FDqEPBmgw4nUYQVdkThASpwWyKwo/E7WJFfQFMs9CuOByxwA1sWAUfcrBeuYZ+2l0PKd/M2x6Lt9QtkM5wfOi1yXf0u3g45bInlNvel1tQgB2/4ZIpUutqu+B/Gvml5aucft2z8xHEnDolw7g6vYmwYsi0saf7z/tFOQkxNJcycaSR9z6z257KODFfk5edDptcwfdQZgAAZgAAZgAAbwfwD+ADL5ydsskcbRAAAAAElFTkSuQmCC"
+  },
+  "&CDP-8DBF;": {
+   "code": "HD-10",
+   "token": "&CDP-8DBF;",
+   "label": "「焉」中的未编码部件",
+   "source_char": "焉",
+   "crop_box": [
+    0,
+    0.5,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-10.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAEFElEQVR42u1YS0wUQRB9Y9QoGvyFQICwLn4Sgfg9qPGCJnr35EUXMREiSgwYDhJ/KAYkGBUBE+PnYkACohJjCELwB6KIiKCrIBA+u8DiHrxwMNH2MDO7Pd0zszPs7oVMXXq6q7redFV3VXULBOGlebAALAALwAKwACyAuQAwX5fbBUAg0fFBAAh6OdmZJLaaMqMjE96/K5M36SEQPRJFLqqxXC+K/UpqdVQYABhgh9srjzC/WaipQtdEEDgLfejtuqUm2ZsyKycDAMrFxj3Q9+melkx6yqx20RQAYB/gfJKvJXPStjo+OmGW29QDAFgH1J3jeBmJNlusLchzMAQAOQDOTlb6BvMS7QkbQnTQvgBAKgBUONp+LYm3x60J7UETAMAVG1SoCAxAwhfsOgHgWBiDXQsA7DCoqGd41O2dqTpq377HsIkEAOjZqKd2xOvxuDzXlYP1+40BfN6i5YLpaY/LPV6mjdu+0wgAH4jcU6OjI1eNGOx4eeBwLbKzCSGEeDofXnKYc+7rQNE0SwqatQt6z+rocSyPjFy6NCJi8aJ/4+03aE5fsq6JyrN1tGbGxcdErbJz4xP0mWxN1QUQ1Je1YZ1+HKKmEX0fHGSn5lb3kcCUz/lWC+Abrfx04xQxRs/kKcMBc/JTWfSakxinDmnSGQNJvwkAcruJKWoDWydox6K9wxVRadHa/qz6eZjPlF6pXWuwLqIpq5A7iOc5IakqSDdaF1FUA+ABd9KbGKkrIsBl/wiTD3698n12C49pzjIAB+l6KxMA9uUo50+KTaJm6QjUyJ/pwEM+Nvm31Lik4CcvhPdaJiqmEDMAtFG8amUQI+S2nPh4ALcWAL2kOwDg4if3swP4zsloFb+naOYgK9rOzu7nzawP4FQyAQAl/BImfAMF0kizPPBDSjcaAAy6mAYG/fy3Ur3HQd6V+81iv4yobtNHYgbx9XeLW9ovsEtsqDwgbeSFiloTWK9+w+GuEqxFSD23sUWRRoUT6X1Am+ioyLzPzq5j9BXQAB8BAOPaPvYDNEjMN37eBQDATeaPlSezCMAhYgBgSuVkPxfrO4XCMTZGNSDD9z3EhTo/wAkVgAlz4dZnhVKisovkQukO5f8YmmGE3olNkso9+ZVq7HMBWWbyGVSuvVJGG5N4ynozlgzbTSzAzacz3/3gj9Rlyy0z+tGscwFZoVzI7ChNqqDUADaL2SSYZxVIkQ5bVR9DHAAmiUkauNRK9dLku6n6Y0h9BzFNLQBQ9HKaEELIC/UkLAR1icwrlYrilMTfB9iq12xdpEqFPGiJmfeiwHSdA/gaWgC51NI0SdAAJE+pvy/kAEqfFph7UjP43gH+4hTSh9k2Hf0IxQrgnBEIAIFsQ3gArNd3C8ACsAAsAAtg7gP8B/YYhSRD9d3nAAAAAElFTkSuQmCC"
+  },
+  "&CDP-88B4;": {
+   "code": "HD-11",
+   "token": "&CDP-88B4;",
+   "label": "「䴡」中的未编码部件",
+   "source_char": "䴡",
+   "crop_box": [
+    0.18,
+    0.24,
+    1.0,
+    0.62
+   ],
+   "path": [
+    1,
+    0
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-11.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAACk0lEQVR42u2XTUgVURTHfzPP2rTNChS1Fu0KoaJFQRR9Uhsp2lQiVpS83BQZRe1ESjKzHtaqhUREi9A+oFcEUtq3UmiKfVpG+Ny6iNJ50+LeeTPzPubdB/MW0Z3NOfO/993fm3vOnHPHsCnuZaIBGqABGqABGqABGqABGqAB/yng5uE0wQj3A2RoOXxZXESAAfBwU9G2yABg82WvZod4NTqLRl0tTEBntv8tvZ7Q03NcAmQMPoUOqBr1Bdkq2hsm07T/jmnPM6dnTF9W2cbP68JrskWCJM1WIewpkwpgTZfN/f1rFtNw02nRrvKMLBp6kxm3ETHpoKscEsqwb1Jt10SuyLuAMeDUaNpwn1hur6vUCuWJZ9J+AA7cmggG2F0A9e99w8/FcrWuUieUfu8aqet8XxDAPgnAsUIB1wLfW29QWwBoM3oLS5d61z1hB5frr8Ksv1rI+s8c57htn83TD6quCNvQXgBgjeO0KjQcp1sc7VZe/3Nq95U6mrP9NVOqgJi0Y2otc53jtCmun7go7Iulij35ceCG5nyAR6tVm/4GxxlUAzQDcG+jcx/Pe6rokFYtCGcAuLvdub+91cgH2CHtfKUINAM8cH7D8E4w3gUDlki7UgXQAvB0S+p+GUB1dxbAyIeUcgSAG4HJLQc+XgLerk07VFBzIbM6naNh0ClP7UCP9F+LSXVu8ZKV56VTRifdodNkOVXIjhZrBOLVGFAK3ypJmIAVGdgmQ25FAJgtWSCE+6tm5vTuhvHKSTFiReL70p/Q8wQdobfkH/5ybYQOKPcH+U/ogFfSlghTAURjU96kTZrfV4j4RBMRj24t7IwCMFCRzHWytUuLdbrWn1AaoAEaoAEaoAEaoAEaoAH/MOAvfemLWoTVrIYAAAAASUVORK5CYII="
+  },
+  "&CDP-88F1;": {
+   "code": "HD-12",
+   "token": "&CDP-88F1;",
+   "label": "「在」中的未编码部件",
+   "source_char": "在",
+   "crop_box": [
+    0.0,
+    0.0,
+    0.62,
+    0.5
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-12.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADQElEQVR42mP8z0BbwMQwasGoBYPeAhYS1b/ZeZtRWt2WBB3/SQLXoLoKbhCrg0QL8uEOqyNSB4lx8A/OamK8SYtItkFia2yjQRygFo2TqR8H/5tRbKigvgWPUP2fQXUL0KuPJKpbsIGBND+QbAFGDVhHawsYllHZgg4MG65RMSczMDBoESFCUXGtgik0HY9yRpKbLa/EsRQH1PSBGBaxrbSu0X5S04KXBApZii14hSm0XIyaFmDWMzkRVE2mZzFEJjNQNZkyogts86SqBXdUScgE5ATRAQwbqVsnYzi3moB6koOIkaQAIj2ItqDx+6ndbMkgVTsDZVEwnaAGEuPgiC1pMUByHKCVy1OISBT/KUlDRGhmoqQc6qR66xotkZZRvXWNqrWc6h2Q86jcdKp3QDai8OIVcas81MLYS0YQoRpyGlcLf3EiAwMDQxOER0o39jQq1wSbmlO7a6AsZtL7yWtQeOsx5K+cSMWSR8gOIVS5h0uz0KxrITmI9qHwehDM+5cP9VJjKGEFCi8cQl2/eGg6tcYqZiNzimQYHj+9enwuFQdDUD3AmTqH2oMhpDY/WkgsKp6RORJFVBC9eXf/YTqpFnwnwoLXb948efBwJjk9hjhDTzwWXH/96sWTZ4vJ7I3kG2nJimNLRTcfvXr5+tU8Cjo60Vra2io4UtFWCjtRGdP3PcfXLtpIgdkly8/iSd0s6ENlJIEmAy1lIjNaJolGJ/TveELaqGM98YbPOvychDIezjpGrPlVpDVEkNgX6oiy4DpJFqA1He9cvoweVrEyUrmkthcJtU3ffPv15z8jMwu7FAMDAwPDCUtkyc0+lFuAt8X7n6xCFR+4hsLro/78wSzU8obUzEgwGaCOruSR2u0l7IMFKDxSczwRkUxRFBMRB/NReEcZqO4D4j3whF2UDB+sQx25wanuQSKjrBhj7LybpKYiIhXfRqiZ8ICUnj6qk1fiVIfStI4+QLwFxPoWPVzWE2nBbhRdS3ArbMcI+g1EWUB0dGEZ9ppKRE7eg8JbhEelMmaf/DURqYiU9IZhQSthH6DFAImDhUS4i7RiNw7N4FqCPjhPZCaGNcLQ+GrkjvxSv0YbtWDUgoG2AABAt+cxTmPi0QAAAABJRU5ErkJggg=="
+  },
+  "&CDP-895C;": {
+   "code": "HD-13",
+   "token": "&CDP-895C;",
+   "label": "「𤣥」中的未编码部件",
+   "source_char": "𤣥",
+   "crop_box": [
+    0,
+    0.5,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "Noto Sans CJK SC",
+   "png": "HD-13.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAClklEQVR42u1ZyU7cQBCtQvwEy4nhS8gH8ANwYOAH2MQBUISGRUKQQSQIECQXEMttSM4w5BTgynBiyYn5jeJQbXl6XL059intS5fdZT93v3ndrzxIUO7RAxEgAkSACBABIkAE+J8AviIiVtPLB4iIiE8+j2hx7mF6pYqIuKdOiIiIVjpiIiLSeu1HNhUAAGocqxH0dr+Wug3dA0DthvTo1aYoa7/uuPniev4WN/dgeEU1stXshBxwf9M+PzeKs+ykravYCECTfG/b9vx3zpkkI4DlZ3rMTb9tgga01FAdvHAza86Y4eY1p9AqV8zzhSnhrA4AAD+HbIM0c0BEy5zzJBPwyL3LsjLcJDv1Zuz0JNmlN5PCwhY7s962tYScHBDRvkFvosLCOSCiqqi3tqiwcA4A4Luot36nwvw3HKW3OUFhL4XsaJUGk3qZXjpnhV1VPPYjJwdEtNSlt5ZJYblIFiTl2u7CSM7qzU9hYa7iDzf1EIUFcJDq7ZaoydG+ywYEcUBEE8n7KGdCngDexuuHmn/U5Feks3s2nhQEMNxI48ZwGd50dDGJlkbLMb+rSVAry12PcTNeln3fPOX2ZKscgJuFJJpvlgHw/imNR9olAAwKlrFIgGm1Nbe1La04gLMdAAD41dfHfrJ+7ovgt9gpl/i5w0+2Cl1Ntbdx1m/hq6m+h/nXb74cKGE9dPnJ7aI4uObMQ+/6LZADVYdNuf1kTg6UqI7cfjIfB9NiHeau33wBEoUNBdZvviR3Kkys31r/SLJFVOauAJJtLtFPbz35vnQEfC/hgayJo73NKEz0k7/FKdrQOFiRAN5sdVin3v5KADUNYBcAYKIrb9z91UvZDMnHfuMY4z+BESACRIAIEAEiQAQo5PgACzThPlvDxxAAAAAASUVORK5CYII="
+  },
+  "&CDP-8B72;": {
+   "code": "HD-14",
+   "token": "&CDP-8B72;",
+   "label": "「𠀪」中的未编码部件",
+   "source_char": "𠀪",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.5
+   ],
+   "path": [
+    0
+   ],
+   "font": "Noto Sans CJK SC",
+   "png": "HD-14.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAABnElEQVR42u2Yz0rDQBDGZ1tFpA9QEPzzAMWHKIh48yp48qIX9QVaD7WKgicV9GAtqBTvSpGq+OesoE+gqIjPIJjxMEuTbROTbKJ4+OYyYcl+v2Vmv90QxfS7kSEAAAAAAAAAAAAAAAAAAAAAIkaPpMuzjJPuwp2JohdwtZH60vuL3hLl0q9NzuiBkz7A+dsmuzHNKoEcq6MQwEwt4Yp76z/7YH8lmX61Hma00kUS/VY53Mljb/b6r+NRjopBe8BQyFn0IWnBVn/ekPEB5E+IiGjr0E7/YJuIiE7z5s5lZuaqfq7I4CNbxIPMXWb5x7Uqox0ANrDxwp3qBXQ2Wb9m4WZlCATvojtJ63H11yTdd58eZomY92T8PF59WjKr5hYroAfMPKtNE0f/RebMcRfAx2i7Fn7TDtuJduk/SVqM7bDn4K8KgzPSJCKizeOo+g1xWHPYb+lSqZK5+7XfbqI14FrerpiOWJJnfeFMFRTxQJteLnwSZ74i3qfZRtZR1DfZHrh9V8Sj2h74dw0AAAAAAAAAAAAAAAAAAPBvAN9sEZgrdNnLNgAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8BC2;": {
+   "code": "HD-15",
+   "token": "&CDP-8BC2;",
+   "label": "「與」中的未编码部件",
+   "source_char": "與",
+   "crop_box": [
+    0.16,
+    0.12,
+    0.84,
+    0.78
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-15.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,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"
+  },
+  "&CDP-8BC7;": {
+   "code": "HD-16",
+   "token": "&CDP-8BC7;",
+   "label": "「侯」中的未编码部件",
+   "source_char": "侯",
+   "crop_box": [
+    0.5,
+    0,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-16.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAD1ElEQVR42u1Z20sUURj/ja2tul5KcLPUZMXdSiqN9CEJoofoj9CQisi2IjEMUsuHNCoLDCQKSs0Cq7VQUhKi0kK6aV7Q2nRdl7RW1qeCIgg6PczMOrvOjDsz5zwEnpc5853L73zfd77LOYcjYFuisAywDBAs401vdSGQyIqvFAAGiOYSGcB4ubCc4wEGAP5WKcctlAEGri4SqlsTAKfsKqbdQ1WyDaNbKCh5TmVIqRYOlLbpD0n9TKeXEHIv+J+thQElEU06AAD7Cgu2B7sGmdYCYFKg28t+peZsc0goE2LFy8TQCGkReWNhaIQQUS5tGu2Ai1ignA4FaHF29/nPO62+LmIOQhiYm/kek5pNV8l870FCPO2nhKHO1xSV3M7P2VgUurwRagBKAnhCYRf5PSPDt5RFrNOS+TL8eaxWffwBva4C3WPjd2TIh5OSEuNjY83maJMpiuNWr9e7TT32EAedlZFudeiK+Sb1bY8jeTm2NCNpixpAfW5eiuG8SEXJzqK1NDIvhe3rAYDTxHhRUvJUti7fqdmbPmYN4GAMULfBMIC6Digc4FR90fMwr/dp9ndyrp3iNpUSvjaLIzqpZBUeAL6F00GzdE3NWgBURFSdKcT5Z5WhDfM0ROQFCCGjLpn8+jqhxAEnQzu0uzCTzi76I+P8duRvpHgILA7pdbZ7VqezU84q/K6jwuxdRrypetoiROVjblYAflFEHdTjgaFTjY7suodVPKgRvntZAQhWdZBZRFvDfwpkmnw+GgCJ/GdzWNrXUc1xNhvH3TV8ABnkO80ECVNd56DJdS8BMCxZhftRjdwKZ3R7U4kEPwyNNSh1ySBGRPQyAiHf1MeBz+edvBDJNinZpSseTGfJ0/evSkhMiI+LiTGbV0ZzppXpegPO35C/ctu6tGS7LkNTB3BeM54CKymn8cWX4On1ErOA4xJWcYUVQInI50VGAACA4goAtUwAHgAAXAQAqlgACJki6QWAE/QB3LxpEUIqxQpdgDIAwKsFXigDBCSzfuTrAe0AKhGNvxZvAgBsugEAsE5QfKD4FtoudO+jJyI+k2gIv/O6TQugP5xBMfbUUQLgZ2uVUM4LCCep5KbC7TuRTVQDKcYTL54+GkILiBVrj/Fd5AGAy2HEvoXjFJVz8uK2eu2vUWoAS9zPPjVkySsA/xLXsHu4fgNK/gl/quwTl/RnJ9dL8YlFKG1h4x9Se2IRS8UipzhHF0DGMp1vaLzhqF9ivM83+sQiVXSuhmt+k45kcOtkeJpa6sgDRQ4ATI3Mm+IsFkucJcFK6RWK8Ul/GeB/BvgHn6E5FusO7lQAAAAASUVORK5CYII="
+  },
+  "&CDP-8BC8;": {
+   "code": "HD-17",
+   "token": "&CDP-8BC8;",
+   "label": "「䒭」中的未编码部件",
+   "source_char": "䒭",
+   "crop_box": [
+    0,
+    0.333,
+    1,
+    0.667
+   ],
+   "path": [
+    1
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-17.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAABw0lEQVR42u2ZPUjDUBDH/5fExcFVN5GCglvFwcnVpQriKOLQgqKjg4M66airotjNzerUOolrBweFouDSyY8iOCjtUGz6HF4izUfTtMlDhLsh7+Uuud/LvXvvQkICakUDAxjAAAYwgAEMYAADGMCAfwIwOtjzVQAwzMaix/RQIgFoenVqLMiDCBb7srTXtG3bnoIchAvRxs2pV9kvm0MxGiVEUvb9lE0AQG5B8SRX3YpCzAC3g0KK3lWmaTkFDN7HAxAtx19JAEAyHwtA5kefQ5eRzeyRJ4veyG+MZMpOBcJtbxifAICPSsP2Yeq5rNVde911LrTr2LeIVXulyuY5/k2oJD2TNUk7Fa3pF6Rsa2id4bMWd0b4RJcG5qa72Yt8TQcAgIsODiJkUQ0A8KWuHshbdS6ZfwiglqqgBFAHAMwAZbqLBjjz/3A4DOwVxRCQwMRJz0U/hAAAlttZyTW6qxfNodFhmtCo3dA0GGnr9HYy1BOs9z4nx/7P5zovRsjIrTAhwvk3dVU3yVyyupsrI37JHP3TshzQ5bzilZxUvVXUVAMo0rtpoDzWCYLG24H5/wEDGMAABjCAAQxgAAMYwABLfgDY+LSs12SX1wAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8BF8;": {
+   "code": "HD-18",
+   "token": "&CDP-8BF8;",
+   "label": "「崋」中的未编码部件",
+   "source_char": "崋",
+   "crop_box": [
+    0,
+    0.5,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-18.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADJ0lEQVR42u2ZS0hUURjH/2e6Nr6CSRxHDTVBKWtoESQErlrUMop2vZZGYUGYQuSiCCpcFFlEhYueqyIi0DKCKEjCqDB8pc44Yzp37r2j0UuaGee2uNM87tznjDcSzrcZzvc4v/m+8/jOKBFhrdhAARRAARRAARRAARRgKeAlkWQ4qXonaTxJTQshhJARLQBRfReR+GfSwV8jU8R9EgrvBL/oqHWnTcOoorkyuaZa2bEHwKfJsfHuv4rmfU0pZlFVnmY4SOFyRfveTOibhAvReDoSxYrc3g9ghmVnA9xV9djWTv0MxCGpVLIv3NJhbPvEYxgNlw0AgDCAWYEXWEEAAHQZ3J8P9uhlwHnP5nIAXqlkMDUfFAIce1czuLm4sMButx0G0LWRsTMMIRBjsWgk8jscDkejYixvszv9HHyY4meC1zXmPFZeUr4TAIYb0hZd7/dFPIOBRnWXe3XV5Yon5yGAm0YXW8HScqnvBoAjsl3kSww7tDdhPEZUInQ+8yS1MkAgddhhHCDel+Y+8dgnO6oyQNowYAIgiuzgIC8zX9QA+IF20RRAQWY0AO8BXh+g03Aq29Usfm8U/aXGrwz1FDMy+NJzJh57Sj8BzdtUtQcl5cU23RhdADc/N8eF+FC3ovVtYy4lOq6f1OdcSsS5VE2HnM6ykhJHsSu3RR5VChgXTYnOGvQ+uQYAR+tq17gqpUU2+ecZM7soUJkFwMzLLqpq8Qt6/cCQRDJVwrRnbPQOAJw/UJFziYbcyRLxrH9y/Eqa+UJbrgDfWgDo9/o8Kn1sZH3WJWK/hoL8RwDAVnWvhtdN5jKYmON4lr1sYplEAxlMh0IsP8vdyuoxxDv1AM+3683R5lhdXFiUvzKPsREiirHFSDi8sPDr57fvP0p3OXVLNFGvMOfJmgqXo6Dq0e4sDpo8g7qBLanDc+76dYnBqqyqlnE7BVslw+lev8zSa6gFGrnshgXHJgV1344lKFHKu91Ax1ziy85ygA0ADloNsC9nwAoAyLcQwABAgdWAQgsBef8EUGQhwJ7NjfdfZVAFABUmAYT+o44CKIACKIACKIAClgfgD3Kl6Qb2uOIBAAAAAElFTkSuQmCC"
+  },
+  "&CDP-8BFE;": {
+   "code": "HD-19",
+   "token": "&CDP-8BFE;",
+   "label": "「争」中的未编码部件",
+   "source_char": "争",
+   "crop_box": [
+    0,
+    0.5,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-19.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAC1ElEQVR42u2YT0gUURzHv6/EJVlSMsw03dU1KMxKoVMdFoI6B50yS8r+sOxSnTI6JGxgeEoSioot+uNN6FLgwcQQ7aAUHSQI2T+t7uzsUkR0KXZfhxl3Ztb582Z3Jwne7zLv/eb35jO/+f3en98QCmdlEziAAziAAziAAziAA/41oI8QQsi8RjdCCCEkbDKKsos0YFpHN2k8qMq2z53qzgoAIHAMiMWi8S/jAC4eOdpUlgca1RQA4NaQ9h3OflANsgE4VwTILL3rNXDzSsGI2DibXrsLABT4nIzGYy/NjT91SVc7McgBAAib8f5UIyMg8U0UU4IwbjcZZk9K72PwieJZUUilxsqYYcIOHQ9WM5lVIXnPdGCgvqF2q7vGVV2Fah8AzB7W3Bf/5PI052qRu7IH6Vfx5HOzx15qbva8eApgcFilJXLUTUT2YOqykcHNDm+LT2rOFMd4AQACYAGcWp/Q/Z17fHs1mt8AsEWleAsAfiYA6PmIorzava9Hx5YUA64DwCGLYBem3HQfAGB0znAmDwLAqNJPs6w1Shb5/c9W87sss2+z0pxjyVZNmjYxDFCCLJ4AgIcV3HAoANQAwPLrYUKkifTejgcW4gKA5Jv522plJBLzmHrMvJoK6YMGd5bbywJks0IiEY2YWPQ/KQWwJH5Pi6kHLL4t9pQQgxt3zB55umHb9vq6ulr3TobU0BedFfWMFFRqT4w8CIYKzQsdba2NHgCeMAC3zW3BME3pWAgYObC7TVH9BIAflQIgGNSdaL8cPDrmnAbkOYBpNX3stAdw2gMO2NAi8P/3oKQ0tdiT77cfLz4S2f1QloVlaMakymQoTc1vJ6Uj/CKllH51AkDpgFwmTExKjd5KA+gj7ScdsgmwzqKBBU23q7JZhHWlcdTrwDygqt81XlQ0TddkYs08bDMEzP8qPnbLBXqrEzHgPwU5gAM4gAM4gAM4YOMBfwFFYaZrfb4MwwAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8CD4;": {
+   "code": "HD-20",
+   "token": "&CDP-8CD4;",
+   "label": "「㥑」中的未编码部件",
+   "source_char": "㥑",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.5
+   ],
+   "path": [
+    0
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-20.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAABPUlEQVR42u3YP0/CQBgG8Oe1sHV0IWFlczEO8hlMHNyMq2EjDMw6Exbj6kDipBujYWFhggkTNgIJidQmbn4AW4YT00Kv/7gmDs+7tH3L8bs+dykJ4qPYOgIBAgQIECBAgAABAgQIECDwb4GJOIUCX3VUh6GOb7YAAI/Bhtnvb6hZ3xYFPPwF87ltiXqoUc/yDs5fngMXs5PQGozN789pOCLzwDoUEZbfkoD8WGfqZFxODgt2Lcc2VQO62dZdMoQjakYmXhXDD+2AjgZv6wZowmi97zXdmEhj7ujTfttpOgAwiFmdadStkj69C3TswJPKCgAWc9n9nGc11cnp63X6iPLVfaaI8tRTyohuXgDg7txL+XNx+XvsX+1vr+jZugBQST9zFwDKx1H7l//8EiBAgAABAgQIECBAgAABY7UBYomS3wxN2xkAAAAASUVORK5CYII="
+  },
+  "&CDP-8D46;": {
+   "code": "HD-21",
+   "token": "&CDP-8D46;",
+   "label": "「巤」中的未编码部件",
+   "source_char": "巤",
+   "crop_box": [
+    0,
+    0.5,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-21.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAEmklEQVR42u1ZbW9URRR+7paIQiIvtttCTQqS+tKqgWBIoCZiQtTEf9CKlG4rUIhIECy1BCOtYltU2sYtG6QKqB9sEWKRtCgRCkqplKJ1yZZiRWxKSyRRiUZw9/hh5s7euXdmX+yaGL3ny505z9x55twzc86ZXYPwz4oHLoFL4BK4BC6BS+AS/DsJfjRMWW1DVgrEBmzUAQBADvlKYH4ZGBHACtsrAih0zKYgoEEtuwAGdMA5+ysqH8zpNVu9dnPNxpc6oEvjgzFJOe9D3phkH24ad7vDc/yZjbLLKh804S3JsFKdg97XAW1RUw4rfBAAUHnR9lHXKPxDtQCKRzTA8mEAwMtOgp0AAF9PFBgOqmYhIvphTANcGhWuGFUTpFA+j7WLUiGLa2Un70w9RT+beYKkfHVuOE10IogAgGEYUIQACk/y7GkBgP3TrqexAeG001s4XF3mVVlwipKQKz4+xYWo7ijTNEQ1sgW/WjurmgunZmXOyMzMUX6CqhqzlbvjWbN5nT3ucBw0bsFnyvgCoOLtY5el5TeoQ2Y7676js0CSU1+f9ZvtbQCAzXMfyAUA7CqLDlv7+NF6G53kM70FRERXu7bb3i309/it/V5pPLfgXc1JdhIQEVF3vdbKE7ahToJEDtqC9UTta5z6Fd1UkLKc/GQjBUtlVV3zgpQm/WPNu2TFBmN36giC1cbiBofWZ5xMCUHodSN/s+i1nLS44+GX4r4dbxedqbEMfqZ1lIjoSp2uLElym44cKLfMtN2SjiigZkiCYLRzi2Xy2uMO0wRFUxIEn3Jt67ro3OUtZzXhdKvThI8dBHIsmsifn+wGgOK78/JyY7ivqqRir0010TFIJhjKjHgAMpZlz85KT5/svXpj6GYEhmarhW+rmbUVwGCYD4h4vo9D8PTfSo65/8H7gaEjOEhjNA4Zow/YPDd0BJORMZ6FZ2Aaa+Q4CDzmiHEKqxqOLHHsot8BYNXGWeMlmF88Pf+ROZI7WPFwumNgX+mj3qkZOdp3z1+bcVc8zy6bOTvbO+WWHFXB0SY069QeXA8AWFrpb+9TD4jO+Q0pQsUvAr6pXuCtAIC90oVJLS/crzoHoiatbwRWGr7q/SHNNQwhBIzl1R9dUE9f3r1NWZPtYd1mq7UlbRZbK7kyQESbeMpsVXyikOYaywk6We+IcEjIRnCJiIjOiQL2jJ3gi9jX2D/YYwk9zxpv3LNBHvAzAOBB4uWdf/7S7xLJycKCdkF9OFpSWC341sTPC/w9yYKu+BdxJk8Mm628QRV+r2kkinYovkEC0XQmrY4d8OvMfPZcBwAUOQJd3HDd9ApvHFLjT50wrQVgBrrfkskHm97kRbQGL+jnjT4A06VLToIJZy2rHKbo8PyB6LLTrdss4YxWxb6FPh/3AAAWAchimmuxkr5qGwd6vb479fhDnY8BQQDg99afNOeA74hD7Az0O4Pli5Zz0KGqxYLKX7Em2GLonyJnFy1aOE+xvyMAXqsAgLqChdJS74t9knlVeZyIqK+E35E6LEtpZLqLRDTET3XhPlVCkC0w3L8aXQKXwCVwCVwCl+D/QfAXbt6+v7RW2F8AAAAASUVORK5CYII="
+  },
+  "&CDP-8D56;": {
+   "code": "HD-22",
+   "token": "&CDP-8D56;",
+   "label": "「廌」中的未编码部件",
+   "source_char": "廌",
+   "crop_box": [
+    0,
+    0,
+    0.76,
+    0.58
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-22.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAE80lEQVR42u1Zb2wURRR/awQTg7GhPaBH6T+8q+WfjdpI0AS1fmyCGj8oEUpDgdBUAfGDjUSqlcYP0uaMIBIKlKbIBzGiTUShCqQFGtqU9lquLRxten+5UkmMiQmaPD/szuzuzOze7HkNH7z5sm/fzrzfzHtv3nszqyDMbnsIMgAZgAxABuDBAzws2zH+bfxRd/4T+Y4RULLVkAHNl9FJU2TDtWJ88b28Iu0r2MeM+zndKzAvAQAgvDi9XoSbGUbeQFpVhIiH2LERiUFOAPAGA1CbbgDETx0v3yEAXjABtKfTi4TehLMQi9A3O6HC0Lr10dGknVOJps9PU/L+7ITrHPxYowrSF67N7aNVrwEAHDTyJicnojP3s8srzT6RcvF72D9n7TqNnvD3Nepfdr1b+N+MbG6BthoOvC31jWZuwVPbxMvrEgKEnciOdX1uo7/1AoDPAKDqnIzs0K8tG5IY6CwP0K99umQr23+6QcYBrghs0EU+1olFX/9+X5WUd204ERIHOz2I9awx9L8TDYfGZcPP9ueeYasBHeDMq5R5oPbun/emE/HQF9K7omapJ79cGHzROqvLterSp4o8UtH0kxSkf+0ko/U4EPzB4R61yNg45CBlykje2vyDJvKoxvlQPmXaG+G9Um+BMTrH3IQaKLPLsGKAgbJef6BZe9nj9S5x2yXnK6vlUma1sxjbINXdmNHmUaqRqUIDoqkV6+QxuZQ5h1IvmvocWLJM2d3LDV2ok0/KqWinxZI15lXr4kJSRVYlwhH1sbrezJ5LqdOSddFGwtuBwiUwM+2XcgnjCk4QYiUzCR+zFqZs3GNgJm4NBaatVkB53Wx6FM71KmFOISJi9Dcfzf79SULFFMroiBr5om8nq/h6ewBOkR2iL2dtI8s5HuC2NUCU+eL/rqk6WVjsULsaSkdqG75kyNXJa4P9h6Qi+k2uNo0TQnBd8GWd46z3iDUAVzLfmpmxlbXb43XPdwEAJPyvMF5sAIjQAzDlhCLBya+SzLRhr+FlQUXfs5bl+xTtBRAbHB1utZG6q6SgSItwr5u//G19PjhOiGw49Za1Oso8xS4jg9n2MYkDSCFUWN4a6TE6oT7YC4ZuqSOUC/eaGY11XA64pz5eYoY2W0bTcTNrnG7//b2I2MdtQW2qQaY6plKa2I0WoloGAABPS0vntWjWmhdUhT+mbUYX63TFzDUSWxMIAGgdWGk4znk5H1H7b2cU8j6bvnQbBAlRZOOehqQXVs/MTHlgdBVGq/TLqLgEBACAAMsYN/dq5YwLEsEaERF3AADAdRbAKnFA3OlVgmrMv5JcruqV0kJ2H9wkxCbx2CIGQA0sbQAjHfWKoijKlvMAncBLIYv7he4UsYrUGqKTvo+ppXWN2MQ/0n7UTccIYXHlqla/f5D5B88AAID5NpWGYajkY9EIIUrEAIsAAOAfgKEb/qZkBjsiKN+VZLdkTo5w6Og6Z+L3WCQSbXUgPyQI17RAp8sfu3snHIm1p3AyPJ8nABgljKfVx/BKGVG1Ltf8rKysx91GLX5TIUo4g4Sxiqlh+LbZvTg3Jzs7R3DHchIATr4pPKNxNuZt+k5hcd4C2z8gt5cCtL9tnzJrKZCOsH5FiSc3Ryac4Mhyi0vBYfKu34Ng10/7oaq8dNkiB/ZdbnWMTVzUJvxGuv9CKZlf7hmADEAG4P8A8C/jNJ71Btm6MgAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8DEB;": {
+   "code": "HD-23",
+   "token": "&CDP-8DEB;",
+   "label": "「䐡」中的未编码部件",
+   "source_char": "䐡",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.5
+   ],
+   "path": [
+    0
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-23.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAABc0lEQVR42u3YzysEYRgH8O/72oNyVnaLLe4U/goH5awU/8ScaEPc3LjISVrluFcUBxLacJjdFGH9SDn5EW1mHOY1zIxX8/P2fS7vvDNvfd5953medlfYyDYkCBAgQIAAAQIECBAgQIAAAX8cX2cLlAeLQswfxBDskLHuLJ9t2NEiNGCfqR3NRANE+F/6D3l1cdUV4YRElL8ShBrv8hml6b0aC1nVQceJutjTr6mIJIXWu+KMW9oVF8MQ1QSVPOEMH9oFPQD6y3HqQMUpAGBTm/VOTMWpAxUlAAu6h3PBfas0rR/mrHCF32peFvtexF+P5I3xM3ts91Db6bfRc+8RpQ/Uva1iv6GtaQuVtaXu97cW91w+5e4iljut16bUZWHbUJQsGgemg9liVNPrpgAw+Wtuqt0ZRykBtwCAHXc+9v35N/wra6u+G7lQL6xg1qR8brrz0RFhA0IOBNrek0zSrvm1hQABAgQIECBAgAABAgQI/BtfnNuiqCeEnMQAAAAASUVORK5CYII="
+  },
+  "&AJ1-15391;": {
+   "code": "HD-24",
+   "token": "&AJ1-15391;",
+   "label": "「㚑」中的未编码部件",
+   "source_char": "㚑",
+   "crop_box": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "path": [
+    0
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-24.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAABjklEQVR42u2YsUoDQRCGZ0I0lRaCYHeVkDJgmcZWoi+gmF4EHyC9IIJVChELLX0Kq/SKIBIMqBEEtVD789butvBwZ2f9i+hstRzHfjf/zNw/d+wIu2pkgD8PqAfvOGPpWcXM6veLHCxTjnhcp5FoG52DFXQOOv1cdhS7WdLkwBrNAAYwgAEmwpOJiG4lvsluKtP6gdSXnVaidXQO1vQAmUTPC2qJzJMNYAADGMAAEtPfHYodg938QZUJ/bx2oh634oCQRN1UiYICcFQEisFr/Carg+nPPG9M9Ic4M3f7yAg4aXQMr1e0RB9owDsa8IgGPKABd2nju/QbCFim6E5+QQNGaMA1GnBF4CpiwlbRE7qKLtGA87hJY0MNEo4tS+hO7vwmoLJMWS2RcC6K7I3RIvhlN0gaHeVtDOvkIdoPjsvdFkYir9BNExHBod82IRH4AAZtRA6O/LYNKVMfwEULUUV75W6zhWi0sf9bfZ8h+qBX7vYzuUfI12n4nHpSAHMnXBAR1Ypl9PBrv3P+M+ALQPz49Zd9MusAAAAASUVORK5CYII="
+  },
+  "&CDP-85F0;": {
+   "code": "HD-25",
+   "token": "&CDP-85F0;",
+   "label": "「䝉」中的未编码部件",
+   "source_char": "䝉",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.333
+   ],
+   "path": [
+    0
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-25.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAA1klEQVR42u3YvQrCMBDA8VTF2ZZ+pLFiXQRfQ9/A0aWKOOgL+A5Obh2cfD+fwOUc2irFEuogCP5vyXHc8SMkWeKI+m50FAAAAAAAAAAAAAAAAAAAAMDvAL1yvfmfzx776TDxtb3JKX5b8oNSWRSEYRCOWgNOlex1pHWU2nZwV0pdn8UsNsYbDCZtpbxKdkkSe64bvAPd2sCLWpvYGJ22lS5VshmHi2mRioiInKxzK2kMO3YumspbNLP2LpvLW+vQvHbIPDQAAAAAAAAAAAAAAAAAAID/AB4bMzSeV7fXrwAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8846;": {
+   "code": "HD-26",
+   "token": "&CDP-8846;",
+   "label": "「㳤」中的未编码部件",
+   "source_char": "㳤",
+   "crop_box": [
+    0.5,
+    0,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-26.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADGUlEQVR42u1aS2gUQRB9vYp6kWRhE4ybNRty8IMoHhQCQUHwIIIKhuBn8YMI4geFrAZB8BDERQkqaowHEzEEPxuQBPEHQQQDogeF4A/8EhIVPIgHIZqkPEz3Zme2p3d6dgbdMHWp6unaeVtd1dVVvcsI/lIIAcCkB5iqpf1poDoyq3CAvp+xSFyq3Z8AAByaUxWtqHAGwCT7gBksEYuunG+eSTdMyN0bnCFQLk1MPrDM3FB/UEZKJ+9bZTvV6DgDKCzozJkRFnSRY7KPop619t+q3It9UKr41B8vAMZVsecFQMjvVMH8Bih+C1D0FrDAB8ESBUsULNF/sEShwAeT/0wOAP49wBS/ARy3h+0+W3B2Jxv204L+g0D0iRuAiKP3f68DgNprvsVKmcE2H/cGYMzC0SyEo7u0u0xZy3hHLDwf30fextm+02/KMY7YCSEeIQaAUqb5odnanb4mDeh2+rrUoXcZok+ktZ3ejVmtG512+4AhXV4xmrvRS8r09muN5FmM83iNT3XRb85HPMimO1SFgBdXCTP9rux8ByjxGyDsN0Bp0VsQ1s0JngJM/8z2DxcIUA3grW3lHcL5aEuhqWKQzTtlM/Ur9hBIskeOUqzNgcP5kPRi9i5RMwAk81/MqgAGAeCxDQD38yu3d9d7AVQ2Aai7bqPxEQCwoNelD+IAkASATW02Gq0AgHUX3fkgTURExwAAbdIlyhQHJ1354CkREX01XtEtB3jJR+fcAHwxRH4GP5cCUCMf9rgA4OIb80JaADIZ473LX0CAuVlBJaELigJBHUWHhXDLYK3PpGp7hNCpC7BYCOs5X6au5bbqAizKSLs5l5uwXQhpTYCFGame8ytyRZFSG3Q22hbT02xFaxQRfVN3B3ZRlJI8ey3VLE+IUlZjibqwPGt0ScS6/AUbxRGh5YPaLHkp5z/kL1iTp47KX/wu4XyGWq1KB6DF7pCW0RlVkMm9v+2FrGUjIrrJ5XvZ86cBpLSSXbt5aKSNDiIikRF6zRqKXCdtY610dSQ0Hq4HgA99jABGqysdF14s+GdIAFAw/QUXv/Erbmq02gAAAABJRU5ErkJggg=="
+  },
+  "&CDP-88B9;": {
+   "code": "HD-27",
+   "token": "&CDP-88B9;",
+   "label": "「㒫」中的未编码部件",
+   "source_char": "㒫",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.5
+   ],
+   "path": [
+    0
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-27.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAA9UlEQVR42u3XMQrCMBQG4D/FazgUvIKzm4eobjo6FlEE17o4uzqIIF5CZx2cRZz0EB3sc4mlaQXR9uHyZ+t78L4maZLGCHSbBwIECBAgQIAAAQIECBAg8BfATIqhKi+BBoAo9qAPAOaUi4qIiCzmUrrNbMWNE7XAABify9Xfpu88fQMMAaCzL1H/UByWLBDazPrX+nd34C9pouYmgiBqe+br6U0eTTfQ2LXc3oSVL7CV7YHaSu4utbcKXxfoHe0k5CYZo0h5s0t4HhAgoAaY7LmtAcSv57hqwP62XG9GABip+zoAvyICBAgQIECAAAECBAgQ+NyeOzZmDlwTXsYAAAAASUVORK5CYII="
+  },
+  "&CDP-88C8;": {
+   "code": "HD-28",
+   "token": "&CDP-88C8;",
+   "label": "「其」中的未编码部件",
+   "source_char": "其",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.5
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-28.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADAElEQVR42mP8z0BbwMQwasGoBaMWjFowasGoBaMW0NCCPYyMjIydp4lQ+Z8scBamveUOAZVkWtCC5MTDeFWSGURySGxbxr3UDyK01lQU1YPo/xRi3clIbsuOEd0GaueDg2j8U9S2wA6N/w2XT8lu/J42IyqIcFhw4DSXnS5JsfCfpGQKyUe78SekFcjG1JGWTGHaThCdF3aQZwFDDrEWvCTNglKk2MBtQTsxGQ17Mo1DMB2m44xlVQSziNSyCFlFFy7HIZVxa0gtixYh23ABh979CCX3SC2uY5E5MwiXAookV5kxpFlAep0cQoReFjhrNgPD0z392YyMjIyMjAlTrhNTkBOhBlGAVpSg2b2PcIVDhAVX8fgugaAFsxGK23EoOUJMc4WFiPJeC1P28a0Llxbhj6Gp2WgRhQbUEExZFIk71y7XEJN8dAgVIokII2FCF1ZUEF0fnSIURAxm82EsZQaGp/euXJpBjLlJ0vJSYuIy2NIyOnCEs4r7CBucqiQnL6FMfGH3/ObZNcRXzxV4Kg1UH1x78fLJk0nEmRqrIQWLJlEisvvRXfcXE+vgMnUVeXkGBgYGmAU8hC04bUOU0TVaajLimMK8hC1QJGR0rp6WkgQuST7CFojcx2PFag0d/LbzENV8z8WlopNgs+IUUR2QSWeTkExtXHP1IpTJSjBquImqNBiM5s7ddfnZVzZRVQMNBgYGhjdQcQFqWcDAwODmxkBCGnkNY3CR140VIZRG/jIQkdGIqLhxuu8flTrinAR9QCsLqOUDDlwSv4mxgIUUC15dOX9lAUOckY0x8UHEQLj9/xzCO9mGpOvY/////1+GchL/E10fYAUSDAwvLm5B7XlbvRBnYPhDRFlHTBD13JiLKfiVAWEBP4UWlGIRm6mEFAeUWoABpjhpMjAwMDD8ooUFjTZOcPYvKsUBvO2go22AIvCTiBqTGAv+P/nLIo1N4ge1fCCDQ5yoIKJkWPMLEfUNRRZwEVPnM47OZY5aMGrBqAWjFoxaMGrBoLAAAF3xAwx/W5LgAAAAAElFTkSuQmCC"
+  },
+  "&CDP-88E2;": {
+   "code": "HD-29",
+   "token": "&CDP-88E2;",
+   "label": "「𥈠」中的未编码部件",
+   "source_char": "𥈠",
+   "crop_box": [
+    0.5,
+    0.168,
+    0.789,
+    0.336
+   ],
+   "path": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-29.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAACPUlEQVR42mP8z0BbwMQwasGoBaMWjFowasGoBaMWjFpARQvKGFHBE6pZwAhpFzGiCVOvtcSCVbQOi9iVq/fvzYYwo/QM3Yi24f//////ozv47H9UcHoGhr6ah/+JAtgtQFGyPxe70yaTb0EVQv5wLm7Px5BtwRao5J12osKXdAte/P//////7YQjsIRMC/7///9qJlFJ5ACZFjyuIzINZpFnQSXRibyHzGRKLCj8T1MLptwkIhWxkGV0g5qsnBwlZRFuUKesakmFwg4bKNXWMaZaaYoK8vW0JOWpW1zDQKqeqpwmLeoDBgaGGjV1MxpVOMsY+XVkqVcpY+SDmP9UBZitCi1aN1uMaG2BDnUtwGy2/Ke1D2jddCyjtQWqtLZAkcoWYORkBbKMefzt0/vP3/4xcPCICQiK4E1FJCaip7du3ulFFyz3tqXcgpuvX7161oxTel4iDgviF+A19uHbt2+ePe0nxgUP5LHGAfaK5enHtw8fP55OUuAp/CfGgqsPHj58soyaqUgK6uR7Dx8+mkWLZCp0/9aDa5NoWthRryobJv1kFnI1RvMJ8fPxcHGwMv///fXdo2YqxUGOtLSUKA+3OKbMo4V1WOOAOAvS5OVFRUUItGUOOpBsQbK0uLi4ONE1RGUHFguwxkGWnKysHOmtUS2CkRyjoqwsxi9Cbry/x2PBYiZ5cRVKU+R1PKmIOqUCjXPyHAYa++D5Z6TqkPE/lyzVg2h4DwqOWjBqwagFoxaMWjBqwagFA2wBAIlNntLkW/62AAAAAElFTkSuQmCC"
+  },
+  "&CDP-8959;": {
+   "code": "HD-30",
+   "token": "&CDP-8959;",
+   "label": "「亙」中的未编码部件",
+   "source_char": "亙",
+   "crop_box": [
+    0.14,
+    0.14,
+    0.86,
+    0.86
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-30.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAEaElEQVR42u1a229MQRj/tvXkxQNKUsSDFm2TevHCgxeJhP+AuFSpNiXELVEaRAlxSVBxCW3d2hBxr0sEdQktyip62VYva7e7q1USPJTI52HmnLPn7JlzznznbIiYlzkz8838duab7zrrQ0huSYH/AP88wBB308MfevsHh08bb0GC1BKs3aqt8kBIRgN4X1Nk+J353gH0XF5tdhLzBOQ+KUl+9+rJYeFZu2RyV2tjqdV4uQsm+89vssW/JppsuYNQqDPQXm27eOGM6WPl5CA8EA51Bs86OLi5U3KzxjgVtP6eSH9ftO+0M57kTc7IyJaS5KXHHbJ7SXbmhEzHF0+7pj574kU5kzIyJZWJBtCSZUW3JWdiDk1dxd2oIyKa5UgvejmoWxO3bNH+2gDfXxUdIEFVxELR7zA0LT1dx5ngWKpCt9NFPmtN49qihZWPN0kC+Kh8RJIEEFI+piQJoJXXZWlJAnjH6410v8BGTFjZ56Ec6C/RGJeX1O6IXrCqJGme3X2uyd34Zk5YkNB/uRAACpvklZ2hNJm6bS2qC1DmFmB74gailbr933UHwBY5pLZDZxJOeIMbgEauwFmrYQ/JsbLyi9jvXZkGgYC/lKrwrYZ9Ti8iMQAROUgFI3/s1nVUz6XJgQlxUU2bydhGGpMfsNlH1XV2+7XBRfEAz2hMnsHOo6DgUv2XYeOzs0eICA9OJakKPxu+Y3t8p4hyYI2vrb+TKGiv2fRdtgBUSQadFBtLu2ZT7QAE9qCeBwECW9+mfBRnEe0BH3wk+FllqltD1KYXbQ5YWX8V1R7w+VsREauP1EVFAJ1EgB18fjMisoTE5sb48bc20b0dQFc8f1RV8VIjqOBdT4kAypLn9Fe+ViXIk8jUmBBdMFwwFaHb8AuO0wDUkGCzcUd5vN0sk2oCsRYIJnTx5jEeL9MAriqrLYjrXGF2Zg9pAGByaxBPmgAgCeCsQIeEigFusc8nPDSnAajrPxZO2cYI3pLig6Zce1/EJxUzGNT1beWjQTijl1V7aO67A0NVwwjaHYZQAq+iCwA+VI+YMzpx6CarJrjawS5ExGIAWPNeIIh7adkW3RVfBwAAqw3G4BE3mq4AAoiI+JyjVegoSiRT3gbKCgCAG7yx1syusK7tVAAEgEtWd4rnFvxkgOvLW7RGcyLCftlHAWvSEwpAqX5Ta70CwGVqUoG1uRjXeQagsuEEa56WfjZJcRh//WDVfGaLvHyF4gi58X2zvcsXISIu1si4PY2gdzxARLy5cAN34/PlX67kHol4NIgeMllX7rFqZtKeGq8QUpxSz1zMGhcetqJp6x0cPm4U7S2T+yuzBEnicEdHi5J+OFpA2cF6lqKIGQO35u7OtnJRgkQGwOivxKI93e3lNhkYiSPi+akDAB3RrmBHlWeSjAYDJ7es7Q76Bj5FYpFwpacv4h+/D3zuj8aiVeC+JAK0xj71ffn6bfDnL9/i1NQhqakpKT4EMM9QiYQrnSZof+W/Ev4D/HmA3+WNBLMR3A3xAAAAAElFTkSuQmCC"
+  },
+  "&CDP-896A;": {
+   "code": "HD-31",
+   "token": "&CDP-896A;",
+   "label": "「𠙖」中的未编码部件",
+   "source_char": "𠙖",
+   "crop_box": [
+    0.5,
+    0.0,
+    1,
+    0.5
+   ],
+   "path": [
+    0,
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-31.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAD9klEQVR42mP8z0BbwMQwasGoBYPeAhaSddy8/vQri7CKqhiR6v+TBE4VInTOJ0oHKRbcm4PmuCZqWnBvNjb/n6WSBTen4wrh14S0EhHJl3aX4Jb8RmkkH6iiMI3g88GLI7tmE3DeE/KT6cVuglo7LpGZil4cm0DYYfNv/ScrH5xbnkfY8IaDxGcepDi4dOtCK2HDs90M5EgqWqAhXkaM2qSFt/+TCqAWtBE0PH761f/kAGgQceE1PMbKSp/C4vofHiXLI2hc4UROonWNll9HZQtqNl7+j9Lgaz5BcZUJMy/W2gIandlTkVTts6DUAmYGBoYiQ1N1hIQPsgW/KAgjaHJ9iZlDkEDlf7IBLA7EGGgEcKeiZRQ1boiwALlI46Z1y46XFhawoPnm2MxMRgjoOkRGKsIEZ5HjY1UUqq45RKciRpx9tCu6+B1GcRAx49fISLEFogR0bqTQgjc7Cej8TUkk31tEUN/i///Jbb6f6ydgdt7q6yRX+nCwrxq/4Z2Hn5FV6UOC/cCemXjMrjQ2VCK/uP7/eAYeRQXzLpJbXMMs2I3PESn/Ka8P8BbIWlSoDxxWorVvN2xHcLQpsABRFt3oWMjAwBAlI68sKSHGwMDwShyu6JEsNSzA6HBrYCnYXv2Wplp9gGbz3bXNjIyM4jKMjIyVO6lSH1yGK6l7vSADTdcGsnMyUomB1111lFtAoLk4i8R8gAnY8FuQ9ozSSD5DKPIoieSHKxIIaEu+Tn4cHGsnVB8suERecc3AwPD84EF8pSpDpp6JCflDauf2lOOLVT19G0rG7Haum4VTUayRjq44hf2D1XiU7PhPhfpACo8FhIYOLi0qZmRkrNiMP5mi1sZJE04thXNe4h3Lq0fo6sObTDdAFBVO2n7j///////vJWZU63w2qnNPklAWbSBswToiCkHculcRsOBYMfYwv0ysBUvwWPAa30DkEiItmAfPYajid3cSGlkoI27U8SeMIQgdgn318uGjBwuIyFpdXf+J6aD+gDGEGI49utpCdlMCZxBNpaj/TTAOrm2jrIOfhduCJ7smZFBhCGEBtl7m86unry6l1iDFf7RIvnT61CyiNCbKyYqLiiL1FK5eisKmbn0gcmysJcbopuVHHmKPsf3Yxp5R4qADv9FVK06/wFvq9+EsMqBBxI7L6HQDHRkFwp7DrEzjdbCO2SGDIiN9HWJjVBgzFeHNyVmGJgYkJRmMENiMu6ioMTORJDdNIo0polkArZprzC1EyEr0P9H4R9ELu+8MDAyLrJTJzlVf0PhW6BbYLoukKNt+ROXuI6aHQxJYhbNFTaXp3vsovLlE9TJJAw+QOQo0sIDCcdNRC0YtGFALAGlwA5NoeVm+AAAAAElFTkSuQmCC"
+  },
+  "&CDP-89B0;": {
+   "code": "HD-32",
+   "token": "&CDP-89B0;",
+   "label": "「㡣」中的未编码部件",
+   "source_char": "㡣",
+   "crop_box": [
+    0.5,
+    0,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-32.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAED0lEQVR42u2ZXWhURxTHf1djsKY1Rho3baOpqEnzUYwoqUWoLymGiqXvBsWaFUFRERGpUUFfImqtqFjTL5sGH6S1RUWolsa0koqtMRJNrOZDTWJtIhWCdiOsnT7c3ey9m3Xv7uyZF3Fg2Zlz557/nZnzPZbCbBvFc4BnHiDNa8L9c6OK3kgFQXm0jwF23FS6zROgzf6OvcYAVKWNcEITwPuQF9l/PxuTonz7r0wTwPK0RT1TbGEwBoAVBdB0sSX4znu5UmKqbM677X5Hbfi93WJSZAM0K9XbUJPclyUFUBW98rNiAPdGbuvWnxLXA09bRMA9rJ43O1vU2BEE+KS8ZZDMV/OmyltTngDMKi42pslDAHkGHc4j0wCDhj0aAWC1Y9x5d1KBKEA/EDnhMwsA/pgtuEXXgfAnH7EWADBnm5xPVgB3lFKqdZPzvU4pU9EB0K3665I3w4mZiq8AhhXYP36PcNjyV2Sm/7sepdSn9mCFVFRxOcz+WIhwPKkN8t6i0pD1Lw8T7gDQJidF/UB1tPtB0B9kq3rfu9HEH0WjClc7+X6SMUyy4ftxgM8wtwIr2SAsyRUcAtgpa64j7cKxvQCkY2KLWk9UO2RbwlQcPR3pX9qhZejim4rNqCbYr9SpNS7m679plslw6lartVGrXVffKptCfe9gvqtxQCuFin/IdmrApor5BqMK/eQmAUX7CGCrwVJCEYArWervEwXIBXgpPLp51G/5ci3rF7kzmACQA9zraz9/OEyd/9tcKYB0gLpvD8bCFbFFzSNCxMqyOW8LiukjR98/MbukaLKwHvybshp4SFHAdElNACDNE6DSSehq/Cdj8kI5gCEgc3jU+OsWu/PFh1IAj4EMGHjQ19XuCKuXL/QJhY41sd+pV1KhYzCasLiwuKBQ8JCfAKuyeoJpGVk+32s508Sl6D/gg3KDeqDCpQRTABYwxqSijQ79nC6tty+QX+oi3c7TBhgTOge7/X3t0sZQt2WmIxupUNoAY8PepeP2jZZaZ+rm4FlB5zRdgBeAt2I92BDp3oKH2it4MRZxSUFJ6ZTI8DD0zNQFyHQP1+TnT50ePacGbmmvIAtAdV/pfJhdMuOVmFP2A13aTv96oafL9Era4ivaywAN8WYcSTHTB1jqWXdmIJUbEL7u8sg64x9C/BWs9JgTYvK59greBGD70x4vD/1f1F7BVXvSlthP9yXAhQRKggANIx/9uSzymWe1AZqHeWw777q/+9J92JpJILDTWcz0v56TYQUGevdFz2or1K+bViXgtupSusPZ6Mn/99QuidQP8dlXp3oLpZTa/nT2S9uUAIBStbHZb25PrZTgbN1NFw64CFXzyorEa3Z3HwwOBa30ceMnTDJUFBSO7J4DPBMA/wOIs9IO8MTzAQAAAABJRU5ErkJggg=="
+  },
+  "&CDP-89B3;": {
+   "code": "HD-33",
+   "token": "&CDP-89B3;",
+   "label": "「叏」中的未编码部件",
+   "source_char": "叏",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.5
+   ],
+   "path": [
+    0
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-33.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAABC0lEQVR42u3YrwvCQBQH8HebyWAUQfwvNFos/gFG/4AlsRmWbGK2+TcIZmcwWPwDBKPBoHOLIsrAmQ43HLsf7sDwfenY7d4HdvfewVhMZsMiAAAAAAAAAAAAAAAAAAAgGfZY4eV587E/BreooiLECuEk1g12cmuUPlE5MZ5ZBvbglQRacmtKelvXd9pkEohRaADMAQHzzAJV6k5+AITHnxGRy3xtwJbIT0S1TQYQitNf6Z43HZ4YH3amX+16VfTh8Xm75vdB4cdzaxqgZRpYF51/eE4DUjES3LOf9O6BP1O6D5750xc+WPQ06yCSbDsN3UKri/pERkEy/LsGAAAAAAAAAAAAAAAAgL8B3pwm+A/lIZB9AAAAAElFTkSuQmCC"
+  },
+  "&CDP-89C6;": {
+   "code": "HD-34",
+   "token": "&CDP-89C6;",
+   "label": "「齊」中的未编码部件",
+   "source_char": "齊",
+   "crop_box": [
+    0,
+    0.75,
+    1,
+    1.0
+   ],
+   "path": [
+    1,
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-34.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAChElEQVR42u2YvWtUQRDA52J6Le7FFCnuPMUQBRW80kIbm+QvELGyMIggKGKCKFgJgogWQSFIEgKCBBFJIRwELZSgQVCfIifJofE0Z8CEeJL4MRbuvOx77/brLVrNNDO7b25+u/N2dvddDuHfShswgAEMYAADGMAABjCAAZ6Aqzkh513iPaZfXTMCnpLx0QUwS8a0EbCRjAMugA3Jn7crXdfI6NEF/DTzcv7Hpu17d4j2atJBDWiSsUvlUX/xbCBqjB2KDytHBqoEtB7TQ0eTvDeIiPRu4bhwbDdm9UTyNdZeh9dbOXYvBADf7VNEshsA4F11udlc+rJ4S+c5F0iJ/W0N2CknVCeHywDwLUqsCRCSUbBbn5f2lwEAVqj9ywSokREAQCNQR+7fWip2Rs/tAW/lRh7v96VT0l0qdXUmOketAa+EHvyrejGsROvpZM+WYtGQsp+mOqDnd2O9jTrqBZLlk1N96dPCed/ltDuvrzfUb3ZTZLjFtz8PKkJf8D5xDLmcQSeppQK36dcQ7HEb7rJtiiaEvuKYjxXbFEXniVuGcNIyRQ+EPr3ZcQaLlik6KPQp1yVTtwM8pzXa4QqYT1ceasqxkXcFSAeHppKf0J6WB39pNQMaxmwBPGbwuUM1g5tC3yh4DX1NVQdzxguNWj5IgKqqDmjcCxlGHUr2quIlnxH6UZABUDGnaFh0D2EWia1F0RX3uCeenkVvwFQrAO1V/egPmGwBuO0ZPwa4kwZcFo8GssbHixJgJAU4QoWWOT4+lL/xEtf36jb6uCpnr959kv01XgfjIv45LPvsD4Pr5lKsDsQJcCxEP5FuFeOGmx3/lcAABjCAAQxgAAMYwID/DPgDAGfqvZUd+FcAAAAASUVORK5CYII="
+  },
+  "&CDP-89DE;": {
+   "code": "HD-35",
+   "token": "&CDP-89DE;",
+   "label": "「乌」中的未编码部件",
+   "source_char": "乌",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.74
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-35.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAElUlEQVR42u1ZWWxMURj+72gRW8TSoqXlobVUi4gloiJFeCAkhHRBVKVNU2sETUnQRglqqUQJjaXNpBJFIlJSoSqWWvqAabWmM2OmVUOItbY5HuaeO/feuefec850XsR5mf8s///dc86/nX8EBMFtJvgP8M8DhBgtsFuEkVGBICD9VgEAAJcQdzM6ohYAAFgomIO1g7vSwofB2UFfiZpUFBQtaveRGzcEA+C+jD50lgNAMHB2gvLCOn0H9xW9ks7XIsXSAh4t0rfke/JOfULn24Fs3W5OS9bdgezMq+ZwGrKeFtmjJdIWFQx3LclfgaKC4U334iX5KIBGBqjB8ssCkY+Id/A2XCRqpgcU0YgA2Ec0xgQnJu/CV6Qhv8W8ThAEIccawA5uJml6t1dW2+uPR6VubgGrFjmUJpwnm7JdztPgPsukRZUAkF7rk1+OJ16Zs4gf6GQAwGqDjgMAwGOEEEKuyhz9I3jIDABpXutFCN3ZSXHI7dQATTKuC8hWmqIpL/3gIeXENXpL9jEVHdCSvba0zrtQEejs9ADHyOeQXfpEvnKrb6aYwRfVaQs/UONWs5VQZ26KgDPRT3bKjMnxWpjfJKohgOx6/8wJpKkPEhXLC3AmKUKH7Q0mTrG5ijXi4KYHiDKdcbAFfRwDlsfTeuOhbO66v/jbz4DLjYntjPEAJ+uRBlw2TCQyAvSmPJgXmBjHCNCTEuAJJgYwAnSnBDiC3ySsMTlUdJi0OjSJFUBU2j4GTFLSncAKYKK7a8lbj+QEMLrrjUDfNPOiHpTM25hrFYgAUFQ/fEyMdODF9FagBvAQtFU8k+VxcSNi2y5KacYoXoBufoblDQzqd/JY5jv4TdjB+NJOSn5FgK5+y1ae41UmJcBPhUHLW2qt/9gsdoAfRACY5vIbmscO0KETqIeoE/1sjjv47v3pQgjfym4mPwDp2eNU9OI4AL7q7gAi6mWdRh41/aYPAAkVErkzhgfgi1YVSt6WrMXUDi5D+2pYXziszivYAD4b7QDAa3DV9MULrYywUS8XzAQAM2+tQgR4qcuSC7fUQ9c3AUD6DWqAJqZyx6Nc32OBEqCZXnr1FqUO6AM4mQAslTsoHuYKv/aaQinevW9ta3W6y0nzkbcTySFTt3zS4nQ0O04bf8EM81IigEX8/aOS3GzNZwiSy36lkuwAjxV6u2+fXihcyROHH5FKapIFZ0z5Zd1H5E8bFB42aGCfXmH4Rfjm6SrFgtUntQtSLv2HTVp09LDwsHDtyaq5sk5ymfYR3SCJzim5aTdSWnkAvUJQ02casrOmJNDVxOVp5HyCFv1WJ0Ozpw6nvtgfoF1dCCGVKjIWs5XDfTa0KhaM1BTgBHsJWWrPyb7IIS4xs1eQXaT6jqq7GQD28JSofZp/1aB23TqEr0RNSs/84juffF9bz/AHBVdbQFt9J9ZB7M/di/yqPZbRhBMyrOnJWuudU/jfzOQ61VwVUV4IxUe3tVsbLOflI+XlUDtNszqyHpiPqP2F1fWhwxMa2jXEBF6TEkyeT4MzwmSLrtaaPABg8iyYGugdBPYI/A/wTwL8BcNf3k73P0kVAAAAAElFTkSuQmCC"
+  },
+  "&CDP-89DF;": {
+   "code": "HD-36",
+   "token": "&CDP-89DF;",
+   "label": "「烏」中的未编码部件",
+   "source_char": "烏",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.74
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-36.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAEWklEQVR42u1ZW0gUURj+Z7tAVIS4ZYm2WlrtShZlWBA9FEGPvUSkkYaVWZlUhmlX6yErTSIIsYSsTazobgllZWmSL6ld3PW2uYquhmhFUVjt6WFmds/snrmdmXmJzsuZc+Y//3cu//n+f/5hEBhbTPAf4J8HGCsr8eCNedkiDQhIplwCAIByRFtkt4i9JylMpVFnMIerNzA9xgB4fE+WOkMAXvkfV9RSADByXMQEH4iuK7ghaA3pb6YC2UwKM5UBuIrrz0f6A2Dqt7mpLpo0VWT5H6vXGEAVL/1ig4ZQxQr+4TCaZgTZbeFl7Ii+SABc4/XXatCPxG9yaxz38MGmxeGIA/Ac0RthjEdj6OlHEcBRov7Opu4fIbPjI7Rb0W32Za6g845vUJlWK3KweiqwrmeZgnkVawNglbT42lUZwUuv0QCQDACwmWv02JPIm7tfNcCHXrYuBgAoQQghVJ8vdX5uVQDVAACFHo7i3Ai1XpS1EI8aAG5MURcA7HPcSiPoO/vwrrDjkBqAQsm5Jpc0EXwoqDoDUeWpZe/8Utn4mwOqAPaTlG8tdwgHCEyqTxXA00Dlmde7pMOMJpVmio/NvttDlMeCu4Oq74FvaIX40vf6hArU3+QUBbbh07+LwunH8gGWklD4PEVsGs3Vy8XFb/kcKo0/eC5PAPyoE1T+4L3sETxWfoNJZxAiu1w7V1dSuky2J110NrXqF0AKfsOJE6lvyPE7M21RRWhgR9/b18eF3nKVJoDJeOP9m8YLQRIFo0VazqCSa7mqjlHnByTPwAzgcrbkiX+VWKLXUsamjKRoRsxMy/RITaFjUgVRZvu82dFxusSm44N2w2aNigRNRQAwBnvOW2y16p6Q4hq5kUsSjMl4scR0OcWwnB1rRcNGJwVNRgN4jQPwSgG4Hp1OZxgm9b6GD/FtAABwMphQGs/hQ65TJ0P+AADAL+EMmuqyAua0fiSd0kxZgFG+6fzY5iglcgctwG/uDPoHOjucdvFBjbRf+oyCAbuWJszVN3ftLzsWxicakBwHAEiyWWPnG5N9z4mOiZyjd66ifMg0flJISKh5qh5XOdjpZyE9C4GLPtPMc7CUYRjmYI+SFYD6ad5L5tWdksxVUAG4yoUzbtAToPnKzuA9KRBNCn6cpSyL9ml4ZGTo02ChzG+ZYDPtltE7OODu6y1TyT84QJeIfEe/y91lp8xl4gBOrm7nr26n29VxRlJT6sQJ40zen18D11W8h7QaH5nejP3W3XZCTGn6jDBzaOgUi7C3/0kq1kq5LAlALJtiZkaFmc3iAq1Y/Hp1IwHAEy4ycrfNarEo2XmSHWFn0E5yAUsXxFMQRwPRir4ESKWtToyiZNBlRC5y4iJ76ih+FfClWTZfdIOGmJuJBIrT9QBXP0fraPblBRDzAIJJnJSK27I3Frco2iE1/9HwvDBLlR0qAZSHLROPmOD39/6aGDGBohEGAZi8KxX+YjHu++A/wL8G8Bc0LX9T6Zh/awAAAABJRU5ErkJggg=="
+  },
+  "&CDP-89E5;": {
+   "code": "HD-37",
+   "token": "&CDP-89E5;",
+   "label": "「妻」中的未编码部件",
+   "source_char": "妻",
+   "crop_box": [
+    0,
+    0,
+    1,
+    0.5
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-37.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAC90lEQVR42mP8z0BbwMQwasGoBaMWjFowasGoBaMWjFowagEJFpQwMjJ2XyLLhv/EgLVQxUv+kwyI8wEHlI5hnE2qBxiJa5syInmZJnGwG6tdVLTABYm9jybJdCmCKUeLOEAOmf80zmidNMrJbTCGFYR6vDibkZExuu8KVTLa////dyJrOI3sjUN49RFtwT2Yec9WpaG5cQ4+fURHMr70/5/GpWkJPkkWgtqfv3n85E43TukqcwM58iw48PDNy9cL8OlNMjM0I7u4PklAW9O2x8QlDlw+EMNtdp6ZgTY1KpwU7Opfk1jh4Emmp2fNQbhaWSaYrOqAQGF34tbrXzziysYMDAwMRf1kWYA/mVpYoIskMFDVAmTAxsDAwMAggCx096egJPWKa4hTeOD8vdmMKtpSjBuo5gNmZAv2bp4IFQ5k2ORLHQsgfuVnYGDYsXkasoQfw0E7agQRROX79YyMntPQpOxj71Ne4fxvwWv9DIoqnAdH5hYR8mAHORXOi7dPHz96sAibVLQi36MpRNU6OCyeEYvT2uaN1yBqnqII3yEpiHC23jYgq9pOhEtxiRegmpvSuyuXgYGBgeE6sqLXSCrOkxrJR+ANoo0QQyENo/uouuHgGKkVDoP1f4Zr79lEFOECP9CKCgYGBkQk7LNkYGBguPjsK5uEghjROVkLSyoRQRa6AWNMdDxx+exMGK8/XJKcjFaFqXwSLqdVktGy+1+KYcETPL7fQDAOMMBPpKbSk7v3b+Ft0TAE9BWSV1zvuH5rBlHKi2xMSYmDG4dWkVpXriYiiN68efXk2aPJJDdWY7h4+BRC8ATR/VdPnzzqxWNCIr8AL7dgOLQQ4mRiFiWuRrv58uGT+/i72kcllOBsiAWVysTUyU/n316Ep5WroCCupMrAwMBQaYVUOkCoUKIq/XO1OBrnmsoK0GyZsACt1XIWQhkS17J7+Z8BpfBiYGBgYJZgQC95pDGKImlq9ZNHR7xGLRi1YNSCUQtGLRi1YNSCYW4BANmEIxdZZ3ZlAAAAAElFTkSuQmCC"
+  },
+  "&CDP-8A49;": {
+   "code": "HD-38",
+   "token": "&CDP-8A49;",
+   "label": "「壷」中的未编码部件",
+   "source_char": "壷",
+   "crop_box": [
+    0,
+    0.5,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-38.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAC5ElEQVR42u2YTWxNQRTHf/M+VFoNIVFWPp4FFbEhxAoJO7FpYlUSalMbkkpoX0I3aNCkQRokRLshWJBYIFEWQkhbKYqGdkFoY9E0WoL33ljM/eq9d1773m0XjZnNnTkzc/73no//nLlCMr0thgEwAAbAABgAA2AADMCMAEgUsvhbj5BCztsQOvnlbXJrmFwW0K7l26KZKchEyTxzAkC8i+aDrH6qXj0qH0Qy0W3tluuOvkt+y/nG5yKHzbH8AJejB2Y6L8Dn6ACPxykU/vvB14yIol0mF/uiy1xACgToEGemFyDL4agaP4j6PJl8r7DUDmm9vkzw6bsKryPrh6OuwHce9EHT2lzRnpe5IwCczDZpTDRlvq3TmGjqoqc2lCradwM3MuNNlEvsUjRZaU3kEr2NELJSxgYPOoNnG0NMBLAv6LkGALpcQScANcGV7Zb2R92hTr4LUBb83F8AjLgC1f0dXFltvbUm0XYCpHTZGHcFcfcYHte61GNQU7aoDasiePYKAEMLwwH2qMe2CAAXfPbxmqhTtEUOzVagWoaT3cN1XkcXG/vQ2BZeOn7fbgt2FKm8P/W+D25Waej6jj1+AYi6AR/FqPzy5B4BY6dY+fzUmyrdefDT9tJ6gLPL9770LioBYI4rUN1Zvgg8MbY6pKRUr/FpBQDnD7jhemu+VJ1sYgsALWssms3FehQjdGTilsCuqweW6krHJ0BNd3TGuy8nKB0jU2qzT5n+AtJYans0ps7p2mWWzaTobwXgtHM0jR23t22aRHUdmEgD8MoVdAOwP7CnuTegTP8FQxVOV8XYsDs37CFZL70dKqTwqpiQTWOTueqZe7IBmNEAQ376z/pv5B7SyhQB4Em0cgAWuALVLXUFi4r425Ius8+DuCoUW1LOefARgItLsnGL/Ub1/zBCyPnpqJDIkZyzpHQ2wI+/1mIhk+UAf0ad3bG5AiFLNk8OwISpATAABsAAGAADYAD+R4B/3lU6rn+y+H8AAAAASUVORK5CYII="
+  },
+  "&CDP-8AEA;": {
+   "code": "HD-39",
+   "token": "&CDP-8AEA;",
+   "label": "「𢨋」中的未编码部件",
+   "source_char": "𢨋",
+   "crop_box": [
+    0,
+    0.5,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "Noto Sans CJK SC",
+   "png": "HD-39.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAClklEQVR42u1ZyU7cQBCtQvwEy4nhS8gH8ANwYOAH2MQBUISGRUKQQSQIECQXEMttSM4w5BTgynBiyYn5jeJQbXl6XL059intS5fdZT93v3ndrzxIUO7RAxEgAkSACBABIkAE+J8AviIiVtPLB4iIiE8+j2hx7mF6pYqIuKdOiIiIVjpiIiLSeu1HNhUAAGocqxH0dr+Wug3dA0DthvTo1aYoa7/uuPniev4WN/dgeEU1stXshBxwf9M+PzeKs+ykravYCECTfG/b9vx3zpkkI4DlZ3rMTb9tgga01FAdvHAza86Y4eY1p9AqV8zzhSnhrA4AAD+HbIM0c0BEy5zzJBPwyL3LsjLcJDv1Zuz0JNmlN5PCwhY7s962tYScHBDRvkFvosLCOSCiqqi3tqiwcA4A4Luot36nwvw3HKW3OUFhL4XsaJUGk3qZXjpnhV1VPPYjJwdEtNSlt5ZJYblIFiTl2u7CSM7qzU9hYa7iDzf1EIUFcJDq7ZaoydG+ywYEcUBEE8n7KGdCngDexuuHmn/U5Feks3s2nhQEMNxI48ZwGd50dDGJlkbLMb+rSVAry12PcTNeln3fPOX2ZKscgJuFJJpvlgHw/imNR9olAAwKlrFIgGm1Nbe1La04gLMdAAD41dfHfrJ+7ovgt9gpl/i5w0+2Cl1Ntbdx1m/hq6m+h/nXb74cKGE9dPnJ7aI4uObMQ+/6LZADVYdNuf1kTg6UqI7cfjIfB9NiHeau33wBEoUNBdZvviR3Kkys31r/SLJFVOauAJJtLtFPbz35vnQEfC/hgayJo73NKEz0k7/FKdrQOFiRAN5sdVin3v5KADUNYBcAYKIrb9z91UvZDMnHfuMY4z+BESACRIAIEAEiQAQo5PgACzThPlvDxxAAAAAASUVORK5CYII="
+  },
+  "&CDP-8AF2;": {
+   "code": "HD-40",
+   "token": "&CDP-8AF2;",
+   "label": "「臦」中的未编码部件",
+   "source_char": "臦",
+   "crop_box": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-40.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAEAElEQVR42u2aW2gVRxiAv2NSlWqhR2JiLib1Fqg3TEAq4oMXaEEQKvXRxEuMouClVA3qgz5oxSCoUSPGpBRRqGBJqaUgVupdjDGaaqLxaIgeY0ypSLFSEO30Yfec3c3u2d0zO/ugZF52dv6Z+c78M/vPP/+ciCDcNIB+wHsPyJRuGe9+nlk8yruekEm3DuitF7d7VU0f0FRbZv6BVSoBscZNDjo4owRwr3FrSi0fcmsY8TQVHY86Og66Vzn9uewkn3Nus6Tmwp/i2T5fnbgDztg733TqcUK6LVFWLj8Hh/t0f90sbEmUngswyRcTnWzeBcBlS2MfavZeRb+uYNGBWLK7i3bAekXfgf3n6iUNbq3SN3YtRvZr7VGo1pqWGtl87TEiNHOdrT0+VgpYaMpnaY8CpYAcU36Y2h1tCQAjTSUfqQUMtuljqFrAQADyTCWFYQBywvMqNMDo8ACpHJCysAGDVflFmcZa1VLXhwAMUgXIMJmfhy1X9ibKlQEiAJPhbtOlevvkKwAMATj/W53z6goO6OwAcHBgPpAFVFetnD5tLNAVa2s/krqeO8DF8YoAsKbGSbbqk5EFOdGsCMDubyRHsOIwQJ/+NxYXFY1LR8su0tVWp2jLxOLS1MtXBjDBcNE/mzTW4/uQWkUnFwBwdnYQc+Ym/Up7/EdYAJYB8Cg8wHwAnvgxIXKAuZrRDA+gpe9DBNT4trKSgBkA9IYXSigBoNtBcuNgeSRS5mMEfsx1l9VE/NV2rUrLHQseq9ixBYgZ762tzfuVBkNKAToBerra/3CecxEE8ClA3dS2vWGFc4oAqLSVV+bmjIgOY0rgEdjS2kmjC8ekoyKvL7kimfsWgBcVs4z+O4PPAV80ACeiuRMhuhI4mvGdIXztA4Cf03GPEEKIeluDmwDUiUDn5N+T59Qh2q5vkv2rYA6YWWf1Qc0HkFc+djzvVVSZVZDqhPMKJct0vqXq8DRHkMYBJMN8+AbgHwDeqgJoVaNhj8Ac632pFmDfWF6GoSJsc/DujMAOOB4CYI29XC0gO0SA7UPW0xtVO9pbgLzOK3GRXzJZ1Z5sTlGAefpL45dwNeWgZFT04Kc9Fgv4IxzSsvnBdjQhRPz0ToeGG5fpmasiwAXF4/utN497jK07T+og3huPte1wlKwaX3J+s2+3JYWKzjpXLq9tsgb2vZWMa6TdkmpvG/I7RvF+KcDPfTpffqpPhaqk6I7cPdoPZsX84jbG5EVGuhcUeqRiYcMz19udav193QaJG5Dep94XIj16VbZLeHbZuS7CBgC26rcTzalig/IXFEsrALYl3T6hGkB9NcQTL3N0V1slgA1CmIL9f6sHWFJzYdpBQTWp/28P/YDg6X8Rgs0rkXXlRAAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8B64;": {
+   "code": "HD-41",
+   "token": "&CDP-8B64;",
+   "label": "「㼂」中的未编码部件",
+   "source_char": "㼂",
+   "crop_box": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "path": [
+    0,
+    0
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-41.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADjElEQVR42u1ZS0gVURj+5nrTpJCgrnl9JGUZuomsRW2CNrUpaBW9qCjapIKGUlGLaCUlJYXRAwzDEIQSsUCCqIhQMW8iIYWFqSE+woWGPezO3+LO3Jl778w9Z87MWRT338x5/PN/5z//45z5RyHIJR9SACkABo2zGBQRNx1Zhy+FAIBvAQAn1+QX5KzOtmEm59QMAMNERDRjkvTcktk5wKgmbygewJrdsQ3uFmqN0sGY8cPTgls08MTc6zO/+tbQ4P6I3ftMgAdA9WutPVkVu7hemmIukwnQCQC40EdE1xLUf0ruAbp0YbVxws921B255wHACyvDnXk8FpmdZgL4WV6THtc/tLWsNGDEKdPrmAAZRrOitGRDnlO35ga4USmWrLgBliXlGsxSfWpmUARAt8F8Uq5NEVOLpGsd4Kes88DvEoC5RbpLLpjGPhfFc1VnUJq6Vuw80PgqjZEeVOvNGaYU7nT9I9qa2Ibrinc2SATIAwBljPdF3i2KMp7Q+u/5togfIIH6vbVBIm3pl30vGgdUD22QQA9Nsy7OA2MlVoPd2vNDFilIX+WJF5npMlsWG+Co7dtTPItlGznDdia7xotkh6X2U1dPbdSbNYv+cJHnACimZ7vtPYAzDnSAScvZXdQIYNhNoGVqz0Vj6JwSMjqnJ8q71rsJNP3C+Ck60gqgjfe2z79F0XzdfxDA/vpIp0FRqq60vvo4I65Bk/7dFOf9VUREZHhqSDRV6BpcDIYVQPVrS0fDbHPMzXKzqAaPktrvvNZsF7eBfSTD8KWOfeJuag9wuyza/O5Bqriz508MsxLkWqefW4OsXEmlBB1gDpIBfskCWJJw8/pXARZkAeS4+0Dgv3gJapA8Dt615ZdDpga9dRXRRN8iA2DenNAsSY15OAYYAoa4TuzlgkVBBUDnXq3TSQkfTuE0bbJ2R9hPK7c7PXBCDvfb8YHT5EFhNtkWTQadauAwDi4BAHrCfMGohFc41ODlTsa102UcTETkV0IWgFbbKpEEMKD7fJlbN7KOgHo3xXOObzSjwlshBaDdVIyTAmDIP+ZWPlnGgZHUpgNubZz8ROsO4Oasjy/UFLXwOK8XvdHlJytVcMqy9qIeAGgkIqIWlwDMv1BfC9xlU/ZvrtHfbMnhtNABgXQdoUKuxc/JqHhZFyUlAfhkAyAF8P8DKLIBFsU/xPmo+JZPzXV+u055UQqAh/4C76rbJn3oyk4AAAAASUVORK5CYII="
+  },
+  "&CDP-8BA8;": {
+   "code": "HD-42",
+   "token": "&CDP-8BA8;",
+   "label": "「與」中的未编码部件",
+   "source_char": "與",
+   "crop_box": [
+    0,
+    0.55,
+    1,
+    1
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-42.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADPElEQVR42u2YW0hUQRiAv4mVrOiCdr8RPvSUDxJSvUQvBRU9RhAUXag0haCeumD0lBXVliFFRFnQPehughSSaSGZYKFdVCRLca0oKsvM6eFcds/uObtndo0I5n/Yc2b++ec7///PmX/OCsnflSFogAZogAZogAZogAZowL8DFAshxOvIHiGEaDFuO4QQogJqhVMqFQDDAZ5E9w4Yl2aAfpgQpc5UACwGaIjuHW1cXgHMgCxpCwA5HjGSbmJousv3APtbzQ5Tlw/Q5TLcXdz7Nzqe4aQDEDvbQ4D9HgD3VbTA0dpAd9yF0giQq7RM50XcF92Q9AJ0AlAFsM4xuh5gFio5MOJw5Hqj2WwEeBPWBH2nwCMHssBp8wDgmZRS3gHgQeTYEECeVMoB853NEMA3gKXExKMpXgq8too5AHV2c4T9Y8jYmBRko5YDCXDMGQUppZRrAIocQ1cayo7Hl/euh/ySOj85kPnAynCzEDZKKaW8CFAbm2OHHPEBuOD0rtNaRBGvXFvNteA2j7hcTQhoAXgZbrc2mTelUFh+aEuiXdpeVcLrQ1wAF1dYrbe9H1pDnaHTCoXAnDjgpd9cCveyO0Kd74LJVZory40HdXrQ/eXzx089Hz71nEu5lN1c5vDgVFvPiYQ2q8ZkjB41auTwYenpQ9MC46K0od/9fX0/f/7o/f71W18g13z1TA/Kl3hPWzh9yqSxmZOTdMQKkXDR7ZiZNW1GyqGyltOmyM6tZXVykCSc5MqFAKyfOztnMI8tjlX0fCBj6qAfjOI7mAdH21w17ZT4ClF8QLXxENUuqvPAhZQB2003g7GqpwDUpAiwA/k+VrcBgILuVACH42bKVF1KHvDWnv96PP9WJw2w569w1zdb+prkALss+wavEXesEWeSAZRZ1u3e1sXWmAPqgLu+3kQ7ikFVwH17l5f+CBVqgEp/O4mU9QkPWK69t6LPBt5y3AKUKADOmjYHfe1mCc7pLn37TIu7/kqKMqDANGjzWbOqFAHm8N3+q+JOw6LLF6DRnP+RSt1V8OCYQnbD8iIOwHmyay4JBAYYv3aiYt2tvJ32a8mixEVf/52jARqgARqgARqgARrwHwP+AEu41JJnKVdTAAAAAElFTkSuQmCC"
+  },
+  "&CDP-8BBF;": {
+   "code": "HD-43",
+   "token": "&CDP-8BBF;",
+   "label": "「与」中的未编码部件",
+   "source_char": "与",
+   "crop_box": [
+    0.0,
+    0.0,
+    1.0,
+    0.62
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-43.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADE0lEQVR42mP8z0BbwMQwasGoBaMWjFowasGoBaMWDGILGBkZ51PJhv/YwEkGBgYGhm3/qQCw+0CSgYGBgcGrn2Y+gDWWmin3AQ4LoqE2TKRREDHwQun8izRKRf9gjP00smAWjCFKqQWM2Bu/jDDGaxHa5uR2Edr44IUkLBHTqKi4A6Un0aosugSlc/Frfn14RjYjIyMjY+lFEnNyHESuEU8GurMiD9XTJOVkqKbHODQ9WZuN6dJj2NWyYPPVbQgVLYMp9ezWlYtzsAaFFfYEgdWCYxAqFS1iblxuwRMhCSQk09glKGn0zdM7N64vJVgskxDJEJkJ/59f3Ta9kKjE2HQWV2LA5oNj1qQk9BR9Axs80tjiYDuRRmdqqiupkFNUMBI0OldLXVGBOFdg8cF1fOrztdUV5EgJQSwWbIFQ2VNRhfO0NUgzGmcQQULoiPXLo0cgzYoUAy0leeoV1zc1qFRQ4ypNNzAwMDAwlFCr6YjpA0gInTCnlQUXDagaQphBtIqBgYGBoYKBZkFE5RDC8ME+CEU18zEsgBTURQw0CyJICB2wp5UPFkAo6pmPXuFAi/j/1AOoPrgKoXyo6AHU0nQxhPInw6AHb978YBGRk8IfyYzktEjvvbt3phvOm5eIJw5WQoRmEhW4t4+tmoi1SNyKs9J/Cm1o3VHG495Hr58+efwYfyPmhjr2IGLE18K5//Lh4/vTiAy1zjJsQQQTqUTx4quLmyYVkB7ntzGC6Cm8IXrOEFr53799czpBk6J4eHi4mN63o4vvdUINoluIYJvr9u3W1StLcJuZLS4uIiTIz43aQVwSi1ax6KFYQLgtxJCjIC8lqYgnJ6DK9RYhZ7QD+EyO09RU1iHsAIV9TshcR5Sc/BmHpgwTXTOiI9YRmVNviJqKsKiv2/mCxIKtGalxid6FOoNqeNLqp2SUnKuwpH44axdCMn0XmUUzwowXWDqBW2ElKvll/06Y+S1Ye5k7GBgYGI5SUrkshFnwHGsv0/3hJQ0VqlQuRRIER1tGB2ZHLRi1YNSCUQtGLRi1YLhZAAC+LYqKHHInXgAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8BC5;": {
+   "code": "HD-44",
+   "token": "&CDP-8BC5;",
+   "label": "「北」中的未编码部件",
+   "source_char": "北",
+   "crop_box": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-44.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAACeElEQVR42mP8z0BbwMQwasGoBdjBqQtEK/1PBnjMwMDA0PGSKLVkWTAH4rZWYtSSFUTCEKqacSuNggiR+3NpE0T/UxAOfE6LIGKIQzAlaZJMbZHYy2kRB/+LiTaBzIzmTbRKRjLrA0YkHwzNwq4XzmqhjQVmcJYqbSywgbNkaV0fiNLIgngYQ4VGFmjTuspUpbUFCrS2QIJeFiTSutkiQGsL+GhmQTytLYA2LXhoZoEgrS2AmsxFMwtEibOAhSzD31x/LPCEVhY8u3CsFYnLSVULrp07MRVNiJ1aFry4cboMmzgbFSx4cPfSxYW4JCm1YPbhxfgVsFLWfJ+LS1vPsRkQxisCjUwCPviJTXCCnSEDA8NLoup8go1fDPVLnkJlVhLXeCaUk/+3osTI8//RUiTmG4It9UeNUJXlF1HElxOnn6jW9b2HX7jl0Ns/y6OIaFsTmdGUlLAI/qP1UMKoBQTB31ELRi0Y/Bb8oY8FMbS2gJnWFrAMYR/8pk8QDX0fMNHaB2wMDLcnMjIy4lTGSPYcDsTMTMcw/I0LSi2AgtsqNOuIMzAwMMT/V6FyH42B4doOBHtmGkVNRyzgTCOSAQkPqDz6frgCxYFnqDu8v6cQ1f/HqTp/sD0DLXgPUXMOZ0MCeuztpt4k0euVmIljE7GzMQRVPMfWzVxOdLjiyQdPXv7+/OpmMxYZ/Amf2HwwAZeOTtImrIjvX0JA6Yv/tLQg5jrJU244ZeKxmH+AjDk93KkHw/j5ZE0a4pHrRTG+kLwJMbz54F40wvyj/2lgwf//e6HGV/7/TxsL/v9fxsDAwLCObPOJGUrYyuhFQXXKOLoyZNQCigEAo0jbuhRmaKYAAAAASUVORK5CYII="
+  },
+  "&CDP-8C78;": {
+   "code": "HD-45",
+   "token": "&CDP-8C78;",
+   "label": "「囙」中的未编码部件",
+   "source_char": "囙",
+   "crop_box": [
+    0.22,
+    0.22,
+    0.78,
+    0.78
+   ],
+   "path": [
+    1
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-45.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAABKklEQVR42mP8z0BbwMQwasGoBaMWjFowasGoBXSwgAVC3XjKTN2qjfGvtAaE9f///////8dQ3+kxEJOhQcROfQvYUeLgJ/Ut+IligQT1LYAayTjabBm1YNSCUQtGLRi1YNSCUQtGggVHbxFW858CcI6BYTshNZRYcJ+BgYGhhYAiSlp2jBDqpRiN4gBqPoP4YdpYwAhn2fXTIpJzkQ2JIhjJlZQm91O4LIAG0WNKLTCbjT8OOCnOsWkZOKLqP1qMUQD+4+nG7rlOYob4y3x6EZrQBSoXFRtQzVmOQxkL2QHyEcFMtbRRJdDTJwMww1k5k2lcH/ymdYXDOFpljlowasGoBaMWUKEG/oe3qCW/bXoVopfxv5AkbSwYjeRRC0YtGLVg1IJRCwaRBQBSpKr9DoDCNQAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8C79;": {
+   "code": "HD-46",
+   "token": "&CDP-8C79;",
+   "label": "「叚」中的未编码部件",
+   "source_char": "叚",
+   "crop_box": [
+    0.5,
+    0,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-46.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADnklEQVR42u1ZS08UQRCuNUYPksgjAuGRIUTxHaKJJt7QA/4C4wEkKxEJQQNe8KAJB1+ER9RolEgUIxKDekAJUTQRBUVcH8hCeLgouxBgAT0YTx5MeeiZnZ6dnUf39Fx0+9I1vVP9TXdVV9dX60Fwt62AOMA/D7CS8f03P1clZ69j0UD7baxZUTrZZ1vJLsB4q1f7YU3L4gAC7Udjrb3RFoDH4iR/+Dhwx/DHz/nWJjAG+B4cH26y0H6xlxugd59uyCulJ6+ZrdC6CLebJtIPNVvypAxZ/nFazDnYgcv+wNLv1Sl5eZLmhxT6YVDsOUBExHJKd1KAF+mNxmIAZ7EIXQl2LxnnZwbo1wmCjayoVdlVYDTyQgbbBjFvUa/c37DvdcjlpPa1+Ny01Z0bDbGDXYltBQdJV8+yqSw2mM8k/WKqS2nLQ9IdSnVlBcFP/ZeINLpVdNoS6K6jVY77GYxsvoJQODQ1FcMnK6863aKBkfBci4naTLZDAI/R+0VJSWsTEgvSROemlZKUkbaB59AbrODbFeIxxdm5ORLXxJzBLs5w/gOAycYiT+m1aZcoFPYpLKcsJJxCIU5coL+rUzDAV10aMWoTwEaomPYP1Dswnjl+z3k60BWpcrOQLXpLzd4QQsSeCOcRY+SgOv8QIiKG2X3P1AYSDr8K/ErI2pYv3y+jyv3smKN1/Nm5CQAgX8uEH5OuVnJ80AAAug2T93mWfN+EBnijR19znH4zd74dfTN3kq4NBMSimDxGVgmj8y3CMZnz0WPveRJyoy3afA8AAArosUeyhwEICdfVAABQqt8hRtZoRSjbI8/DZKBCGMBsVEHiHHn2sQGY5UXP9msIn4eV/1mG9cKz5LyRpy+ku8Vc0rDm9U2IiHiRr/wDdioHXap4SjCATy4vIs7IxEAwAF6XLwBZOIKiAdCr8Z0xZgDr9N3DXuViyz4mKNnvRm668b4qb3cl+T1wIsJq3aJQihl8u9xJ34cUYXcLT/XTsj2l3j4s/hzg5ajCqWCAJd2Sa4QCRFwUmznIhyXAiDJlLSLWUKt4JwQgWKXMR5LIEs3/aY4BJqojnrMYVVYm7eaCEwC1yA49+sK10u4uOkt+AQDaYg+reb4jgOInhsBqK+niBDjz3HRpdDvWL4KIy60sdsRpmBMFgHUGQa1DFIDKZW2FTY5yTuFyjG0qf4Aia3aDe1QnknJzstaLLwrO+maSMtPSU8VcmfGaXRzAtP0F9UaFwnnKQh0AAAAASUVORK5CYII="
+  },
+  "&CDP-8C7A;": {
+   "code": "HD-47",
+   "token": "&CDP-8C7A;",
+   "label": "「叚」中的未编码部件",
+   "source_char": "叚",
+   "crop_box": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-47.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADQ0lEQVR42mP8z0BbwMQwasGwt4CFPG3Pbj38reRElNL/pIObE6B6k3YRVky6BatR3LeZbAuelzHE1G5FE3yxKRM9BErItWAJRH/GOZjAhSWF2AP5Al4LGHEVFa/EoYzY7O8P77Tgi8aXYmRFcgYODQWzd1+8gGxhHHk+YDhvhC6Sp62uJAtlMyI5kdxkiqQoZsq+h6iSWRRH8v//K/A5AiYVTyiZMuLxICOeQGAkLnzwl0W1uKWOQ+n1FBUV93GraSO6oMGrBJZ6cMqsImwB3uJ6D6FgDKWwPnDGJbEbQhVRXOF04xDfD6GCKbZAEod4O4SyotgCYezCpyFULuVVphSm0LFzZxZCmb9ei1JaZT5FSabn5mejaW6muMpkYGBgYKj4///m6nKszjv2n5KyCLVUxgQJivb2NGm25EvLS0kq06RdVKynqSBKonPwh2AUXF3h0st41O3bjkuGgA+EGRgYGMo7CDqT+ReZQcTPwMDA8J1wONiR2/gVoLiBzESED2jZfOeitQWcQ94CVlpbwDL4fUDAiWil6d23X379Z+EU1qSaBf/hxJ6TNSgdmxBzqhR2RxkYGBjK/s/DojGRuC4dAQsO4nFaHFEWEAiiX3iqnXRqxAGmBfESUpJiYoISVIrkHzBGkbSEpKiIBNWT6VcGBgaG7CkEjWk08yQvo31lYGBgYCPszoZnZObkj0R1kxgYKnnJDKL3RIZ0G7ll0XtaF3azRofUBtqCh7QeFHyJRezFXxZxqlnwGHk84sbVi81wmXIrP2pUOF2QRvv//5enYikeqFDhQEa9UqZSMCSKvwvFSESNTZuRX4ZCMTUtDYoj+TF6bSYuLSYhIiRFtWR6B0pPFxcTExClQT64DKGqM2iVky+iVcxUtwDa3mKjlQUvqdHExmfBNQYa++AErS2ogtIctK5wOGlkwXGq9GXxWHAIxuChkQUVMAYvreOAjzYWHCLJgtekW/AIdcgFHzhezLiH9NIUMdAiht/4iwYMDAz/SLdAh9hQ1m9/9H2BIs5a9z/hCvk/jVLRVihdTaumoxeUNqJZ2xQaNOY0s4DhKgMDAwODNO0s0LqI1LQgExAYHGc4SVkAEbZgtAs1agFhAAC8dhB+DFfZ6AAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8CBD;": {
+   "code": "HD-48",
+   "token": "&CDP-8CBD;",
+   "label": "「卬」中的未编码部件",
+   "source_char": "卬",
+   "crop_box": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-48.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAC/0lEQVR42u1aPWgUQRR+K0khxB80QY2FGFGx0OaiWNiZJrVdokUCik3ERkQLNSAmGCyuULExJMG/gDYhRIym0KCoEJJDwhGFRIwX8VAQBNHCl2Jn53b2vNmZN/MIwk0zM7vvvm933r7fJEDgHaugSlAl0IyJFyZSSB4AAL2pUgHdDgIAAJjbyayDXY+5CG6KuXWQSQcliCGtGBW/PfaQkwwEN0yPgUjwTD3n4cqSNCW/O6zu6zwreSGB0eP5iAoq/H30/BV9iaOfzKV9zU7Pfyyfbi62+B9j+M9N7NESP1+Cv2dm8Hb4UxL+mqlHscKfiOBPF0x/UqM1qIejtftam+T2zlGxyO01N0od+ygAAHRH2wviJ+NWTld3s18gziAiYlu4GbD06kY+/678/K9Yhw3t3fMRQ98MAAB0LaJfgveqvqYryWWBmlUEsfV4i0YMiUE/FriwhSOzMwR9RA84Uu6MVqyTHDKPR4uMVqyDnHgdiBbbtWKHyATS6TRQM9iU5PfrpkhXTATSEqgEK1/hdHATbOUmaOAm2MhNsIaboI6bYDU3QS03QQ03QcBN8Pe/J/jNTfCHm+CXKJbYCH6G07qVIchnJ53t6Ec4rf3HramMQShNfYPv4bS+7MbCiQwAvHF+g2/htCF5vfccAMDgfuemoBB7ql4dMWhFmRSBpaEc0XxTakJvnbbElZwV+LMmubf9G7w+KBbFeucyFhE/JcXORvmSp0p/WiUYi56rGz0RjMUJirJauI2+CC7HCB7Ic32C3ggE4inExTaJn7Ook1O+onkxb4H+Tnnxc6ONO9Xz9zj3KcG0QS27gF5bCQNl+Bf99irKK3+/zZCrSfxh9EqQ7CAnfbbR0FWZyazxbTMh6Gvs4HpiP7vHb508tzsRg7eR0pbKb5BVt0ubfVf6qgYMows5otH/nGcWk4scyW9f7Pzr6QSVdVCQTYQPO1jS98YusXjpgq/z7qKZfAudhs4XDRHii503vQQAS44E+pbaq8IR145XUP3PkCqB81gGKZw9VfjmwEcAAAAASUVORK5CYII="
+  },
+  "&CDP-8CDE;": {
+   "code": "HD-49",
+   "token": "&CDP-8CDE;",
+   "label": "「兼」中的未编码部件",
+   "source_char": "兼",
+   "crop_box": [
+    0,
+    0.5,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-49.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAEFklEQVR42u2ZXWwUVRTHfyMomhgTUtlikZVITRFBKGpCAk/GxKjxxeiTtbUxGlZJA5iID0JsQow2NMEvEGOwoIUYEowmGAkJBEnTpilooS1du/3YfrqtD4LGB0SuD3dm9t65087sbn2792XmnHvO/c+9/3POnJ11BP/vuAULYAEsgAWwABbAAliA+RgLY9j0wWrvPnOdBVWKgHOjrMI3AxRbOUTk6ADaPEFzkSsMCzHwfaOyZKvqHQPgItClrjmtA6SMLdcp3k50Z9e7Bn5Z5woOIICesZHsB7P7jC8r4IiuAN3qQ6di8OZ7xyD5LmAx9I4MD+4D4EC0zzuFRNEYkDS09RX3vQbQvjEwMfPn1b/K8pE0FweDQ78OfBiiP762yucDUVQe5LLp3iCFqcr7k4l7HeB5RVtTWKJN/pGbGh3+3DTrflgRphMyugA2xaQ7Ez6548v2cdEXzC339hhAZ1QMLtTTPD9qNz9aLe+uzvJoXQCPxQ1YXfnxJeUZzgd3kFNcIrPIt2jwVz86pZucCTuirsPbAWiODSDaANg3apicUgFqgYM7CqiW2nzPUJjJd/lVOlvnqgpzkSzHQ6EsLQLI9PdcPhrO4tQ9Jb1wMr+f9ZLWGFsS5UsSVUuLe6Olx7Mj2SOhU7srE0sXJ2O+MsNrUXpVWNatSCaWL49RfmLs4A7joFbOb1eRPCmvr+7dL2+09Y8XhDBLdA0eOtQhhBDbAlaSBBF/RETxKbn+S4FGwqsWMUZE4/WkvNwe1Je3zU9n94p7vU3T7gU2f1oiB0IIIVo8o+16sXsXoL50Di4AsB94SwOYcJm4UiIHuUcA3k4Z2XLTTbUHT5R2RO58DtilKceEGHfbn1J2IOubYAZYENgBy34GYI8zXXQU1bjr85thdRNY7+Z6+Y9FAtS3AkwDg6pVzgPg6S+k5imntxiA2haAySVAv6q/BnBD5sgeV7dma6ZgkuXUhH//njfRCdBn9Alv9BeWB1q9AXjfmzkJ4Pc0Lypb7ogfRRk3fmSDmNbeGpMA/3rS13mnIxudb2NycPYBgFqvbnYD3OpNjgL8kz9f1fE5p2ksBsDBxwEaD3tyu99Y4IaUS7KJwM5k3Zkokl8H4ESAjxZNOqfYm4nWNDQHyWlpM5DXyJrwjQZwWnWZCPuFMhvJx6oAmkRloIXmTleSB3Bd9anImgAvOA1tYUeUCinCMpvOu1Jd8ACFEGI4PMF6gjtodw4Ap4XeEuX8H5oAkvq/9ZVWzNTEyeSvgJd/MvJkKwBZLQM/Mz8G7FaXfPOTH/rN5nd188pNd5v4svHU+8RrhlV1dWNkZ7dhQ+j8ek1q+Ajj7VDi96JnNOkJAMrm9YPULqDZE54FYFUhAI79H80CWAALYAEsgAWwABYAgP8A3Eq1UWULmO0AAAAASUVORK5CYII="
+  },
+  "&CDP-8CE4;": {
+   "code": "HD-50",
+   "token": "&CDP-8CE4;",
+   "label": "「段」中的未编码部件",
+   "source_char": "段",
+   "crop_box": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "path": [
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-50.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADuElEQVR42u2ZSWgUQRSGvw7BBUEvQWJE4xaXuCAhRhDUgxt6UQ9e1LgvqCFEUVFQRBG3g4LLwQVERQURd8UVJUER45Kog4lbxoBGRY9BXJ+H7pl0T5KZ7p5XF7Ev1dVTVX+9V/WW/40lmH0y+A/wzwNkhp14t3ZIoZ9xVthragE3xhpW0bhF5iR429tuX/UxJMFJp82rNySBFX8TIxIs9D9Uwjznm+ZvSDE0FEBd0/oVqcaGOoP4ATwYZsQOYuvvlWFGXMUCp33dW/WQq2Ivy+x5l3zO8wuwFObeExFZB8AW3xfCL4C97Tey23YQog7w3EZYCXA5yJX2fQbxQ9sezGZ8Axxw1o8GNErfhlaf68u3peFNrXAA/i15NQArzGUVIwDIMpdVDAGgU7z/6WtGf1UJegLQzgnJm63sgQMs67BmwAHgoojU7g8wPwBAKUDZ5oAbDACwpwX5S1+mmhUgHuQm9BePKuqjGnByXO9LJgzNVU9+swAi+R8b6ZRlwg5sFTWSbZYfZJpzFYkpo/eJGgbYdMcshXq1oaMWQMvhoC9tNQ5t9hH4E+89f/Ssodu4MY7evmkAtAV+AvC54uohOwPg6WBmAL000vcSoEak6qB7/iwBqFRJ38uAZYkbjFTDbh1nRwawz/1h6fj+/VKlAZlhbWBbwcAcbdO3t1rcPS+vZ5cEOzg+qUgB4A9QWdiyHQwqUjC0X0Bji7/U0kFDRT9xG5pHAlHxpj9aBVBy19+B3yYBTjjn4HnKn+gGHK+ybyyxRhcAO63bWiHQBVBxdhdABdDAFw1nB3DBea9c6yT1Dv+5o+HsAM6IiFRvdHY3JyKKqaMA3JLIjpjw86o0SaDIZ4DiuG7LanRZpshr99Ft/aBNY68vdy1/TJknN5yY4Vq9uFyXiEcPeVOst8GIeFJD+/L13eO13k/nJmsls3W9DFffm/HHNUmT3+AA/bzd5dGtIUtwrZ7OLNeg6TUxGnstaAk0yS06FV//iojICwBuBwVIEg+mySq7yiUTAWri+amSikREql1KWQ/Ao6ASpKoXfcz25nWRfOWYnMgp2xsL+vftpoMxgHK76Ry40O23BheyZOdbgk9JneJe63S6acvj1n96eHQPtEkXwDaz5gyq/mJJctX5BXASK68Pr785380d0gLIiDENF4lqikXzRk5NFyCnmRN/b69fMiA/r6vCNX0wvLmqo/TQI4E2BZvp+dZD1ZL3AUwJHpODVd9D/Onmn4C8gHOYlIA370eZBVDOi/4D/DsAfwFLnD2T1DIahQAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8D57;": {
+   "code": "HD-51",
+   "token": "&CDP-8D57;",
+   "label": "「慶」中的未编码部件",
+   "source_char": "慶",
+   "crop_box": [
+    0.18,
+    0.24,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-51.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAGuElEQVR42u1aXVCWRRR+PnLGyYt0xgRUVFAbSXCyzO66MmfqqoumLhTE1FAxlEHNf8PURsFKSUGo1BT/GEhMJbN0/Ms/BJGfj0/+FATkA83xosmfhtPF7vuz77vvy758003jufne3T17nt2zu+ecPfv5CP8theE5wP8eoJ9YrLjqoxemjJGyVtU9MAo+n89HPU+fPAsbFD0pXB3g92UAsCRLrK1uDNTtk/dPmBz3ipt8+MRzEIxkv1ffAoCWYMftO9lOXdMnTpiooCMSaQmv/sS104rTtaRIVoAK9+HMy/wZAFCiKp98VlPhcxC9NnbMyEgAuPg2m7nqNrJNidNO7WPmxmN+CcdSImrLBoD9nlREy1n/DEFi5l0bQDaVTNPGcNwLwDbW56xRUwMAm6wAswQ9+NUBfmA9ukxVCaIu58k0na0MsNu+NH7oqr6c/6nDWuaqAuyUrP10AEg+nm4WuLiojohojuNu4dTPOpJH7CQZFd0P/xwKAPn5wubjv+9+zz9S1WwRcB8AMJopNpBraU18Iz5umLkioJ8T1XMwEwDwKxHRZZFz5bEWfRelW47Nt+q7iJtmIiI6ybvPAIAiM8chkT2PvAJ0aMVOIiJaBGCrmSMgmK4Ul4Pm4NGGah8RAIAYAE/M7eP471kAwI6QXeZYAI8l9ffSAaDQg8tEs5RrlAkgCOBLAE1lF3JYzYdeALqZI7TUxptURABeKjyTZ7TuneEB4B4AYKSEk8+g4xQA0V4kDXxfHeCurhLbgUFT/Y1VcscOrwDRlto2ALm59t5zhkcNjRwc7SGq4IOpHc+NdmtDc+Mee6+0mKgR4aOUNqAcgJymvmbM6KiYUCI7R0qIf3XseJf2YGtNXRaweMp77jNoHWWeQVcEAMyY/Lpb8NZ0p/7WNlO5a4jbDNoAANpeCae2rsHOqq5pvBWwL1B4dbwLQBMAwNBFVJRM8v3Whrp1jrgTfnvHGYD5j1hnhVTU+9fbd2vEkEEv9jys5D5vasF0R4fj4l79RzbY8TIKKyVBG3a4+GQJdTTWVOVZK1fGjZtkDSz0rwVIkc8gCACYa5SvHVhtw5ufc65d7rxMVCyfAVvjN4HO9rbbjXY/svq1WGGL5A2caKzXMrtVts2AKaJcFjl/frTBNuS9AJBRwwp6fIFZm0raHXzyPI4p+oPU/TVyf9vFGf4wFJRU1O7m9PVJbdfnXXpPb00E0sRAuoNzfUNUCAC7e4sqAAAbiIi6cgDkNAqtiQCAJW2ShS0lLZhyBThnjdzl2+SiuS6Zz7rshkJctNktiiUiSjVtjIUFrG6leye4nWM21CLM0mvYYa5mo9nM6jKFSK13gK9NxWKuuDTx+nBY4+7WI36lGVwCANzUiqc1wQCMvXcBwBkiIloL4BQREd38KqAEsFHUEIA5RESUC6Sa2FZlmOxKmpeLOABgoVY6ogMQgHOSvuxCelQZoJ2lQ8xwS9lnMYBye1/NOFQqAuwVNLQFALbxwsfyO4BuX9UAWBKEF1gAdlho29ct9v0Rvd0ABXPNDOxHvDRCDCHJByARWBc7bFD/sH8eP+ru8O80JTJUchW7zcUi28CSXWSsV1IRs2SiHTZzHnESn3ZbaZFrWdDACmtY14Mi70GJ9Nn5QcV80aJse1CqtV36ayr/Ol/VwFNsicOHR0fHe8gXAQC+E/bfCe2mKXclHlNqdrTlWqmqNyuuDKAblkwAi3SeUtlev7IeQKFHgIDJm+fbkmC6laKGPUmahq8oJwV9zok+n3G/bOm62+QXIurtC9QX+bJ8DEXuAvaoq8jd1Qu0DCp2yALgkMzdwuWcTNPOVnGnGfaE8hrIV8AfZxy6tgdP+788TFyY5hjVNah2V1BalhD4HFLSj1lFl+Tt08yDqbXhek+OW4jfDspYzIddYqaThxchAGxlcq4REdv8q3jDfADANAoRgPuscpMTTSIiohZL4q2PAPyGUy3GTZ26e9tFoQGwUBimi81x9vyivWJQaACf8bu/PYvNo4nW0AAS3N8vgAMUCkAt94vOBy+ZQgHgBjRL1pYITw5OyrjU5RjpCe3SPgPccAs495tu/N19A8h0G6CYz8zpAwAf/gop8wkuuKxAfwzzCvAFxGuUmSr1vBvRT/oslld5ADgD43XCSuUzhUj3rNnvN6kBBOcC+r3OQiW6tErxpHDKvN47wHkAyLwl4akwcka/WHNLBiXvq3cHCF6VCW8unK2LSLHENSmypE+gt9dYS5rzevPf/Qf06+nxUcQHttaj7UbM4AvDs8dPaEDk2MmuqeXnf3t4DuCd/gUQ22rYxiptDAAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8D6B;": {
+   "code": "HD-52",
+   "token": "&CDP-8D6B;",
+   "label": "「虛」中的未编码部件",
+   "source_char": "虛",
+   "crop_box": [
+    0.18,
+    0.24,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-52.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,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"
+  },
+  "&CDP-8DDF;": {
+   "code": "HD-53",
+   "token": "&CDP-8DDF;",
+   "label": "「雋」中的未编码部件",
+   "source_char": "雋",
+   "crop_box": [
+    0,
+    0.5,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-53.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAEDUlEQVR42u2YS2xNQRjH/6O3Vdp6R66iohWEKOIRIlhYeCR2XVGvVIS0WikioUg0KjaoVyoeoZSooiEiaS00F2lVQ+vRlvZGXdRrRcQCGYs59/bMmceZ24aFnG8z53zfzPc785355nxzCMXflV7wAB7AA3gAD+AB/jNAKOrBnz8ZA1oJIWfeiGZCCCF72fU24pStH9wBPtZ82zF3obLPL9bsT8lxGCanGwOmT5daOwEAidZddjaC3377EtIAEABIgDFAIW0AgPguRSpn7tfjVdTkBPBin0HzpbWEELK71tmJ6iQLAHBBYgEAVLHrhrN5do9X+I5aABtRobLU08eleZKZtdg6at/BQ9b0VtlnKPTjg6PN3kEVa+I4ZfDu6e2E6N/sScNVtJObQWeo/eXLi0YpnmG6TK10DrW0tRxWWTcM7J+UlNg3Pj42LtYXE9OLED83WFe+awKxOTV5+ODUniba9iJRl5k+IW18NDuibpVWOfruqX5PoxVtiFiM1mZUlmD52JmLjB449H2A3zyTD6ryTC7BEubzunEmUwDolFrOotChuWp77FumgACwRY2ujNzV7HdEar0hgD4r121TeyilNFCkWz2g3RSW5TmHlG/7eBSAdmDZbYfugdtyumkOuMZGnJNt5ZwsW9OdEDV1jQmoAHkl1c2UUkp3R1T1hoD61XZH1TbLCqbKv9VmUzYI+aUHXHbEYIc4A37A53DP8yoAsOtp+DXmC0F+6gaIBO6tAvAi7Ke2oCtnrl6yrjaJrooUAKqegUMqbOoGsWdAPn6lEnCd8771OTdO4kpeh9j2KVUPACh2aLPMAWciCqGqOBi+KKW5DtM8MbX2KdJ4kLpsWRp+SyuEUZNER7MVgEQ1IM369HLKLwAAv+hovmvVKhZeG1k9yunYSWZYV/FVnssqjkZXgM+oHuwAALSnAcDr+ppjEcOUJ5NdQiQCJkr6twIAxoR+NASO85ajJ6WAJA1gpKT/I4lpdfKwQf37jZOHaIiusmPRpeoSb9Ws9FS/vhikurLFCrsi+wrqdNtvp+BVCWi0q46E3Ze5fD6aTQAbhG9LGFrg+vmrEbZdyQFkIADgI6e7BwDnC10LR7aekaI9ZbIl9p7TzTkFlGW6V6avWDNKW773AQC845VZi31DDUrfQpMZsBNTsUObbOI/LCO0gNju/7sJWq1fC+jBL6Tn0XgLdQNw16pu9ICf9j8t0ckB1kzTA75CkggKuUbIiWeRuzKrnao/Qp1ghlMmdTf75bX8yP1PlNIbMp8SQJ01XaNjQodkWjn2DpIQzWRNjFHUUySRXOy2iu44Kg+tDBU/KEvcAAuKAWCA8VHecb/O4KRfAiCKQz3vsTGKk77379oDeAAP4AE8gAf4V4A/oqfU2o518sQAAAAASUVORK5CYII="
+  },
+  "&CDP-8DE2;": {
+   "code": "HD-54",
+   "token": "&CDP-8DE2;",
+   "label": "「庚」中的未编码部件",
+   "source_char": "庚",
+   "crop_box": [
+    0.18,
+    0.24,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-54.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAFaElEQVR42u1aW1BWRRz/HdIkusw0Upg4BI5dgBqwi/bSVA/N9NhjE2SoiFiCZooTogg4Npl4yZCbeSkmsUkttYkMJR1DROQql/LwMR+fBH722pM128Pu+b5z9uyec/Z8Y9MD+7Ln7Pnv/7f7v+9+n0Zwd1scpgGmAf5TgJWapjUoAmhKfvBd92Or7iqAuXW19TcBW99Y7EJHfLXeyiiHdkdKPwCXN1vX2OtEPENRMDc7frapOZilIKJQWL6YyZYyEYd9KiIqBdAiohtuXitc3/4BF3lyVqTRPaeYxwaH+reJeC95adHzHoRqxcuhgycIIYSEe05+slQ8a8Nx3aNFcDvoZ/pa84h+WLKipYsWLo7B0TRH6h3Ppc9VNDveTNftEtO9/cyzmWl+HJ4HyBDQbHv5ofin/UYUHiCZ9fUPD/9Rj/zU7Iw0YF8xgLUrMnwhcEq/KBo2TMdP1OLzwT20y7MMHqXdp1pv7Annb9pZDfGtLexh4amYRcQ4XOIjitHGYhWRTrtUbrjTePgrVhEFrcZktBeNh0zaTdRqmqbtnFQXUY4kz22i47sIIYR8H5ldNOgmIgiFvdpGV08/TBFypsCywLwBPwD7bXR76IdGgQw+8AFw3ka300nMAe8AN+mMccvg+MXGdRzLFfmWCO49H3TTHMUGxydCgRsHOd7rszOzAUzMM1uKZys6aRoUEG/usJECwBbvIqoGAJQSQshtAYA5T457K97iRI6cBQCJpJQNVp0YJPk2sFmRp7BCyqQZ8zrzV/TcmpGcbvpgJtafMIiyWbHaF/pndubrzjqQbtn+4Sxj8Dkh5Nf69yIMc9sddBBUAKhhDA8V82vOnZACtEkzlx1gg4PgdVnxOwAAkNZrS4zqaSwQ3Ouk2QVEkvR7o0YkarPRpQ9VeQjRB2VWpMn8MpzkxC8v4YGEhPvi42fdOzNu5v0PJibJyhaBb01OhUJj1bbhZXP+pMeEyTkqddEgAIAGztHx4Gjga558U+bjc2k6PUoB3PhbAWjmffT0tQox8S+vRJ9bAQB71FKmhKTkyABlFLLRXiVKKZPFRnPNW9dFCCFku2QxRAngMl1vJBDX9EU+FfDsLnkFMOvgAgDgVbxJ2vU7818zS8l2sqT2sEOtbHFYFD32RN9HKG2hUmUXdlsLK/cCzYUaOy7UaT0KO/iGHgxEy+gHAHQQ8nvTSm5+q3cl59pMkcu/W5f5uOyAJxWslwrgnS7PVkQL9y94Dj0j17eLOG+cn5qclKhyjKWR9HZ0Tq8+VC7y6ycXpKicN42tUBvKsZai1vbh4Sth5TNaBIC6Uht96RTxL/N1dQWxiiNclzdcCZM89xLUFYDGoZrI+GoA+FLn4GIAcGJwJpYbPhYqaGzZKLYD6uJTAKCFfB5jq+RezKrgAjIEAOjzt4M7AFA4T7iEZnoYR/oPAJB1ztcOygFglMhDNaLF/Vd+lFwuD+7NpjMGTWwf+wQIOm0gYH4pVNcBgMoUoQgP0C7NfBir05R1UCE1ca48YbkSw4o70PCj5CcD2r1gvD/FjCj9J7UdFEk20MLqddPQITbxMyUl7xb7T1h0dWHc7K9Si6YOCuBpIrchoVgBWGw6RWT3X+diA6gFX2/ZEKpjATgmD9G3vAdwOcFx49gj+qhHEc76BGhyvma8aiqNfvMDsNu4JJRNbDX5UtENZYBidwl/a3bX5Z1KAMZNTYWjdA9YQ8Ix7wDGCeeCi4HwPzWUdHsCmGBV0EfuTlRpi2x7A64AdYz0mpdAUyKIng1BJ4BuRnXaY7R/Xxiha3UJQHgNAODd894zYr4kC5SNCABotmqcVKoaCmSJpk94bzr9p4FpgP8jwL9d4N4efX6X4wAAAABJRU5ErkJggg=="
+  },
+  "&CDP-8DE8;": {
+   "code": "HD-55",
+   "token": "&CDP-8DE8;",
+   "label": "「壺」中的未编码部件",
+   "source_char": "壺",
+   "crop_box": [
+    0,
+    0.5,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-55.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAEeUlEQVR42u2ZS2yVRRTHf18t+EAQFSWhMYUaujRhUTHumrgwGt3oSq2AQsWWKPhCEKPxUZpoJG3air1SlRpUIC6ghNqkTbVCq/XiA7ill1Zuq7SlVFkYikJhXHyvmfnm3vv14crvLNo5Z86c/5wzM2fOfNcS/LeUQwQQAUQAEUAEEAFEAP8/gEOWZXXLgmRzdZllov1GY7JGqyPLlRUmgDvtOuaX/hO9n+gGVhQsvi3PKgQebCsO2t8qM/d0LbcbQqJGgC0fbQiOfWpH57CrZUs6RIDUId84QlmjJF0gj8paNQC8HLD/huLNkAgCnAlaro0PANAiqR0G4PP0Djyy65QklTReUo1vi0vjvvfVhgA4q9t/1Z3TiArrN4/bCh8AlO3TJvaCPlXdvuP+ZwG/dBfLzZ5/qklW6mobAeoMK++1nrEt/axrrAHgdw3gbU2rF3hiOGhfeOegttr+f4e+zjcBkKdJl2j8IWi637gDHaC9DlsdmEJlIOTSLvepX5jJSRWDDzsADwRmMF8XjAEs1KUFmXORl1sWmwFWS4JhgBvtdmepZa04GCLZjThsVVBjnj7hHoBbgF+rrLtjsPM+qzYrwAKHfSioMVcH+A5gYKDOun29K1pnNaVFsJfiazAeHyFEHKAxbU5z6fU0i4wyqtugMQDQ6fPNvtEnd/f1ekwqM8CGdA6IDoBVgx7f5Vo8IIQQIkF652WAJEBfoPt0zB3/oRqi1T0O5wIksgCICohpfUM75SB/4YpPAK2eUruzX0U2ANH+rZNVtjUkhBC976uLuPqknzj3SwbqAWgQ2QEcOgmAemu+2zac1sDaTAsghLACu85SuPV3LSvMWJZYAMmlaftzgwfDQ3i2uGhRtrJnEKBkaQaNoFP2oXv+uAhDewDaMiiYogfA4VD2xbrMK+Cla4XqvJxpoL4Wv/1DlVWj5OJwIRJHAXaZJxQHaoQQ4sftkpFXJhciAVBv1j8GUFKvT7Nl8gDvucxXUDOYOZeurJyCB0763e2UvT+5fU/Lljc3tPZm2QWkO53PCSHim3xbbzl9TvFR2ngk3DYzAqwB2FepxmGP3dcE2XZmuBC5tNFtONXpkRkA6PGsv5P04LY6nb/NAMAxx3yz7E+P6t4MhOigy5WqFu0XT2gA4yszBY+Ke5W6xViwhqFckzBfdBf53GyAx1WNm6f7Ti7SrxT/Ynhsch6EeIhfVku7eVJpOjMAl9QpXwVww/TWQKW/VYuzjDU9kEylRMGyBZMHGFe30rXeH2/TDZ5KVrhMSfnyrBeO6VR0eeyb/qj+9o+3BCe06nTWg2YAiHtsDODL7S9m8HlvxrrIXPmk8hk+Nzo2kKoJs7IVm0KHaCjRMZWvRG3BZ6z8yvvrj3NnR8dGdkz9M1SiOLiLEn+OjY6dqc42dO31c+fMue6a2VfPys3NyckBceXK5YmJSxcv/nPhwvj4+fMxYHO5H2BhLElVKsvLW3jr/IIp+eIBxEoNva8VLlmUP71vdlb0S2AEEAFEABFABBABRAAzQv8CRrB57egF/lgAAAAASUVORK5CYII="
+  },
+  "&CDP-i004-8CDE;": {
+   "code": "HD-56",
+   "token": "&CDP-i004-8CDE;",
+   "label": "「𢈘」中的未编码部件",
+   "source_char": "𢈘",
+   "crop_box": [
+    0.18,
+    0.24,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "Noto Serif CJK SC",
+   "png": "HD-56.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAADQUlEQVR42u1aTUhUURT+7nujpVaEOExW5ITLGGgRrYoIgghctYkopVxEAxqUmtIPaUJmlJRRCqXgz7pFmIuoCG1lgTVRS9FARA37MSrEmdvivXk/M/fd+97Mu4Tw7ubed+bwvjn33HPOd+4MoZA7FAQAAUAAsPYB1FZ3ei8rf05OzS2vbPaMQN2NfgsW9TLcblGhudwpxQdm0k14Awh53NFETO4paoxJPqZ/ZMeB8t8DbfhWnk4WjM/VmHkg04JdwEOyIA+AAAAiH3IPND7J6dLn3c+yAEbHBQDrtKmAp/O6Ib2q6s108kgPnkZ1CxkjGZrSFvOfVlUnpR8HzXV8tt2eTZt9rwNxezZN+g7QMyK5orVV2XwQwtXrkmtygeyiL4vGi3LRwNvoti1bS8M2YRN2bC+PuKxs2mFqQRu7Zp8xFC+ZQkNWM5R30S8xVjcYnw4u5F0PUuA5qeWCXwWn9T3j/f3THb6xilMVDOFpH0vmN9nkVw36A3/GlzHJABUH7uQaaK4KEgEayVePAMXaVOqas4Tf8AKteSXj+yt3tcXlMppmBJSkg7o+ZAhNTezvOu+cTX3yhXM2veknwWNt0bElxWZFStUha8PmboDqDLohxFIFMO6h4OiEacYmZDeo5zTpxYSngvNbm5bcdz/HY56OqeI+2emq3x3igPh2dyAbwCmSFdkAqmyA0JoHKJQNsD4A4ANQC8uVBLBhjVuQwsa8WUUqJwAPrKKIR9+TCANAzy97Uk2qndriXjmDVXQUWOpoUu3mMYA6UL9YxRizR1vVpkfS2ljdiUdqrEakyLCxrrayCkN80qxTlAzxtqiWfYdtaE0zxfdZrIK9RWhigT8XtFD1M9anv8zam2YNlawXHBa1UNHsW7cr+5gAxawu8rHYhaMZIdM71872wbVEtgMWLVoJlg/6MtjdIucqoTzCaONFX78WwAnLcxnnFL3Khn4BkQW0G0Cf4DLE+ScWiAEoALzL8bblrJswvQ1gz7z7bsQynsCNBZT3Cq4Fc0d1O1r4zHVQTGv5DqBxbZ50akAgsoFN6Cbqi5IEhNThUImSAmA/xZ2LhBK6CQA+DhCqLk/sde7Xgj8NBAABQAAgHv8A+6th2jkEl8QAAAAASUVORK5CYII="
+  },
+  "&CDP-i005-8851;": {
+   "code": "HD-57",
+   "token": "&CDP-i005-8851;",
+   "label": "「𠩐」中的未编码部件",
+   "source_char": "𠩐",
+   "crop_box": [
+    0.18,
+    0.24,
+    1,
+    1
+   ],
+   "path": [
+    1
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-57.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAFfklEQVR42u1ZfUxWVRj/XVII+iMGCQryEWkhoDnXH7W1sVVbW/1vW6IzIC1jopPIakhrQAQ6izCn7/gKU9ksxgSspQQaidmrviKCfIl8yGcfa1OquU5/nHvve++559577sv7/uN8/jn3PPec53ef5zznOc95rkQQWArCA4D7HmCR0wn97j+h8TxJCsK9f+bXrzCdQLQE4AgxpYm2chMhb8yYTtIBfAYAqOUM62suyzARnuW6QixI0m601ldpe+YFlTU8eWtooN5M/dK1qcttTKoDgCS3xc+P//Xb7OcW895ck/pkrNCi6fQ5JzKjoMFDxEmvgaoCn3amJSctDYyb5qQkJyX4tA8YDT4ulJd51a/9E7/XISs8KiYhPmEhO01vsRoudyHEhIqIQMeiMNrsEJnaViRJkpTd5chEZyizUmVM8RUfrfZKqHJioj9okyh3J6WlUmE3+003q6X4TG932okGByjTLXfbabdDfX+7bS+7pU9aLzIDsIfOGtWEVwDIJYRMdlRsZr+u4oqtFzEAWxi19iiiNhlU33teyE0ZANZus3y7lncK7wMbALKTlb3F5Xa00fjBzsvsW0Xbj8LuhEbGxqcuNFTIh5RRp0v+CRVDtInROoqQs4uGCnlNtcfgi7S55x+AKdrEaVgptJn3D8AEbTiH7d/+ARijzTItL9efGsgAS7S8hIUB6M/ko5wRcTwTDfQPTuDpl6J9O/RzdL0YVoP2rveVx/07nAHM0SZZN4La6y7tdJ79QJfH/JvvCGBa55kyrVQees9tNUy/60yDcdrwUvHyxSUs693klUmxzgBGjPtMJa3891KeSoz2xYuGbIfnpiU/scz3aEo5RUw8zAYAtDT9OOxLNOW46TNMn6a7r/jvEriaC+CPUNFtPA0AIMpvAIMAgG0IGEAPACCdHRK5IADtoU9P/FvxzJDxOH0ewOSRPZ6BOmxPfW61vZuaXQ3MbgwjrUVaSQft8iJ6GOQLAYz9UMb52HprgFYAwGk7gKn2/RmmFp+x2mhd2iyCP/2Gx11ruaRRxGINAACvc7R8GwDOV2aKOM3X5ia6BgBoMIgf/N6JV94wN1ELAGC9ZvDt4es9FXYSNwaHhoU+HBISHBK8OGx5msU+kLRpr7vvWim/RhH5WER4+KOPhMU5PQ9oIDqB6c7rBYZRGx6Pj4tewi+sHIt4Weg8aJJ7xcz7I+03LeP9IQBfiWTXi+RAp/Hx7QAwlp5o+YG9ADaVCGjQDAAXCCEXKf8dtz52jDfW9XBDATWt/RWqWZU1uAHYN0kIIS4vQh4A7DLO/1TJy4UAXPzPK1DLeRhnBlxWDJEnBGB4m6kxEo0RLdxLo0V9RgtQanh7Qje5BAB28+XbA7TyxgzQDFTpumlpVn2tJqa7e+0X+TtUm/nIF0z/qNz5UiluzohcxBtg6oSNLGMbIYSQRip+n+BN/3i9KcDPxjzvslICLXNYSuAC6ENwHgCgxgMAhbPEHwDTep4arXJGnBdDhBIKeXF3+VJtEctYlLviYKAASIuM4AoUAPlJWYdOPwBs5L3wqDGiw1Hll6E502rwGvW6lS5Vzfj8F2reCHCxaBQAkDSlsrKjM76ZE6x4MXQVACo0jJMAejmxFEClx4c1OK1PaWuZ3I392M2HLzkEOAwATfJPLpooNWvfZ3FMkn/sqjjAVgD4lhBCfnlLTiIIJzBxfqwJAsjnzajLdMWK7ZbWEoCtu3/IGXOAJ75G0ES5+mn8BM5QxPqkW3QN+vQTzaJCi3ZQ1YADL9LLNw/+F5RfWGfta9da8qzVrZrVjj/leShtXbTTnXxIM0rscBGstih0x/soUPzz4Vej9w5z/DX/lBJYOkgAIOi/dc8iMACB+BP4AOB+BPgfIo3GEL6QQVoAAAAASUVORK5CYII="
+  },
+  "&GT-K00859;": {
+   "code": "HD-58",
+   "token": "&GT-K00859;",
+   "label": "「𥈠」中的未编码部件",
+   "source_char": "𥈠",
+   "crop_box": [
+    0.59,
+    0.24,
+    1.0,
+    0.62
+   ],
+   "path": [
+    1,
+    1,
+    0
+   ],
+   "font": "AR PL UKai CN",
+   "png": "HD-58.png",
+   "note": "手绘/描摹示意（按代表字 IDS 区域裁切），不是 Unicode 编码，不参与识别。",
+   "_data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAACqElEQVR42mP8z0BbwMQwasGwt4CFVA1vvn748us/K6+IDLUtePr0+o0OFJFyX2vC2hgJ5oMH7989ffZsMnbJXa5kW3D39ZunTx4vJKS/tYpkCw7df/poJvFxEreQVAsYSY32u0o0TqbKh/FK/0cHZFix4D9uQBULGGpxW0BkHGTy8/JwsDL8+fq6jcSoxmdBlrS0lDgfjwiagulZWIOaaAtimaVl5OREJXAHyD5nrBlSnsycjE0TVtFrmjQuTbUu0rq4NrhMJQtW4JLQe0ydOMBTmPynhg9O4MvT1LDAEo+cCOVVJsN5PHL7HKkQB7hiIMnFQpEalf5ZbILptvo6ZNfJBD0w1VmdpPoAPziKpr3/PgENpFqAWi7uJ0IDaeafRm4W3SbKRaRZEINor7wg0sskmX8fZnzHa2K1kJZMl0KomnwR4lPdf9LT6C1Viprv3XiaWAwMDAy7/quS5CbMSj97Ck7VvSy2RqRmTCytioN2NO7hrKV1F8qGmhZgC6L/tPXBWur2/RlHhxJGLRi1YFhakM3IyJg++xYtCzsI6AlSpK0FDAwMu11obAEDw14nGltAYhOCnFSk1kdtHzyXQhd5IU5VH0geQxeRuEGJF7A0JzdiKLr9n2yAtfG7itJuCsHW9Rp0C0qpbMH/Reg23CPXAhzJNLYfTWA9NSP5///////XUSkWcGvMp7UF/xNRLDhD3ThgYGBgmIfCu0yDsgilFLlJi8IO2YantGn8MhIeGKWsuKa87U2oPoDbEEOrCud/DrTioXZORoAuivIBMTl0FwMDQz65OZm4LtRs0YDRPhodLThBawssG2jcEWdkYHglSuM4EDtC60i2nUw9G3AMvcb9pxLA3Xzf4E8VD2AOa7Z8ZPzPwMDy9ZSFOG1S0WhRMWoBqQAAwri4psxwBdEAAAAASUVORK5CYII="
+  }
+ }
+}

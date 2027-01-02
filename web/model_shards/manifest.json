@@ -1,0 +1,99 @@
+{
+ "format": "shuangji-model-shards-v1",
+ "version": 1,
+ "generated_at": "2027-01-02 16:45:29",
+ "note": "分片模型顶层清单；每个模型入口 manifest 指向核心索引 index.json（核心子集 coreParts + 基础片 + 专家一级/二级片）。",
+ "blockSize": 8000,
+ "models": [
+  {
+   "id": "raw",
+   "kind": "raw",
+   "label": "未量化原始大模型（分片加载 · 逐字节等同 SJRP 整包）",
+   "manifest": "raw/manifest.json",
+   "charsetSize": 69427,
+   "bits": 0,
+   "blockSize": 8000,
+   "expertChunk": 8000
+  },
+  {
+   "id": "pq8-40",
+   "kind": "quant",
+   "label": "8-bit · PQ 40×256（默认 · 最高保真）",
+   "manifest": "pq8-40/manifest.json",
+   "blockSize": 8000,
+   "expertChunk": 8000,
+   "charsetSize": 69427,
+   "bits": 8
+  },
+  {
+   "id": "pq6-40",
+   "kind": "quant",
+   "label": "6-bit · PQ 40×64（均衡增强）",
+   "manifest": "pq6-40/manifest.json",
+   "blockSize": 8000,
+   "expertChunk": 8000,
+   "charsetSize": 69427,
+   "bits": 6
+  },
+  {
+   "id": "pq5-40",
+   "kind": "quant",
+   "label": "5-bit · PQ 40×32（轻量均衡）",
+   "manifest": "pq5-40/manifest.json",
+   "blockSize": 8000,
+   "expertChunk": 8000,
+   "charsetSize": 69427,
+   "bits": 5
+  },
+  {
+   "id": "pq4-40",
+   "kind": "quant",
+   "label": "4-bit · PQ 40×16（超紧凑 · 最小体积）",
+   "manifest": "pq4-40/manifest.json",
+   "blockSize": 8000,
+   "expertChunk": 8000,
+   "charsetSize": 69427,
+   "bits": 4
+  },
+  {
+   "id": "pq8-20",
+   "kind": "quant",
+   "label": "8-bit · PQ 20×256（高保真）",
+   "manifest": "pq8-20/manifest.json",
+   "blockSize": 8000,
+   "expertChunk": 8000,
+   "charsetSize": 69427,
+   "bits": 8
+  },
+  {
+   "id": "pq6-20",
+   "kind": "quant",
+   "label": "6-bit · PQ 20×64（均衡）",
+   "manifest": "pq6-20/manifest.json",
+   "blockSize": 8000,
+   "expertChunk": 8000,
+   "charsetSize": 69427,
+   "bits": 6
+  },
+  {
+   "id": "pq5-20",
+   "kind": "quant",
+   "label": "5-bit · PQ 20×32（小体积）",
+   "manifest": "pq5-20/manifest.json",
+   "blockSize": 8000,
+   "expertChunk": 8000,
+   "charsetSize": 69427,
+   "bits": 5
+  },
+  {
+   "id": "pq4-20",
+   "kind": "quant",
+   "label": "4-bit · PQ 20×16（超紧凑）",
+   "manifest": "pq4-20/manifest.json",
+   "blockSize": 8000,
+   "expertChunk": 8000,
+   "charsetSize": 69427,
+   "bits": 4
+  }
+ ]
+}

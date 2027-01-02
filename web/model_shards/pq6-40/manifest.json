@@ -1,0 +1,12 @@
+{
+ "format": "shuangji-model-manifest-v1",
+ "version": 1,
+ "id": "pq6-40",
+ "kind": "quant",
+ "label": "6-bit · PQ 40×64（均衡增强）",
+ "index": {
+  "file": "index.json",
+  "bytes": 85583,
+  "sha256": "65f5c4e26ba61f50eb66af10ecae76c8f1df9c13b3073d0271a8938913a2f6da"
+ }
+}

@@ -1,10 +1,31 @@
 {
   "name": "shuangji-ocr-studio",
   "version": "1.1.0",
-  "description": "霜迹 OCR 工坊：自研离线 OCR 库（通用大模型 + 18 专家 + SJS3.1 笔画码表），提供轻量推理 API、全量 API、浏览器 SDK 与 Node/Python 训练入口",
+  "description": "霜迹 OCR 工坊：自研离线 OCR 库（通用大模型 + 21 专家 + SJS3.1 笔画码表），提供轻量推理 API、全量 API、浏览器 SDK 与 Node/Python 训练入口",
+  "keywords": [
+    "ocr",
+    "chinese-ocr",
+    "offline-ocr",
+    "browser-ocr",
+    "ocr-training",
+    "custom-ocr",
+    "font-recognition",
+    "glyph-recognition",
+    "captcha-ocr",
+    "noise-reduction",
+    "snow-noise",
+    "local-first",
+    "pure-frontend",
+    "file-protocol",
+    "model-quantization",
+    "mixture-of-experts",
+    "self-hosted",
+    "computer-vision",
+    "shuangji"
+  ],
   "license": "MIT",
   "author": "DandanLLab",
-  "homepage": "https://github.com/DandanLLab/shuangji-ocr-studio",
+  "homepage": "https://dandanllab.github.io/shuangji-ocr-studio/web/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DandanLLab/shuangji-ocr-studio.git"

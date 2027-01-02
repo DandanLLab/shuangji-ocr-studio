@@ -68,7 +68,7 @@
 ## V38.1 训练/模型资产更新（2027-01-01）
 - `tools/expand_utf8_full_charset.py` 扩字表到 69,427 字；`tools/train_common_charset_expert.py` 训练常见字符集专家（378 字 × 11 字体 × 3 风格 = 9,888 原型，第 18 个专家，priority 52），`tools/register_expert.py` 注册。
 - `tools/fill_missing_strokes.py` 用 Unifont/FreeSerif/DejaVuSans 补 `font-ext` 54,700 条；`tools/patch_latin_strokes.py` 细化拉丁 36 字符；改完笔画码表重跑 `tools/build_stroke_codex.py` 兼容检查。
-- `model/big_model.json` 69,427 字 → `tools/embed_big_model.py` 重建 `web/big_model_data.bin.gz`（46.63 MiB）+ fallback（62.18 MiB）；量化重算 `tools/build_quant_variants.py --sample 8000`（当前 8 档仍是 V37.8 7,165 字表快照）。
+- `model/big_model.json` 69,427 字（24 专家）→ `tools/embed_big_model.py` 重建 `web/big_model_data.bin.gz`（gzip-9 97.74 MiB）+ 两片 fallback（80,000,260 + 56,655,399 B）→ `node --max-old-space-size=2800 tools/build_runtime_pack.mjs` 重建运行时包 → `python3 tools/build_model_shards.py --models raw` 增量更新分片（带 `.shard_build_cache.json`）；量化重算 `tools/build_quant_variants.py --sample 8000`（当前 8 档仍是 V37.8 7,165 字表快照）。
 - 开源白名单：`docs/开源清单与白名单.md` + `model/open_source_whitelist.json`；自研 `model/*.json`、`*.bin(.gz)`、`model/experts/*.json` 全部入库（big_model.json 除外，超 100MB）。
 
 

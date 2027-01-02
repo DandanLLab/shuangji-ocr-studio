@@ -1,0 +1,6294 @@
+{
+ "model": "pq4-20",
+ "charsetSize": 69427,
+ "bits": 4,
+ "nsub": 20,
+ "k": 16,
+ "subdim": 20,
+ "D": 400,
+ "fw": 20,
+ "fh": 20,
+ "blockSize": 8000,
+ "expertChunk": 8000,
+ "residualChunk": 2048,
+ "baseLists": [
+  {
+   "name": "大模型主原型",
+   "C": 69427
+  },
+  {
+   "name": "字体分组·sans",
+   "C": 69427
+  },
+  {
+   "name": "字体分组·serif",
+   "C": 69427
+  },
+  {
+   "name": "字体分组·kai",
+   "C": 69427
+  }
+ ],
+ "nVectors": 712492,
+ "reconCosine": 0.8495437359511853,
+ "reconCosineP05": 0.7254703164100647,
+ "residualCount": 14273,
+ "sourceBytes": 284996800,
+ "coreParts": [
+  {
+   "id": "charset",
+   "role": "charset",
+   "file": "core/charset.bin.gz",
+   "bytes": 142756,
+   "raw_bytes": 221808,
+   "sha256": "8ba8fc130b92439e9334971560630f62ecdf7f1d209ed9eb024149016f712789"
+  },
+  {
+   "id": "meta",
+   "role": "meta",
+   "file": "core/meta.json.gz",
+   "bytes": 380,
+   "raw_bytes": 486,
+   "sha256": "cfeeecf41afdaca90b075505482f2b3608bc60e817b0ea732a8f0b94a5485ce8"
+  },
+  {
+   "id": "runtime_logic",
+   "role": "runtime_logic",
+   "file": "core/runtime-logic.json.gz",
+   "bytes": 20689,
+   "raw_bytes": 80295,
+   "sha256": "91f8bef105ecb456e14b085553fafd91a1411ffbd05859441a1c712f3c0b4390"
+  },
+  {
+   "id": "noise",
+   "role": "noise_model",
+   "file": "core/noise.json.gz",
+   "bytes": 1759,
+   "raw_bytes": 6377,
+   "sha256": "b598068a91994d1c1f1bf00474362352aec537407750bcf3570662c95481a620"
+  },
+  {
+   "id": "trajectory",
+   "role": "trajectory_model",
+   "file": "core/trajectory.json.gz",
+   "bytes": 356,
+   "raw_bytes": 532,
+   "sha256": "42d63331a687562b3b34be38b566cc77079a49b771a079971730cfac2f066f0e"
+  },
+  {
+   "id": "weights_metrics",
+   "role": "weights_metrics",
+   "file": "core/weights-metrics.json.gz",
+   "bytes": 691,
+   "raw_bytes": 2200,
+   "sha256": "0a5b5ffe0cdda0f16dad1b7e10152fc16aa6e60ee7d1773f3a46ceb05d95448f"
+  },
+  {
+   "id": "codebook",
+   "role": "codebook",
+   "file": "core/codebook.bin.gz",
+   "bytes": 3198,
+   "raw_bytes": 6400,
+   "sha256": "19764bd9b02c4ba9d20b8659d84d7eec6533175eb44b938ba1b1f76944b8a485"
+  },
+  {
+   "id": "residual_index",
+   "role": "residual_index",
+   "file": "core/residual-index.bin.gz",
+   "bytes": 2410,
+   "raw_bytes": 28546,
+   "sha256": "b5458c8773e6b975e883d78c22015a6fceb87e31408b77a81264333cc0b97628"
+  },
+  {
+   "id": "residual-00",
+   "role": "residual",
+   "file": "core/residual-00.bin.gz",
+   "start": 0,
+   "end": 2048,
+   "count": 2048,
+   "bytes": 329467,
+   "raw_bytes": 823296,
+   "sha256": "ba28270b9d9b86393fb18be7a0360a39b617f9e700f0848e84f908e76554454d"
+  },
+  {
+   "id": "residual-01",
+   "role": "residual",
+   "file": "core/residual-01.bin.gz",
+   "start": 2048,
+   "end": 4096,
+   "count": 2048,
+   "bytes": 137420,
+   "raw_bytes": 823296,
+   "sha256": "c3a73b18a57f5de21928161e881b14e5060308420a84ebbfb38b46d9baf0aa8c"
+  },
+  {
+   "id": "residual-02",
+   "role": "residual",
+   "file": "core/residual-02.bin.gz",
+   "start": 4096,
+   "end": 6144,
+   "count": 2048,
+   "bytes": 144315,
+   "raw_bytes": 823296,
+   "sha256": "79c8d57e388e815a1eab6097c9e3d6b2d2593716ff37219faecfeee7c26c54f0"
+  },
+  {
+   "id": "residual-03",
+   "role": "residual",
+   "file": "core/residual-03.bin.gz",
+   "start": 6144,
+   "end": 8192,
+   "count": 2048,
+   "bytes": 298083,
+   "raw_bytes": 823296,
+   "sha256": "83310a60c9d4b13da53510149632a3a273f562fcd26e56bff4bed763a16472af"
+  },
+  {
+   "id": "residual-04",
+   "role": "residual",
+   "file": "core/residual-04.bin.gz",
+   "start": 8192,
+   "end": 10240,
+   "count": 2048,
+   "bytes": 273543,
+   "raw_bytes": 823296,
+   "sha256": "b77b79f1363883b0e24252357f3cde5b66d723b172be4013b0cee509010fccdb"
+  },
+  {
+   "id": "residual-05",
+   "role": "residual",
+   "file": "core/residual-05.bin.gz",
+   "start": 10240,
+   "end": 12288,
+   "count": 2048,
+   "bytes": 201758,
+   "raw_bytes": 823296,
+   "sha256": "87bca3758462877900ecc78f9ad79332330605c878f175ffb8cb4456f83d03d3"
+  },
+  {
+   "id": "residual-06",
+   "role": "residual",
+   "file": "core/residual-06.bin.gz",
+   "start": 12288,
+   "end": 14273,
+   "count": 1985,
+   "bytes": 109715,
+   "raw_bytes": 797970,
+   "sha256": "dc68048958ec6d80b6e51eab323a248ebf2bd1793941feec9e0ab6a0caeb6d55"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "b00",
+   "start": 0,
+   "end": 8000,
+   "count": 8000,
+   "file": "base-00.bin.gz",
+   "bytes": 384667,
+   "raw_bytes": 768000,
+   "sha256": "b6b76e40ce0a72a929cd7930fcd63fd4dd073f68594d3a8479a1c7d989503e46"
+  },
+  {
+   "id": "b01",
+   "start": 8000,
+   "end": 16000,
+   "count": 8000,
+   "file": "base-01.bin.gz",
+   "bytes": 389118,
+   "raw_bytes": 768000,
+   "sha256": "6b08acd9ea11bd0da318644a097f77056fa4c15cec9bdedae771e14bee0cedfe"
+  },
+  {
+   "id": "b02",
+   "start": 16000,
+   "end": 24000,
+   "count": 8000,
+   "file": "base-02.bin.gz",
+   "bytes": 395070,
+   "raw_bytes": 768000,
+   "sha256": "06e245927a8face27509c5d1b50e7a4a3b948a6e8ef552f53945067d684e6d51"
+  },
+  {
+   "id": "b03",
+   "start": 24000,
+   "end": 32000,
+   "count": 8000,
+   "file": "base-03.bin.gz",
+   "bytes": 390953,
+   "raw_bytes": 768000,
+   "sha256": "667b23599b172f120f700d42167060de05cf326d2aebc48364c5c54ee231bedf"
+  },
+  {
+   "id": "b04",
+   "start": 32000,
+   "end": 40000,
+   "count": 8000,
+   "file": "base-04.bin.gz",
+   "bytes": 390961,
+   "raw_bytes": 768000,
+   "sha256": "e9a8c5a5822b17335c5999865fa46cb181eee288526af6e4ae83972af2f6d756"
+  },
+  {
+   "id": "b05",
+   "start": 40000,
+   "end": 48000,
+   "count": 8000,
+   "file": "base-05.bin.gz",
+   "bytes": 322600,
+   "raw_bytes": 768000,
+   "sha256": "3ec66a50cba40e4b7f3208c98f9cb6893083d82c8f412202da331ee892b1de4a"
+  },
+  {
+   "id": "b06",
+   "start": 48000,
+   "end": 56000,
+   "count": 8000,
+   "file": "base-06.bin.gz",
+   "bytes": 348725,
+   "raw_bytes": 768000,
+   "sha256": "980ab90d6ec90141a4c321ad29b07375ab43626505615330670400ab7cd71dbc"
+  },
+  {
+   "id": "b07",
+   "start": 56000,
+   "end": 64000,
+   "count": 8000,
+   "file": "base-07.bin.gz",
+   "bytes": 392253,
+   "raw_bytes": 768000,
+   "sha256": "319f0f29df82a405494745f3352f3be323e1499995f73f60595ab5d106e3dae1"
+  },
+  {
+   "id": "b08",
+   "start": 64000,
+   "end": 69427,
+   "count": 5427,
+   "file": "base-08.bin.gz",
+   "bytes": 276419,
+   "raw_bytes": 520992,
+   "sha256": "30638fc238ca77b2baaf91713da6fdc8ff7bdf49c57ef7874d4c350d6c4267d5"
+  }
+ ],
+ "experts": [
+  {
+   "id": "extra-0",
+   "source_expert_id": "extra-0",
+   "type": "extra",
+   "priority": 50,
+   "name": "captcha_model.json·主",
+   "C": 106,
+   "shards": [
+    {
+     "file": "experts/extra-0-00.bin.gz",
+     "start": 0,
+     "end": 106,
+     "count": 106,
+     "charRanges": [
+      [
+       256,
+       256
+      ],
+      [
+       355,
+       356
+      ],
+      [
+       379,
+       379
+      ],
+      [
+       456,
+       456
+      ],
+      [
+       499,
+       499
+      ],
+      [
+       651,
+       651
+      ],
+      [
+       947,
+       947
+      ],
+      [
+       984,
+       984
+      ],
+      [
+       1045,
+       1045
+      ],
+      [
+       1315,
+       1315
+      ],
+      [
+       1344,
+       1344
+      ],
+      [
+       1380,
+       1380
+      ],
+      [
+       1681,
+       1681
+      ],
+      [
+       1936,
+       1936
+      ],
+      [
+       2111,
+       2111
+      ],
+      [
+       2278,
+       2278
+      ],
+      [
+       2282,
+       2282
+      ],
+      [
+       2378,
+       2378
+      ],
+      [
+       2430,
+       2430
+      ],
+      [
+       2545,
+       2545
+      ],
+      [
+       2686,
+       2686
+      ],
+      [
+       2768,
+       2768
+      ],
+      [
+       2823,
+       2823
+      ],
+      [
+       2901,
+       2901
+      ],
+      [
+       2951,
+       2951
+      ],
+      [
+       3030,
+       3030
+      ],
+      [
+       3211,
+       3211
+      ],
+      [
+       3304,
+       3304
+      ],
+      [
+       3663,
+       3663
+      ],
+      [
+       3795,
+       3795
+      ],
+      [
+       4176,
+       4176
+      ],
+      [
+       4248,
+       4248
+      ],
+      [
+       4251,
+       4251
+      ],
+      [
+       4339,
+       4339
+      ],
+      [
+       4690,
+       4690
+      ],
+      [
+       5318,
+       5318
+      ],
+      [
+       5323,
+       5323
+      ],
+      [
+       5336,
+       5336
+      ],
+      [
+       5639,
+       5639
+      ],
+      [
+       5678,
+       5678
+      ],
+      [
+       5733,
+       5733
+      ],
+      [
+       6284,
+       6284
+      ],
+      [
+       6487,
+       6487
+      ],
+      [
+       6773,
+       6773
+      ],
+      [
+       6775,
+       6775
+      ],
+      [
+       6778,
+       6787
+      ],
+      [
+       6791,
+       6791
+      ],
+      [
+       6793,
+       6793
+      ],
+      [
+       6795,
+       6802
+      ],
+      [
+       6804,
+       6808
+      ],
+      [
+       6810,
+       6820
+      ],
+      [
+       6827,
+       6834
+      ],
+      [
+       6836,
+       6837
+      ],
+      [
+       6839,
+       6840
+      ],
+      [
+       6842,
+       6852
+      ],
+      [
+       6951,
+       6951
+      ]
+     ],
+     "bytes": 1468,
+     "raw_bytes": 2968,
+     "sha256": "d6c7e1e3cb63d2f32b0925fffac6d7c31169f8ea3f96758458a85337e033c2ad"
+    }
+   ]
+  },
+  {
+   "id": "extra-1",
+   "source_expert_id": "extra-1",
+   "type": "extra",
+   "priority": 50,
+   "name": "imported_ddddocr_teacher_model.json·主",
+   "C": 84,
+   "shards": [
+    {
+     "file": "experts/extra-1-00.bin.gz",
+     "start": 0,
+     "end": 84,
+     "count": 84,
+     "charRanges": [
+      [
+       256,
+       256
+      ],
+      [
+       355,
+       355
+      ],
+      [
+       379,
+       379
+      ],
+      [
+       499,
+       499
+      ],
+      [
+       651,
+       651
+      ],
+      [
+       947,
+       947
+      ],
+      [
+       984,
+       984
+      ],
+      [
+       1045,
+       1045
+      ],
+      [
+       1315,
+       1315
+      ],
+      [
+       1380,
+       1380
+      ],
+      [
+       1681,
+       1681
+      ],
+      [
+       1936,
+       1936
+      ],
+      [
+       2278,
+       2278
+      ],
+      [
+       2430,
+       2430
+      ],
+      [
+       2545,
+       2545
+      ],
+      [
+       2901,
+       2901
+      ],
+      [
+       2951,
+       2951
+      ],
+      [
+       3030,
+       3030
+      ],
+      [
+       3304,
+       3304
+      ],
+      [
+       3663,
+       3663
+      ],
+      [
+       3795,
+       3795
+      ],
+      [
+       4176,
+       4176
+      ],
+      [
+       4339,
+       4339
+      ],
+      [
+       4690,
+       4690
+      ],
+      [
+       5318,
+       5318
+      ],
+      [
+       5678,
+       5678
+      ],
+      [
+       6284,
+       6284
+      ],
+      [
+       6487,
+       6487
+      ],
+      [
+       6773,
+       6773
+      ],
+      [
+       6775,
+       6775
+      ],
+      [
+       6778,
+       6787
+      ],
+      [
+       6791,
+       6791
+      ],
+      [
+       6796,
+       6801
+      ],
+      [
+       6804,
+       6808
+      ],
+      [
+       6811,
+       6814
+      ],
+      [
+       6817,
+       6819
+      ],
+      [
+       6827,
+       6834
+      ],
+      [
+       6836,
+       6840
+      ],
+      [
+       6842,
+       6852
+      ],
+      [
+       6924,
+       6924
+      ]
+     ],
+     "bytes": 1427,
+     "raw_bytes": 2352,
+     "sha256": "4e9d3e86bc83a501a4fc18d84e7eda0a7f15db20173c23ec51ebe19e233213df"
+    }
+   ]
+  },
+  {
+   "id": "extra-2",
+   "source_expert_id": "extra-2",
+   "type": "extra",
+   "priority": 50,
+   "name": "imported_llm_synth_model.json·主",
+   "C": 79,
+   "shards": [
+    {
+     "file": "experts/extra-2-00.bin.gz",
+     "start": 0,
+     "end": 79,
+     "count": 79,
+     "charRanges": [
+      [
+       200,
+       200
+      ],
+      [
+       358,
+       358
+      ],
+      [
+       387,
+       387
+      ],
+      [
+       428,
+       428
+      ],
+      [
+       496,
+       496
+      ],
+      [
+       555,
+       555
+      ],
+      [
+       586,
+       586
+      ],
+      [
+       644,
+       644
+      ],
+      [
+       647,
+       647
+      ],
+      [
+       664,
+       664
+      ],
+      [
+       1142,
+       1142
+      ],
+      [
+       1327,
+       1327
+      ],
+      [
+       1444,
+       1444
+      ],
+      [
+       1789,
+       1789
+      ],
+      [
+       2155,
+       2155
+      ],
+      [
+       2282,
+       2282
+      ],
+      [
+       2313,
+       2313
+      ],
+      [
+       2319,
+       2319
+      ],
+      [
+       2769,
+       2769
+      ],
+      [
+       2772,
+       2772
+      ],
+      [
+       2814,
+       2814
+      ],
+      [
+       3542,
+       3542
+      ],
+      [
+       3715,
+       3715
+      ],
+      [
+       4690,
+       4690
+      ],
+      [
+       5713,
+       5713
+      ],
+      [
+       6156,
+       6156
+      ],
+      [
+       6382,
+       6382
+      ],
+      [
+       6767,
+       6767
+      ],
+      [
+       6771,
+       6771
+      ],
+      [
+       6778,
+       6787
+      ],
+      [
+       6790,
+       6790
+      ],
+      [
+       6792,
+       6793
+      ],
+      [
+       6795,
+       6796
+      ],
+      [
+       6798,
+       6798
+      ],
+      [
+       6804,
+       6807
+      ],
+      [
+       6811,
+       6811
+      ],
+      [
+       6815,
+       6816
+      ],
+      [
+       6818,
+       6819
+      ],
+      [
+       6827,
+       6827
+      ],
+      [
+       6830,
+       6832
+      ],
+      [
+       6842,
+       6843
+      ],
+      [
+       6846,
+       6846
+      ],
+      [
+       6848,
+       6852
+      ],
+      [
+       6855,
+       6855
+      ],
+      [
+       7008,
+       7008
+      ],
+      [
+       7018,
+       7018
+      ],
+      [
+       7026,
+       7026
+      ],
+      [
+       7061,
+       7061
+      ],
+      [
+       7063,
+       7063
+      ],
+      [
+       7067,
+       7067
+      ],
+      [
+       7069,
+       7069
+      ],
+      [
+       7107,
+       7107
+      ],
+      [
+       7114,
+       7114
+      ],
+      [
+       7131,
+       7131
+      ],
+      [
+       7144,
+       7144
+      ],
+      [
+       7152,
+       7152
+      ]
+     ],
+     "bytes": 1383,
+     "raw_bytes": 2212,
+     "sha256": "83c3eb8d34af8dbe6129187a1e0c86b7038ee9759d6ce26827ed8cefb411ac4e"
+    }
+   ]
+  },
+  {
+   "id": "extra-3",
+   "source_expert_id": "extra-3",
+   "type": "extra",
+   "priority": 50,
+   "name": "imported_llm_synth_weights_model.json·主",
+   "C": 79,
+   "shards": [
+    {
+     "file": "experts/extra-3-00.bin.gz",
+     "start": 0,
+     "end": 79,
+     "count": 79,
+     "charRanges": [
+      [
+       200,
+       200
+      ],
+      [
+       358,
+       358
+      ],
+      [
+       387,
+       387
+      ],
+      [
+       428,
+       428
+      ],
+      [
+       496,
+       496
+      ],
+      [
+       555,
+       555
+      ],
+      [
+       586,
+       586
+      ],
+      [
+       644,
+       644
+      ],
+      [
+       647,
+       647
+      ],
+      [
+       664,
+       664
+      ],
+      [
+       1142,
+       1142
+      ],
+      [
+       1327,
+       1327
+      ],
+      [
+       1444,
+       1444
+      ],
+      [
+       1789,
+       1789
+      ],
+      [
+       2155,
+       2155
+      ],
+      [
+       2282,
+       2282
+      ],
+      [
+       2313,
+       2313
+      ],
+      [
+       2319,
+       2319
+      ],
+      [
+       2769,
+       2769
+      ],
+      [
+       2772,
+       2772
+      ],
+      [
+       2814,
+       2814
+      ],
+      [
+       3542,
+       3542
+      ],
+      [
+       3715,
+       3715
+      ],
+      [
+       4690,
+       4690
+      ],
+      [
+       5713,
+       5713
+      ],
+      [
+       6156,
+       6156
+      ],
+      [
+       6382,
+       6382
+      ],
+      [
+       6767,
+       6767
+      ],
+      [
+       6771,
+       6771
+      ],
+      [
+       6778,
+       6787
+      ],
+      [
+       6790,
+       6790
+      ],
+      [
+       6792,
+       6793
+      ],
+      [
+       6795,
+       6796
+      ],
+      [
+       6798,
+       6798
+      ],
+      [
+       6804,
+       6807
+      ],
+      [
+       6811,
+       6811
+      ],
+      [
+       6815,
+       6816
+      ],
+      [
+       6818,
+       6819
+      ],
+      [
+       6827,
+       6827
+      ],
+      [
+       6830,
+       6832
+      ],
+      [
+       6842,
+       6843
+      ],
+      [
+       6846,
+       6846
+      ],
+      [
+       6848,
+       6852
+      ],
+      [
+       6855,
+       6855
+      ],
+      [
+       7008,
+       7008
+      ],
+      [
+       7018,
+       7018
+      ],
+      [
+       7026,
+       7026
+      ],
+      [
+       7061,
+       7061
+      ],
+      [
+       7063,
+       7063
+      ],
+      [
+       7067,
+       7067
+      ],
+      [
+       7069,
+       7069
+      ],
+      [
+       7107,
+       7107
+      ],
+      [
+       7114,
+       7114
+      ],
+      [
+       7131,
+       7131
+      ],
+      [
+       7144,
+       7144
+      ],
+      [
+       7152,
+       7152
+      ]
+     ],
+     "bytes": 1281,
+     "raw_bytes": 2212,
+     "sha256": "6b1485904b3565ebb6a05b5020793e3dddb45ea9830a48448cebb8a5177afe77"
+    }
+   ]
+  },
+  {
+   "id": "extra-4",
+   "source_expert_id": "extra-4",
+   "type": "extra",
+   "priority": 50,
+   "name": "开源公开字体数据包（Noto Sans/Serif SC + UKai）·主",
+   "C": 7165,
+   "shards": [
+    {
+     "file": "experts/extra-4-00.bin.gz",
+     "start": 0,
+     "end": 7165,
+     "count": 7165,
+     "charRanges": [
+      [
+       0,
+       7164
+      ]
+     ],
+     "bytes": 95840,
+     "raw_bytes": 200620,
+     "sha256": "094865fa19fe5ad0f89267f781e8b19db502844f68b1bf80021c37e5a302d6d0"
+    }
+   ]
+  },
+  {
+   "id": "extra-5",
+   "source_expert_id": "extra-5",
+   "type": "extra",
+   "priority": 50,
+   "name": "开源公开字体数据包（分字体原型 Noto Sans/Serif SC + UKai）·主",
+   "C": 28660,
+   "shards": [
+    {
+     "file": "experts/extra-5-00.bin.gz",
+     "start": 0,
+     "end": 8000,
+     "count": 8000,
+     "charRanges": [
+      [
+       0,
+       1999
+      ]
+     ],
+     "bytes": 102201,
+     "raw_bytes": 224000,
+     "sha256": "cf2c45b0ad13efa9e4ac775d163e2f5bfecfc0a994f6bd702f1e2af79f72c748"
+    },
+    {
+     "file": "experts/extra-5-01.bin.gz",
+     "start": 8000,
+     "end": 16000,
+     "count": 8000,
+     "charRanges": [
+      [
+       2000,
+       3999
+      ]
+     ],
+     "bytes": 101556,
+     "raw_bytes": 224000,
+     "sha256": "f099ee91b6513fe043d6bc61dfbcd6b05bbbbef5f81f89e15c6972e44be6072b"
+    },
+    {
+     "file": "experts/extra-5-02.bin.gz",
+     "start": 16000,
+     "end": 24000,
+     "count": 8000,
+     "charRanges": [
+      [
+       4000,
+       5999
+      ]
+     ],
+     "bytes": 101984,
+     "raw_bytes": 224000,
+     "sha256": "7bd0eac12cee44aed90301a7ad50e560ff8408bd1c3ecdb581ae515aa5693c87"
+    },
+    {
+     "file": "experts/extra-5-03.bin.gz",
+     "start": 24000,
+     "end": 28660,
+     "count": 4660,
+     "charRanges": [
+      [
+       6000,
+       7164
+      ]
+     ],
+     "bytes": 60041,
+     "raw_bytes": 130480,
+     "sha256": "7fb70bc3f2c636968cf5693ba305a62f30e590c31e8d916d9e74ff30bc40577e"
+    }
+   ]
+  },
+  {
+   "id": "extra-6",
+   "source_expert_id": "extra-6",
+   "type": "extra",
+   "priority": 50,
+   "name": "华为 HarmonyOS Sans SC 字体数据包（全 7 字重分原型）·主",
+   "C": 50155,
+   "shards": [
+    {
+     "file": "experts/extra-6-00.bin.gz",
+     "start": 0,
+     "end": 8000,
+     "count": 8000,
+     "charRanges": [
+      [
+       0,
+       1142
+      ]
+     ],
+     "bytes": 86995,
+     "raw_bytes": 224000,
+     "sha256": "88ec06185d6a722ab00c56dba6104c86b39a494b5617684e273e89d60fb22867"
+    },
+    {
+     "file": "experts/extra-6-01.bin.gz",
+     "start": 8000,
+     "end": 16000,
+     "count": 8000,
+     "charRanges": [
+      [
+       1142,
+       2285
+      ]
+     ],
+     "bytes": 86595,
+     "raw_bytes": 224000,
+     "sha256": "54563877421f628c3adb63f187959ca177403c50f9189eab5bffe9997b6aa5c6"
+    },
+    {
+     "file": "experts/extra-6-02.bin.gz",
+     "start": 16000,
+     "end": 24000,
+     "count": 8000,
+     "charRanges": [
+      [
+       2285,
+       3428
+      ]
+     ],
+     "bytes": 87743,
+     "raw_bytes": 224000,
+     "sha256": "562e0f641b3bf8882cd5227dc8bae43fe96e90c02004fbc1b4fa28a66b668f52"
+    },
+    {
+     "file": "experts/extra-6-03.bin.gz",
+     "start": 24000,
+     "end": 32000,
+     "count": 8000,
+     "charRanges": [
+      [
+       3428,
+       4571
+      ]
+     ],
+     "bytes": 86944,
+     "raw_bytes": 224000,
+     "sha256": "78b78da5537cc0a2023fa8e2b2c66a595b42403fc490f0298838cbcd0dbdf66c"
+    },
+    {
+     "file": "experts/extra-6-04.bin.gz",
+     "start": 32000,
+     "end": 40000,
+     "count": 8000,
+     "charRanges": [
+      [
+       4571,
+       5714
+      ]
+     ],
+     "bytes": 87627,
+     "raw_bytes": 224000,
+     "sha256": "7d149ca6e3445dbbffef1c70ec5efade90044d6b864c695bc91e6bd23b798e1d"
+    },
+    {
+     "file": "experts/extra-6-05.bin.gz",
+     "start": 40000,
+     "end": 48000,
+     "count": 8000,
+     "charRanges": [
+      [
+       5714,
+       6857
+      ]
+     ],
+     "bytes": 86226,
+     "raw_bytes": 224000,
+     "sha256": "2b12a94f39d1fc1ae500ed4d658befd6a9a7e84e24443aae3bc958f06541d31e"
+    },
+    {
+     "file": "experts/extra-6-06.bin.gz",
+     "start": 48000,
+     "end": 50155,
+     "count": 2155,
+     "charRanges": [
+      [
+       6857,
+       7164
+      ]
+     ],
+     "bytes": 23259,
+     "raw_bytes": 60340,
+     "sha256": "5f4b6a572a32d9b0440d9debacf942e678ed74995f7bf809a17c27a5f62f8d54"
+    }
+   ]
+  },
+  {
+   "id": "extra-7",
+   "source_expert_id": "extra-7",
+   "type": "extra",
+   "priority": 50,
+   "name": "小米 MiSans 字体数据包（全 10 字重分原型）·主",
+   "C": 71650,
+   "shards": [
+    {
+     "file": "experts/extra-7-00.bin.gz",
+     "start": 0,
+     "end": 8000,
+     "count": 8000,
+     "charRanges": [
+      [
+       0,
+       799
+      ]
+     ],
+     "bytes": 84672,
+     "raw_bytes": 224000,
+     "sha256": "91faea740b90bb96df38ad22c4df074dfa894ede49f4670c519aa8a7c7e21c9e"
+    },
+    {
+     "file": "experts/extra-7-01.bin.gz",
+     "start": 8000,
+     "end": 16000,
+     "count": 8000,
+     "charRanges": [
+      [
+       800,
+       1599
+      ]
+     ],
+     "bytes": 85048,
+     "raw_bytes": 224000,
+     "sha256": "6f027e42daea26d80479f2c7f52f63a34ec2365884bae2fc860e2151e8683ee0"
+    },
+    {
+     "file": "experts/extra-7-02.bin.gz",
+     "start": 16000,
+     "end": 24000,
+     "count": 8000,
+     "charRanges": [
+      [
+       1600,
+       2399
+      ]
+     ],
+     "bytes": 84971,
+     "raw_bytes": 224000,
+     "sha256": "82ba631038e2c091ba982a92bbf30ec10fd598eb90abaed8493590c20bf05983"
+    },
+    {
+     "file": "experts/extra-7-03.bin.gz",
+     "start": 24000,
+     "end": 32000,
+     "count": 8000,
+     "charRanges": [
+      [
+       2400,
+       3199
+      ]
+     ],
+     "bytes": 85417,
+     "raw_bytes": 224000,
+     "sha256": "b6421b87d44e4598a5c2fe445674071866771dfeb4b36f71ec02b0ac52923c0c"
+    },
+    {
+     "file": "experts/extra-7-04.bin.gz",
+     "start": 32000,
+     "end": 40000,
+     "count": 8000,
+     "charRanges": [
+      [
+       3200,
+       3999
+      ]
+     ],
+     "bytes": 85854,
+     "raw_bytes": 224000,
+     "sha256": "4d6d53120f77659bc79a8ac9ffffd404808c8c7ba33fcb77be4258b711657084"
+    },
+    {
+     "file": "experts/extra-7-05.bin.gz",
+     "start": 40000,
+     "end": 48000,
+     "count": 8000,
+     "charRanges": [
+      [
+       4000,
+       4799
+      ]
+     ],
+     "bytes": 85099,
+     "raw_bytes": 224000,
+     "sha256": "589f93a42baa46d6ed3b6ad78caa631709cc28a7d06e2ccdaae6b96dda44d09e"
+    },
+    {
+     "file": "experts/extra-7-06.bin.gz",
+     "start": 48000,
+     "end": 56000,
+     "count": 8000,
+     "charRanges": [
+      [
+       4800,
+       5599
+      ]
+     ],
+     "bytes": 86400,
+     "raw_bytes": 224000,
+     "sha256": "2d9ce7de68b477bc1e2d52b4e2b453949ca67a1b041ca91002955bb53424c525"
+    },
+    {
+     "file": "experts/extra-7-07.bin.gz",
+     "start": 56000,
+     "end": 64000,
+     "count": 8000,
+     "charRanges": [
+      [
+       5600,
+       6399
+      ]
+     ],
+     "bytes": 84291,
+     "raw_bytes": 224000,
+     "sha256": "e921f8ee14aa02347aa6aab519f19394394b9bedc531fe9c75cecdc9c14bb976"
+    },
+    {
+     "file": "experts/extra-7-08.bin.gz",
+     "start": 64000,
+     "end": 71650,
+     "count": 7650,
+     "charRanges": [
+      [
+       6400,
+       7164
+      ]
+     ],
+     "bytes": 75052,
+     "raw_bytes": 214200,
+     "sha256": "500204b191a7e74c55a158c88eb90884958353fd3b72cfcdca56011c6f901b25"
+    }
+   ]
+  },
+  {
+   "id": "extra-8",
+   "source_expert_id": "extra-8",
+   "type": "extra",
+   "priority": 50,
+   "name": "其他开源字体数据包（霞鹜文楷 / 得意黑 / 站酷小薇 · 分字体原型）·主",
+   "C": 21495,
+   "shards": [
+    {
+     "file": "experts/extra-8-00.bin.gz",
+     "start": 0,
+     "end": 8000,
+     "count": 8000,
+     "charRanges": [
+      [
+       0,
+       2666
+      ]
+     ],
+     "bytes": 104891,
+     "raw_bytes": 224000,
+     "sha256": "01bc1f7b35215525955d94a078b483da2a9599c79e76c759a798f8db5f5d2a96"
+    },
+    {
+     "file": "experts/extra-8-01.bin.gz",
+     "start": 8000,
+     "end": 16000,
+     "count": 8000,
+     "charRanges": [
+      [
+       2666,
+       5333
+      ]
+     ],
+     "bytes": 105089,
+     "raw_bytes": 224000,
+     "sha256": "1ab49b099ef4d1e9bf9e41e24a08bc45604a56a3b6794657cff493626f347171"
+    },
+    {
+     "file": "experts/extra-8-02.bin.gz",
+     "start": 16000,
+     "end": 21495,
+     "count": 5495,
+     "charRanges": [
+      [
+       5333,
+       7164
+      ]
+     ],
+     "bytes": 71371,
+     "raw_bytes": 153860,
+     "sha256": "c8802ffd4e5f7a6fd6bb151257bd945baf097832ed7d14e724bfde3f71fef02c"
+    }
+   ]
+  },
+  {
+   "id": "extra-9",
+   "source_expert_id": "extra-9",
+   "type": "extra",
+   "priority": 50,
+   "name": "弱项修复专家 · 极小带噪单字（同源特征）·主",
+   "C": 571,
+   "shards": [
+    {
+     "file": "experts/extra-9-00.bin.gz",
+     "start": 0,
+     "end": 571,
+     "count": 571,
+     "charRanges": [
+      [
+       256,
+       256
+      ],
+      [
+       355,
+       355
+      ],
+      [
+       379,
+       379
+      ],
+      [
+       499,
+       499
+      ],
+      [
+       651,
+       651
+      ],
+      [
+       947,
+       947
+      ],
+      [
+       984,
+       984
+      ],
+      [
+       1045,
+       1045
+      ],
+      [
+       1315,
+       1315
+      ],
+      [
+       1380,
+       1380
+      ],
+      [
+       1681,
+       1681
+      ],
+      [
+       1936,
+       1936
+      ],
+      [
+       2278,
+       2278
+      ],
+      [
+       2430,
+       2430
+      ],
+      [
+       2545,
+       2545
+      ],
+      [
+       2901,
+       2901
+      ],
+      [
+       2951,
+       2951
+      ],
+      [
+       3030,
+       3030
+      ],
+      [
+       3304,
+       3304
+      ],
+      [
+       3663,
+       3663
+      ],
+      [
+       3795,
+       3795
+      ],
+      [
+       4176,
+       4176
+      ],
+      [
+       4339,
+       4339
+      ],
+      [
+       4690,
+       4690
+      ],
+      [
+       5318,
+       5318
+      ],
+      [
+       5678,
+       5678
+      ],
+      [
+       6284,
+       6284
+      ],
+      [
+       6487,
+       6487
+      ],
+      [
+       6773,
+       6773
+      ],
+      [
+       6775,
+       6775
+      ],
+      [
+       6778,
+       6787
+      ],
+      [
+       6791,
+       6791
+      ],
+      [
+       6796,
+       6801
+      ],
+      [
+       6804,
+       6808
+      ],
+      [
+       6811,
+       6814
+      ],
+      [
+       6817,
+       6819
+      ],
+      [
+       6827,
+       6834
+      ],
+      [
+       6836,
+       6840
+      ],
+      [
+       6842,
+       6852
+      ],
+      [
+       6924,
+       6924
+      ]
+     ],
+     "bytes": 8086,
+     "raw_bytes": 15988,
+     "sha256": "9f2a8e9efc38f9cb2140364df3d4b70590894d1c0b719954edf8426a32489e5d"
+    }
+   ]
+  },
+  {
+   "id": "extra-10",
+   "source_expert_id": "extra-10",
+   "type": "extra",
+   "priority": 50,
+   "name": "弱项修复专家 · 合成字形（同源特征）·主",
+   "C": 237,
+   "shards": [
+    {
+     "file": "experts/extra-10-00.bin.gz",
+     "start": 0,
+     "end": 237,
+     "count": 237,
+     "charRanges": [
+      [
+       200,
+       200
+      ],
+      [
+       358,
+       358
+      ],
+      [
+       387,
+       387
+      ],
+      [
+       428,
+       428
+      ],
+      [
+       496,
+       496
+      ],
+      [
+       555,
+       555
+      ],
+      [
+       586,
+       586
+      ],
+      [
+       644,
+       644
+      ],
+      [
+       647,
+       647
+      ],
+      [
+       664,
+       664
+      ],
+      [
+       1142,
+       1142
+      ],
+      [
+       1327,
+       1327
+      ],
+      [
+       1444,
+       1444
+      ],
+      [
+       1789,
+       1789
+      ],
+      [
+       2155,
+       2155
+      ],
+      [
+       2282,
+       2282
+      ],
+      [
+       2313,
+       2313
+      ],
+      [
+       2319,
+       2319
+      ],
+      [
+       2769,
+       2769
+      ],
+      [
+       2772,
+       2772
+      ],
+      [
+       2814,
+       2814
+      ],
+      [
+       3542,
+       3542
+      ],
+      [
+       3715,
+       3715
+      ],
+      [
+       4690,
+       4690
+      ],
+      [
+       5713,
+       5713
+      ],
+      [
+       6156,
+       6156
+      ],
+      [
+       6382,
+       6382
+      ],
+      [
+       6767,
+       6767
+      ],
+      [
+       6771,
+       6771
+      ],
+      [
+       6778,
+       6787
+      ],
+      [
+       6790,
+       6790
+      ],
+      [
+       6792,
+       6793
+      ],
+      [
+       6795,
+       6796
+      ],
+      [
+       6798,
+       6798
+      ],
+      [
+       6804,
+       6807
+      ],
+      [
+       6811,
+       6811
+      ],
+      [
+       6815,
+       6816
+      ],
+      [
+       6818,
+       6819
+      ],
+      [
+       6827,
+       6827
+      ],
+      [
+       6830,
+       6832
+      ],
+      [
+       6842,
+       6843
+      ],
+      [
+       6846,
+       6846
+      ],
+      [
+       6848,
+       6852
+      ],
+      [
+       6855,
+       6855
+      ],
+      [
+       7008,
+       7008
+      ],
+      [
+       7018,
+       7018
+      ],
+      [
+       7026,
+       7026
+      ],
+      [
+       7061,
+       7061
+      ],
+      [
+       7063,
+       7063
+      ],
+      [
+       7067,
+       7067
+      ],
+      [
+       7069,
+       7069
+      ],
+      [
+       7107,
+       7107
+      ],
+      [
+       7114,
+       7114
+      ],
+      [
+       7131,
+       7131
+      ],
+      [
+       7144,
+       7144
+      ],
+      [
+       7152,
+       7152
+      ]
+     ],
+     "bytes": 3219,
+     "raw_bytes": 6636,
+     "sha256": "a9759d9a23b8e64780db293746e05600d70dcd126ae549d98206b97b1415b947"
+    }
+   ]
+  },
+  {
+   "id": "extra-11",
+   "source_expert_id": "extra-11",
+   "type": "extra",
+   "priority": 50,
+   "name": "长文本小字专家 · 24px印刷字形（同源特征）·主",
+   "C": 28660,
+   "shards": [
+    {
+     "file": "experts/extra-11-00.bin.gz",
+     "start": 0,
+     "end": 8000,
+     "count": 8000,
+     "charRanges": [
+      [
+       0,
+       1999
+      ]
+     ],
+     "bytes": 97076,
+     "raw_bytes": 224000,
+     "sha256": "85743bcb71e42878264290bd7297bffe5679c0f1c2e41a6d57af047bf6e072df"
+    },
+    {
+     "file": "experts/extra-11-01.bin.gz",
+     "start": 8000,
+     "end": 16000,
+     "count": 8000,
+     "charRanges": [
+      [
+       2000,
+       3999
+      ]
+     ],
+     "bytes": 96151,
+     "raw_bytes": 224000,
+     "sha256": "6df40764cb3441ad1b4cda9baee60ff13d1eb0b9ee1f296039908f61700f2018"
+    },
+    {
+     "file": "experts/extra-11-02.bin.gz",
+     "start": 16000,
+     "end": 24000,
+     "count": 8000,
+     "charRanges": [
+      [
+       4000,
+       5999
+      ]
+     ],
+     "bytes": 95923,
+     "raw_bytes": 224000,
+     "sha256": "b455f773155049e33be9aff2ee48c0fb51368ac6798ffc5b07a17d740e928674"
+    },
+    {
+     "file": "experts/extra-11-03.bin.gz",
+     "start": 24000,
+     "end": 28660,
+     "count": 4660,
+     "charRanges": [
+      [
+       6000,
+       7164
+      ]
+     ],
+     "bytes": 56211,
+     "raw_bytes": 130480,
+     "sha256": "6dd9a0747f284bd90e4d27774937da2fad243ce59b6d8d7acdd1465e29b182d2"
+    }
+   ]
+  },
+  {
+   "id": "sjs3_render20",
+   "source_expert_id": "sjs3_render20",
+   "type": "stroke",
+   "priority": 45,
+   "name": "笔画轨迹专家 · SJS3 20×20 渲染骨架（全部简体字符）·主",
+   "C": 7041,
+   "shards": [
+    {
+     "file": "experts/sjs3_render20-00.bin.gz",
+     "start": 0,
+     "end": 7041,
+     "count": 7041,
+     "charRanges": [
+      [
+       0,
+       6856
+      ],
+      [
+       6920,
+       6921
+      ],
+      [
+       6949,
+       6952
+      ],
+      [
+       6970,
+       6970
+      ],
+      [
+       6984,
+       6985
+      ],
+      [
+       6989,
+       6994
+      ],
+      [
+       6996,
+       7164
+      ]
+     ],
+     "bytes": 96683,
+     "raw_bytes": 197148,
+     "sha256": "f4d2b6cf00297b11029a02acdf4184e1c096814cdff637acc33e661187657070"
+    }
+   ]
+  },
+  {
+   "id": "alnum_bold_62",
+   "source_expert_id": "alnum_bold_62",
+   "type": "alnum_bold",
+   "priority": 47,
+   "name": "英文数字粗体字形专家（DejaVu/Liberation/Noto/Lato 五字体）·主",
+   "C": 62,
+   "shards": [
+    {
+     "file": "experts/alnum_bold_62-00.bin.gz",
+     "start": 0,
+     "end": 62,
+     "count": 62,
+     "charRanges": [
+      [
+       6778,
+       6787
+      ],
+      [
+       6795,
+       6820
+      ],
+      [
+       6827,
+       6852
+      ]
+     ],
+     "bytes": 1079,
+     "raw_bytes": 1736,
+     "sha256": "93713de38aa718599dd45c3f14ca242d884c1418f80abfa97fc13f2784c407e3"
+    }
+   ]
+  },
+  {
+   "id": "alnum_captcha_style_275",
+   "source_expert_id": "alnum_captcha_style_275",
+   "type": "alnum_captcha_style",
+   "priority": 48,
+   "name": "英文数字验证码风格专家（正常/旋转/波浪/细描边/小字 5 原型 × 除 0O1I 外 55 字）·主",
+   "C": 275,
+   "shards": [
+    {
+     "file": "experts/alnum_captcha_style_275-00.bin.gz",
+     "start": 0,
+     "end": 275,
+     "count": 275,
+     "charRanges": [
+      [
+       6780,
+       6787
+      ],
+      [
+       6795,
+       6802
+      ],
+      [
+       6804,
+       6808
+      ],
+      [
+       6810,
+       6820
+      ],
+      [
+       6827,
+       6834
+      ],
+      [
+       6836,
+       6837
+      ],
+      [
+       6839,
+       6840
+      ],
+      [
+       6842,
+       6852
+      ]
+     ],
+     "bytes": 3611,
+     "raw_bytes": 7700,
+     "sha256": "220d70113db63c82329d81f5b395f52fcf8ae5461dd80905a20bc77e526cd3aa"
+    }
+   ]
+  },
+  {
+   "id": "alnum_captcha_style_440",
+   "source_expert_id": "alnum_captcha_style_440",
+   "type": "alnum_captcha_style",
+   "priority": 48,
+   "name": "英文数字验证码风格专家（正常/旋转/波浪/细描边/小字/大字长条 8 原型 × 除 0O1I 外 55 字）·主",
+   "C": 440,
+   "shards": [
+    {
+     "file": "experts/alnum_captcha_style_440-00.bin.gz",
+     "start": 0,
+     "end": 440,
+     "count": 440,
+     "charRanges": [
+      [
+       6780,
+       6787
+      ],
+      [
+       6795,
+       6802
+      ],
+      [
+       6804,
+       6808
+      ],
+      [
+       6810,
+       6820
+      ],
+      [
+       6827,
+       6834
+      ],
+      [
+       6836,
+       6837
+      ],
+      [
+       6839,
+       6840
+      ],
+      [
+       6842,
+       6852
+      ]
+     ],
+     "bytes": 5534,
+     "raw_bytes": 12320,
+     "sha256": "8b9a3e8bf09e45dab81f38e3003ac1ab5d801510139864716a87c8efcb347a15"
+    }
+   ]
+  },
+  {
+   "id": "alnum_captcha_style_1100",
+   "source_expert_id": "alnum_captcha_style_1100",
+   "type": "alnum_captcha_style",
+   "priority": 48,
+   "name": "英文数字验证码风格专家（5 字库 × 正常/波浪/细描边/长条旋转 20 原型 × 除 0O1I 外 55 字）·主",
+   "C": 1100,
+   "shards": [
+    {
+     "file": "experts/alnum_captcha_style_1100-00.bin.gz",
+     "start": 0,
+     "end": 1100,
+     "count": 1100,
+     "charRanges": [
+      [
+       6780,
+       6787
+      ],
+      [
+       6795,
+       6802
+      ],
+      [
+       6804,
+       6808
+      ],
+      [
+       6810,
+       6820
+      ],
+      [
+       6827,
+       6834
+      ],
+      [
+       6836,
+       6837
+      ],
+      [
+       6839,
+       6840
+      ],
+      [
+       6842,
+       6852
+      ]
+     ],
+     "bytes": 11927,
+     "raw_bytes": 30800,
+     "sha256": "cef071ade74f2bd16e075b7e8b1f9d7159a7943533bbc99ecea8627d2d22d884"
+    }
+   ]
+  },
+  {
+   "id": "common-charset-utf8",
+   "source_expert_id": "common-charset-utf8",
+   "type": "common_charset",
+   "priority": 52,
+   "name": "常见字符集专训 · 拉丁字母/数字/符号/特殊符号/希腊字母/拉丁扩展（多字体多风格 20×20 原型）·主",
+   "C": 9888,
+   "shards": [
+    {
+     "file": "experts/common-charset-utf8-00.bin.gz",
+     "start": 0,
+     "end": 8000,
+     "count": 8000,
+     "charRanges": [
+      [
+       6763,
+       6938
+      ],
+      [
+       6940,
+       6958
+      ],
+      [
+       6962,
+       6969
+      ],
+      [
+       6971,
+       6974
+      ],
+      [
+       6976,
+       6986
+      ],
+      [
+       6988,
+       6990
+      ],
+      [
+       6994,
+       6994
+      ],
+      [
+       7166,
+       7167
+      ],
+      [
+       7169,
+       7169
+      ],
+      [
+       7172,
+       7172
+      ],
+      [
+       7176,
+       7176
+      ],
+      [
+       7182,
+       7182
+      ],
+      [
+       7191,
+       7252
+      ],
+      [
+       7790,
+       7805
+      ]
+     ],
+     "bytes": 66010,
+     "raw_bytes": 224000,
+     "sha256": "37dda710ae06f9b74eec847260bacb39b6676373536e843c1ae42eb608ccaf30"
+    },
+    {
+     "file": "experts/common-charset-utf8-01.bin.gz",
+     "start": 8000,
+     "end": 9888,
+     "count": 1888,
+     "charRanges": [
+      [
+       7805,
+       7813
+      ],
+      [
+       7821,
+       7845
+      ],
+      [
+       13264,
+       13264
+      ],
+      [
+       13268,
+       13269
+      ],
+      [
+       13272,
+       13273
+      ],
+      [
+       13279,
+       13279
+      ],
+      [
+       13375,
+       13375
+      ],
+      [
+       13378,
+       13378
+      ],
+      [
+       13391,
+       13391
+      ],
+      [
+       13430,
+       13430
+      ],
+      [
+       13536,
+       13536
+      ],
+      [
+       13643,
+       13643
+      ],
+      [
+       13645,
+       13646
+      ],
+      [
+       13651,
+       13651
+      ],
+      [
+       13657,
+       13657
+      ],
+      [
+       13659,
+       13659
+      ],
+      [
+       13680,
+       13680
+      ],
+      [
+       13761,
+       13762
+      ],
+      [
+       14702,
+       14703
+      ],
+      [
+       16993,
+       16994
+      ],
+      [
+       54018,
+       54032
+      ]
+     ],
+     "bytes": 17751,
+     "raw_bytes": 52864,
+     "sha256": "f92b2dbe4d9b9581747beec8e55ef83233ed966be20cd2acf1e5a058b622ef71"
+    }
+   ]
+  },
+  {
+   "id": "horizontal-line-v1",
+   "source_expert_id": "horizontal-line-v1",
+   "type": "horizontal_line",
+   "priority": 58,
+   "name": "横线字符专项专家 · 一二三亖/破折号/下划线/连字符（多字体多字号同源特征）·主",
+   "C": 4536,
+   "shards": [
+    {
+     "file": "experts/horizontal-line-v1-00.bin.gz",
+     "start": 0,
+     "end": 4536,
+     "count": 4536,
+     "charRanges": [
+      [
+       0,
+       0
+      ],
+      [
+       5,
+       5
+      ],
+      [
+       77,
+       77
+      ],
+      [
+       6775,
+       6775
+      ],
+      [
+       6791,
+       6791
+      ],
+      [
+       6825,
+       6825
+      ],
+      [
+       6942,
+       6942
+      ],
+      [
+       13260,
+       13265
+      ],
+      [
+       13291,
+       13291
+      ],
+      [
+       13660,
+       13660
+      ],
+      [
+       24517,
+       24517
+      ],
+      [
+       53870,
+       53870
+      ],
+      [
+       54030,
+       54030
+      ]
+     ],
+     "bytes": 12978,
+     "raw_bytes": 127008,
+     "sha256": "2bcac7d0004e542b80d16828f5646e7fd38423ad7adbdc29e9f91836aa3ba323"
+    }
+   ]
+  },
+  {
+   "id": "radical-specialist-v1",
+   "source_expert_id": "radical-specialist-v1",
+   "type": "radical_specialist",
+   "priority": 35,
+   "name": "部首专项专家 · 康熙/部首补充/CJK笔画与竖线中英混合（低权重同源特征）·主",
+   "C": 16160,
+   "shards": [
+    {
+     "file": "experts/radical-specialist-v1-00.bin.gz",
+     "start": 0,
+     "end": 8000,
+     "count": 8000,
+     "charRanges": [
+      [
+       28,
+       28
+      ],
+      [
+       36,
+       36
+      ],
+      [
+       43,
+       43
+      ],
+      [
+       60,
+       60
+      ],
+      [
+       90,
+       90
+      ],
+      [
+       107,
+       107
+      ],
+      [
+       383,
+       383
+      ],
+      [
+       392,
+       392
+      ],
+      [
+       435,
+       435
+      ],
+      [
+       580,
+       580
+      ],
+      [
+       1337,
+       1337
+      ],
+      [
+       1602,
+       1602
+      ],
+      [
+       1643,
+       1643
+      ],
+      [
+       1696,
+       1696
+      ],
+      [
+       1729,
+       1729
+      ],
+      [
+       1966,
+       1966
+      ],
+      [
+       2815,
+       2815
+      ],
+      [
+       3180,
+       3180
+      ],
+      [
+       3563,
+       3563
+      ],
+      [
+       3890,
+       3890
+      ],
+      [
+       4192,
+       4192
+      ],
+      [
+       5170,
+       5170
+      ],
+      [
+       5288,
+       5288
+      ],
+      [
+       5696,
+       5696
+      ],
+      [
+       5937,
+       5937
+      ],
+      [
+       6203,
+       6203
+      ],
+      [
+       6413,
+       6413
+      ],
+      [
+       6779,
+       6779
+      ],
+      [
+       6803,
+       6803
+      ],
+      [
+       6835,
+       6835
+      ],
+      [
+       6838,
+       6838
+      ],
+      [
+       6854,
+       6854
+      ],
+      [
+       7445,
+       7445
+      ],
+      [
+       13492,
+       13492
+      ],
+      [
+       13674,
+       13674
+      ],
+      [
+       16647,
+       16808
+      ]
+     ],
+     "bytes": 65877,
+     "raw_bytes": 224000,
+     "sha256": "d193fd3344b771e6bfcc6af416bbc92f5be2b738835a04a2a6c27c0c4840918c"
+    },
+    {
+     "file": "experts/radical-specialist-v1-01.bin.gz",
+     "start": 8000,
+     "end": 16000,
+     "count": 8000,
+     "charRanges": [
+      [
+       16809,
+       16975
+      ],
+      [
+       17084,
+       17084
+      ],
+      [
+       17234,
+       17269
+      ],
+      [
+       24473,
+       24473
+      ]
+     ],
+     "bytes": 77960,
+     "raw_bytes": 224000,
+     "sha256": "6d8742666c1aec9bf4bde2676d64553e35bbb0eb551541cd32e35fa9d96eb401"
+    },
+    {
+     "file": "experts/radical-specialist-v1-02.bin.gz",
+     "start": 16000,
+     "end": 16160,
+     "count": 160,
+     "charRanges": [
+      [
+       24473,
+       24474
+      ],
+      [
+       24513,
+       24513
+      ],
+      [
+       54032,
+       54032
+      ]
+     ],
+     "bytes": 1161,
+     "raw_bytes": 4480,
+     "sha256": "72fb862165829458e308e5a57b352092c3a96a0f5ab06fb3f61731e4f5fbc4c9"
+    }
+   ]
+  },
+  {
+   "id": "teacher-long-text-v1",
+   "source_expert_id": "teacher-long-text-v1",
+   "type": "teacher_long_text",
+   "priority": 59,
+   "name": "长文本教师切片反哺专家 · 三元校对切片（同源特征）·主",
+   "C": 669,
+   "shards": [
+    {
+     "file": "experts/teacher-long-text-v1-00.bin.gz",
+     "start": 0,
+     "end": 669,
+     "count": 669,
+     "charRanges": [
+      [
+       0,
+       0
+      ],
+      [
+       5,
+       5
+      ],
+      [
+       7,
+       7
+      ],
+      [
+       9,
+       10
+      ],
+      [
+       29,
+       29
+      ],
+      [
+       49,
+       49
+      ],
+      [
+       52,
+       52
+      ],
+      [
+       65,
+       65
+      ],
+      [
+       77,
+       77
+      ],
+      [
+       95,
+       95
+      ],
+      [
+       437,
+       438
+      ],
+      [
+       444,
+       444
+      ],
+      [
+       623,
+       623
+      ],
+      [
+       651,
+       651
+      ],
+      [
+       801,
+       801
+      ],
+      [
+       854,
+       854
+      ],
+      [
+       1045,
+       1045
+      ],
+      [
+       1135,
+       1135
+      ],
+      [
+       1140,
+       1140
+      ],
+      [
+       1148,
+       1149
+      ],
+      [
+       1153,
+       1153
+      ],
+      [
+       1191,
+       1191
+      ],
+      [
+       1327,
+       1327
+      ],
+      [
+       1371,
+       1371
+      ],
+      [
+       1407,
+       1407
+      ],
+      [
+       1559,
+       1559
+      ],
+      [
+       2002,
+       2002
+      ],
+      [
+       2269,
+       2269
+      ],
+      [
+       2282,
+       2282
+      ],
+      [
+       2330,
+       2330
+      ],
+      [
+       2348,
+       2348
+      ],
+      [
+       2352,
+       2352
+      ],
+      [
+       2365,
+       2365
+      ],
+      [
+       2430,
+       2430
+      ],
+      [
+       2456,
+       2456
+      ],
+      [
+       2686,
+       2686
+      ],
+      [
+       2688,
+       2688
+      ],
+      [
+       2951,
+       2951
+      ],
+      [
+       3720,
+       3720
+      ],
+      [
+       3781,
+       3781
+      ],
+      [
+       3818,
+       3818
+      ],
+      [
+       4041,
+       4041
+      ],
+      [
+       4220,
+       4220
+      ],
+      [
+       4224,
+       4224
+      ],
+      [
+       4404,
+       4404
+      ],
+      [
+       4690,
+       4690
+      ],
+      [
+       4873,
+       4873
+      ],
+      [
+       5257,
+       5257
+      ],
+      [
+       5300,
+       5300
+      ],
+      [
+       5336,
+       5336
+      ],
+      [
+       5366,
+       5366
+      ],
+      [
+       5713,
+       5713
+      ],
+      [
+       6155,
+       6155
+      ],
+      [
+       6174,
+       6174
+      ],
+      [
+       6282,
+       6282
+      ],
+      [
+       6396,
+       6396
+      ],
+      [
+       6627,
+       6627
+      ],
+      [
+       6775,
+       6775
+      ],
+      [
+       6778,
+       6787
+      ],
+      [
+       6795,
+       6797
+      ],
+      [
+       6825,
+       6825
+      ],
+      [
+       6827,
+       6829
+      ],
+      [
+       6919,
+       6920
+      ],
+      [
+       6924,
+       6924
+      ],
+      [
+       13264,
+       13264
+      ]
+     ],
+     "bytes": 8094,
+     "raw_bytes": 18732,
+     "sha256": "505faaa07dfcd611268e897c659df95acc2e3708543048397682abd78146eca0"
+    }
+   ]
+  },
+  {
+   "id": "radical-structure-full",
+   "source_expert_id": "radical-structure-full",
+   "type": "radical_structure",
+   "priority": 36,
+   "name": "字根结构专家 · 全量 CJK 字根 IDS 同源合成（31036 字）·主",
+   "C": 31036,
+   "shards": [
+    {
+     "file": "experts/radical-structure-full-00.bin.gz",
+     "start": 0,
+     "end": 8000,
+     "count": 8000,
+     "charRanges": [
+      [
+       0,
+       6762
+      ],
+      [
+       17797,
+       19033
+      ]
+     ],
+     "bytes": 99542,
+     "raw_bytes": 224000,
+     "sha256": "07ea7d4d4b78f3cd0fd482d8005bb76f2927b6b76ad3c7b1e1da6e3b69e27aca"
+    },
+    {
+     "file": "experts/radical-structure-full-01.bin.gz",
+     "start": 8000,
+     "end": 16000,
+     "count": 8000,
+     "charRanges": [
+      [
+       19034,
+       24388
+      ],
+      [
+       24453,
+       27097
+      ]
+     ],
+     "bytes": 96268,
+     "raw_bytes": 224000,
+     "sha256": "30459f0257de0be930220f4770b5f012e2a7690f57bae74132be14be0458ccdf"
+    },
+    {
+     "file": "experts/radical-structure-full-02.bin.gz",
+     "start": 16000,
+     "end": 24000,
+     "count": 8000,
+     "charRanges": [
+      [
+       27098,
+       35097
+      ]
+     ],
+     "bytes": 93313,
+     "raw_bytes": 224000,
+     "sha256": "f1a481eee9a93e42d6000aa9d1a1ff418b6d2d964b0bb15814499d8ebfa9a700"
+    },
+    {
+     "file": "experts/radical-structure-full-03.bin.gz",
+     "start": 24000,
+     "end": 31036,
+     "count": 7036,
+     "charRanges": [
+      [
+       35098,
+       38681
+      ],
+      [
+       65918,
+       69087
+      ],
+      [
+       69145,
+       69426
+      ]
+     ],
+     "bytes": 85475,
+     "raw_bytes": 197008,
+     "sha256": "07cc955aa4ea51e686d2e8dd175a82deee25ed4a895b2671449d9e1016e78496"
+    }
+   ]
+  },
+  {
+   "id": "sjs3_render20_full",
+   "source_expert_id": "sjs3_render20_full",
+   "type": "stroke",
+   "priority": 45,
+   "name": "笔画轨迹专家 · SJS3 全字符 20×20 渲染骨架（含 font-ext/font-fallback 扩展覆盖）·主",
+   "C": 69427,
+   "shards": [
+    {
+     "file": "experts/sjs3_render20_full-00.bin.gz",
+     "start": 0,
+     "end": 8000,
+     "count": 8000,
+     "charRanges": [
+      [
+       0,
+       7999
+      ]
+     ],
+     "bytes": 109778,
+     "raw_bytes": 224000,
+     "sha256": "57931328e467fc5cc752d8d4eb21dbf8515846471bd426ba0350919993686d23"
+    },
+    {
+     "file": "experts/sjs3_render20_full-01.bin.gz",
+     "start": 8000,
+     "end": 16000,
+     "count": 8000,
+     "charRanges": [
+      [
+       8000,
+       15999
+      ]
+     ],
+     "bytes": 112083,
+     "raw_bytes": 224000,
+     "sha256": "fb67376a5fb4cbefc5aa703f0dc6e85d6d978621b662a329748ed1b0723c2dcf"
+    },
+    {
+     "file": "experts/sjs3_render20_full-02.bin.gz",
+     "start": 16000,
+     "end": 24000,
+     "count": 8000,
+     "charRanges": [
+      [
+       16000,
+       23999
+      ]
+     ],
+     "bytes": 110169,
+     "raw_bytes": 224000,
+     "sha256": "adc4e30876ff162c37dc008e648f9b4364cf5556066150597da08a1e22a37c54"
+    },
+    {
+     "file": "experts/sjs3_render20_full-03.bin.gz",
+     "start": 24000,
+     "end": 32000,
+     "count": 8000,
+     "charRanges": [
+      [
+       24000,
+       31999
+      ]
+     ],
+     "bytes": 109565,
+     "raw_bytes": 224000,
+     "sha256": "85ae012ed5d4878dd8ca4f250cafb16cf86ccfd36f273cebb98f2f875c28b815"
+    },
+    {
+     "file": "experts/sjs3_render20_full-04.bin.gz",
+     "start": 32000,
+     "end": 40000,
+     "count": 8000,
+     "charRanges": [
+      [
+       32000,
+       39999
+      ]
+     ],
+     "bytes": 109603,
+     "raw_bytes": 224000,
+     "sha256": "eaa17e37b1566c6319fade3380348601f8f8edbfad70df9dbbeed852fcab6986"
+    },
+    {
+     "file": "experts/sjs3_render20_full-05.bin.gz",
+     "start": 40000,
+     "end": 48000,
+     "count": 8000,
+     "charRanges": [
+      [
+       40000,
+       47999
+      ]
+     ],
+     "bytes": 78823,
+     "raw_bytes": 224000,
+     "sha256": "a87095cf0a5690cfd90aa1420ff190546093e90630dc6227fd1960539bf94278"
+    },
+    {
+     "file": "experts/sjs3_render20_full-06.bin.gz",
+     "start": 48000,
+     "end": 56000,
+     "count": 8000,
+     "charRanges": [
+      [
+       48000,
+       55999
+      ]
+     ],
+     "bytes": 67198,
+     "raw_bytes": 224000,
+     "sha256": "625a8051a045714c3b5f4adb2f9fa51cd6432738392a8993390a3ba0c314c249"
+    },
+    {
+     "file": "experts/sjs3_render20_full-07.bin.gz",
+     "start": 56000,
+     "end": 64000,
+     "count": 8000,
+     "charRanges": [
+      [
+       56000,
+       63999
+      ]
+     ],
+     "bytes": 12729,
+     "raw_bytes": 224000,
+     "sha256": "77c73fccff419acd8f24886dba6fb69ca1367a3d0c71c332c273daa8adb320b0"
+    },
+    {
+     "file": "experts/sjs3_render20_full-08.bin.gz",
+     "start": 64000,
+     "end": 69427,
+     "count": 5427,
+     "charRanges": [
+      [
+       64000,
+       69426
+      ]
+     ],
+     "bytes": 14279,
+     "raw_bytes": 151956,
+     "sha256": "2b4aac1841402d86f43ab1522747c42d0cbdf6bb7da8d8950804fb0f68fe5e95"
+    }
+   ]
+  },
+  {
+   "id": "extended-font-full",
+   "source_expert_id": "extended-font-full",
+   "type": "extended_font",
+   "priority": 54,
+   "name": "扩展字体集专家 · 鸿蒙/小米/文楷/站酷/得意黑 新增字符同源覆盖（20×20）·主",
+   "C": 85209,
+   "shards": [
+    {
+     "file": "experts/extended-font-full-00.bin.gz",
+     "start": 0,
+     "end": 8000,
+     "count": 8000,
+     "charRanges": [
+      [
+       7165,
+       7685
+      ],
+      [
+       7687,
+       7688
+      ],
+      [
+       7692,
+       7699
+      ],
+      [
+       7701,
+       7702
+      ],
+      [
+       7707,
+       7718
+      ],
+      [
+       7725,
+       7731
+      ],
+      [
+       7733,
+       7746
+      ],
+      [
+       7748,
+       7749
+      ],
+      [
+       7752,
+       7752
+      ],
+      [
+       7756,
+       7756
+      ],
+      [
+       7765,
+       7869
+      ],
+      [
+       7884,
+       7995
+      ],
+      [
+       7998,
+       7999
+      ],
+      [
+       8006,
+       8007
+      ],
+      [
+       8014,
+       8017
+      ],
+      [
+       8020,
+       8021
+      ],
+      [
+       8037,
+       8040
+      ],
+      [
+       8043,
+       8044
+      ],
+      [
+       8047,
+       8050
+      ],
+      [
+       8055,
+       8056
+      ],
+      [
+       8067,
+       8072
+      ],
+      [
+       8075,
+       8080
+      ],
+      [
+       8094,
+       8095
+      ],
+      [
+       8109,
+       8110
+      ],
+      [
+       8115,
+       8128
+      ],
+      [
+       8131,
+       8138
+      ],
+      [
+       8147,
+       8148
+      ],
+      [
+       9642,
+       9642
+      ],
+      [
+       9858,
+       9858
+      ],
+      [
+       12579,
+       12579
+      ],
+      [
+       12583,
+       12587
+      ],
+      [
+       12589,
+       12595
+      ],
+      [
+       12599,
+       12600
+      ],
+      [
+       12603,
+       12607
+      ],
+      [
+       12611,
+       12614
+      ],
+      [
+       12616,
+       12616
+      ],
+      [
+       12636,
+       12637
+      ],
+      [
+       12639,
+       12639
+      ],
+      [
+       12641,
+       12641
+      ],
+      [
+       12646,
+       12646
+      ],
+      [
+       12650,
+       12652
+      ],
+      [
+       12656,
+       12656
+      ],
+      [
+       12658,
+       12659
+      ],
+      [
+       12661,
+       12661
+      ],
+      [
+       12665,
+       12667
+      ],
+      [
+       12670,
+       12670
+      ],
+      [
+       12687,
+       12697
+      ],
+      [
+       12735,
+       12735
+      ],
+      [
+       12739,
+       12739
+      ],
+      [
+       12766,
+       12766
+      ],
+      [
+       12771,
+       13275
+      ],
+      [
+       13278,
+       13285
+      ],
+      [
+       13287,
+       13292
+      ],
+      [
+       13295,
+       13297
+      ],
+      [
+       13300,
+       13302
+      ],
+      [
+       13307,
+       13307
+      ],
+      [
+       13310,
+       13311
+      ],
+      [
+       13314,
+       13314
+      ],
+      [
+       13319,
+       13319
+      ],
+      [
+       13322,
+       13322
+      ],
+      [
+       13324,
+       13400
+      ],
+      [
+       13403,
+       13404
+      ],
+      [
+       13407,
+       13407
+      ],
+      [
+       13411,
+       13412
+      ],
+      [
+       13416,
+       13417
+      ],
+      [
+       13419,
+       13419
+      ],
+      [
+       13426,
+       13426
+      ],
+      [
+       13428,
+       13430
+      ],
+      [
+       13434,
+       13435
+      ],
+      [
+       13437,
+       13439
+      ],
+      [
+       13442,
+       13442
+      ],
+      [
+       13446,
+       13446
+      ],
+      [
+       13449,
+       13449
+      ],
+      [
+       13455,
+       13455
+      ],
+      [
+       13461,
+       13464
+      ],
+      [
+       13471,
+       13471
+      ],
+      [
+       13473,
+       13474
+      ],
+      [
+       13476,
+       13540
+      ],
+      [
+       13569,
+       13572
+      ],
+      [
+       13583,
+       13585
+      ],
+      [
+       13590,
+       13595
+      ],
+      [
+       13597,
+       13597
+      ],
+      [
+       13599,
+       13599
+      ],
+      [
+       13617,
+       13621
+      ],
+      [
+       13632,
+       13632
+      ],
+      [
+       13643,
+       13655
+      ],
+      [
+       13657,
+       13657
+      ],
+      [
+       13659,
+       13661
+      ],
+      [
+       13663,
+       13664
+      ],
+      [
+       13667,
+       13671
+      ],
+      [
+       13674,
+       13685
+      ],
+      [
+       13689,
+       13690
+      ],
+      [
+       13695,
+       13697
+      ],
+      [
+       13701,
+       13702
+      ],
+      [
+       13704,
+       13704
+      ],
+      [
+       13709,
+       13710
+      ],
+      [
+       13715,
+       13717
+      ],
+      [
+       13726,
+       13726
+      ],
+      [
+       13730,
+       13731
+      ],
+      [
+       13733,
+       13738
+      ],
+      [
+       13741,
+       13742
+      ],
+      [
+       13745,
+       13746
+      ],
+      [
+       13749,
+       13750
+      ],
+      [
+       13761,
+       13770
+      ],
+      [
+       13780,
+       13784
+      ],
+      [
+       13787,
+       13789
+      ],
+      [
+       13791,
+       13791
+      ],
+      [
+       13793,
+       13796
+      ],
+      [
+       13822,
+       13828
+      ],
+      [
+       13849,
+       13850
+      ],
+      [
+       13869,
+       13872
+      ],
+      [
+       13887,
+       13887
+      ],
+      [
+       13889,
+       13890
+      ],
+      [
+       13892,
+       13894
+      ],
+      [
+       13905,
+       13905
+      ],
+      [
+       13911,
+       13911
+      ],
+      [
+       13924,
+       13925
+      ],
+      [
+       13928,
+       13931
+      ],
+      [
+       14002,
+       14010
+      ],
+      [
+       14022,
+       14022
+      ],
+      [
+       14026,
+       14026
+      ],
+      [
+       14034,
+       14034
+      ],
+      [
+       14042,
+       14060
+      ],
+      [
+       14063,
+       14064
+      ],
+      [
+       14077,
+       14091
+      ],
+      [
+       14093,
+       14093
+      ],
+      [
+       14105,
+       14106
+      ],
+      [
+       14114,
+       14114
+      ],
+      [
+       14119,
+       14119
+      ],
+      [
+       14138,
+       14141
+      ],
+      [
+       14143,
+       14179
+      ],
+      [
+       14192,
+       14522
+      ],
+      [
+       14528,
+       14528
+      ],
+      [
+       14531,
+       14532
+      ],
+      [
+       14539,
+       14540
+      ],
+      [
+       14546,
+       14548
+      ],
+      [
+       14550,
+       14553
+      ],
+      [
+       14568,
+       14572
+      ],
+      [
+       14581,
+       14581
+      ],
+      [
+       14593,
+       14594
+      ],
+      [
+       14598,
+       14601
+      ],
+      [
+       14605,
+       14605
+      ],
+      [
+       14610,
+       14614
+      ],
+      [
+       14618,
+       14619
+      ],
+      [
+       14624,
+       14627
+      ],
+      [
+       14643,
+       14651
+      ],
+      [
+       14660,
+       14662
+      ],
+      [
+       14692,
+       14707
+      ],
+      [
+       14710,
+       14721
+      ],
+      [
+       14730,
+       14739
+      ],
+      [
+       14756,
+       14756
+      ],
+      [
+       14766,
+       14767
+      ],
+      [
+       14785,
+       14786
+      ],
+      [
+       14799,
+       14799
+      ],
+      [
+       14824,
+       14827
+      ],
+      [
+       14854,
+       14854
+      ],
+      [
+       14871,
+       14871
+      ],
+      [
+       14873,
+       14873
+      ],
+      [
+       14875,
+       14875
+      ],
+      [
+       14878,
+       14878
+      ],
+      [
+       14913,
+       14913
+      ],
+      [
+       14915,
+       14916
+      ],
+      [
+       14938,
+       14938
+      ],
+      [
+       14943,
+       14948
+      ],
+      [
+       14966,
+       14967
+      ],
+      [
+       14970,
+       14999
+      ],
+      [
+       15013,
+       15013
+      ],
+      [
+       15084,
+       15087
+      ],
+      [
+       15415,
+       15416
+      ],
+      [
+       15554,
+       15554
+      ],
+      [
+       15563,
+       15564
+      ],
+      [
+       15613,
+       15614
+      ],
+      [
+       15744,
+       15745
+      ],
+      [
+       15822,
+       15823
+      ],
+      [
+       15872,
+       15872
+      ],
+      [
+       15880,
+       15882
+      ],
+      [
+       15901,
+       15901
+      ],
+      [
+       15912,
+       15913
+      ],
+      [
+       15916,
+       15916
+      ],
+      [
+       15963,
+       15963
+      ],
+      [
+       15971,
+       15976
+      ],
+      [
+       16003,
+       16004
+      ],
+      [
+       16022,
+       16023
+      ],
+      [
+       16058,
+       16058
+      ],
+      [
+       16228,
+       16230
+      ],
+      [
+       16599,
+       16599
+      ],
+      [
+       16611,
+       16612
+      ],
+      [
+       16617,
+       16617
+      ],
+      [
+       16638,
+       16639
+      ],
+      [
+       16647,
+       17016
+      ],
+      [
+       17019,
+       18325
+      ]
+     ],
+     "bytes": 97720,
+     "raw_bytes": 224000,
+     "sha256": "ec59a6450b5b2272691494366f3e9fd86d242a1a4b34c83e17c59a0918d8efac"
+    },
+    {
+     "file": "experts/extended-font-full-01.bin.gz",
+     "start": 8000,
+     "end": 16000,
+     "count": 8000,
+     "charRanges": [
+      [
+       18325,
+       20980
+      ]
+     ],
+     "bytes": 99044,
+     "raw_bytes": 224000,
+     "sha256": "04bd53d1fb67a74a3528c4627c56ce38ead48d56eb64a8c691ec7c10aecbd656"
+    },
+    {
+     "file": "experts/extended-font-full-02.bin.gz",
+     "start": 16000,
+     "end": 24000,
+     "count": 8000,
+     "charRanges": [
+      [
+       20980,
+       23637
+      ]
+     ],
+     "bytes": 98217,
+     "raw_bytes": 224000,
+     "sha256": "07298b4165a41764c7b9c2c31b55a1e368ea6c8c43886d2cf8e07fcd29ec6642"
+    },
+    {
+     "file": "experts/extended-font-full-03.bin.gz",
+     "start": 24000,
+     "end": 32000,
+     "count": 8000,
+     "charRanges": [
+      [
+       23637,
+       26279
+      ]
+     ],
+     "bytes": 99180,
+     "raw_bytes": 224000,
+     "sha256": "b5ca7c9be942396213c3bd6575159db8da3615bd2c45bd39a834c93145119fcc"
+    },
+    {
+     "file": "experts/extended-font-full-04.bin.gz",
+     "start": 32000,
+     "end": 40000,
+     "count": 8000,
+     "charRanges": [
+      [
+       26280,
+       28856
+      ]
+     ],
+     "bytes": 98764,
+     "raw_bytes": 224000,
+     "sha256": "cd70370dc2e2e05250310319ed7c0f5edb860f49160b818019fc6e99f6126542"
+    },
+    {
+     "file": "experts/extended-font-full-05.bin.gz",
+     "start": 40000,
+     "end": 48000,
+     "count": 8000,
+     "charRanges": [
+      [
+       28856,
+       31415
+      ]
+     ],
+     "bytes": 99127,
+     "raw_bytes": 224000,
+     "sha256": "a22462751fa960c60ef362351199d7e7b9d64b0a8f1215013040d36216cf4fd2"
+    },
+    {
+     "file": "experts/extended-font-full-06.bin.gz",
+     "start": 48000,
+     "end": 56000,
+     "count": 8000,
+     "charRanges": [
+      [
+       31416,
+       34009
+      ]
+     ],
+     "bytes": 98607,
+     "raw_bytes": 224000,
+     "sha256": "378ed3ecf9399e76d6695193d57e44c77054a8fd158b3313353b3312f59cca88"
+    },
+    {
+     "file": "experts/extended-font-full-07.bin.gz",
+     "start": 56000,
+     "end": 64000,
+     "count": 8000,
+     "charRanges": [
+      [
+       34010,
+       36634
+      ]
+     ],
+     "bytes": 97743,
+     "raw_bytes": 224000,
+     "sha256": "ff3fd6c5d3c03ee235c63481486df752b9a6a0ae5e4eabde3ff907705a1b85b5"
+    },
+    {
+     "file": "experts/extended-font-full-08.bin.gz",
+     "start": 64000,
+     "end": 72000,
+     "count": 8000,
+     "charRanges": [
+      [
+       36634,
+       38681
+      ],
+      [
+       39902,
+       39949
+      ],
+      [
+       40443,
+       40444
+      ],
+      [
+       40464,
+       40465
+      ],
+      [
+       40557,
+       40557
+      ],
+      [
+       40586,
+       40586
+      ],
+      [
+       40589,
+       40591
+      ],
+      [
+       40594,
+       40597
+      ],
+      [
+       41255,
+       41255
+      ],
+      [
+       41406,
+       43068
+      ]
+     ],
+     "bytes": 97095,
+     "raw_bytes": 224000,
+     "sha256": "633ca714c3fd891dedcc55d29dc0181dcbccac5005f415690a271c0c2770b404"
+    },
+    {
+     "file": "experts/extended-font-full-09.bin.gz",
+     "start": 72000,
+     "end": 80000,
+     "count": 8000,
+     "charRanges": [
+      [
+       43069,
+       51068
+      ]
+     ],
+     "bytes": 85558,
+     "raw_bytes": 224000,
+     "sha256": "e677951e091a722d1236d862fe8a1b6e9075102b1ead7c0552f9e4d28949656a"
+    },
+    {
+     "file": "experts/extended-font-full-10.bin.gz",
+     "start": 80000,
+     "end": 85209,
+     "count": 5209,
+     "charRanges": [
+      [
+       51069,
+       52577
+      ],
+      [
+       52650,
+       53015
+      ],
+      [
+       53031,
+       53031
+      ],
+      [
+       53116,
+       53116
+      ],
+      [
+       53122,
+       53126
+      ],
+      [
+       53810,
+       53877
+      ],
+      [
+       54018,
+       54161
+      ],
+      [
+       58395,
+       58395
+      ],
+      [
+       59011,
+       59012
+      ],
+      [
+       60974,
+       61083
+      ],
+      [
+       63619,
+       63792
+      ],
+      [
+       63819,
+       63882
+      ],
+      [
+       65040,
+       65040
+      ],
+      [
+       65277,
+       65277
+      ],
+      [
+       65604,
+       65617
+      ],
+      [
+       65918,
+       65920
+      ],
+      [
+       65922,
+       65926
+      ],
+      [
+       65929,
+       65930
+      ],
+      [
+       65932,
+       65946
+      ],
+      [
+       65948,
+       65950
+      ],
+      [
+       65953,
+       65956
+      ],
+      [
+       65958,
+       65959
+      ],
+      [
+       65961,
+       65963
+      ],
+      [
+       65965,
+       65967
+      ],
+      [
+       65969,
+       65970
+      ],
+      [
+       65972,
+       65972
+      ],
+      [
+       65974,
+       65975
+      ],
+      [
+       65977,
+       65977
+      ],
+      [
+       65979,
+       65979
+      ],
+      [
+       65983,
+       65983
+      ],
+      [
+       65987,
+       65987
+      ],
+      [
+       65990,
+       65990
+      ],
+      [
+       65995,
+       65996
+      ],
+      [
+       65998,
+       65998
+      ],
+      [
+       66006,
+       66006
+      ],
+      [
+       66015,
+       66015
+      ],
+      [
+       66024,
+       66025
+      ],
+      [
+       66036,
+       66046
+      ],
+      [
+       66059,
+       66060
+      ],
+      [
+       66064,
+       66064
+      ],
+      [
+       66067,
+       66069
+      ],
+      [
+       66071,
+       66073
+      ],
+      [
+       66075,
+       66078
+      ],
+      [
+       66080,
+       66081
+      ],
+      [
+       66083,
+       66083
+      ],
+      [
+       66087,
+       66087
+      ],
+      [
+       66090,
+       66090
+      ],
+      [
+       66093,
+       66093
+      ],
+      [
+       66097,
+       66100
+      ],
+      [
+       66103,
+       66103
+      ],
+      [
+       66105,
+       66105
+      ],
+      [
+       66108,
+       66108
+      ],
+      [
+       66115,
+       66119
+      ],
+      [
+       66121,
+       66121
+      ],
+      [
+       66124,
+       66128
+      ],
+      [
+       66131,
+       66131
+      ],
+      [
+       66133,
+       66134
+      ],
+      [
+       66141,
+       66141
+      ],
+      [
+       66144,
+       66144
+      ],
+      [
+       66147,
+       66147
+      ],
+      [
+       66150,
+       66150
+      ],
+      [
+       66153,
+       66154
+      ],
+      [
+       66158,
+       66160
+      ],
+      [
+       66162,
+       66163
+      ],
+      [
+       66167,
+       66167
+      ],
+      [
+       66169,
+       66171
+      ],
+      [
+       66176,
+       66177
+      ],
+      [
+       66184,
+       66184
+      ],
+      [
+       66186,
+       66186
+      ],
+      [
+       66188,
+       66188
+      ],
+      [
+       66190,
+       66190
+      ],
+      [
+       66193,
+       66193
+      ],
+      [
+       66196,
+       66198
+      ],
+      [
+       66203,
+       66204
+      ],
+      [
+       66214,
+       66215
+      ],
+      [
+       66221,
+       66225
+      ],
+      [
+       66230,
+       66231
+      ],
+      [
+       66233,
+       66233
+      ],
+      [
+       66235,
+       66236
+      ],
+      [
+       66239,
+       66240
+      ],
+      [
+       66242,
+       66243
+      ],
+      [
+       66246,
+       66247
+      ],
+      [
+       66250,
+       66250
+      ],
+      [
+       66252,
+       66254
+      ],
+      [
+       66256,
+       66256
+      ],
+      [
+       66259,
+       66259
+      ],
+      [
+       66261,
+       66261
+      ],
+      [
+       66265,
+       66265
+      ],
+      [
+       66269,
+       66272
+      ],
+      [
+       66275,
+       66275
+      ],
+      [
+       66279,
+       66279
+      ],
+      [
+       66281,
+       66281
+      ],
+      [
+       66283,
+       66283
+      ],
+      [
+       66286,
+       66286
+      ],
+      [
+       66292,
+       66292
+      ],
+      [
+       66296,
+       66296
+      ],
+      [
+       66302,
+       66303
+      ],
+      [
+       66305,
+       66306
+      ],
+      [
+       66308,
+       66308
+      ],
+      [
+       66310,
+       66310
+      ],
+      [
+       66314,
+       66314
+      ],
+      [
+       66322,
+       66322
+      ],
+      [
+       66330,
+       66331
+      ],
+      [
+       66334,
+       66335
+      ],
+      [
+       66338,
+       66339
+      ],
+      [
+       66342,
+       66342
+      ],
+      [
+       66347,
+       66347
+      ],
+      [
+       66350,
+       66350
+      ],
+      [
+       66353,
+       66353
+      ],
+      [
+       66355,
+       66355
+      ],
+      [
+       66361,
+       66361
+      ],
+      [
+       66371,
+       66372
+      ],
+      [
+       66375,
+       66375
+      ],
+      [
+       66379,
+       66379
+      ],
+      [
+       66381,
+       66383
+      ],
+      [
+       66386,
+       66386
+      ],
+      [
+       66392,
+       66392
+      ],
+      [
+       66396,
+       66396
+      ],
+      [
+       66410,
+       66410
+      ],
+      [
+       66412,
+       66412
+      ],
+      [
+       66428,
+       66429
+      ],
+      [
+       66431,
+       66431
+      ],
+      [
+       66443,
+       66443
+      ],
+      [
+       66445,
+       66445
+      ],
+      [
+       66463,
+       66463
+      ],
+      [
+       66492,
+       66492
+      ],
+      [
+       66494,
+       66494
+      ],
+      [
+       66496,
+       66498
+      ],
+      [
+       66502,
+       66502
+      ],
+      [
+       66505,
+       66508
+      ],
+      [
+       66511,
+       66511
+      ],
+      [
+       66513,
+       66513
+      ],
+      [
+       66515,
+       66515
+      ],
+      [
+       66517,
+       66522
+      ],
+      [
+       66525,
+       66525
+      ],
+      [
+       66528,
+       66529
+      ],
+      [
+       66532,
+       66532
+      ],
+      [
+       66541,
+       66541
+      ],
+      [
+       66546,
+       66546
+      ],
+      [
+       66548,
+       66548
+      ],
+      [
+       66550,
+       66550
+      ],
+      [
+       66558,
+       66558
+      ],
+      [
+       66562,
+       66563
+      ],
+      [
+       66566,
+       66566
+      ],
+      [
+       66572,
+       66574
+      ],
+      [
+       66576,
+       66576
+      ],
+      [
+       66579,
+       66579
+      ],
+      [
+       66586,
+       66586
+      ],
+      [
+       66592,
+       66593
+      ],
+      [
+       66596,
+       66599
+      ],
+      [
+       66607,
+       66608
+      ],
+      [
+       66612,
+       66617
+      ],
+      [
+       66620,
+       66621
+      ],
+      [
+       66626,
+       66626
+      ],
+      [
+       66628,
+       66629
+      ],
+      [
+       66633,
+       66634
+      ],
+      [
+       66639,
+       66639
+      ],
+      [
+       66648,
+       66649
+      ],
+      [
+       66653,
+       66653
+      ],
+      [
+       66659,
+       66659
+      ],
+      [
+       66667,
+       66667
+      ],
+      [
+       66671,
+       66671
+      ],
+      [
+       66673,
+       66673
+      ],
+      [
+       66675,
+       66679
+      ],
+      [
+       66681,
+       66684
+      ],
+      [
+       66686,
+       66687
+      ],
+      [
+       66690,
+       66690
+      ],
+      [
+       66692,
+       66692
+      ],
+      [
+       66697,
+       66697
+      ],
+      [
+       66699,
+       66699
+      ],
+      [
+       66701,
+       66702
+      ],
+      [
+       66708,
+       66709
+      ],
+      [
+       66711,
+       66714
+      ],
+      [
+       66720,
+       66720
+      ],
+      [
+       66722,
+       66722
+      ],
+      [
+       66724,
+       66727
+      ],
+      [
+       66729,
+       66730
+      ],
+      [
+       66732,
+       66732
+      ],
+      [
+       66734,
+       66734
+      ],
+      [
+       66736,
+       66740
+      ],
+      [
+       66747,
+       66747
+      ],
+      [
+       66750,
+       66750
+      ],
+      [
+       66753,
+       66753
+      ],
+      [
+       66756,
+       66756
+      ],
+      [
+       66759,
+       66760
+      ],
+      [
+       66762,
+       66763
+      ],
+      [
+       66770,
+       66772
+      ],
+      [
+       66782,
+       66782
+      ],
+      [
+       66791,
+       66791
+      ],
+      [
+       66806,
+       66806
+      ],
+      [
+       66816,
+       66816
+      ],
+      [
+       66824,
+       66824
+      ],
+      [
+       66826,
+       66829
+      ],
+      [
+       66837,
+       66837
+      ],
+      [
+       66844,
+       66844
+      ],
+      [
+       66846,
+       66847
+      ],
+      [
+       66857,
+       66857
+      ],
+      [
+       66868,
+       66869
+      ],
+      [
+       66875,
+       66875
+      ],
+      [
+       66877,
+       66877
+      ],
+      [
+       66880,
+       66880
+      ],
+      [
+       66885,
+       66885
+      ],
+      [
+       66887,
+       66887
+      ],
+      [
+       66894,
+       66894
+      ],
+      [
+       66896,
+       66896
+      ],
+      [
+       66904,
+       66904
+      ],
+      [
+       66912,
+       66912
+      ],
+      [
+       66918,
+       66918
+      ],
+      [
+       66923,
+       66923
+      ],
+      [
+       66925,
+       66927
+      ],
+      [
+       66934,
+       66934
+      ],
+      [
+       66936,
+       66937
+      ],
+      [
+       66939,
+       66944
+      ],
+      [
+       66946,
+       66948
+      ],
+      [
+       66950,
+       66951
+      ],
+      [
+       66955,
+       66955
+      ],
+      [
+       66957,
+       66958
+      ],
+      [
+       66964,
+       66964
+      ],
+      [
+       66968,
+       66969
+      ],
+      [
+       66972,
+       66972
+      ],
+      [
+       66990,
+       66991
+      ],
+      [
+       67003,
+       67003
+      ],
+      [
+       67008,
+       67008
+      ],
+      [
+       67013,
+       67013
+      ],
+      [
+       67018,
+       67018
+      ],
+      [
+       67050,
+       67050
+      ],
+      [
+       67052,
+       67052
+      ],
+      [
+       67069,
+       67071
+      ],
+      [
+       67075,
+       67076
+      ],
+      [
+       67081,
+       67081
+      ],
+      [
+       67086,
+       67086
+      ],
+      [
+       67094,
+       67094
+      ],
+      [
+       67099,
+       67099
+      ],
+      [
+       67102,
+       67103
+      ],
+      [
+       67107,
+       67109
+      ],
+      [
+       67112,
+       67112
+      ],
+      [
+       67121,
+       67121
+      ],
+      [
+       67124,
+       67124
+      ],
+      [
+       67126,
+       67126
+      ],
+      [
+       67129,
+       67130
+      ],
+      [
+       67132,
+       67132
+      ],
+      [
+       67138,
+       67138
+      ],
+      [
+       67142,
+       67142
+      ],
+      [
+       67145,
+       67145
+      ],
+      [
+       67149,
+       67149
+      ],
+      [
+       67151,
+       67151
+      ],
+      [
+       67154,
+       67155
+      ],
+      [
+       67161,
+       67162
+      ],
+      [
+       67166,
+       67168
+      ],
+      [
+       67170,
+       67172
+      ],
+      [
+       67174,
+       67175
+      ],
+      [
+       67181,
+       67182
+      ],
+      [
+       67235,
+       67235
+      ],
+      [
+       67237,
+       67237
+      ],
+      [
+       67247,
+       67247
+      ],
+      [
+       67249,
+       67249
+      ],
+      [
+       67281,
+       67282
+      ],
+      [
+       67287,
+       67287
+      ],
+      [
+       67299,
+       67299
+      ],
+      [
+       67307,
+       67308
+      ],
+      [
+       67311,
+       67312
+      ],
+      [
+       67314,
+       67314
+      ],
+      [
+       67316,
+       67322
+      ],
+      [
+       67325,
+       67326
+      ],
+      [
+       67331,
+       67339
+      ],
+      [
+       67341,
+       67341
+      ],
+      [
+       67344,
+       67344
+      ],
+      [
+       67349,
+       67349
+      ],
+      [
+       67351,
+       67354
+      ],
+      [
+       67359,
+       67359
+      ],
+      [
+       67362,
+       67362
+      ],
+      [
+       67368,
+       67368
+      ],
+      [
+       67370,
+       67371
+      ],
+      [
+       67374,
+       67377
+      ],
+      [
+       67379,
+       67380
+      ],
+      [
+       67383,
+       67383
+      ],
+      [
+       67391,
+       67391
+      ],
+      [
+       67393,
+       67393
+      ],
+      [
+       67400,
+       67400
+      ],
+      [
+       67402,
+       67403
+      ],
+      [
+       67411,
+       67412
+      ],
+      [
+       67414,
+       67414
+      ],
+      [
+       67416,
+       67416
+      ],
+      [
+       67419,
+       67419
+      ],
+      [
+       67423,
+       67423
+      ],
+      [
+       67426,
+       67426
+      ],
+      [
+       67431,
+       67431
+      ],
+      [
+       67433,
+       67433
+      ],
+      [
+       67435,
+       67435
+      ],
+      [
+       67438,
+       67438
+      ],
+      [
+       67443,
+       67443
+      ],
+      [
+       67445,
+       67447
+      ],
+      [
+       67449,
+       67451
+      ],
+      [
+       67454,
+       67454
+      ],
+      [
+       67456,
+       67456
+      ],
+      [
+       67462,
+       67462
+      ],
+      [
+       67467,
+       67467
+      ],
+      [
+       67473,
+       67473
+      ],
+      [
+       67477,
+       67477
+      ],
+      [
+       67482,
+       67483
+      ],
+      [
+       67486,
+       67486
+      ],
+      [
+       67488,
+       67488
+      ],
+      [
+       67492,
+       67492
+      ],
+      [
+       67499,
+       67499
+      ],
+      [
+       67504,
+       67506
+      ],
+      [
+       67510,
+       67510
+      ],
+      [
+       67514,
+       67514
+      ],
+      [
+       67516,
+       67516
+      ],
+      [
+       67518,
+       67519
+      ],
+      [
+       67522,
+       67522
+      ],
+      [
+       67524,
+       67524
+      ],
+      [
+       67529,
+       67529
+      ],
+      [
+       67532,
+       67532
+      ],
+      [
+       67536,
+       67536
+      ],
+      [
+       67540,
+       67540
+      ],
+      [
+       67543,
+       67543
+      ],
+      [
+       67547,
+       67547
+      ],
+      [
+       67554,
+       67554
+      ],
+      [
+       67558,
+       67558
+      ],
+      [
+       67561,
+       67561
+      ],
+      [
+       67564,
+       67564
+      ],
+      [
+       67567,
+       67567
+      ],
+      [
+       67569,
+       67569
+      ],
+      [
+       67573,
+       67573
+      ],
+      [
+       67577,
+       67577
+      ],
+      [
+       67580,
+       67580
+      ],
+      [
+       67588,
+       67589
+      ],
+      [
+       67601,
+       67608
+      ],
+      [
+       67610,
+       67613
+      ],
+      [
+       67615,
+       67619
+      ],
+      [
+       67621,
+       67621
+      ],
+      [
+       67623,
+       67627
+      ],
+      [
+       67629,
+       67629
+      ],
+      [
+       67633,
+       67634
+      ],
+      [
+       67643,
+       67643
+      ],
+      [
+       67645,
+       67645
+      ],
+      [
+       67647,
+       67649
+      ],
+      [
+       67655,
+       67655
+      ],
+      [
+       67658,
+       67660
+      ],
+      [
+       67663,
+       67663
+      ],
+      [
+       67667,
+       67668
+      ],
+      [
+       67670,
+       67670
+      ],
+      [
+       67674,
+       67676
+      ],
+      [
+       67678,
+       67678
+      ],
+      [
+       67681,
+       67681
+      ],
+      [
+       67683,
+       67683
+      ],
+      [
+       67685,
+       67685
+      ],
+      [
+       67690,
+       67690
+      ],
+      [
+       67693,
+       67694
+      ],
+      [
+       67696,
+       67697
+      ],
+      [
+       67700,
+       67700
+      ],
+      [
+       67702,
+       67705
+      ],
+      [
+       67709,
+       67710
+      ],
+      [
+       67712,
+       67713
+      ],
+      [
+       67721,
+       67721
+      ],
+      [
+       67723,
+       67724
+      ],
+      [
+       67726,
+       67726
+      ],
+      [
+       67732,
+       67735
+      ],
+      [
+       67741,
+       67741
+      ],
+      [
+       67748,
+       67748
+      ],
+      [
+       67751,
+       67752
+      ],
+      [
+       67772,
+       67772
+      ],
+      [
+       67782,
+       67782
+      ],
+      [
+       67785,
+       67786
+      ],
+      [
+       67801,
+       67801
+      ],
+      [
+       67822,
+       67822
+      ],
+      [
+       67825,
+       67825
+      ],
+      [
+       67851,
+       67851
+      ],
+      [
+       67855,
+       67855
+      ],
+      [
+       67865,
+       67868
+      ],
+      [
+       67870,
+       67870
+      ],
+      [
+       67872,
+       67872
+      ],
+      [
+       67874,
+       67875
+      ],
+      [
+       67878,
+       67878
+      ],
+      [
+       67880,
+       67881
+      ],
+      [
+       67883,
+       67883
+      ],
+      [
+       67885,
+       67885
+      ],
+      [
+       67888,
+       67888
+      ],
+      [
+       67895,
+       67896
+      ],
+      [
+       67901,
+       67901
+      ],
+      [
+       67905,
+       67905
+      ],
+      [
+       67924,
+       67924
+      ],
+      [
+       67926,
+       67926
+      ],
+      [
+       67930,
+       67930
+      ],
+      [
+       67932,
+       67932
+      ],
+      [
+       67936,
+       67936
+      ],
+      [
+       67940,
+       67940
+      ],
+      [
+       67942,
+       67943
+      ],
+      [
+       67949,
+       67950
+      ],
+      [
+       67954,
+       67954
+      ],
+      [
+       67959,
+       67959
+      ],
+      [
+       67964,
+       67965
+      ],
+      [
+       67971,
+       67972
+      ],
+      [
+       67978,
+       67978
+      ],
+      [
+       67980,
+       67981
+      ],
+      [
+       67988,
+       67988
+      ],
+      [
+       67997,
+       67997
+      ],
+      [
+       68003,
+       68003
+      ],
+      [
+       68005,
+       68007
+      ],
+      [
+       68010,
+       68016
+      ],
+      [
+       68028,
+       68030
+      ],
+      [
+       68032,
+       68033
+      ],
+      [
+       68035,
+       68035
+      ],
+      [
+       68037,
+       68039
+      ],
+      [
+       68044,
+       68044
+      ],
+      [
+       68048,
+       68048
+      ],
+      [
+       68053,
+       68056
+      ],
+      [
+       68064,
+       68066
+      ],
+      [
+       68069,
+       68069
+      ],
+      [
+       68072,
+       68072
+      ],
+      [
+       68074,
+       68074
+      ],
+      [
+       68076,
+       68077
+      ],
+      [
+       68079,
+       68082
+      ],
+      [
+       68086,
+       68086
+      ],
+      [
+       68089,
+       68089
+      ],
+      [
+       68097,
+       68104
+      ],
+      [
+       68109,
+       68109
+      ],
+      [
+       68113,
+       68113
+      ],
+      [
+       68117,
+       68118
+      ],
+      [
+       68121,
+       68121
+      ],
+      [
+       68125,
+       68125
+      ],
+      [
+       68134,
+       68134
+      ],
+      [
+       68137,
+       68137
+      ],
+      [
+       68145,
+       68145
+      ],
+      [
+       68157,
+       68157
+      ],
+      [
+       68173,
+       68173
+      ],
+      [
+       68209,
+       68210
+      ],
+      [
+       68212,
+       68212
+      ],
+      [
+       68214,
+       68214
+      ],
+      [
+       68250,
+       68263
+      ],
+      [
+       68267,
+       68267
+      ],
+      [
+       68269,
+       68270
+      ],
+      [
+       68273,
+       68273
+      ],
+      [
+       68275,
+       68277
+      ],
+      [
+       68280,
+       68280
+      ],
+      [
+       68284,
+       68284
+      ],
+      [
+       68286,
+       68286
+      ],
+      [
+       68291,
+       68291
+      ],
+      [
+       68293,
+       68293
+      ],
+      [
+       68295,
+       68295
+      ],
+      [
+       68321,
+       68322
+      ],
+      [
+       68330,
+       68331
+      ],
+      [
+       68333,
+       68334
+      ],
+      [
+       68338,
+       68338
+      ],
+      [
+       68340,
+       68340
+      ],
+      [
+       68342,
+       68342
+      ],
+      [
+       68347,
+       68347
+      ],
+      [
+       68350,
+       68354
+      ],
+      [
+       68356,
+       68357
+      ],
+      [
+       68360,
+       68360
+      ],
+      [
+       68363,
+       68365
+      ],
+      [
+       68367,
+       68369
+      ],
+      [
+       68390,
+       68391
+      ],
+      [
+       68395,
+       68396
+      ],
+      [
+       68399,
+       68399
+      ],
+      [
+       68403,
+       68406
+      ],
+      [
+       68408,
+       68408
+      ],
+      [
+       68410,
+       68412
+      ],
+      [
+       68414,
+       68414
+      ],
+      [
+       68417,
+       68417
+      ],
+      [
+       68419,
+       68422
+      ],
+      [
+       68424,
+       68424
+      ],
+      [
+       68427,
+       68427
+      ],
+      [
+       68433,
+       68433
+      ],
+      [
+       68435,
+       68443
+      ],
+      [
+       68448,
+       68448
+      ],
+      [
+       68452,
+       68453
+      ],
+      [
+       68457,
+       68457
+      ],
+      [
+       68466,
+       68466
+      ],
+      [
+       68476,
+       68476
+      ],
+      [
+       68480,
+       68480
+      ],
+      [
+       68491,
+       68492
+      ],
+      [
+       68495,
+       68495
+      ],
+      [
+       68497,
+       68497
+      ],
+      [
+       68503,
+       68504
+      ],
+      [
+       68510,
+       68511
+      ],
+      [
+       68513,
+       68513
+      ],
+      [
+       68516,
+       68516
+      ],
+      [
+       68519,
+       68562
+      ],
+      [
+       68564,
+       68688
+      ],
+      [
+       68690,
+       68690
+      ],
+      [
+       68692,
+       68692
+      ],
+      [
+       68696,
+       68698
+      ],
+      [
+       68701,
+       68701
+      ],
+      [
+       68703,
+       68703
+      ],
+      [
+       68705,
+       68709
+      ],
+      [
+       68712,
+       68715
+      ],
+      [
+       68719,
+       68721
+      ],
+      [
+       68723,
+       68729
+      ],
+      [
+       68732,
+       68811
+      ],
+      [
+       68813,
+       68873
+      ],
+      [
+       68875,
+       69089
+      ],
+      [
+       69091,
+       69093
+      ],
+      [
+       69095,
+       69099
+      ],
+      [
+       69102,
+       69108
+      ],
+      [
+       69111,
+       69112
+      ],
+      [
+       69114,
+       69116
+      ],
+      [
+       69118,
+       69122
+      ],
+      [
+       69124,
+       69135
+      ],
+      [
+       69137,
+       69137
+      ],
+      [
+       69140,
+       69140
+      ],
+      [
+       69142,
+       69426
+      ]
+     ],
+     "bytes": 68283,
+     "raw_bytes": 145852,
+     "sha256": "92e721427ba7aecf9e5b0a48e996b5520a268ed4f827268e3737c1a398fceee9"
+    }
+   ]
+  }
+ ],
+ "source": {
+  "variant": "pq4-20",
+  "fullBytes": 15541996
+ },
+ "format": "shuangji-model-index-v1",
+ "version": 1,
+ "id": "pq4-20",
+ "kind": "quant",
+ "label": "4-bit · PQ 20×16（超紧凑）",
+ "generated_at": "2027-01-02 10:18:49"
+}

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dandanllab.github.io/shuangji-ocr-studio/sitemap.xml

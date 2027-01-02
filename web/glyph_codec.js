@@ -32,11 +32,14 @@
       if (codeBits === 8){
         codes = bin.subarray(pos, pos + C * M); pos += C * M;
       } else {
-        const packed = bin.subarray(pos, pos + C * codeStride); pos += C * codeStride;
+        // 码流是 m-major 连续位流（见 build_glyph_codec.pack_codes），字节数按整个 list 取整；
+        // 不能按 code_bytes_per_vector(=ceil(M*bits/8)) 乘 C，否则 5-bit×20 子空间每字符多读半字节导致后续 list 与残差全部错位。
+        const packedBytes = Math.ceil(C * M * codeBits / 8);
+        const packed = bin.subarray(pos, pos + packedBytes); pos += packedBytes;
         codes = new Uint8Array(C * M);
         const mask = (1 << codeBits) - 1; let acc = 0, nb = 0, bp = 0;
         for (let i = 0; i < C * M; i++){
-          while (nb < codeBits){ acc |= packed[bp++] << nb; nb += 8; }
+          while (nb < codeBits){ acc |= (packed[bp++] || 0) << nb; nb += 8; }
           codes[i] = acc & mask; acc >>>= codeBits; nb -= codeBits;
         }
       }
@@ -77,7 +80,7 @@
       const q = header.trajectory_model_q; traj = Object.assign({}, q, { trajectory_model_q: undefined });
       traj.patterns = (q.patterns || []).map(p => ({ fp: p.fp, w: p.w, h: p.h, blocks: (p.blocks || []).map(b => ({ x: b[0] / 255, y: b[1] / 255, w: b[2] / 255, h: b[3] / 255 })) }));
     }
-    return { format: 'snow-glyph-codec', codec: true, codecVersion: header.version, name: header.name, charset: Array.from(header.charset || ''), C: (header.charset || '').length,
+    return { format: 'snow-glyph-codec', codec: true, codecVersion: header.version, name: header.name, charset: Array.from(header.charset || ''), C: Array.from(header.charset || '').length,
       fw: header.fw, fh: header.fh, D, nsub: M, k: K, subdim: sd, codeBits, codebook: cb, cbNorms, lists, extraLists,
       residualIdx, residualBytes, residualNorms, residualByChar,
       experts: null, expertCount: header.lists.filter(x => x.kind === 'extra').length, metrics: header.metrics || {},
@@ -109,18 +112,26 @@
     for (const li of m.lists){
       const codes = li.codes, norms = li.norms, LC = li.C;
       for (let c = 0; c < LC; c++){
+        if (li.loaded && !li.loaded[c]) continue; // 分片按块加载：未加载字符范围先跳过，懒加载完成后自动参与
         let s = 0;
         for (let si = 0; si < M; si++) s += tab[si * K + codes[si * LC + c]];
         const sc = s / norms[c];
         if (sc > outScores[c]) outScores[c] = sc;
       }
     }
+    const _radCfg = ((m.runtime_logic || {}).radical_expert) || {};
+    const _radW = _radCfg.score_weight != null ? Number(_radCfg.score_weight) : 0.88;
+    const _radDirect = String(_radCfg.direct_chars || '');
+    const _radDirectW = _radCfg.direct_weight != null ? Number(_radCfg.direct_weight) : 0.99;
     for (const ex of m.extraLists){
       const codes = ex.codes, norms = ex.norms, idxs = ex.idxs, LC = ex.C;
+      const _isRadEx = (_radCfg.enabled !== false && ex.expertType === 'radical_specialist');
       for (let c = 0; c < LC; c++){
         let s = 0;
         for (let si = 0; si < M; si++) s += tab[si * K + codes[si * LC + c]];
-        const sc = s / norms[c], gi = idxs[c];
+        const gi = idxs[c];
+        const _exW = _isRadEx ? ((_radDirect && m.charset && _radDirect.indexOf(m.charset[gi]) >= 0) ? _radDirectW : _radW) : 1;
+        const sc = (s / norms[c]) * _exW;
         if (gi >= 0 && sc > outScores[gi]) outScores[gi] = sc;
       }
     }

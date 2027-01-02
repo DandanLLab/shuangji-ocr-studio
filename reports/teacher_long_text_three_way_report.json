@@ -1,0 +1,6768 @@
+{
+ "format": "shuangji-teacher-three-way",
+ "created": "2027-01-02 04:14:21",
+ "images": 60,
+ "chars": 814,
+ "local_ok": 565,
+ "teacher_ok": 691,
+ "all_ok": 491,
+ "local_wrong_teacher_ok": 200,
+ "teacher_wrong_local_ok": 74,
+ "both_wrong": 35,
+ "local_missing": 46,
+ "teacher_missing": 10,
+ "teacher_bbox_invalid": 146,
+ "teacher_errors": [
+  {
+   "image": "images/line_001.png",
+   "id": "line-001",
+   "gi": 3,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "旦",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_001.png",
+   "id": "line-001",
+   "gi": 6,
+   "gt": "—",
+   "teacher": "一",
+   "local": "一",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_001.png",
+   "id": "line-001",
+   "gi": 7,
+   "gt": "—",
+   "teacher": "一",
+   "local": "一",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_005.png",
+   "id": "line-005",
+   "gi": 10,
+   "gt": "？",
+   "teacher": "?",
+   "local": "？",
+   "teacher_conf": 0.97
+  },
+  {
+   "image": "images/line_007.png",
+   "id": "line-007",
+   "gi": 7,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "旦",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_008.png",
+   "id": "line-008",
+   "gi": 20,
+   "gt": "。",
+   "teacher": ".",
+   "local": "。",
+   "teacher_conf": 0.93
+  },
+  {
+   "image": "images/line_009.png",
+   "id": "line-009",
+   "gi": 3,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_009.png",
+   "id": "line-009",
+   "gi": 6,
+   "gt": "—",
+   "teacher": "一",
+   "local": "一",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_009.png",
+   "id": "line-009",
+   "gi": 7,
+   "gt": "—",
+   "teacher": "一",
+   "local": "一",
+   "teacher_conf": 0.97
+  },
+  {
+   "image": "images/line_010.png",
+   "id": "line-010",
+   "gi": 10,
+   "gt": "鸟",
+   "teacher": "乌",
+   "local": "鸟",
+   "teacher_conf": 0.81
+  },
+  {
+   "image": "images/line_013.png",
+   "id": "line-013",
+   "gi": 9,
+   "gt": "乎",
+   "teacher": "平",
+   "local": "乎",
+   "teacher_conf": 0.9
+  },
+  {
+   "image": "images/line_013.png",
+   "id": "line-013",
+   "gi": 10,
+   "gt": "？",
+   "teacher": "?",
+   "local": "？",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_015.png",
+   "id": "line-015",
+   "gi": 7,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "臣",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_016.png",
+   "id": "line-016",
+   "gi": 20,
+   "gt": "。",
+   "teacher": ",",
+   "local": "O",
+   "teacher_conf": 0.93
+  },
+  {
+   "image": "images/line_017.png",
+   "id": "line-017",
+   "gi": 3,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_017.png",
+   "id": "line-017",
+   "gi": 6,
+   "gt": "—",
+   "teacher": "一",
+   "local": "一",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_017.png",
+   "id": "line-017",
+   "gi": 7,
+   "gt": "—",
+   "teacher": "一",
+   "local": "一",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_021.png",
+   "id": "line-021",
+   "gi": 10,
+   "gt": "？",
+   "teacher": "?",
+   "local": "？",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_023.png",
+   "id": "line-023",
+   "gi": 7,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_024.png",
+   "id": "line-024",
+   "gi": 20,
+   "gt": "。",
+   "teacher": ",",
+   "local": "𐤏",
+   "teacher_conf": 0.95
+  },
+  {
+   "image": "images/line_025.png",
+   "id": "line-025",
+   "gi": 3,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_025.png",
+   "id": "line-025",
+   "gi": 6,
+   "gt": "—",
+   "teacher": "一",
+   "local": "一",
+   "teacher_conf": 0.97
+  },
+  {
+   "image": "images/line_025.png",
+   "id": "line-025",
+   "gi": 7,
+   "gt": "—",
+   "teacher": "一",
+   "local": "一",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_026.png",
+   "id": "line-026",
+   "gi": 2,
+   "gt": "不",
+   "teacher": "B",
+   "local": "不",
+   "teacher_conf": 0.94
+  },
+  {
+   "image": "images/line_026.png",
+   "id": "line-026",
+   "gi": 3,
+   "gt": "觉",
+   "teacher": "R",
+   "local": "觉",
+   "teacher_conf": 0.94
+  },
+  {
+   "image": "images/line_026.png",
+   "id": "line-026",
+   "gi": 4,
+   "gt": "晓",
+   "teacher": "A",
+   "local": "晓",
+   "teacher_conf": 0.94
+  },
+  {
+   "image": "images/line_026.png",
+   "id": "line-026",
+   "gi": 5,
+   "gt": "，",
+   "teacher": "N",
+   "local": "，",
+   "teacher_conf": 0.9
+  },
+  {
+   "image": "images/line_026.png",
+   "id": "line-026",
+   "gi": 6,
+   "gt": "处",
+   "teacher": ",",
+   "local": "处",
+   "teacher_conf": 0.88
+  },
+  {
+   "image": "images/line_026.png",
+   "id": "line-026",
+   "gi": 7,
+   "gt": "处",
+   "teacher": "G",
+   "local": "处",
+   "teacher_conf": 0.91
+  },
+  {
+   "image": "images/line_026.png",
+   "id": "line-026",
+   "gi": 8,
+   "gt": "闻",
+   "teacher": "L",
+   "local": "闻",
+   "teacher_conf": 0.93
+  },
+  {
+   "image": "images/line_026.png",
+   "id": "line-026",
+   "gi": 9,
+   "gt": "啼",
+   "teacher": "E",
+   "local": "啼",
+   "teacher_conf": 0.97
+  },
+  {
+   "image": "images/line_026.png",
+   "id": "line-026",
+   "gi": 10,
+   "gt": "鸟",
+   "teacher": "E",
+   "local": "鸟",
+   "teacher_conf": 0.84
+  },
+  {
+   "image": "images/line_026.png",
+   "id": "line-026",
+   "gi": 11,
+   "gt": "。",
+   "teacher": ",",
+   "local": "。",
+   "teacher_conf": 0.83
+  },
+  {
+   "image": "images/line_029.png",
+   "id": "line-029",
+   "gi": 10,
+   "gt": "？",
+   "teacher": "?",
+   "local": "？",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_031.png",
+   "id": "line-031",
+   "gi": 7,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "𝋯",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_032.png",
+   "id": "line-032",
+   "gi": 20,
+   "gt": "。",
+   "teacher": ",",
+   "local": "O",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_033.png",
+   "id": "line-033",
+   "gi": 3,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_033.png",
+   "id": "line-033",
+   "gi": 6,
+   "gt": "—",
+   "teacher": "一",
+   "local": "",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_033.png",
+   "id": "line-033",
+   "gi": 7,
+   "gt": "—",
+   "teacher": "一",
+   "local": "锌",
+   "teacher_conf": 0.95
+  },
+  {
+   "image": "images/line_034.png",
+   "id": "line-034",
+   "gi": 1,
+   "gt": "眠",
+   "teacher": "F",
+   "local": "眠",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_034.png",
+   "id": "line-034",
+   "gi": 2,
+   "gt": "不",
+   "teacher": "R",
+   "local": "不",
+   "teacher_conf": 0.96
+  },
+  {
+   "image": "images/line_034.png",
+   "id": "line-034",
+   "gi": 3,
+   "gt": "觉",
+   "teacher": "A",
+   "local": "觉",
+   "teacher_conf": 0.96
+  },
+  {
+   "image": "images/line_034.png",
+   "id": "line-034",
+   "gi": 4,
+   "gt": "晓",
+   "teacher": "G",
+   "local": "晓",
+   "teacher_conf": 0.93
+  },
+  {
+   "image": "images/line_034.png",
+   "id": "line-034",
+   "gi": 5,
+   "gt": "，",
+   "teacher": ",",
+   "local": "，",
+   "teacher_conf": 0.93
+  },
+  {
+   "image": "images/line_034.png",
+   "id": "line-034",
+   "gi": 6,
+   "gt": "处",
+   "teacher": "S",
+   "local": "处",
+   "teacher_conf": 0.87
+  },
+  {
+   "image": "images/line_034.png",
+   "id": "line-034",
+   "gi": 7,
+   "gt": "处",
+   "teacher": "A",
+   "local": "处",
+   "teacher_conf": 0.9
+  },
+  {
+   "image": "images/line_034.png",
+   "id": "line-034",
+   "gi": 8,
+   "gt": "闻",
+   "teacher": "L",
+   "local": "闻",
+   "teacher_conf": 0.91
+  },
+  {
+   "image": "images/line_034.png",
+   "id": "line-034",
+   "gi": 9,
+   "gt": "啼",
+   "teacher": "E",
+   "local": "啼",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_034.png",
+   "id": "line-034",
+   "gi": 10,
+   "gt": "鸟",
+   "teacher": "S",
+   "local": "鸟",
+   "teacher_conf": 0.9
+  },
+  {
+   "image": "images/line_034.png",
+   "id": "line-034",
+   "gi": 11,
+   "gt": "。",
+   "teacher": ",",
+   "local": "。",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_037.png",
+   "id": "line-037",
+   "gi": 10,
+   "gt": "？",
+   "teacher": "?",
+   "local": "？",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_039.png",
+   "id": "line-039",
+   "gi": 7,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "刍",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_040.png",
+   "id": "line-040",
+   "gi": 20,
+   "gt": "。",
+   "teacher": ",",
+   "local": "D",
+   "teacher_conf": 0.97
+  },
+  {
+   "image": "images/line_041.png",
+   "id": "line-041",
+   "gi": 3,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "圭",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_041.png",
+   "id": "line-041",
+   "gi": 6,
+   "gt": "—",
+   "teacher": "一",
+   "local": "一",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_041.png",
+   "id": "line-041",
+   "gi": 7,
+   "gt": "—",
+   "teacher": "一",
+   "local": "一",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_042.png",
+   "id": "line-042",
+   "gi": 2,
+   "gt": "不",
+   "teacher": "R",
+   "local": "衣",
+   "teacher_conf": 0.91
+  },
+  {
+   "image": "images/line_042.png",
+   "id": "line-042",
+   "gi": 3,
+   "gt": "觉",
+   "teacher": "I",
+   "local": "觉",
+   "teacher_conf": 0.96
+  },
+  {
+   "image": "images/line_042.png",
+   "id": "line-042",
+   "gi": 4,
+   "gt": "晓",
+   "teacher": "E",
+   "local": "晓",
+   "teacher_conf": 0.9
+  },
+  {
+   "image": "images/line_042.png",
+   "id": "line-042",
+   "gi": 5,
+   "gt": "，",
+   "teacher": "R",
+   "local": "，",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_042.png",
+   "id": "line-042",
+   "gi": 6,
+   "gt": "处",
+   "teacher": "A",
+   "local": "处",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_042.png",
+   "id": "line-042",
+   "gi": 7,
+   "gt": "处",
+   "teacher": ",",
+   "local": "处",
+   "teacher_conf": 0.88
+  },
+  {
+   "image": "images/line_042.png",
+   "id": "line-042",
+   "gi": 8,
+   "gt": "闻",
+   "teacher": "R",
+   "local": "闶",
+   "teacher_conf": 0.88
+  },
+  {
+   "image": "images/line_042.png",
+   "id": "line-042",
+   "gi": 9,
+   "gt": "啼",
+   "teacher": "A",
+   "local": "啼",
+   "teacher_conf": 0.89
+  },
+  {
+   "image": "images/line_042.png",
+   "id": "line-042",
+   "gi": 10,
+   "gt": "鸟",
+   "teacher": "E",
+   "local": "鸟",
+   "teacher_conf": 0.92
+  },
+  {
+   "image": "images/line_042.png",
+   "id": "line-042",
+   "gi": 11,
+   "gt": "。",
+   "teacher": ",",
+   "local": "。",
+   "teacher_conf": 0.87
+  },
+  {
+   "image": "images/line_045.png",
+   "id": "line-045",
+   "gi": 10,
+   "gt": "？",
+   "teacher": "?",
+   "local": "？",
+   "teacher_conf": 0.97
+  },
+  {
+   "image": "images/line_047.png",
+   "id": "line-047",
+   "gi": 7,
+   "gt": "亖",
+   "teacher": "三",
+   "local": "圭",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_048.png",
+   "id": "line-048",
+   "gi": 20,
+   "gt": "。",
+   "teacher": ",",
+   "local": "O",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 0,
+   "gt": "春",
+   "teacher": "I",
+   "local": "春",
+   "teacher_conf": 0.97
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 1,
+   "gt": "眠",
+   "teacher": "R",
+   "local": "眠",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 2,
+   "gt": "不",
+   "teacher": "T",
+   "local": "不",
+   "teacher_conf": 0.95
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 3,
+   "gt": "觉",
+   "teacher": "H",
+   "local": "昀",
+   "teacher_conf": 0.88
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 4,
+   "gt": "晓",
+   "teacher": ",",
+   "local": "橄",
+   "teacher_conf": 0.91
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 5,
+   "gt": "，",
+   "teacher": "L",
+   "local": "𝆜",
+   "teacher_conf": 0.91
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 6,
+   "gt": "处",
+   "teacher": "A",
+   "local": "处",
+   "teacher_conf": 0.92
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 7,
+   "gt": "处",
+   "teacher": "L",
+   "local": "处",
+   "teacher_conf": 0.94
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 8,
+   "gt": "闻",
+   "teacher": "B",
+   "local": "闻",
+   "teacher_conf": 0.91
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 9,
+   "gt": "啼",
+   "teacher": "I",
+   "local": "啼",
+   "teacher_conf": 0.92
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 10,
+   "gt": "鸟",
+   "teacher": "S",
+   "local": "",
+   "teacher_conf": 0.88
+  },
+  {
+   "image": "images/line_049.png",
+   "id": "line-049",
+   "gi": 11,
+   "gt": "。",
+   "teacher": ",",
+   "local": "乌",
+   "teacher_conf": 0.93
+  },
+  {
+   "image": "images/line_050.png",
+   "id": "line-050",
+   "gi": 11,
+   "gt": "。",
+   "teacher": ".",
+   "local": "",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_051.png",
+   "id": "line-051",
+   "gi": 4,
+   "gt": "这",
+   "teacher": "A",
+   "local": "这",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_051.png",
+   "id": "line-051",
+   "gi": 5,
+   "gt": "个",
+   "teacher": "R",
+   "local": "个",
+   "teacher_conf": 0.93
+  },
+  {
+   "image": "images/line_051.png",
+   "id": "line-051",
+   "gi": 6,
+   "gt": "是",
+   "teacher": "E",
+   "local": "是",
+   "teacher_conf": 0.92
+  },
+  {
+   "image": "images/line_051.png",
+   "id": "line-051",
+   "gi": 7,
+   "gt": "一",
+   "teacher": ",",
+   "local": "一",
+   "teacher_conf": 0.93
+  },
+  {
+   "image": "images/line_051.png",
+   "id": "line-051",
+   "gi": 8,
+   "gt": "个",
+   "teacher": "P",
+   "local": "个",
+   "teacher_conf": 0.89
+  },
+  {
+   "image": "images/line_051.png",
+   "id": "line-051",
+   "gi": 9,
+   "gt": "测",
+   "teacher": "E",
+   "local": "测",
+   "teacher_conf": 0.96
+  },
+  {
+   "image": "images/line_051.png",
+   "id": "line-051",
+   "gi": 10,
+   "gt": "试",
+   "teacher": "D",
+   "local": "试",
+   "teacher_conf": 0.82
+  },
+  {
+   "image": "images/line_051.png",
+   "id": "line-051",
+   "gi": 11,
+   "gt": "。",
+   "teacher": ".",
+   "local": "",
+   "teacher_conf": 0.88
+  },
+  {
+   "image": "images/line_052.png",
+   "id": "line-052",
+   "gi": 10,
+   "gt": "？",
+   "teacher": "?",
+   "local": "？",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_053.png",
+   "id": "line-053",
+   "gi": 14,
+   "gt": "。",
+   "teacher": ".",
+   "local": "",
+   "teacher_conf": 0.99
+  },
+  {
+   "image": "images/line_054.png",
+   "id": "line-054",
+   "gi": 20,
+   "gt": "。",
+   "teacher": ".",
+   "local": "",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 0,
+   "gt": "春",
+   "teacher": "G",
+   "local": "春",
+   "teacher_conf": 0.93
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 1,
+   "gt": "眠",
+   "teacher": "B",
+   "local": "眠",
+   "teacher_conf": 0.96
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 2,
+   "gt": "不",
+   "teacher": "E",
+   "local": "不",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 3,
+   "gt": "觉",
+   "teacher": ",",
+   "local": "掌",
+   "teacher_conf": 0.94
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 4,
+   "gt": "晓",
+   "teacher": "a",
+   "local": "晓",
+   "teacher_conf": 0.93
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 5,
+   "gt": "，",
+   "teacher": "b",
+   "local": "，",
+   "teacher_conf": 0.95
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 6,
+   "gt": "处",
+   "teacher": "4",
+   "local": "处",
+   "teacher_conf": 0.92
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 7,
+   "gt": "处",
+   "teacher": "d",
+   "local": "处",
+   "teacher_conf": 0.97
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 8,
+   "gt": "闻",
+   "teacher": "[",
+   "local": "盲",
+   "teacher_conf": 0.92
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 9,
+   "gt": "啼",
+   "teacher": "8",
+   "local": "🬂",
+   "teacher_conf": 0.88
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 10,
+   "gt": "鸟",
+   "teacher": "0",
+   "local": "鸟",
+   "teacher_conf": 0.92
+  },
+  {
+   "image": "images/line_055.png",
+   "id": "line-055",
+   "gi": 11,
+   "gt": "。",
+   "teacher": "5",
+   "local": "。",
+   "teacher_conf": 0.92
+  },
+  {
+   "image": "images/line_056.png",
+   "id": "line-056",
+   "gi": 11,
+   "gt": "。",
+   "teacher": ".",
+   "local": "。",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_057.png",
+   "id": "line-057",
+   "gi": 9,
+   "gt": "测",
+   "teacher": "出",
+   "local": "泖",
+   "teacher_conf": 0.82
+  },
+  {
+   "image": "images/line_057.png",
+   "id": "line-057",
+   "gi": 10,
+   "gt": "试",
+   "teacher": "武",
+   "local": "试",
+   "teacher_conf": 0.93
+  },
+  {
+   "image": "images/line_057.png",
+   "id": "line-057",
+   "gi": 11,
+   "gt": "。",
+   "teacher": ".",
+   "local": "。",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_058.png",
+   "id": "line-058",
+   "gi": 10,
+   "gt": "？",
+   "teacher": "?",
+   "local": "?",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_059.png",
+   "id": "line-059",
+   "gi": 12,
+   "gt": "训",
+   "teacher": "圳",
+   "local": "ꦭ",
+   "teacher_conf": 0.78
+  },
+  {
+   "image": "images/line_059.png",
+   "id": "line-059",
+   "gi": 14,
+   "gt": "。",
+   "teacher": ".",
+   "local": "。",
+   "teacher_conf": 0.98
+  },
+  {
+   "image": "images/line_060.png",
+   "id": "line-060",
+   "gi": 20,
+   "gt": "。",
+   "teacher": ".",
+   "local": "。",
+   "teacher_conf": 0.98
+  }
+ ],
+ "teacher_corrections": [
+  {
+   "id": "line-001",
+   "image": "images/line_001.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 4,
+   "gt": "-",
+   "local": "𐄐",
+   "teacher": "-",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    115,
+    17,
+    10,
+    37
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 109,
+    "y": 0,
+    "w": 11,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-001",
+   "image": "images/line_001.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 5,
+   "gt": "_",
+   "local": "=",
+   "teacher": "_",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    121,
+    44,
+    8,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 120,
+    "y": 0,
+    "w": 21,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-002",
+   "image": "images/line_002.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 5,
+   "gt": "，",
+   "local": "𐿩",
+   "teacher": "，",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    146,
+    17,
+    22,
+    38
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 136,
+    "y": 0,
+    "w": 14,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-002",
+   "image": "images/line_002.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 8,
+   "gt": "闻",
+   "local": "闾",
+   "teacher": "闻",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    215,
+    22,
+    22,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 206,
+    "y": 0,
+    "w": 24,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-003",
+   "image": "images/line_003.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 2,
+   "gt": "风",
+   "local": "オ",
+   "teacher": "风",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    74,
+    17,
+    25,
+    39
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 62,
+    "y": 0,
+    "w": 33,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-003",
+   "image": "images/line_003.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 3,
+   "gt": "雨",
+   "local": "∏",
+   "teacher": "雨",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    88,
+    21,
+    40,
+    23
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 95,
+    "y": 0,
+    "w": 14,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-003",
+   "image": "images/line_003.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 5,
+   "gt": "，",
+   "local": "𐿩",
+   "teacher": "，",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    147,
+    17,
+    20,
+    39
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 135,
+    "y": 0,
+    "w": 15,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-004",
+   "image": "images/line_004.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 3,
+   "gt": "，",
+   "local": "𐿩",
+   "teacher": "，",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    92,
+    17,
+    20,
+    38
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 88,
+    "y": 0,
+    "w": 14,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-005",
+   "image": "images/line_005.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 1,
+   "gt": "而",
+   "local": "⽽",
+   "teacher": "而",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    49,
+    18,
+    26,
+    37
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 38,
+    "y": 0,
+    "w": 23,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-005",
+   "image": "images/line_005.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 5,
+   "gt": "，",
+   "local": "𐿩",
+   "teacher": "，",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    146,
+    18,
+    19,
+    37
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 135,
+    "y": 0,
+    "w": 16,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-005",
+   "image": "images/line_005.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 9,
+   "gt": "乎",
+   "local": "平",
+   "teacher": "乎",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    243,
+    18,
+    19,
+    37
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 230,
+    "y": 0,
+    "w": 23,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-006",
+   "image": "images/line_006.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 0,
+   "gt": "长",
+   "local": "⻓",
+   "teacher": "长",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    16,
+    23,
+    36,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-006",
+   "image": "images/line_006.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 10,
+   "gt": "反",
+   "local": "№",
+   "teacher": "反",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    280,
+    25,
+    6,
+    17
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 254,
+    "y": 0,
+    "w": 29,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-006",
+   "image": "images/line_006.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 11,
+   "gt": "哺",
+   "local": "庙",
+   "teacher": "哺",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    287,
+    23,
+    23,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 283,
+    "y": 0,
+    "w": 19,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-007",
+   "image": "images/line_007.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 1,
+   "gt": "线",
+   "local": "🬂",
+   "teacher": "线",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    48,
+    18,
+    26,
+    37
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 38,
+    "y": 0,
+    "w": 30,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-008",
+   "image": "images/line_008.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 2,
+   "gt": "3",
+   "local": "",
+   "teacher": "3",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    39,
+    23,
+    11,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-008",
+   "image": "images/line_008.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 3,
+   "gt": "4",
+   "local": "舛",
+   "teacher": "4",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    52,
+    23,
+    12,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 37,
+    "y": 0,
+    "w": 27,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-008",
+   "image": "images/line_008.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 5,
+   "gt": "6",
+   "local": "６",
+   "teacher": "6",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    80,
+    23,
+    12,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 79,
+    "y": 0,
+    "w": 14,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-008",
+   "image": "images/line_008.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 10,
+   "gt": "-",
+   "local": "𐄐",
+   "teacher": "-",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    150,
+    31,
+    9,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 148,
+    "y": 0,
+    "w": 11,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-008",
+   "image": "images/line_008.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 11,
+   "gt": "_",
+   "local": "ニ",
+   "teacher": "_",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    160,
+    43,
+    11,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 159,
+    "y": 0,
+    "w": 20,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-008",
+   "image": "images/line_008.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 12,
+   "gt": "—",
+   "local": "一",
+   "teacher": "—",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    171,
+    31,
+    48,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 179,
+    "y": 0,
+    "w": 18,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-008",
+   "image": "images/line_008.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 13,
+   "gt": "—",
+   "local": "一",
+   "teacher": "—",
+   "teacher_conf": 0.96,
+   "teacher_bbox": [
+    198,
+    23,
+    17,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 197,
+    "y": 0,
+    "w": 18,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-008",
+   "image": "images/line_008.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 18,
+   "gt": "b",
+   "local": "",
+   "teacher": "b",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    281,
+    23,
+    11,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-008",
+   "image": "images/line_008.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 19,
+   "gt": "c",
+   "local": "⳪",
+   "teacher": "c",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    288,
+    23,
+    12,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 279,
+    "y": 0,
+    "w": 27,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-009",
+   "image": "images/line_009.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 0,
+   "gt": "一",
+   "local": "—",
+   "teacher": "一",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    16,
+    38,
+    30,
+    3
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-009",
+   "image": "images/line_009.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 4,
+   "gt": "-",
+   "local": "ꀨ",
+   "teacher": "-",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    159,
+    21,
+    13,
+    49
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 116,
+    "y": 0,
+    "w": 34,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-010",
+   "image": "images/line_010.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 3,
+   "gt": "觉",
+   "local": "阼",
+   "teacher": "觉",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    134,
+    21,
+    38,
+    49
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 115,
+    "y": 0,
+    "w": 41,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-010",
+   "image": "images/line_010.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 4,
+   "gt": "晓",
+   "local": "侥",
+   "teacher": "晓",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    171,
+    21,
+    28,
+    49
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 156,
+    "y": 0,
+    "w": 26,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-010",
+   "image": "images/line_010.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 8,
+   "gt": "闻",
+   "local": "啡",
+   "teacher": "闻",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    299,
+    25,
+    32,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 286,
+    "y": 0,
+    "w": 42,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-010",
+   "image": "images/line_010.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 9,
+   "gt": "啼",
+   "local": "谛",
+   "teacher": "啼",
+   "teacher_conf": 0.8,
+   "teacher_bbox": [
+    332,
+    25,
+    19,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 328,
+    "y": 0,
+    "w": 26,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-012",
+   "image": "images/line_012.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 0,
+   "gt": "大",
+   "local": "太",
+   "teacher": "大",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    16,
+    25,
+    30,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-012",
+   "image": "images/line_012.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 5,
+   "gt": "个",
+   "local": "^",
+   "teacher": "个",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    196,
+    25,
+    20,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 184,
+    "y": 0,
+    "w": 33,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-012",
+   "image": "images/line_012.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 7,
+   "gt": "一",
+   "local": "—",
+   "teacher": "一",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    268,
+    38,
+    16,
+    3
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 252,
+    "y": 0,
+    "w": 34,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-012",
+   "image": "images/line_012.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 8,
+   "gt": "个",
+   "local": "^",
+   "teacher": "个",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    299,
+    25,
+    30,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 286,
+    "y": 0,
+    "w": 33,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-014",
+   "image": "images/line_014.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 11,
+   "gt": "哺",
+   "local": "㟆",
+   "teacher": "哺",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    401,
+    27,
+    30,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 392,
+    "y": 0,
+    "w": 37,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-014",
+   "image": "images/line_014.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 12,
+   "gt": "训",
+   "local": "래",
+   "teacher": "训",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    432,
+    28,
+    20,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 429,
+    "y": 0,
+    "w": 26,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-015",
+   "image": "images/line_015.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 8,
+   "gt": "下",
+   "local": "F",
+   "teacher": "下",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    302,
+    27,
+    29,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 291,
+    "y": 0,
+    "w": 28,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 1,
+   "gt": "2",
+   "local": "",
+   "teacher": "2",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    30,
+    26,
+    15,
+    26
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 2,
+   "gt": "3",
+   "local": "口",
+   "teacher": "3",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    48,
+    27,
+    16,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 27,
+    "y": 0,
+    "w": 38,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 5,
+   "gt": "6",
+   "local": "",
+   "teacher": "6",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    108,
+    27,
+    17,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 6,
+   "gt": "7",
+   "local": "எ",
+   "teacher": "7",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    126,
+    27,
+    15,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 106,
+    "y": 0,
+    "w": 36,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 10,
+   "gt": "-",
+   "local": "一",
+   "teacher": "-",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    206,
+    37,
+    13,
+    3
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 205,
+    "y": 0,
+    "w": 14,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 11,
+   "gt": "_",
+   "local": "一",
+   "teacher": "_",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    220,
+    54,
+    16,
+    3
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 219,
+    "y": 0,
+    "w": 28,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 12,
+   "gt": "—",
+   "local": "一",
+   "teacher": "—",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    236,
+    37,
+    68,
+    3
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 247,
+    "y": 0,
+    "w": 26,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 13,
+   "gt": "—",
+   "local": "一",
+   "teacher": "—",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    273,
+    26,
+    26,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 273,
+    "y": 0,
+    "w": 25,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 14,
+   "gt": "A",
+   "local": "Ʌ",
+   "teacher": "A",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    304,
+    27,
+    21,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 298,
+    "y": 0,
+    "w": 27,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 15,
+   "gt": "B",
+   "local": "Ｂ",
+   "teacher": "B",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    328,
+    27,
+    18,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 325,
+    "y": 0,
+    "w": 22,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 16,
+   "gt": "C",
+   "local": "c",
+   "teacher": "C",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    350,
+    26,
+    20,
+    27
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 347,
+    "y": 0,
+    "w": 24,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 18,
+   "gt": "b",
+   "local": "",
+   "teacher": "b",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    391,
+    27,
+    17,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 19,
+   "gt": "c",
+   "local": "⳪",
+   "teacher": "c",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    410,
+    33,
+    15,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 389,
+    "y": 0,
+    "w": 39,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-017",
+   "image": "images/line_017.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 4,
+   "gt": "-",
+   "local": "ꀨ",
+   "teacher": "-",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    114,
+    34,
+    6,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 86,
+    "y": 0,
+    "w": 24,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-017",
+   "image": "images/line_017.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 5,
+   "gt": "_",
+   "local": "=",
+   "teacher": "_",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    122,
+    44,
+    10,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 110,
+    "y": 0,
+    "w": 22,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-018",
+   "image": "images/line_018.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 11,
+   "gt": "。",
+   "local": "𐤏",
+   "teacher": "。",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    281,
+    38,
+    6,
+    6
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 278,
+    "y": 0,
+    "w": 38,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-019",
+   "image": "images/line_019.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 1,
+   "gt": "来",
+   "local": "ࢂ",
+   "teacher": "来",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    63,
+    23,
+    12,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 38,
+    "y": 0,
+    "w": 15,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-019",
+   "image": "images/line_019.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 2,
+   "gt": "风",
+   "local": "ᅋ",
+   "teacher": "风",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    74,
+    17,
+    25,
+    39
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 53,
+    "y": 0,
+    "w": 33,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-019",
+   "image": "images/line_019.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 3,
+   "gt": "雨",
+   "local": "耳",
+   "teacher": "雨",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    87,
+    22,
+    41,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 86,
+    "y": 0,
+    "w": 14,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-019",
+   "image": "images/line_019.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 4,
+   "gt": "声",
+   "local": "呻",
+   "teacher": "声",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    138,
+    40,
+    3,
+    6
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 100,
+    "y": 0,
+    "w": 35,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-019",
+   "image": "images/line_019.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 8,
+   "gt": "知",
+   "local": "莆",
+   "teacher": "知",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    219,
+    24,
+    9,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 206,
+    "y": 0,
+    "w": 16,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-019",
+   "image": "images/line_019.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 9,
+   "gt": "多",
+   "local": "哆",
+   "teacher": "多",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    240,
+    22,
+    12,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 222,
+    "y": 0,
+    "w": 31,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-019",
+   "image": "images/line_019.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 11,
+   "gt": "。",
+   "local": "𐤏",
+   "teacher": "。",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    281,
+    38,
+    6,
+    6
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 278,
+    "y": 0,
+    "w": 38,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-020",
+   "image": "images/line_020.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 11,
+   "gt": "。",
+   "local": "𐤏",
+   "teacher": "。",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    282,
+    38,
+    5,
+    6
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 279,
+    "y": 0,
+    "w": 37,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-021",
+   "image": "images/line_021.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 0,
+   "gt": "学",
+   "local": "𝍢",
+   "teacher": "学",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    15,
+    22,
+    126,
+    24
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 0,
+    "y": 0,
+    "w": 46,
+    "h": 68,
+    "lineH": 23,
+    "lineCy": 33
+   }
+  },
+  {
+   "id": "line-021",
+   "image": "images/line_021.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 1,
+   "gt": "而",
+   "local": "舂",
+   "teacher": "而",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    48,
+    18,
+    26,
+    37
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 46,
+    "y": 0,
+    "w": 11,
+    "h": 68,
+    "lineH": 23,
+    "lineCy": 33
+   }
+  },
+  {
+   "id": "line-021",
+   "image": "images/line_021.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 2,
+   "gt": "时",
+   "local": "咡",
+   "teacher": "时",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    73,
+    18,
+    22,
+    37
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 57,
+    "y": 0,
+    "w": 29,
+    "h": 68,
+    "lineH": 23,
+    "lineCy": 33
+   }
+  },
+  {
+   "id": "line-022",
+   "image": "images/line_022.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 6,
+   "gt": "教",
+   "local": "铆",
+   "teacher": "教",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    184,
+    23,
+    6,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 157,
+    "y": 0,
+    "w": 30,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-022",
+   "image": "images/line_022.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 7,
+   "gt": "师",
+   "local": "庸",
+   "teacher": "师",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    191,
+    23,
+    24,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 187,
+    "y": 0,
+    "w": 18,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-022",
+   "image": "images/line_022.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 10,
+   "gt": "反",
+   "local": "h",
+   "teacher": "反",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    267,
+    19,
+    20,
+    38
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 253,
+    "y": 0,
+    "w": 31,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-022",
+   "image": "images/line_022.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 11,
+   "gt": "哺",
+   "local": "痈",
+   "teacher": "哺",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    286,
+    19,
+    25,
+    38
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 284,
+    "y": 0,
+    "w": 18,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-022",
+   "image": "images/line_022.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 14,
+   "gt": "。",
+   "local": "𐤏",
+   "teacher": "。",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    355,
+    19,
+    8,
+    38
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 351,
+    "y": 0,
+    "w": 37,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 0,
+   "gt": "横",
+   "local": "",
+   "teacher": "横",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    15,
+    23,
+    35,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 1,
+   "gt": "线",
+   "local": "",
+   "teacher": "线",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    49,
+    18,
+    23,
+    36
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": null
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 2,
+   "gt": "符",
+   "local": "",
+   "teacher": "符",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    71,
+    23,
+    14,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 3,
+   "gt": "号",
+   "local": "",
+   "teacher": "号",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    87,
+    24,
+    22,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 4,
+   "gt": "一",
+   "local": "",
+   "teacher": "一",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    121,
+    32,
+    12,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 5,
+   "gt": "二",
+   "local": "",
+   "teacher": "二",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    143,
+    26,
+    14,
+    17
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 6,
+   "gt": "三",
+   "local": "",
+   "teacher": "三",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    166,
+    25,
+    15,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 8,
+   "gt": "下",
+   "local": "",
+   "teacher": "下",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    215,
+    24,
+    14,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 9,
+   "gt": "划",
+   "local": "ퟦ",
+   "teacher": "划",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    236,
+    23,
+    15,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 10,
+   "gt": "线",
+   "local": "ᄪ",
+   "teacher": "线",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    260,
+    23,
+    27,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 62,
+    "y": 0,
+    "w": 67,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 11,
+   "gt": "破",
+   "local": "－",
+   "teacher": "破",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    287,
+    23,
+    21,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 129,
+    "y": 0,
+    "w": 65,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 12,
+   "gt": "折",
+   "local": "␛",
+   "teacher": "折",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    310,
+    24,
+    15,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 194,
+    "y": 0,
+    "w": 65,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 13,
+   "gt": "号",
+   "local": "-",
+   "teacher": "号",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    332,
+    24,
+    17,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 259,
+    "y": 0,
+    "w": 66,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-023",
+   "image": "images/line_023.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 14,
+   "gt": "。",
+   "local": "⎤",
+   "teacher": "。",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    353,
+    39,
+    6,
+    6
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 325,
+    "y": 0,
+    "w": 63,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-024",
+   "image": "images/line_024.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 1,
+   "gt": "2",
+   "local": "",
+   "teacher": "2",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    29,
+    23,
+    11,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-024",
+   "image": "images/line_024.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 2,
+   "gt": "3",
+   "local": "㏡",
+   "teacher": "3",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    42,
+    23,
+    11,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 26,
+    "y": 0,
+    "w": 29,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-024",
+   "image": "images/line_024.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 4,
+   "gt": "5",
+   "local": "",
+   "teacher": "5",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    71,
+    23,
+    10,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-024",
+   "image": "images/line_024.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 5,
+   "gt": "6",
+   "local": "",
+   "teacher": "6",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    83,
+    23,
+    12,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-024",
+   "image": "images/line_024.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 6,
+   "gt": "7",
+   "local": "㏃",
+   "teacher": "7",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    97,
+    23,
+    11,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 69,
+    "y": 0,
+    "w": 27,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-024",
+   "image": "images/line_024.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 7,
+   "gt": "8",
+   "local": "粕",
+   "teacher": "8",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    111,
+    23,
+    12,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 96,
+    "y": 0,
+    "w": 27,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-024",
+   "image": "images/line_024.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 12,
+   "gt": "—",
+   "local": "一",
+   "teacher": "—",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    174,
+    31,
+    46,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 174,
+    "y": 0,
+    "w": 23,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-024",
+   "image": "images/line_024.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 13,
+   "gt": "—",
+   "local": "一",
+   "teacher": "—",
+   "teacher_conf": 0.96,
+   "teacher_bbox": [
+    199,
+    23,
+    17,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 197,
+    "y": 0,
+    "w": 23,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-024",
+   "image": "images/line_024.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 18,
+   "gt": "b",
+   "local": "",
+   "teacher": "b",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    283,
+    23,
+    11,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-024",
+   "image": "images/line_024.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 19,
+   "gt": "c",
+   "local": "∝",
+   "teacher": "c",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    296,
+    28,
+    10,
+    13
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 281,
+    "y": 0,
+    "w": 27,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-025",
+   "image": "images/line_025.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 4,
+   "gt": "-",
+   "local": "𝋯",
+   "teacher": "-",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    159,
+    21,
+    13,
+    49
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 115,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-025",
+   "image": "images/line_025.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 5,
+   "gt": "_",
+   "local": "㌨",
+   "teacher": "_",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    167,
+    57,
+    14,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 150,
+    "y": 0,
+    "w": 24,
+    "h": 85,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-025",
+   "image": "images/line_025.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 8,
+   "gt": "测",
+   "local": "弧",
+   "teacher": "测",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    263,
+    26,
+    31,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 248,
+    "y": 0,
+    "w": 26,
+    "h": 85,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-025",
+   "image": "images/line_025.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 9,
+   "gt": "试",
+   "local": "M",
+   "teacher": "试",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    294,
+    25,
+    21,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 274,
+    "y": 0,
+    "w": 57,
+    "h": 85,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-028",
+   "image": "images/line_028.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 9,
+   "gt": "测",
+   "local": "弧",
+   "teacher": "测",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    333,
+    26,
+    32,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 319,
+    "y": 0,
+    "w": 25,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-030",
+   "image": "images/line_030.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 6,
+   "gt": "教",
+   "local": "蚁",
+   "teacher": "教",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    237,
+    26,
+    27,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 217,
+    "y": 0,
+    "w": 43,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-030",
+   "image": "images/line_030.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 7,
+   "gt": "师",
+   "local": "呖",
+   "teacher": "师",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    265,
+    26,
+    33,
+    32
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 260,
+    "y": 0,
+    "w": 33,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-030",
+   "image": "images/line_030.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 8,
+   "gt": "模",
+   "local": "摸",
+   "teacher": "模",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    302,
+    26,
+    50,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 293,
+    "y": 0,
+    "w": 26,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-030",
+   "image": "images/line_030.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 10,
+   "gt": "反",
+   "local": "卸",
+   "teacher": "反",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    391,
+    30,
+    8,
+    23
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 353,
+    "y": 0,
+    "w": 44,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-030",
+   "image": "images/line_030.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 11,
+   "gt": "哺",
+   "local": "肖",
+   "teacher": "哺",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    401,
+    26,
+    33,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 397,
+    "y": 0,
+    "w": 24,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-030",
+   "image": "images/line_030.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 12,
+   "gt": "训",
+   "local": "ퟆ",
+   "teacher": "训",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    433,
+    27,
+    36,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 421,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-031",
+   "image": "images/line_031.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 9,
+   "gt": "划",
+   "local": "t",
+   "teacher": "划",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    326,
+    26,
+    24,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 319,
+    "y": 0,
+    "w": 23,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-031",
+   "image": "images/line_031.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 10,
+   "gt": "线",
+   "local": "坳",
+   "teacher": "线",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    364,
+    26,
+    22,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 342,
+    "y": 0,
+    "w": 45,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 2,
+   "gt": "3",
+   "local": "",
+   "teacher": "3",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    55,
+    27,
+    16,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 3,
+   "gt": "4",
+   "local": "",
+   "teacher": "4",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    73,
+    27,
+    18,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 4,
+   "gt": "5",
+   "local": "时",
+   "teacher": "5",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    95,
+    27,
+    14,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 53,
+    "y": 0,
+    "w": 39,
+    "h": 85,
+    "lineH": 31,
+    "lineCy": 41
+   }
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 5,
+   "gt": "6",
+   "local": "␝",
+   "teacher": "6",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    113,
+    27,
+    16,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 92,
+    "y": 0,
+    "w": 39,
+    "h": 85,
+    "lineH": 31,
+    "lineCy": 41
+   }
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 6,
+   "gt": "7",
+   "local": "７",
+   "teacher": "7",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    132,
+    27,
+    15,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 131,
+    "y": 0,
+    "w": 18,
+    "h": 85,
+    "lineH": 31,
+    "lineCy": 41
+   }
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 10,
+   "gt": "-",
+   "local": "",
+   "teacher": "-",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    210,
+    40,
+    13,
+    3
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 11,
+   "gt": "_",
+   "local": "㇍",
+   "teacher": "_",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    224,
+    55,
+    14,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 209,
+    "y": 0,
+    "w": 22,
+    "h": 85,
+    "lineH": 31,
+    "lineCy": 41
+   }
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 12,
+   "gt": "—",
+   "local": "一",
+   "teacher": "—",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    240,
+    38,
+    64,
+    3
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 231,
+    "y": 0,
+    "w": 41,
+    "h": 85,
+    "lineH": 31,
+    "lineCy": 41
+   }
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 16,
+   "gt": "C",
+   "local": "c",
+   "teacher": "C",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    353,
+    27,
+    19,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 351,
+    "y": 0,
+    "w": 22,
+    "h": 85,
+    "lineH": 31,
+    "lineCy": 41
+   }
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 18,
+   "gt": "b",
+   "local": "",
+   "teacher": "b",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    385,
+    26,
+    19,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 19,
+   "gt": "c",
+   "local": "⳪",
+   "teacher": "c",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    395,
+    26,
+    16,
+    26
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 392,
+    "y": 0,
+    "w": 38,
+    "h": 85,
+    "lineH": 31,
+    "lineCy": 41
+   }
+  },
+  {
+   "id": "line-033",
+   "image": "images/line_033.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 0,
+   "gt": "一",
+   "local": "",
+   "teacher": "一",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    16,
+    31,
+    21,
+    3
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-033",
+   "image": "images/line_033.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 1,
+   "gt": "二",
+   "local": "",
+   "teacher": "二",
+   "teacher_conf": 0.96,
+   "teacher_bbox": [
+    45,
+    26,
+    15,
+    13
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  },
+  {
+   "id": "line-033",
+   "image": "images/line_033.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 2,
+   "gt": "三",
+   "local": "",
+   "teacher": "三",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    70,
+    24,
+    15,
+    17
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": null
+  }
+ ],
+ "local_corrections": [
+  {
+   "id": "line-005",
+   "image": "images/line_005.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 10,
+   "gt": "？",
+   "local": "？",
+   "teacher": "?",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    261,
+    18,
+    8,
+    37
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 253,
+    "y": 0,
+    "w": 39,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-008",
+   "image": "images/line_008.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 20,
+   "gt": "。",
+   "local": "。",
+   "teacher": ".",
+   "teacher_conf": 0.93,
+   "teacher_bbox": [
+    294,
+    28,
+    21,
+    15
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 306,
+    "y": 0,
+    "w": 38,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-010",
+   "image": "images/line_010.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 10,
+   "gt": "鸟",
+   "local": "鸟",
+   "teacher": "乌",
+   "teacher_conf": 0.81,
+   "teacher_bbox": [
+    364,
+    25,
+    20,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 354,
+    "y": 0,
+    "w": 34,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-013",
+   "image": "images/line_013.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 9,
+   "gt": "乎",
+   "local": "乎",
+   "teacher": "平",
+   "teacher_conf": 0.9,
+   "teacher_bbox": [
+    336,
+    21,
+    26,
+    49
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 320,
+    "y": 0,
+    "w": 34,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-013",
+   "image": "images/line_013.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 10,
+   "gt": "？",
+   "local": "？",
+   "teacher": "?",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    361,
+    21,
+    13,
+    49
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 354,
+    "y": 0,
+    "w": 48,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-021",
+   "image": "images/line_021.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 10,
+   "gt": "？",
+   "local": "？",
+   "teacher": "?",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    258,
+    18,
+    10,
+    37
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 254,
+    "y": 0,
+    "w": 38,
+    "h": 68,
+    "lineH": 23,
+    "lineCy": 33
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 0,
+   "gt": "春",
+   "local": "春",
+   "teacher": "",
+   "teacher_conf": null,
+   "teacher_bbox": null,
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 13,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 1,
+   "gt": "眠",
+   "local": "眠",
+   "teacher": "",
+   "teacher_conf": null,
+   "teacher_bbox": null,
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 47,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 2,
+   "gt": "不",
+   "local": "不",
+   "teacher": "B",
+   "teacher_conf": 0.94,
+   "teacher_bbox": [
+    15,
+    25,
+    31,
+    32
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 81,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 3,
+   "gt": "觉",
+   "local": "觉",
+   "teacher": "R",
+   "teacher_conf": 0.94,
+   "teacher_bbox": [
+    51,
+    27,
+    30,
+    29
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 115,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 4,
+   "gt": "晓",
+   "local": "晓",
+   "teacher": "A",
+   "teacher_conf": 0.94,
+   "teacher_bbox": [
+    84,
+    28,
+    30,
+    28
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 149,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 5,
+   "gt": "，",
+   "local": "，",
+   "teacher": "N",
+   "teacher_conf": 0.9,
+   "teacher_bbox": [
+    118,
+    25,
+    44,
+    32
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 183,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 6,
+   "gt": "处",
+   "local": "处",
+   "teacher": ",",
+   "teacher_conf": 0.88,
+   "teacher_bbox": [
+    162,
+    25,
+    32,
+    34
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 217,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 7,
+   "gt": "处",
+   "local": "处",
+   "teacher": "G",
+   "teacher_conf": 0.91,
+   "teacher_bbox": [
+    220,
+    26,
+    30,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 251,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 8,
+   "gt": "闻",
+   "local": "闻",
+   "teacher": "L",
+   "teacher_conf": 0.93,
+   "teacher_bbox": [
+    254,
+    26,
+    30,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 285,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 9,
+   "gt": "啼",
+   "local": "啼",
+   "teacher": "E",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    289,
+    26,
+    28,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 319,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 10,
+   "gt": "鸟",
+   "local": "鸟",
+   "teacher": "E",
+   "teacher_conf": 0.84,
+   "teacher_bbox": [
+    323,
+    25,
+    29,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 353,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-026",
+   "image": "images/line_026.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 11,
+   "gt": "。",
+   "local": "。",
+   "teacher": ",",
+   "teacher_conf": 0.83,
+   "teacher_bbox": [
+    356,
+    25,
+    45,
+    32
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 387,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-029",
+   "image": "images/line_029.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 10,
+   "gt": "？",
+   "local": "？",
+   "teacher": "?",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    361,
+    21,
+    13,
+    49
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 353,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-034",
+   "image": "images/line_034.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 1,
+   "gt": "眠",
+   "local": "眠",
+   "teacher": "F",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    15,
+    23,
+    22,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 41,
+    "y": 0,
+    "w": 20,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-034",
+   "image": "images/line_034.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 2,
+   "gt": "不",
+   "local": "不",
+   "teacher": "R",
+   "teacher_conf": 0.96,
+   "teacher_bbox": [
+    40,
+    25,
+    21,
+    20
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 61,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-034",
+   "image": "images/line_034.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 3,
+   "gt": "觉",
+   "local": "觉",
+   "teacher": "A",
+   "teacher_conf": 0.96,
+   "teacher_bbox": [
+    63,
+    25,
+    20,
+    20
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 85,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-034",
+   "image": "images/line_034.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 4,
+   "gt": "晓",
+   "local": "晓",
+   "teacher": "G",
+   "teacher_conf": 0.93,
+   "teacher_bbox": [
+    88,
+    23,
+    20,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 109,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-034",
+   "image": "images/line_034.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 5,
+   "gt": "，",
+   "local": "，",
+   "teacher": ",",
+   "teacher_conf": 0.93,
+   "teacher_bbox": [
+    112,
+    24,
+    28,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 133,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-034",
+   "image": "images/line_034.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 6,
+   "gt": "处",
+   "local": "处",
+   "teacher": "S",
+   "teacher_conf": 0.87,
+   "teacher_bbox": [
+    160,
+    24,
+    21,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 157,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-034",
+   "image": "images/line_034.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 7,
+   "gt": "处",
+   "local": "处",
+   "teacher": "A",
+   "teacher_conf": 0.9,
+   "teacher_bbox": [
+    178,
+    23,
+    17,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 181,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-034",
+   "image": "images/line_034.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 8,
+   "gt": "闻",
+   "local": "闻",
+   "teacher": "L",
+   "teacher_conf": 0.91,
+   "teacher_bbox": [
+    184,
+    24,
+    21,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 205,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-034",
+   "image": "images/line_034.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 9,
+   "gt": "啼",
+   "local": "啼",
+   "teacher": "E",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    209,
+    24,
+    28,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 229,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-034",
+   "image": "images/line_034.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 10,
+   "gt": "鸟",
+   "local": "鸟",
+   "teacher": "S",
+   "teacher_conf": 0.9,
+   "teacher_bbox": [
+    238,
+    23,
+    37,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 253,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-034",
+   "image": "images/line_034.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 11,
+   "gt": "。",
+   "local": "。",
+   "teacher": ",",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    280,
+    39,
+    6,
+    6
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 277,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-037",
+   "image": "images/line_037.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 10,
+   "gt": "？",
+   "local": "？",
+   "teacher": "?",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    261,
+    20,
+    8,
+    36
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 253,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 21,
+    "lineCy": 34
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 0,
+   "gt": "春",
+   "local": "春",
+   "teacher": "",
+   "teacher_conf": null,
+   "teacher_bbox": null,
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 14,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 1,
+   "gt": "眠",
+   "local": "眠",
+   "teacher": "",
+   "teacher_conf": null,
+   "teacher_bbox": null,
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 48,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 3,
+   "gt": "觉",
+   "local": "觉",
+   "teacher": "I",
+   "teacher_conf": 0.96,
+   "teacher_bbox": [
+    51,
+    31,
+    9,
+    22
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 116,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 4,
+   "gt": "晓",
+   "local": "晓",
+   "teacher": "E",
+   "teacher_conf": 0.9,
+   "teacher_bbox": [
+    59,
+    29,
+    22,
+    29
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 150,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 5,
+   "gt": "，",
+   "local": "，",
+   "teacher": "R",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    72,
+    27,
+    13,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 184,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 6,
+   "gt": "处",
+   "local": "处",
+   "teacher": "A",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    84,
+    27,
+    64,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 218,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 7,
+   "gt": "处",
+   "local": "处",
+   "teacher": ",",
+   "teacher_conf": 0.88,
+   "teacher_bbox": [
+    153,
+    28,
+    39,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 252,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 9,
+   "gt": "啼",
+   "local": "啼",
+   "teacher": "A",
+   "teacher_conf": 0.89,
+   "teacher_bbox": [
+    255,
+    29,
+    31,
+    29
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 320,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 10,
+   "gt": "鸟",
+   "local": "鸟",
+   "teacher": "E",
+   "teacher_conf": 0.92,
+   "teacher_bbox": [
+    289,
+    27,
+    64,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 354,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 11,
+   "gt": "。",
+   "local": "。",
+   "teacher": ",",
+   "teacher_conf": 0.87,
+   "teacher_bbox": [
+    357,
+    27,
+    43,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 388,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-045",
+   "image": "images/line_045.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 10,
+   "gt": "？",
+   "local": "？",
+   "teacher": "?",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    363,
+    23,
+    12,
+    48
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 354,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 30,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-049",
+   "image": "images/line_049.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 0,
+   "gt": "春",
+   "local": "春",
+   "teacher": "I",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    40,
+    24,
+    6,
+    17
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 11,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-049",
+   "image": "images/line_049.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 1,
+   "gt": "眠",
+   "local": "眠",
+   "teacher": "R",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    47,
+    24,
+    14,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 36,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-049",
+   "image": "images/line_049.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 2,
+   "gt": "不",
+   "local": "不",
+   "teacher": "T",
+   "teacher_conf": 0.95,
+   "teacher_bbox": [
+    65,
+    24,
+    21,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 61,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-049",
+   "image": "images/line_049.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 6,
+   "gt": "处",
+   "local": "处",
+   "teacher": "A",
+   "teacher_conf": 0.92,
+   "teacher_bbox": [
+    185,
+    19,
+    12,
+    35
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 161,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-049",
+   "image": "images/line_049.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 7,
+   "gt": "处",
+   "local": "处",
+   "teacher": "L",
+   "teacher_conf": 0.94,
+   "teacher_bbox": [
+    188,
+    24,
+    18,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 186,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-049",
+   "image": "images/line_049.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 8,
+   "gt": "闻",
+   "local": "闻",
+   "teacher": "B",
+   "teacher_conf": 0.91,
+   "teacher_bbox": [
+    217,
+    23,
+    15,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 211,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-049",
+   "image": "images/line_049.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 9,
+   "gt": "啼",
+   "local": "啼",
+   "teacher": "I",
+   "teacher_conf": 0.92,
+   "teacher_bbox": [
+    237,
+    23,
+    20,
+    20
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 236,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-051",
+   "image": "images/line_051.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 0,
+   "gt": "大",
+   "local": "大",
+   "teacher": "",
+   "teacher_conf": null,
+   "teacher_bbox": null,
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 11,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-051",
+   "image": "images/line_051.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 1,
+   "gt": "家",
+   "local": "家",
+   "teacher": "",
+   "teacher_conf": null,
+   "teacher_bbox": null,
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 36,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-051",
+   "image": "images/line_051.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 2,
+   "gt": "好",
+   "local": "好",
+   "teacher": "",
+   "teacher_conf": null,
+   "teacher_bbox": null,
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 61,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-051",
+   "image": "images/line_051.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 4,
+   "gt": "这",
+   "local": "这",
+   "teacher": "A",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    17,
+    24,
+    19,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 111,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-051",
+   "image": "images/line_051.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 5,
+   "gt": "个",
+   "local": "个",
+   "teacher": "R",
+   "teacher_conf": 0.93,
+   "teacher_bbox": [
+    42,
+    24,
+    19,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 136,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-051",
+   "image": "images/line_051.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 6,
+   "gt": "是",
+   "local": "是",
+   "teacher": "E",
+   "teacher_conf": 0.92,
+   "teacher_bbox": [
+    65,
+    23,
+    21,
+    20
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 161,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-051",
+   "image": "images/line_051.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 7,
+   "gt": "一",
+   "local": "一",
+   "teacher": ",",
+   "teacher_conf": 0.93,
+   "teacher_bbox": [
+    99,
+    40,
+    3,
+    6
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 186,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-051",
+   "image": "images/line_051.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 8,
+   "gt": "个",
+   "local": "个",
+   "teacher": "P",
+   "teacher_conf": 0.89,
+   "teacher_bbox": [
+    115,
+    23,
+    45,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 211,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-051",
+   "image": "images/line_051.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 9,
+   "gt": "测",
+   "local": "测",
+   "teacher": "E",
+   "teacher_conf": 0.96,
+   "teacher_bbox": [
+    164,
+    24,
+    44,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 236,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-051",
+   "image": "images/line_051.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 10,
+   "gt": "试",
+   "local": "试",
+   "teacher": "D",
+   "teacher_conf": 0.82,
+   "teacher_bbox": [
+    213,
+    23,
+    41,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 261,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-052",
+   "image": "images/line_052.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 10,
+   "gt": "？",
+   "local": "？",
+   "teacher": "?",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    274,
+    26,
+    3,
+    16
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 261,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 0,
+   "gt": "春",
+   "local": "春",
+   "teacher": "G",
+   "teacher_conf": 0.93,
+   "teacher_bbox": [
+    122,
+    26,
+    63,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 12,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 1,
+   "gt": "眠",
+   "local": "眠",
+   "teacher": "B",
+   "teacher_conf": 0.96,
+   "teacher_bbox": [
+    203,
+    50,
+    1,
+    8
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 47,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 2,
+   "gt": "不",
+   "local": "不",
+   "teacher": "E",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    203,
+    50,
+    1,
+    8
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 82,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 4,
+   "gt": "晓",
+   "local": "晓",
+   "teacher": "a",
+   "teacher_conf": 0.93,
+   "teacher_bbox": [
+    229,
+    27,
+    24,
+    27
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 152,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 5,
+   "gt": "，",
+   "local": "，",
+   "teacher": "b",
+   "teacher_conf": 0.95,
+   "teacher_bbox": [
+    241,
+    22,
+    12,
+    47
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 187,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 6,
+   "gt": "处",
+   "local": "处",
+   "teacher": "4",
+   "teacher_conf": 0.92,
+   "teacher_bbox": [
+    264,
+    22,
+    5,
+    47
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 222,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 7,
+   "gt": "处",
+   "local": "处",
+   "teacher": "d",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    264,
+    27,
+    21,
+    27
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 257,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 10,
+   "gt": "鸟",
+   "local": "鸟",
+   "teacher": "0",
+   "teacher_conf": 0.92,
+   "teacher_bbox": [
+    330,
+    26,
+    75,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 362,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 11,
+   "gt": "。",
+   "local": "。",
+   "teacher": "5",
+   "teacher_conf": 0.92,
+   "teacher_bbox": [
+    370,
+    22,
+    40,
+    47
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 397,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-056",
+   "image": "images/line_056.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 11,
+   "gt": "。",
+   "local": "。",
+   "teacher": ".",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    401,
+    51,
+    4,
+    4
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 398,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-057",
+   "image": "images/line_057.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 10,
+   "gt": "试",
+   "local": "试",
+   "teacher": "武",
+   "teacher_conf": 0.93,
+   "teacher_bbox": [
+    374,
+    27,
+    20,
+    28
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 361,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-057",
+   "image": "images/line_057.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 11,
+   "gt": "。",
+   "local": "。",
+   "teacher": ".",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    401,
+    51,
+    4,
+    4
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 396,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-059",
+   "image": "images/line_059.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 14,
+   "gt": "。",
+   "local": "。",
+   "teacher": ".",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    505,
+    52,
+    4,
+    4
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 501,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 30,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-060",
+   "image": "images/line_060.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 20,
+   "gt": "。",
+   "local": "。",
+   "teacher": ".",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    376,
+    37,
+    23,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 392,
+    "y": 0,
+    "w": 47,
+    "h": 85,
+    "lineH": 25,
+    "lineCy": 42
+   }
+  }
+ ],
+ "both_wrong_examples": [
+  {
+   "id": "line-001",
+   "image": "images/line_001.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 3,
+   "gt": "亖",
+   "local": "旦",
+   "teacher": "三",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    96,
+    23,
+    20,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 86,
+    "y": 0,
+    "w": 23,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-001",
+   "image": "images/line_001.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 6,
+   "gt": "—",
+   "local": "一",
+   "teacher": "一",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    140,
+    32,
+    26,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 141,
+    "y": 0,
+    "w": 19,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-001",
+   "image": "images/line_001.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 7,
+   "gt": "—",
+   "local": "一",
+   "teacher": "一",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    181,
+    22,
+    5,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 160,
+    "y": 0,
+    "w": 20,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-007",
+   "image": "images/line_007.png",
+   "font": "misans",
+   "size": 24,
+   "gi": 7,
+   "gt": "亖",
+   "local": "旦",
+   "teacher": "三",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    193,
+    24,
+    11,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 182,
+    "y": 0,
+    "w": 23,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-009",
+   "image": "images/line_009.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 6,
+   "gt": "—",
+   "local": "一",
+   "teacher": "一",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    195,
+    39,
+    35,
+    3
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 180,
+    "y": 0,
+    "w": 35,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-009",
+   "image": "images/line_009.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 7,
+   "gt": "—",
+   "local": "一",
+   "teacher": "一",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    251,
+    26,
+    7,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 215,
+    "y": 0,
+    "w": 34,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-015",
+   "image": "images/line_015.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 7,
+   "gt": "亖",
+   "local": "臣",
+   "teacher": "三",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    269,
+    23,
+    34,
+    49
+   ],
+   "teacher_bbox_valid": false,
+   "local_cell": {
+    "x": 252,
+    "y": 0,
+    "w": 39,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-016",
+   "image": "images/line_016.png",
+   "font": "misans",
+   "size": 34,
+   "gi": 20,
+   "gt": "。",
+   "local": "O",
+   "teacher": ",",
+   "teacher_conf": 0.93,
+   "teacher_bbox": [
+    431,
+    45,
+    9,
+    9
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 428,
+    "y": 0,
+    "w": 47,
+    "h": 85
+   }
+  },
+  {
+   "id": "line-017",
+   "image": "images/line_017.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 6,
+   "gt": "—",
+   "local": "一",
+   "teacher": "一",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    141,
+    32,
+    26,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 132,
+    "y": 0,
+    "w": 24,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-017",
+   "image": "images/line_017.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 7,
+   "gt": "—",
+   "local": "一",
+   "teacher": "一",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    181,
+    23,
+    5,
+    20
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 156,
+    "y": 0,
+    "w": 23,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-024",
+   "image": "images/line_024.png",
+   "font": "harmonyos",
+   "size": 24,
+   "gi": 20,
+   "gt": "。",
+   "local": "𐤏",
+   "teacher": ",",
+   "teacher_conf": 0.95,
+   "teacher_bbox": [
+    310,
+    37,
+    6,
+    6
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 308,
+    "y": 0,
+    "w": 37,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-025",
+   "image": "images/line_025.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 6,
+   "gt": "—",
+   "local": "一",
+   "teacher": "一",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    192,
+    40,
+    38,
+    3
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 174,
+    "y": 0,
+    "w": 41,
+    "h": 85,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-025",
+   "image": "images/line_025.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 7,
+   "gt": "—",
+   "local": "一",
+   "teacher": "一",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    250,
+    26,
+    8,
+    30
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 215,
+    "y": 0,
+    "w": 33,
+    "h": 85,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-031",
+   "image": "images/line_031.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 7,
+   "gt": "亖",
+   "local": "𝋯",
+   "teacher": "三",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    267,
+    29,
+    17,
+    27
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 251,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-032",
+   "image": "images/line_032.png",
+   "font": "harmonyos",
+   "size": 34,
+   "gi": 20,
+   "gt": "。",
+   "local": "O",
+   "teacher": ",",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    414,
+    34,
+    28,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 430,
+    "y": 0,
+    "w": 47,
+    "h": 85,
+    "lineH": 31,
+    "lineCy": 41
+   }
+  },
+  {
+   "id": "line-033",
+   "image": "images/line_033.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 7,
+   "gt": "—",
+   "local": "锌",
+   "teacher": "一",
+   "teacher_conf": 0.95,
+   "teacher_bbox": [
+    179,
+    23,
+    6,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 68
+   }
+  },
+  {
+   "id": "line-039",
+   "image": "images/line_039.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 7,
+   "gt": "亖",
+   "local": "刍",
+   "teacher": "三",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    193,
+    25,
+    12,
+    18
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 182,
+    "y": 0,
+    "w": 24,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 32.5
+   }
+  },
+  {
+   "id": "line-040",
+   "image": "images/line_040.png",
+   "font": "lxgw",
+   "size": 24,
+   "gi": 20,
+   "gt": "。",
+   "local": "D",
+   "teacher": ",",
+   "teacher_conf": 0.97,
+   "teacher_bbox": [
+    318,
+    36,
+    6,
+    6
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 289,
+    "y": 0,
+    "w": 26,
+    "h": 68,
+    "lineH": 22,
+    "lineCy": 32.5
+   }
+  },
+  {
+   "id": "line-041",
+   "image": "images/line_041.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 3,
+   "gt": "亖",
+   "local": "圭",
+   "teacher": "三",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    131,
+    29,
+    17,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 116,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-041",
+   "image": "images/line_041.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 6,
+   "gt": "—",
+   "local": "一",
+   "teacher": "一",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    195,
+    39,
+    35,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 192,
+    "y": 0,
+    "w": 29,
+    "h": 85,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-041",
+   "image": "images/line_041.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 7,
+   "gt": "—",
+   "local": "一",
+   "teacher": "一",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    248,
+    27,
+    16,
+    29
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 221,
+    "y": 0,
+    "w": 27,
+    "h": 85,
+    "lineH": 34,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 2,
+   "gt": "不",
+   "local": "衣",
+   "teacher": "R",
+   "teacher_conf": 0.91,
+   "teacher_bbox": [
+    15,
+    27,
+    32,
+    31
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 82,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-042",
+   "image": "images/line_042.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 8,
+   "gt": "闻",
+   "local": "闶",
+   "teacher": "R",
+   "teacher_conf": 0.88,
+   "teacher_bbox": [
+    221,
+    29,
+    31,
+    29
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 286,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-047",
+   "image": "images/line_047.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 7,
+   "gt": "亖",
+   "local": "圭",
+   "teacher": "三",
+   "teacher_conf": 0.99,
+   "teacher_bbox": [
+    288,
+    29,
+    15,
+    28
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 251,
+    "y": 0,
+    "w": 34,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-048",
+   "image": "images/line_048.png",
+   "font": "lxgw",
+   "size": 34,
+   "gi": 20,
+   "gt": "。",
+   "local": "O",
+   "teacher": ",",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    444,
+    46,
+    9,
+    9
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 441,
+    "y": 0,
+    "w": 48,
+    "h": 85,
+    "lineH": 31,
+    "lineCy": 42
+   }
+  },
+  {
+   "id": "line-049",
+   "image": "images/line_049.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 3,
+   "gt": "觉",
+   "local": "昀",
+   "teacher": "H",
+   "teacher_conf": 0.88,
+   "teacher_bbox": [
+    91,
+    23,
+    44,
+    21
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 86,
+    "y": 0,
+    "w": 33,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-049",
+   "image": "images/line_049.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 4,
+   "gt": "晓",
+   "local": "橄",
+   "teacher": ",",
+   "teacher_conf": 0.91,
+   "teacher_bbox": [
+    148,
+    40,
+    3,
+    6
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 119,
+    "y": 0,
+    "w": 17,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-049",
+   "image": "images/line_049.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 5,
+   "gt": "，",
+   "local": "𝆜",
+   "teacher": "L",
+   "teacher_conf": 0.91,
+   "teacher_bbox": [
+    170,
+    24,
+    13,
+    19
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 136,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-049",
+   "image": "images/line_049.png",
+   "font": "zcool",
+   "size": 24,
+   "gi": 11,
+   "gt": "。",
+   "local": "乌",
+   "teacher": ",",
+   "teacher_conf": 0.93,
+   "teacher_bbox": [
+    287,
+    41,
+    2,
+    2
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 261,
+    "y": 0,
+    "w": 25,
+    "h": 68,
+    "gridCell": true,
+    "lineH": 22,
+    "lineCy": 33.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 3,
+   "gt": "觉",
+   "local": "掌",
+   "teacher": ",",
+   "teacher_conf": 0.94,
+   "teacher_bbox": [
+    203,
+    50,
+    5,
+    8
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 117,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 8,
+   "gt": "闻",
+   "local": "盲",
+   "teacher": "[",
+   "teacher_conf": 0.92,
+   "teacher_bbox": [
+    298,
+    30,
+    3,
+    25
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 292,
+    "y": 0,
+    "w": 27,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-055",
+   "image": "images/line_055.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 9,
+   "gt": "啼",
+   "local": "🬂",
+   "teacher": "8",
+   "teacher_conf": 0.88,
+   "teacher_bbox": [
+    301,
+    27,
+    22,
+    28
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 319,
+    "y": 0,
+    "w": 43,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-057",
+   "image": "images/line_057.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 9,
+   "gt": "测",
+   "local": "泖",
+   "teacher": "出",
+   "teacher_conf": 0.82,
+   "teacher_bbox": [
+    342,
+    27,
+    16,
+    28
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 326,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-058",
+   "image": "images/line_058.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 10,
+   "gt": "？",
+   "local": "?",
+   "teacher": "?",
+   "teacher_conf": 0.98,
+   "teacher_bbox": [
+    379,
+    30,
+    7,
+    23
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 360,
+    "y": 0,
+    "w": 35,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 32,
+    "lineCy": 41.5
+   }
+  },
+  {
+   "id": "line-059",
+   "image": "images/line_059.png",
+   "font": "zcool",
+   "size": 34,
+   "gi": 12,
+   "gt": "训",
+   "local": "ꦭ",
+   "teacher": "圳",
+   "teacher_conf": 0.78,
+   "teacher_bbox": [
+    453,
+    28,
+    27,
+    27
+   ],
+   "teacher_bbox_valid": true,
+   "local_cell": {
+    "x": 422,
+    "y": 0,
+    "w": 44,
+    "h": 85,
+    "gridCell": true,
+    "lineH": 30,
+    "lineCy": 41.5
+   }
+  }
+ ],
+ "local_acc": 0.6941,
+ "teacher_acc": 0.8489,
+ "all_acc": 0.6032,
+ "by_font": {
+  "misans": {
+   "n": 16,
+   "chars": 216,
+   "local_ok": 157,
+   "teacher_ok": 202,
+   "all_ok": 152
+  },
+  "harmonyos": {
+   "n": 16,
+   "chars": 216,
+   "local_ok": 139,
+   "teacher_ok": 192,
+   "all_ok": 125
+  },
+  "lxgw": {
+   "n": 16,
+   "chars": 216,
+   "local_ok": 161,
+   "teacher_ok": 179,
+   "all_ok": 138
+  },
+  "zcool": {
+   "n": 12,
+   "chars": 166,
+   "local_ok": 108,
+   "teacher_ok": 118,
+   "all_ok": 76
+  }
+ },
+ "slice_samples": 729,
+ "slice_by_source": {
+  "local_slice": 565,
+  "teacher_symbol": 164
+ },
+ "teacher_errors_count": 113,
+ "teacher_corrections_count": 200,
+ "local_corrections_count": 74,
+ "both_wrong_count": 35
+}

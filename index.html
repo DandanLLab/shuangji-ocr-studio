@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>霜迹 OCR 工坊 · 离线噪点文字识别与模型训练工具</title>
+<meta name="description" content="霜迹 OCR 工坊是开源离线 OCR 文字识别与模型训练工具，支持雪花噪点、彩底白字、水印、验证码、长图切片与单字识别；纯浏览器 file:// 离线可用，内置 21 位专家、教师三元反哺、量化导出与 npm / pip 双轨 API。">
+<meta name="keywords" content="OCR,离线OCR,中文OCR,浏览器OCR,噪点文字识别,雪花噪点,去噪,彩底白字,验证码识别,长图识别,单字识别,字形识别,字体识别,OCR训练,浏览器自训,量化模型,file协议,霜迹,shuangji-ocr">
+<meta name="author" content="DandanLLab">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0c1a2c">
+<link rel="canonical" href="https://dandanllab.github.io/shuangji-ocr-studio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="霜迹 OCR 工坊">
+<meta property="og:title" content="霜迹 OCR 工坊 · 离线噪点文字识别与模型训练工具">
+<meta property="og:description" content="离线优先、纯浏览器可训练的噪点文字识别工具：雪花噪点 / 彩底 / 验证码 / 长图 / 单字，图片不上传，支持 21 位专家与量化导出。">
+<meta property="og:url" content="https://dandanllab.github.io/shuangji-ocr-studio/">
+<meta property="og:image" content="https://dandanllab.github.io/shuangji-ocr-studio/docs/assets/logo.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="霜迹 OCR 工坊 · 离线噪点文字识别与模型训练工具">
+<meta name="twitter:description" content="开源离线 OCR 与模型训练工坊，纯浏览器 file:// 可用，图片不上传。">
+<meta name="twitter:image" content="https://dandanllab.github.io/shuangji-ocr-studio/docs/assets/logo.svg">
+<link rel="icon" href="./docs/assets/logo-icon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "霜迹 OCR 工坊",
+  "alternateName": "Shuangji OCR Studio",
+  "description": "离线噪点文字识别与模型训练工具：支持雪花噪点、彩底白字、干扰线、验证码、长图切片与单字识别，纯浏览器可训练与导出模型。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "softwareVersion": "V38.3",
+  "license": "https://opensource.org/license/mit",
+  "isAccessibleForFree": true,
+  "url": "https://dandanllab.github.io/shuangji-ocr-studio/",
+  "image": "https://dandanllab.github.io/shuangji-ocr-studio/docs/assets/logo.svg",
+  "sameAs": ["https://github.com/DandanLLab/shuangji-ocr-studio"],
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"},
+  "keywords": "OCR, 离线OCR, 中文OCR, 噪点文字识别, 雪花噪点, 彩底白字, 验证码识别, 浏览器自训, 字形识别, 量化模型",
+  "featureList": [
+    "纯浏览器 file:// 离线文字识别与模型训练",
+    "雪花噪点 / 彩底白字 / 干扰线 / 验证码 / 长图 / 单字识别",
+    "通用大模型统一仲裁 21 位专家",
+    "Tesseract.js 默认关闭教师模型，三元对比反哺长文本专家",
+    "npm / pip / 浏览器 SDK 双轨 API 与量化模型导出"
+  ]
+}
+</script>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2d;--line:rgba(148,163,184,.2);--text:#e2e8f0;--muted:#94a3b8;--cyan:#38bdf8;--green:#34d399;--amber:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,rgba(56,189,248,.18),transparent 60%),radial-gradient(900px 500px at 0% 110%,rgba(52,211,153,.12),transparent 55%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 56px}
+.hero{text-align:center;padding:18px 0 8px}
+.hero img{width:min(100%,960px);border-radius:20px;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+.tagline{max-width:780px;margin:22px auto 0;color:#cbd5e1;font-size:16px}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:26px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;border-radius:11px;font-weight:600;border:1px solid var(--line);color:var(--text);background:rgba(255,255,255,.04)}
+.btn:hover{text-decoration:none;border-color:rgba(56,189,248,.55);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#0ea5e9,#10b981);border-color:transparent;color:#04131f}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0 0}
+.card{background:rgba(13,27,45,.78);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 8px;font-size:16px;color:#f8fafc}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.card .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--cyan);vertical-align:1px}
+.card:nth-child(2) .dot{background:var(--green)}.card:nth-child(3) .dot{background:var(--amber)}.card:nth-child(4) .dot{background:#a78bfa}
+.section{margin-top:36px;background:rgba(13,27,45,.55);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.section h2{margin:0 0 12px;font-size:20px;color:#f8fafc}
+.section p,.section li{color:#cbd5e1;font-size:15px}
+.section ul{margin:8px 0 0;padding-left:20px}
+.links{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.links a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);font-size:14px}
+.links a span{color:var(--muted);display:block;font-size:12px;margin-top:2px}
+footer{text-align:center;color:#64748b;font-size:13px;margin-top:34px}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.wrap{padding:18px 14px 40px}.grid,.links{grid-template-columns:1fr}.hero img{border-radius:14px}.actions .btn{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <img src="./docs/assets/logo.svg" alt="霜迹 OCR 工坊 Logo">
+    <p class="tagline"><strong>开源离线 OCR 文字识别与模型训练工具。</strong>支持雪花噪点、彩底白字、干扰线、验证码、长图切片与单字识别；纯浏览器 <code>file://</code> 离线可用，内置 21 位专家统一仲裁、教师三元反哺、量化导出与 npm / pip 双轨 API。</p>
+    <div class="actions">
+      <a class="btn primary" href="./web/index.html">打开在线试用</a>
+      <a class="btn" href="./霜迹.html">离线入口霜迹.html</a>
+      <a class="btn" href="https://github.com/DandanLLab/shuangji-ocr-studio">GitHub 仓库</a>
+      <a class="btn" href="./docs/项目概览与文档导航.md">文档导航</a>
+    </div>
+  </header>
+
+  <section class="grid" aria-label="核心能力">
+    <article class="card"><h3><i class="dot"></i>噪点与彩底</h3><p>雪花噪点轨迹、去噪专家拆分；白底、蓝底白字、彩底与多底色分块归一化；干净图守卫不误擦字。</p></article>
+    <article class="card"><h3><i class="dot"></i>字形与符号</h3><p>全字表、字体码表、笔画码表与几何画像；部首低权重专家不影响整字；横线、等号、竖线混排专项。</p></article>
+    <article class="card"><h3><i class="dot"></i>训练与反哺</h3><p>纯浏览器可自训；默认关闭的 Tesseract.js 教师模型只做打分、标注与三元对比，不改运行时结果。</p></article>
+    <article class="card"><h3><i class="dot"></i>专家与导出</h3><p>通用大模型统一仲裁 21 位专家；支持量化档位、离线 file://、浏览器 SDK 与 npm / pip 双轨 API。</p></article>
+  </section>
+
+  <section class="section">
+    <h2>给搜索引擎与 AI 索引的摘要</h2>
+    <p>霜迹 OCR 工坊（Shuangji OCR Studio）是一个面向中文噪点文字识别、验证码识别、长文本切片与单字识别的开源项目。核心特点是<strong>纯前端离线运行</strong>、<strong>浏览器内自训练字形与专属模型</strong>、<strong>可解释的字形原型 + 21 位专家统一仲裁</strong>，并提供 <strong>MIT 许可</strong>的源码、预训练原始大模型与量化运行包。项目内置 843 条强制基准门禁，模型或规则改动须通过后才发布。</p>
+    <ul>
+      <li>适用场景：雪花噪点截图、彩底文字、验证码、票据与长图文字、单字与形近字、自定义字库。</li>
+      <li>运行方式：纯前端 <code>file://</code> / 静态 HTTP；可选 Python 后端与服务器部署；npm、pip 可安装。</li>
+      <li>模型能力：通用大模型 + 部首 / 横线 / 长文本 / 去噪等 21 位专家；量化档位与运行时二进制包。</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>文档与索引入口</h2>
+    <div class="links">
+      <a href="./docs/项目概览与文档导航.md">项目概览与文档导航<span>完整文档地图与最短调用</span></a>
+      <a href="./docs/安装与库调用说明.md">安装与库调用说明<span>npm / Python / 数据目录 / 任意目录训练</span></a>
+      <a href="./docs/项目详细说明与实现足迹.md">项目详细说明与实现足迹<span>设计思路、每一步实现与踩坑</span></a>
+      <a href="./docs/专家模型说明.md">专家模型说明<span>21 位专家职责、数据与接力链</span></a>
+      <a href="./docs/模型迭代日志.md">模型迭代日志<span>各版本能力变化与诚实实测</span></a>
+      <a href="./docs/实测结果与基准门禁.md">实测结果与基准门禁<span>强制门禁与基准方法</span></a>
+    </div>
+  </section>
+
+  <footer>
+    MIT License © 2027 DandanLLab · 第三方许可见 <a href="./docs/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>
+  </footer>
+</main>
+</body>
+</html>

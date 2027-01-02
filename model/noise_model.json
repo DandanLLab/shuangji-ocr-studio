@@ -1,1 +1,446 @@
-{"format": "snow-noise-prototype-model", "version": "1.0", "name": "通用雪花噪点原型模型（32×32 掩码）", "mask_size": 32, "labels": ["长图雪花轨迹", "方形单字雪花"], "prototypes": [{"label": "长图雪花轨迹", "count": 8, "b64": "AgICAgICDAQGDAwMBgQAAAAAAAICAgICAgICAAMAAAACAgICAgIMBAYMDAwGBAAAAAAAAgICAgICAgIAAwAAAAICAgsLAgwMDQwMDAkJAAAAAAACAgICBQICAgADAAAAAgICCwsLDw8SDAwMCwsEAgAAAAICBAYJCQkJAwMAAAAFBQsPDw8PDxIUDw8PDwoGAAAAAgIEBgkJCQkDAwMDAwUFCw8PDw8PEhQPDw8PCgYAAAACAgQGCQkJCQMDAwMDDw8PDw8PDw8SDw8PDw8MCAQEBAYGBgkJBwcHAwMDAAAJCQ8PDw8PDxIUDw8PDwwIBAQEBgYGCQkHBwcDAwMDAAkJCQ8PDw8PEhQPDw8PCAgIBgYGBgYJCQUFBQMDAwMDAgIJCQ8PCQ8SDw8PDw8PCwgGBgYGBgYGAwMDAwADAwMCAgUFBQkJDxIPDw8PDw8LCAgGBgYGBgYDAwMDAAAAAAcHBwcHCwsLDQsLCw8PCwsICAYGBgYGBgMDAwMAAAAACwsLCwsLDw8PCwsLCwsLCwgICAYGBgYGBAQEBAQEBAQLCwsLCwsPDw8LCwsLCwgICAgIBgYGBgYEBAQEBAQEBAsLCwsLCwsLCwsLCwsLCAgICAgIBgYGBgYGBgYGBgQEBgYICAsLCwsLCwsICAgICAgICAgGBgYGBgYGBgYGBAQEBAYGBgYGBggICAgICAgICAgICAgGBgYGBgYGBgYGBgQEBgYGBgYGCAgICAgICAgICAgICAYGBgYGBgYGBgYGAAAABgYGBgYICAgICAgICAgICAgIBgYGBgYGBgYGBgYAAAAEBgYICAgICAgICAgICAgICAgICAYGBgYGBgYEBAAAAAQGBggICAgICAgICAgICAgICAgIBgYGBgYGBgQEAAAAAAACBgYICAgICAgICAgICAgICAgGBAYGBAQEAAAAAAACAgQGBggICAgICAgICAgICAgICAgGBgYEBAYCAAAAAAICBAYGCAgICAgICAgICAgICAgICAYGBgYGBgIAAwMDBwcHCwsLCwsLCwsLCwsICAgICAgIBgYGAgICAAADAwMHBwcLCwsLCwsLCwsLCwsICAgICAgGBgYCAgcFBQMDAwcHBwkLCwsLCwsLCwsLCwgIBgYGBgYGBgICBwcHCAgDAwMDCQsLCwsLCwsLCwsIBgYGBgYIBAQEAgILCwsDAwMDAwMJCQsLCwsLCwsLCwYGBgYGBggEBAQCAgsLCQMDAwMDAwkJCwsLCwsLCwsJBgYGBgYGCAQEAgUJDw0NAwMDAwMDBQUFBwcHBwcDAwcEBgYGBgQEAAAABQkNDQ0DAwMDAwMFBQUHBwcHBQMDBwQGBgYGBAQAAAADBw0NCQ=="}, {"label": "方形单字雪花", "count": 4, "b64": "AAAAAAAAAAAAAAQEDg4EBAAAAAAAAAAAAAAAAA4ODg4AAAAAAAAAAAAABAQODg4OAAAAAAAAAAAAAAAADg4ODgAAAAAAAAAAAAoODg4cHBwAAAAAAAAAAAAAAAAODg4OAAAAAAAAAAAACg4ODhwcHAAAAAAAAAAAAAAACg4OGA4AAAAAAAAAAAAABA4OHBwSAAAAAAAAAAAAAAAKGBgOAAAAAAAAAAAAAAAODg4cHBwAAAAAAAAAAAAAAAoYGA4AAAAAAAAAAAAACg4ODg4OHAAAAAAAAAAAAAoKCgoKCgoEBAQEAAAAAAAKDg4ODg4cBAQEBAQEBAQEDg4ODgoKCgQEBAQAAAAAAAAEDg4OBAQEBAQEBAQEBAQEDg4OCgoKBAQEBAAAAAAAAAQEDg4EBAQEBAQEBAQEBAQODg4KCgAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBA4ODgoKAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBA4OCgAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEFBQAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQUFAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBBQUBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEFBQUFBQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEFBQUFAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAQFBQUBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAABAUFBQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAABAQEAAEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAHh4QAAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAeHhAABAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAB4eHg4AAAAAAAAAAAAEBAQEBAQEBAQEAAAACgAAAAAAKCgoDgAAAAAAAAAAAAQEBAQEBAQEBAQAAAAAAAAAAAAoKCgOAAAAAAAAAAAABAQEBAQEBAQEBAAAAAAAAAAAAA=="}], "metrics": {"samples": 12, "classes": 2, "feature": "32x32 binary mask, L2 cosine"}, "samples": [{"id": "s-seed-noise-0", "label": "噪点轨迹 1", "image_id": "img-seed-long", "mask32_b64": "A/wf4AP8H+AD/B/gAPwf4AD8H+AA/B/gAP//AAD//wAA//8AAP//AAD//wAA//8A////////////////////////////////H////x////8f////AP//HAD//xwA//8cA///4AP//+AD///gA///4AP//+AD///gA/z/AAP8/wA="}, {"id": "s-seed-noise-1", "label": "噪点轨迹 2", "image_id": "img-seed-long", "mask32_b64": "AAAACAAAAAgAAAEIAAAB+AAAAf8AAAH/AAAD/AAAA/4AAAP/AAAA9wAAAPAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//+AAP//wAD//8AA//+AAP//gAD//4AA//+AAP//gAA="}, {"id": "s-seed-noise-2", "label": "噪点轨迹 3", "image_id": "img-seed-long", "mask32_b64": "APwAAAD8AAAA/AAAAP8D4AD/A+AA/wPgAP8f4AD/H+AA//8AAP//AAD//wD///8A////AP///wD////8/////AD///8A////AP///wP///wD///8A////B////wf///8H///AB///wAf//8AA///AAP//wAD//8AAAD8AAAA/AA="}, {"id": "s-seed-noise-3", "label": "噪点轨迹 4", "image_id": "img-seed-long", "mask32_b64": "//gAAP/4AAD//AAA//wAAP/+AAD//gAA//8AAP//AAD//4AA//+AAP//wAD//8AA///gAP//4AD///AAP//wAD//+AA///gAH//4AA///gAP//4AB//+YAf//+YH///+A////AP///wB//D/Af/B/wD/gf4A/wHcAHwAGAB4AAA="}, {"id": "s-seed-noise-4", "label": "噪点轨迹 5", "image_id": "img-seed-long", "mask32_b64": "AgAAAAIAAAAbAAAAH4AAAD/AAAA/wAAA/4AAAD/AAAAfwAAADYAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAHwAAABwAAAAcAAAAHAAAABwAAAAc="}, {"id": "s-seed-noise-5", "label": "噪点轨迹 6", "image_id": "img-seed-long", "mask32_b64": "AHAAAABwAAAY8AAAH/AAAB//AAAf/wAA//4AAP/+AAD//AAAP/4AAAf+AAAHjAAAA4AAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAADwAAAA4="}, {"id": "s-seed-noise-6", "label": "噪点轨迹 7", "image_id": "img-seed-long", "mask32_b64": "AgAAAAIAAAADjAAAA4wAAP/8AAD//AAA//wAAP/8AAD//AAAP/8AAD//AAD//wAA//8AAP/8AAD//AAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAcAAAAfAAAAHwAAAB8="}, {"id": "s-seed-noise-7", "label": "噪点轨迹 8", "image_id": "img-seed-long", "mask32_b64": "AHAAAABwAAAAcAAAAH4H4AB+B+AAfgfgAH//4AB//+AAf//gAH//AAB//wAAf/8A////////////////////////////////H////x////8f////A///4AP//+AD///gH///4B///+Af///gA///AAP//wAD//8AAAA/AAAAPwA="}, {"id": "s-seed-square-noise-0", "label": "角落雪花噪点 1", "image_id": "img-seed-square", "mask32_b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAMAAAADAAAAA+AAAAHgAAAB4AAAAeAAAADgAAAA4AAAAOAAAADgAAAA4AAAAOAAAAA="}, {"id": "s-seed-square-noise-1", "label": "角落雪花噪点 2", "image_id": "img-seed-square", "mask32_b64": "AD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAPA///jwP//48D//+P////j////4////+A///gAP//4AD//+AAH///8B////Af///wH////////////////////////4////+P////gP//4AD//+AA///gAAB/4AAAf+AAAH/gA="}, {"id": "s-seed-square-noise-2", "label": "角落雪花噪点 3", "image_id": "img-seed-square", "mask32_b64": "AAAADwAAAA8ABwAPAAcADwAHAA4ABwAOAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAMAAAADwAAAA8AAAAPAAAAA="}, {"id": "s-seed-square-noise-3", "label": "角落雪花噪点 4", "image_id": "img-seed-square", "mask32_b64": "AAwAAAAPAAAAfwAAAH8AEgAeABwAPwAcAH8AfwB/AH8AHAA/AAwAPgAAAD4AAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAg4AAAAOAAAAA="}], "created_at": "2026-12-31"}
+{
+ "format": "snow-noise-prototype-model",
+ "version": "2.0",
+ "name": "去噪专家原型模型（多专家：轨迹/方形/星芒/散点 + 干净守卫/字形保护/彩底归一化/邻域微点）",
+ "mask_size": 32,
+ "labels": [
+  "长图雪花轨迹专家 · 长图雪花轨迹 1",
+  "长图雪花轨迹专家 · 长图雪花轨迹 2",
+  "长图雪花轨迹专家 · 长图雪花轨迹 3",
+  "长图雪花轨迹专家 · 长图雪花轨迹 4",
+  "方形单字雪花专家 · 方形单字雪花 1",
+  "方形单字雪花专家 · 方形单字雪花 2",
+  "方形单字雪花专家 · 方形单字雪花 3",
+  "方形单字雪花专家 · 方形单字雪花 4",
+  "六角星芒雪花专家 · 六角星芒雪花 1",
+  "六角星芒雪花专家 · 六角星芒雪花 2",
+  "六角星芒雪花专家 · 六角星芒雪花 3",
+  "六角星芒雪花专家 · 六角星芒雪花 4",
+  "细碎散点/椒盐噪点专家 · 细碎散点 1",
+  "细碎散点/椒盐噪点专家 · 细碎散点 2",
+  "细碎散点/椒盐噪点专家 · 细碎散点 3"
+ ],
+ "prototypes": [
+  {
+   "label": "长图雪花轨迹专家 · 长图雪花轨迹 1",
+   "expert_id": "snow_trajectory",
+   "expert_name": "长图雪花轨迹专家",
+   "count": 14,
+   "b64": "AAAADwAAAB8AAAHfAAAB/wAAA/8AAAP/AAAD/wAAA/8AAAP/AAAB/AAAAfgAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAOAAAAHgAAAB+AAAA/gAAB//AAA//+AAP//wAD//4AA//+AAP//gAD//4AA//+AAP/+AAA="
+  },
+  {
+   "label": "长图雪花轨迹专家 · 长图雪花轨迹 2",
+   "expert_id": "snow_trajectory",
+   "expert_name": "长图雪花轨迹专家",
+   "count": 6,
+   "b64": "//wAAP/8AAD//gAA//8AAP//AAH//4AB//+AAP//wAD//8AA///gAP//4AD///AA///wAP//+AD///gAP//4AD///AB///wAf//+AD///wAf//8gH///8g////8P///+D////of///+H//n/g//h/wP/gf4B/wH8Af4AGP/8AAA="
+  },
+  {
+   "label": "长图雪花轨迹专家 · 长图雪花轨迹 3",
+   "expert_id": "snow_trajectory",
+   "expert_name": "长图雪花轨迹专家",
+   "count": 18,
+   "b64": "AzAAAA/wAAAf/AAAP/4AAH//AAD//gAA//4AAP/+AAD//gAAP/8AAD//AAB//gAAf/wAAH/8AAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAcAAAAHgAAAB4AAAA+AAAAPgAAAHwAAAB8="
+  },
+  {
+   "label": "长图雪花轨迹专家 · 长图雪花轨迹 4",
+   "expert_id": "snow_trajectory",
+   "expert_name": "长图雪花轨迹专家",
+   "count": 27,
+   "b64": "Afz/AAH8P8AD/7/gA///8AP///AH///wB///8Af//+AD///8Af//wAP//8D/////////////////////////////////////////////////////P////j////w////8H///+B////Af///gA///4AP//+AD///AA///gAH//wA="
+  },
+  {
+   "label": "方形单字雪花专家 · 方形单字雪花 1",
+   "expert_id": "snow_square",
+   "expert_name": "方形单字雪花专家",
+   "count": 24,
+   "b64": "4AAAAYADAACAF4ACAA8ADgAPAA4AD4AMAA+AGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAABAAAAAYAAAAOAAAAHwAAAD8AAAB+AAAAc="
+  },
+  {
+   "label": "方形单字雪花专家 · 方形单字雪花 2",
+   "expert_id": "snow_square",
+   "expert_name": "方形单字雪花专家",
+   "count": 1,
+   "b64": "AD8ADwA/AA8AfwAPAH8AHwA/AB4APwAeAH8Af/B////wP///8D///v////7////8////+A///gAP//4AD//+AAH///8B////Af///wH////////////////////////5////+f////jv//4A7//+AO///gDwB/4g8Af+APAH/gA="
+  },
+  {
+   "label": "方形单字雪花专家 · 方形单字雪花 3",
+   "expert_id": "snow_square",
+   "expert_name": "方形单字雪花专家",
+   "count": 4,
+   "b64": "AB/+AAAf/gAAH/4AAf//wAH//8AB///Aef///H////9/////f////3////9/////f////wf///8H////h/////////////////////////////////////////9/////f////3////8H///4B///+Af///AB///AAf//wAH//8A="
+  },
+  {
+   "label": "方形单字雪花专家 · 方形单字雪花 4",
+   "expert_id": "snow_square",
+   "expert_name": "方形单字雪花专家",
+   "count": 4,
+   "b64": "AD/+AAB//gAAf/4AD//+AA///gAP//4A////+P////j////5//////////////////////////8f////H////x////8P////D///////////////////////////////////+f////n////xH//+AB///gAf//4AAD/+AAA//gA="
+  },
+  {
+   "label": "六角星芒雪花专家 · 六角星芒雪花 1",
+   "expert_id": "snow_crystal",
+   "expert_name": "六角星芒雪花专家",
+   "count": 31,
+   "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAIAAAA/gAAAP8AAAf80AAD/+AAB//wAA//oAAf/8AADn/QAAf/4AAP//AAA//AAAG/4AADn4AAAR4AAAAYAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  },
+  {
+   "label": "六角星芒雪花专家 · 六角星芒雪花 2",
+   "expert_id": "snow_crystal",
+   "expert_name": "六角星芒雪花专家",
+   "count": 1,
+   "b64": "AACAAAAAAAAAAYAAAAGAAAADoAAAAcAAAAGAQAAFoEABA8KQDSGC4AOhg8AH0Yc4ADGOAADNkcAAA+AAAAGAAAAD4AAAxLmAADiOcA5wh4CBoIPAA6CC8AUBwFABAqBAAQSQAAABwAAAAqAAAACAAAAAgAAAAAAAAAAAAAAIAAA="
+  },
+  {
+   "label": "六角星芒雪花专家 · 六角星芒雪花 3",
+   "expert_id": "snow_crystal",
+   "expert_name": "六角星芒雪花专家",
+   "count": 2,
+   "b64": "AAMAAAADAEAAABAAAAAAAAAAAAAAAMAAAALgAAAB8AAEgegAToHwAB+j0AAPofAgB+HgIAfhgEgB8YL4A/mG8AA/B/gADz/AAAf2IDs7wQAPz8AADvXgEDfF/wAORbwAMoW/8AQdv4gAb6/AAAuHoAA7R4AAVwWAAB+AAAATAAA="
+  },
+  {
+   "label": "六角星芒雪花专家 · 六角星芒雪花 4",
+   "expert_id": "snow_crystal",
+   "expert_name": "六角星芒雪花专家",
+   "count": 2,
+   "b64": "AADAAAAAwAAABNAAAAP4AAAB4AAAAtAgAQHgIAkh4SQPoMF8A6DBfA/ww/wGMMPAAezu4AAD+AAAAOBAEAPwAAHO/HAA/OfgBnDjnEPw4+AG4OF4C6Dh7BWB4aAAA/AgAALoAAAB4AAAA/AAAADgAAAA4AAAAAAAAAAAAAAAAAA="
+  },
+  {
+   "label": "细碎散点/椒盐噪点专家 · 细碎散点 1",
+   "expert_id": "snow_speck",
+   "expert_name": "细碎散点/椒盐噪点专家",
+   "count": 1,
+   "b64": "AAAQAAABOUAAAAwAAQAAAKOABAAAAAAAAAAAAAAAGAKAAAsAAAAAAAAAAAAAAAACAAAAAAAhAAAAAAgIAQAAARsAAAABBgIAABAAAAAAAAAQgAAAAcADiAAAwAAAAAQAAAAAAAAAAAAoIAABAHAADwBwAAEIMA4ALBoAgAAAAYA="
+  },
+  {
+   "label": "细碎散点/椒盐噪点专家 · 细碎散点 2",
+   "expert_id": "snow_speck",
+   "expert_name": "细碎散点/椒盐噪点专家",
+   "count": 1,
+   "b64": "AhEABAAAAAQAAEAAAADgAAAAAAAACAAAAAAE4AAGAEAABECABAABgAAQAIAAAABgAAAAAAGAAAAAgAAAAAIAAMAuAAAABAAAAAAAIAGAAAEAAAAAAAAAAAAAAAAAAAIAAIBGABAAAAEAEAALAAAAAAMCIAABBwJgAAAAQAAAAQA="
+  },
+  {
+   "label": "细碎散点/椒盐噪点专家 · 细碎散点 3",
+   "expert_id": "snow_speck",
+   "expert_name": "细碎散点/椒盐噪点专家",
+   "count": 1,
+   "b64": "AAAIAAAAAEAAAAAACgBAEEMAAAAAABAAAABAAAIAAAACAAAAAAAAAAAQAAAAgAAAAYBAAAAAAAAAAAAAAAAAACAAAAAAAAHAAAAAgAAEAAAAABALAAAAgQAAAYAAAACEAAAAEAAAAAEQAAAAAAAAgAAAAAggBAAIgAAACAAAQAE="
+  }
+ ],
+ "experts": [
+  {
+   "id": "clean_guard",
+   "name": "无噪点/干净图守卫专家",
+   "type": "clean_guard",
+   "priority": 95,
+   "weight": 1.0,
+   "enabled": true,
+   "params": {
+    "skip_unless_evidence": true,
+    "protect_glyph_parts": true,
+    "force_clean_density_for_noise_free": true,
+    "note": "白底/彩底无噪点图、干净单字/长行：无轨迹/记忆/模型命中且无细碎噪点场时不擦任何像素，密度直接记为 clean"
+   },
+   "metrics": {
+    "rule_only": true,
+    "samples": 0
+   },
+   "prototypes": []
+  },
+  {
+   "id": "glyph_protect",
+   "name": "字形/部首/标点保护专家",
+   "type": "glyph_protect",
+   "priority": 92,
+   "weight": 1.0,
+   "enabled": true,
+   "params": {
+    "max_small_parts_single_square": 3,
+    "min_part_area_ratio": 0.18,
+    "near_glyph_px": 2,
+    "promote_largest_when_no_glyph": true,
+    "note": "单片无大字连通域时保留最大连通域为字形；≤3 个有效大小分离笔画视作同一小字/标点保护；残余密度统计排除字形像素"
+   },
+   "metrics": {
+    "rule_only": true
+   },
+   "prototypes": []
+  },
+  {
+   "id": "color_bg",
+   "name": "彩底/多底色归一化专家",
+   "type": "color_bg",
+   "priority": 90,
+   "weight": 1.0,
+   "enabled": true,
+   "params": {
+    "colored_ratio_threshold": 0.45,
+    "small_image_colored_ratio_threshold": 0.3,
+    "chroma_threshold": 28,
+    "min_pixel_threshold": 42,
+    "max_palette_colors": 3,
+    "note": "蓝底白字/红绿黄粉等彩底、蓝白双拼等多底色，边界 k-means 提取 1~3 个底色，色差 Otsu 归一化为白底黑字；纯白/纯黑不触发"
+   },
+   "metrics": {
+    "rule_only": true
+   },
+   "prototypes": []
+  },
+  {
+   "id": "snow_trajectory",
+   "name": "长图雪花轨迹专家",
+   "type": "snow_trajectory",
+   "priority": 70,
+   "weight": 1.0,
+   "enabled": true,
+   "params": {
+    "min_score": 0.78,
+    "min_slices": 2,
+    "clean_trajectory_min_slices": 2
+   },
+   "metrics": {
+    "samples": 65,
+    "prototypes": 4,
+    "feature": "32x32 binary mask L2 cosine"
+   },
+   "prototypes": [
+    {
+     "label": "长图雪花轨迹 1",
+     "count": 14,
+     "b64": "AAAADwAAAB8AAAHfAAAB/wAAA/8AAAP/AAAD/wAAA/8AAAP/AAAB/AAAAfgAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAOAAAAHgAAAB+AAAA/gAAB//AAA//+AAP//wAD//4AA//+AAP//gAD//4AA//+AAP/+AAA="
+    },
+    {
+     "label": "长图雪花轨迹 2",
+     "count": 6,
+     "b64": "//wAAP/8AAD//gAA//8AAP//AAH//4AB//+AAP//wAD//8AA///gAP//4AD///AA///wAP//+AD///gAP//4AD///AB///wAf//+AD///wAf//8gH///8g////8P///+D////of///+H//n/g//h/wP/gf4B/wH8Af4AGP/8AAA="
+    },
+    {
+     "label": "长图雪花轨迹 3",
+     "count": 18,
+     "b64": "AzAAAA/wAAAf/AAAP/4AAH//AAD//gAA//4AAP/+AAD//gAAP/8AAD//AAB//gAAf/wAAH/8AAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAcAAAAHgAAAB4AAAA+AAAAPgAAAHwAAAB8="
+    },
+    {
+     "label": "长图雪花轨迹 4",
+     "count": 27,
+     "b64": "Afz/AAH8P8AD/7/gA///8AP///AH///wB///8Af//+AD///8Af//wAP//8D/////////////////////////////////////////////////////P////j////w////8H///+B////Af///gA///4AP//+AD///AA///gAH//wA="
+    }
+   ]
+  },
+  {
+   "id": "snow_square",
+   "name": "方形单字雪花专家",
+   "type": "snow_square",
+   "priority": 68,
+   "weight": 1.0,
+   "enabled": true,
+   "params": {
+    "min_score": 0.82,
+    "note": "方形单字/角落雪花；仅在干净守卫放行的细碎噪点场或轨迹命中时参与清理"
+   },
+   "metrics": {
+    "samples": 33,
+    "prototypes": 4,
+    "feature": "32x32 binary mask L2 cosine"
+   },
+   "prototypes": [
+    {
+     "label": "方形单字雪花 1",
+     "count": 24,
+     "b64": "4AAAAYADAACAF4ACAA8ADgAPAA4AD4AMAA+AGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAABAAAAAYAAAAOAAAAHwAAAD8AAAB+AAAAc="
+    },
+    {
+     "label": "方形单字雪花 2",
+     "count": 1,
+     "b64": "AD8ADwA/AA8AfwAPAH8AHwA/AB4APwAeAH8Af/B////wP///8D///v////7////8////+A///gAP//4AD//+AAH///8B////Af///wH////////////////////////5////+f////jv//4A7//+AO///gDwB/4g8Af+APAH/gA="
+    },
+    {
+     "label": "方形单字雪花 3",
+     "count": 4,
+     "b64": "AB/+AAAf/gAAH/4AAf//wAH//8AB///Aef///H////9/////f////3////9/////f////wf///8H////h/////////////////////////////////////////9/////f////3////8H///4B///+Af///AB///AAf//wAH//8A="
+    },
+    {
+     "label": "方形单字雪花 4",
+     "count": 4,
+     "b64": "AD/+AAB//gAAf/4AD//+AA///gAP//4A////+P////j////5//////////////////////////8f////H////x////8P////D///////////////////////////////////+f////n////xH//+AB///gAf//4AAD/+AAA//gA="
+    }
+   ]
+  },
+  {
+   "id": "snow_crystal",
+   "name": "六角星芒雪花专家",
+   "type": "snow_crystal",
+   "priority": 66,
+   "weight": 0.96,
+   "enabled": true,
+   "params": {
+    "min_score": 0.84
+   },
+   "metrics": {
+    "samples": 36,
+    "prototypes": 4,
+    "synthetic": true
+   },
+   "prototypes": [
+    {
+     "label": "六角星芒雪花 1",
+     "count": 31,
+     "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAIAAAA/gAAAP8AAAf80AAD/+AAB//wAA//oAAf/8AADn/QAAf/4AAP//AAA//AAAG/4AADn4AAAR4AAAAYAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    {
+     "label": "六角星芒雪花 2",
+     "count": 1,
+     "b64": "AACAAAAAAAAAAYAAAAGAAAADoAAAAcAAAAGAQAAFoEABA8KQDSGC4AOhg8AH0Yc4ADGOAADNkcAAA+AAAAGAAAAD4AAAxLmAADiOcA5wh4CBoIPAA6CC8AUBwFABAqBAAQSQAAABwAAAAqAAAACAAAAAgAAAAAAAAAAAAAAIAAA="
+    },
+    {
+     "label": "六角星芒雪花 3",
+     "count": 2,
+     "b64": "AAMAAAADAEAAABAAAAAAAAAAAAAAAMAAAALgAAAB8AAEgegAToHwAB+j0AAPofAgB+HgIAfhgEgB8YL4A/mG8AA/B/gADz/AAAf2IDs7wQAPz8AADvXgEDfF/wAORbwAMoW/8AQdv4gAb6/AAAuHoAA7R4AAVwWAAB+AAAATAAA="
+    },
+    {
+     "label": "六角星芒雪花 4",
+     "count": 2,
+     "b64": "AADAAAAAwAAABNAAAAP4AAAB4AAAAtAgAQHgIAkh4SQPoMF8A6DBfA/ww/wGMMPAAezu4AAD+AAAAOBAEAPwAAHO/HAA/OfgBnDjnEPw4+AG4OF4C6Dh7BWB4aAAA/AgAALoAAAB4AAAA/AAAADgAAAA4AAAAAAAAAAAAAAAAAA="
+    }
+   ]
+  },
+  {
+   "id": "snow_speck",
+   "name": "细碎散点/椒盐噪点专家",
+   "type": "snow_speck",
+   "priority": 64,
+   "weight": 0.98,
+   "enabled": true,
+   "params": {
+    "min_score": 0.86,
+    "tiny_field_min_count": 4,
+    "tiny_field_min_with_many": 3,
+    "tiny_field_min_candidates": 5,
+    "note": "至少 4 个孤立微点（或 3 个微点且候选≥5）才认为是细碎噪点场；干净图的点画/标点/偏旁不触发"
+   },
+   "metrics": {
+    "samples": 36,
+    "prototypes": 3,
+    "synthetic": true
+   },
+   "prototypes": [
+    {
+     "label": "细碎散点 1",
+     "count": 1,
+     "b64": "AAAQAAABOUAAAAwAAQAAAKOABAAAAAAAAAAAAAAAGAKAAAsAAAAAAAAAAAAAAAACAAAAAAAhAAAAAAgIAQAAARsAAAABBgIAABAAAAAAAAAQgAAAAcADiAAAwAAAAAQAAAAAAAAAAAAoIAABAHAADwBwAAEIMA4ALBoAgAAAAYA="
+    },
+    {
+     "label": "细碎散点 2",
+     "count": 1,
+     "b64": "AhEABAAAAAQAAEAAAADgAAAAAAAACAAAAAAE4AAGAEAABECABAABgAAQAIAAAABgAAAAAAGAAAAAgAAAAAIAAMAuAAAABAAAAAAAIAGAAAEAAAAAAAAAAAAAAAAAAAIAAIBGABAAAAEAEAALAAAAAAMCIAABBwJgAAAAQAAAAQA="
+    },
+    {
+     "label": "细碎散点 3",
+     "count": 1,
+     "b64": "AAAIAAAAAEAAAAAACgBAEEMAAAAAABAAAABAAAIAAAACAAAAAAAAAAAQAAAAgAAAAYBAAAAAAAAAAAAAAAAAACAAAAAAAAHAAAAAgAAEAAAAABALAAAAgQAAAYAAAACEAAAAEAAAAAEQAAAAAAAAgAAAAAggBAAIgAAACAAAQAE="
+    }
+   ]
+  },
+  {
+   "id": "neighbor_isolated",
+   "name": "孤立微点/邻域去噪专家",
+   "type": "neighbor_isolated",
+   "priority": 60,
+   "weight": 0.95,
+   "enabled": true,
+   "params": {
+    "require_noise_evidence": true,
+    "neighbor_denoise_min_level": 1,
+    "forbid_hollow": true,
+    "note": "仅当本图存在噪点证据时启用邻域微点清理；干净图/无噪点证据不启用"
+   },
+   "metrics": {
+    "rule_only": true
+   },
+   "prototypes": []
+  }
+ ],
+ "metrics": {
+  "samples": 12,
+  "augmented_samples": 170,
+  "classes": 15,
+  "experts": 8,
+  "prototype_experts": 4,
+  "rule_experts": 4,
+  "feature": "32x32 binary mask, per-expert prototypes, expert-weighted cosine"
+ },
+ "samples": [
+  {
+   "id": "s-seed-noise-0",
+   "label": "噪点轨迹 1",
+   "image_id": "img-seed-long",
+   "mask32_b64": "A/wf4AP8H+AD/B/gAPwf4AD8H+AA/B/gAP//AAD//wAA//8AAP//AAD//wAA//8A////////////////////////////////H////x////8f////AP//HAD//xwA//8cA///4AP//+AD///gA///4AP//+AD///gA/z/AAP8/wA="
+  },
+  {
+   "id": "s-seed-noise-1",
+   "label": "噪点轨迹 2",
+   "image_id": "img-seed-long",
+   "mask32_b64": "AAAACAAAAAgAAAEIAAAB+AAAAf8AAAH/AAAD/AAAA/4AAAP/AAAA9wAAAPAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//+AAP//wAD//8AA//+AAP//gAD//4AA//+AAP//gAA="
+  },
+  {
+   "id": "s-seed-noise-2",
+   "label": "噪点轨迹 3",
+   "image_id": "img-seed-long",
+   "mask32_b64": "APwAAAD8AAAA/AAAAP8D4AD/A+AA/wPgAP8f4AD/H+AA//8AAP//AAD//wD///8A////AP///wD////8/////AD///8A////AP///wP///wD///8A////B////wf///8H///AB///wAf//8AA///AAP//wAD//8AAAD8AAAA/AA="
+  },
+  {
+   "id": "s-seed-noise-3",
+   "label": "噪点轨迹 4",
+   "image_id": "img-seed-long",
+   "mask32_b64": "//gAAP/4AAD//AAA//wAAP/+AAD//gAA//8AAP//AAD//4AA//+AAP//wAD//8AA///gAP//4AD///AAP//wAD//+AA///gAH//4AA///gAP//4AB//+YAf//+YH///+A////AP///wB//D/Af/B/wD/gf4A/wHcAHwAGAB4AAA="
+  },
+  {
+   "id": "s-seed-noise-4",
+   "label": "噪点轨迹 5",
+   "image_id": "img-seed-long",
+   "mask32_b64": "AgAAAAIAAAAbAAAAH4AAAD/AAAA/wAAA/4AAAD/AAAAfwAAADYAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAHwAAABwAAAAcAAAAHAAAABwAAAAc="
+  },
+  {
+   "id": "s-seed-noise-5",
+   "label": "噪点轨迹 6",
+   "image_id": "img-seed-long",
+   "mask32_b64": "AHAAAABwAAAY8AAAH/AAAB//AAAf/wAA//4AAP/+AAD//AAAP/4AAAf+AAAHjAAAA4AAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAADwAAAA4="
+  },
+  {
+   "id": "s-seed-noise-6",
+   "label": "噪点轨迹 7",
+   "image_id": "img-seed-long",
+   "mask32_b64": "AgAAAAIAAAADjAAAA4wAAP/8AAD//AAA//wAAP/8AAD//AAAP/8AAD//AAD//wAA//8AAP/8AAD//AAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAcAAAAfAAAAHwAAAB8="
+  },
+  {
+   "id": "s-seed-noise-7",
+   "label": "噪点轨迹 8",
+   "image_id": "img-seed-long",
+   "mask32_b64": "AHAAAABwAAAAcAAAAH4H4AB+B+AAfgfgAH//4AB//+AAf//gAH//AAB//wAAf/8A////////////////////////////////H////x////8f////A///4AP//+AD///gH///4B///+Af///gA///AAP//wAD//8AAAA/AAAAPwA="
+  },
+  {
+   "id": "s-seed-square-noise-0",
+   "label": "角落雪花噪点 1",
+   "image_id": "img-seed-square",
+   "mask32_b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAMAAAADAAAAA+AAAAHgAAAB4AAAAeAAAADgAAAA4AAAAOAAAADgAAAA4AAAAOAAAAA="
+  },
+  {
+   "id": "s-seed-square-noise-1",
+   "label": "角落雪花噪点 2",
+   "image_id": "img-seed-square",
+   "mask32_b64": "AD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAPA///jwP//48D//+P////j////4////+A///gAP//4AD//+AAH///8B////Af///wH////////////////////////4////+P////gP//4AD//+AA///gAAB/4AAAf+AAAH/gA="
+  },
+  {
+   "id": "s-seed-square-noise-2",
+   "label": "角落雪花噪点 3",
+   "image_id": "img-seed-square",
+   "mask32_b64": "AAAADwAAAA8ABwAPAAcADwAHAA4ABwAOAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAMAAAADwAAAA8AAAAPAAAAA="
+  },
+  {
+   "id": "s-seed-square-noise-3",
+   "label": "角落雪花噪点 4",
+   "image_id": "img-seed-square",
+   "mask32_b64": "AAwAAAAPAAAAfwAAAH8AEgAeABwAPwAcAH8AfwB/AH8AHAA/AAwAPgAAAD4AAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAg4AAAAOAAAAA="
+  }
+ ],
+ "created_at": "2027-01-02"
+}

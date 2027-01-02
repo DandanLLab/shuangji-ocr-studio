@@ -1,0 +1,4875 @@
+{
+ "format": "shuangji-radical-precise-test-report",
+ "created": "2027-01-02 05:04:25",
+ "total": 720,
+ "ok": 384,
+ "accuracy": 0.5333,
+ "missing": [],
+ "by_category": {
+  "supplement": {
+   "total": 115,
+   "ok": 59,
+   "accuracy": 0.513,
+   "wrong": [
+    {
+     "id": "rt-0003",
+     "category": "supplement",
+     "gt": "⺂",
+     "pred": "㇖",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "㇖",
+       "score": 0.867,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0004",
+     "category": "supplement",
+     "gt": "⺃",
+     "pred": "匕",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "匕",
+       "score": 0.739,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0006",
+     "category": "supplement",
+     "gt": "⺅",
+     "pred": "亻",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "亻",
+       "score": 0.977,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0010",
+     "category": "supplement",
+     "gt": "⺉",
+     "pred": "刂",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "刂",
+       "score": 0.985,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0011",
+     "category": "supplement",
+     "gt": "⺊",
+     "pred": "ꚱ",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "ꚱ",
+       "score": 0.952,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0016",
+     "category": "supplement",
+     "gt": "⺏",
+     "pred": "允",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "允",
+       "score": 0.787,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0019",
+     "category": "supplement",
+     "gt": "⺒",
+     "pred": "巳",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "巳",
+       "score": 0.974,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0020",
+     "category": "supplement",
+     "gt": "⺓",
+     "pred": "幺",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "幺",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0022",
+     "category": "supplement",
+     "gt": "⺕",
+     "pred": "ヨ",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "ヨ",
+       "score": 0.906,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0023",
+     "category": "supplement",
+     "gt": "⺖",
+     "pred": "忄",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "忄",
+       "score": 0.983,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0025",
+     "category": "supplement",
+     "gt": "⺘",
+     "pred": "扌",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "扌",
+       "score": 0.97,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0032",
+     "category": "supplement",
+     "gt": "⺠",
+     "pred": "民",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "民",
+       "score": 0.963,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0033",
+     "category": "supplement",
+     "gt": "⺡",
+     "pred": "氵",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "氵",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0035",
+     "category": "supplement",
+     "gt": "⺣",
+     "pred": "灬",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "灬",
+       "score": 0.955,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0038",
+     "category": "supplement",
+     "gt": "⺦",
+     "pred": "丬",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "丬",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0040",
+     "category": "supplement",
+     "gt": "⺨",
+     "pred": "犭",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "犭",
+       "score": 0.945,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0045",
+     "category": "supplement",
+     "gt": "⺭",
+     "pred": "礻",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "礻",
+       "score": 0.886,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0048",
+     "category": "supplement",
+     "gt": "⺰",
+     "pred": "纟",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "纟",
+       "score": 0.942,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0056",
+     "category": "supplement",
+     "gt": "⺸",
+     "pred": "竽",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "竽",
+       "score": 0.811,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0057",
+     "category": "supplement",
+     "gt": "⺹",
+     "pred": "夹",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "夹",
+       "score": 0.772,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0058",
+     "category": "supplement",
+     "gt": "⺺",
+     "pred": "肀",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "肀",
+       "score": 0.962,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0061",
+     "category": "supplement",
+     "gt": "⺽",
+     "pred": "臼",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "臼",
+       "score": 0.98,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0062",
+     "category": "supplement",
+     "gt": "⺾",
+     "pred": "艹",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "艹",
+       "score": 0.976,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0063",
+     "category": "supplement",
+     "gt": "⺿",
+     "pred": "艹",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "艹",
+       "score": 0.947,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0064",
+     "category": "supplement",
+     "gt": "⻀",
+     "pred": "艹",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "艹",
+       "score": 0.929,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0065",
+     "category": "supplement",
+     "gt": "⻁",
+     "pred": "虎",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "虎",
+       "score": 0.957,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0066",
+     "category": "supplement",
+     "gt": "⻂",
+     "pred": "衤",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "衤",
+       "score": 0.87,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0068",
+     "category": "supplement",
+     "gt": "⻄",
+     "pred": "西",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "西",
+       "score": 0.976,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0069",
+     "category": "supplement",
+     "gt": "⻅",
+     "pred": "见",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "见",
+       "score": 0.964,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0070",
+     "category": "supplement",
+     "gt": "⻆",
+     "pred": "角",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "角",
+       "score": 0.954,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0072",
+     "category": "supplement",
+     "gt": "⻈",
+     "pred": "讠",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "讠",
+       "score": 0.97,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0075",
+     "category": "supplement",
+     "gt": "⻋",
+     "pred": "车",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "车",
+       "score": 0.991,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0078",
+     "category": "supplement",
+     "gt": "⻎",
+     "pred": "辶",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "辶",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0079",
+     "category": "supplement",
+     "gt": "⻏",
+     "pred": "阝",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "阝",
+       "score": 0.976,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0080",
+     "category": "supplement",
+     "gt": "⻐",
+     "pred": "钅",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "钅",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0083",
+     "category": "supplement",
+     "gt": "⻓",
+     "pred": "长",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "长",
+       "score": 0.966,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0088",
+     "category": "supplement",
+     "gt": "⻘",
+     "pred": "青",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "青",
+       "score": 0.955,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0089",
+     "category": "supplement",
+     "gt": "⻙",
+     "pred": "韦",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "韦",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0090",
+     "category": "supplement",
+     "gt": "⻚",
+     "pred": "页",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "页",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0091",
+     "category": "supplement",
+     "gt": "⻛",
+     "pred": "风",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "风",
+       "score": 0.974,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    }
+   ]
+  },
+  "kangxi": {
+   "total": 214,
+   "ok": 39,
+   "accuracy": 0.1822,
+   "wrong": [
+    {
+     "id": "rt-0116",
+     "category": "kangxi",
+     "gt": "⼀",
+     "pred": "一",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "一",
+       "score": 0.987,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0117",
+     "category": "kangxi",
+     "gt": "⼁",
+     "pred": "丨",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "丨",
+       "score": 0.975,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0118",
+     "category": "kangxi",
+     "gt": "⼂",
+     "pred": "丶",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "丶",
+       "score": 0.979,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0119",
+     "category": "kangxi",
+     "gt": "⼃",
+     "pred": "丿",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "丿",
+       "score": 0.981,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0120",
+     "category": "kangxi",
+     "gt": "⼄",
+     "pred": "乙",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "乙",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0121",
+     "category": "kangxi",
+     "gt": "⼅",
+     "pred": "亅",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "亅",
+       "score": 0.976,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0122",
+     "category": "kangxi",
+     "gt": "⼆",
+     "pred": "二",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "二",
+       "score": 1,
+       "modelName": "横线/横画几何专家（clean 多横条）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0123",
+     "category": "kangxi",
+     "gt": "⼇",
+     "pred": "亠",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "亠",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0124",
+     "category": "kangxi",
+     "gt": "⼈",
+     "pred": "人",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "人",
+       "score": 0.969,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0126",
+     "category": "kangxi",
+     "gt": "⼊",
+     "pred": "入",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "入",
+       "score": 0.977,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0127",
+     "category": "kangxi",
+     "gt": "⼋",
+     "pred": "八",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "八",
+       "score": 0.944,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0128",
+     "category": "kangxi",
+     "gt": "⼌",
+     "pred": "冂",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "冂",
+       "score": 0.989,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0129",
+     "category": "kangxi",
+     "gt": "⼍",
+     "pred": "宀",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "宀",
+       "score": 0.879,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0130",
+     "category": "kangxi",
+     "gt": "⼎",
+     "pred": "冫",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "冫",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0131",
+     "category": "kangxi",
+     "gt": "⼏",
+     "pred": "几",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "几",
+       "score": 0.97,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0132",
+     "category": "kangxi",
+     "gt": "⼐",
+     "pred": "凵",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "凵",
+       "score": 0.961,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0133",
+     "category": "kangxi",
+     "gt": "⼑",
+     "pred": "刀",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "刀",
+       "score": 0.944,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0134",
+     "category": "kangxi",
+     "gt": "⼒",
+     "pred": "力",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "力",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0135",
+     "category": "kangxi",
+     "gt": "⼓",
+     "pred": "勹",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "勹",
+       "score": 0.99,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0136",
+     "category": "kangxi",
+     "gt": "⼔",
+     "pred": "匕",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "匕",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0137",
+     "category": "kangxi",
+     "gt": "⼕",
+     "pred": "匚",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "匚",
+       "score": 0.984,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0138",
+     "category": "kangxi",
+     "gt": "⼖",
+     "pred": "亡",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "亡",
+       "score": 0.809,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0139",
+     "category": "kangxi",
+     "gt": "⼗",
+     "pred": "十",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "十",
+       "score": 0.954,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0140",
+     "category": "kangxi",
+     "gt": "⼘",
+     "pred": "卜",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "卜",
+       "score": 0.986,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0141",
+     "category": "kangxi",
+     "gt": "⼙",
+     "pred": "卩",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "卩",
+       "score": 0.971,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0142",
+     "category": "kangxi",
+     "gt": "⼚",
+     "pred": "厂",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "厂",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0143",
+     "category": "kangxi",
+     "gt": "⼛",
+     "pred": "厶",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "厶",
+       "score": 0.952,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0144",
+     "category": "kangxi",
+     "gt": "⼜",
+     "pred": "又",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "又",
+       "score": 0.949,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0145",
+     "category": "kangxi",
+     "gt": "⼝",
+     "pred": "口",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "口",
+       "score": 0.957,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0146",
+     "category": "kangxi",
+     "gt": "⼞",
+     "pred": "囗",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "囗",
+       "score": 0.986,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0147",
+     "category": "kangxi",
+     "gt": "⼟",
+     "pred": "土",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "土",
+       "score": 0.974,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0148",
+     "category": "kangxi",
+     "gt": "⼠",
+     "pred": "士",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "士",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0149",
+     "category": "kangxi",
+     "gt": "⼡",
+     "pred": "夂",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "夂",
+       "score": 0.984,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0151",
+     "category": "kangxi",
+     "gt": "⼣",
+     "pred": "夕",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "夕",
+       "score": 0.962,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0152",
+     "category": "kangxi",
+     "gt": "⼤",
+     "pred": "大",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "大",
+       "score": 0.984,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0153",
+     "category": "kangxi",
+     "gt": "⼥",
+     "pred": "女",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "女",
+       "score": 0.975,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0154",
+     "category": "kangxi",
+     "gt": "⼦",
+     "pred": "子",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "子",
+       "score": 0.948,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0155",
+     "category": "kangxi",
+     "gt": "⼧",
+     "pred": "宀",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "宀",
+       "score": 0.945,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0156",
+     "category": "kangxi",
+     "gt": "⼨",
+     "pred": "寸",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "寸",
+       "score": 0.975,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0157",
+     "category": "kangxi",
+     "gt": "⼩",
+     "pred": "小",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "小",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    }
+   ]
+  },
+  "strokes": {
+   "total": 36,
+   "ok": 16,
+   "accuracy": 0.4444,
+   "wrong": [
+    {
+     "id": "rt-0330",
+     "category": "strokes",
+     "gt": "㇀",
+     "pred": "一",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "一",
+       "score": 0.833,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0334",
+     "category": "strokes",
+     "gt": "㇄",
+     "pred": "L",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "Ｌ",
+       "score": 0.956,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0335",
+     "category": "strokes",
+     "gt": "㇅",
+     "pred": "l",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "l",
+       "score": 0.779,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0336",
+     "category": "strokes",
+     "gt": "㇆",
+     "pred": "⹒",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "⹒",
+       "score": 0.806,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0340",
+     "category": "strokes",
+     "gt": "㇊",
+     "pred": "1",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "1",
+       "score": 0.832,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0341",
+     "category": "strokes",
+     "gt": "㇋",
+     "pred": "歹",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "歹",
+       "score": 0.727,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0342",
+     "category": "strokes",
+     "gt": "㇌",
+     "pred": "飞",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "飞",
+       "score": 0.676,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0345",
+     "category": "strokes",
+     "gt": "㇏",
+     "pred": "乀",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "乀",
+       "score": 0.866,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0346",
+     "category": "strokes",
+     "gt": "㇐",
+     "pred": "一",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "一",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0347",
+     "category": "strokes",
+     "gt": "㇑",
+     "pred": "丨",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "丨",
+       "score": 0.974,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0348",
+     "category": "strokes",
+     "gt": "㇒",
+     "pred": "ノ",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "ノ",
+       "score": 0.877,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0349",
+     "category": "strokes",
+     "gt": "㇓",
+     "pred": "丿",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "丿",
+       "score": 0.975,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0350",
+     "category": "strokes",
+     "gt": "㇔",
+     "pred": "丶",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "丶",
+       "score": 0.979,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0352",
+     "category": "strokes",
+     "gt": "㇖",
+     "pred": "一",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "一",
+       "score": 0.869,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0353",
+     "category": "strokes",
+     "gt": "㇗",
+     "pred": "ட",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "ட",
+       "score": 0.897,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0356",
+     "category": "strokes",
+     "gt": "㇚",
+     "pred": "亅",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "亅",
+       "score": 0.976,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0357",
+     "category": "strokes",
+     "gt": "㇛",
+     "pred": "く",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "く",
+       "score": 0.915,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0361",
+     "category": "strokes",
+     "gt": "㇟",
+     "pred": "匕",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "匕",
+       "score": 0.739,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0362",
+     "category": "strokes",
+     "gt": "㇠",
+     "pred": "乙",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "乙",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0365",
+     "category": "strokes",
+     "gt": "㇣",
+     "pred": "ѻ",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "ѻ",
+       "score": 0.877,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    }
+   ]
+  },
+  "basic": {
+   "total": 30,
+   "ok": 29,
+   "accuracy": 0.9667,
+   "wrong": [
+    {
+     "id": "rt-0392",
+     "category": "basic",
+     "gt": "冖",
+     "pred": "宀",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "宀",
+       "score": 0.88,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    }
+   ]
+  },
+  "vertical_lookalike": {
+   "total": 10,
+   "ok": 5,
+   "accuracy": 0.5,
+   "wrong": [
+    {
+     "id": "rt-0401",
+     "category": "vertical_lookalike",
+     "gt": "Ⅰ",
+     "pred": "I",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0402",
+     "category": "vertical_lookalike",
+     "gt": "∣",
+     "pred": "|",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0403",
+     "category": "vertical_lookalike",
+     "gt": "｜",
+     "pred": "|",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0404",
+     "category": "vertical_lookalike",
+     "gt": "ǀ",
+     "pred": "|",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0405",
+     "category": "vertical_lookalike",
+     "gt": "ㄧ",
+     "pred": "一",
+     "font": "lxgw",
+     "size": 56,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "一",
+       "score": 0.971,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    }
+   ]
+  },
+  "vertical_lookalike_multi": {
+   "total": 180,
+   "ok": 121,
+   "accuracy": 0.6722,
+   "wrong": [
+    {
+     "id": "rt-0409",
+     "category": "vertical_lookalike_multi",
+     "gt": "|",
+     "pred": "I",
+     "font": "lxgw",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 0.984,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0410",
+     "category": "vertical_lookalike_multi",
+     "gt": "|",
+     "pred": "I",
+     "font": "lxgw",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 0.994,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0420",
+     "category": "vertical_lookalike_multi",
+     "gt": "I",
+     "pred": "|",
+     "font": "lxgw",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0421",
+     "category": "vertical_lookalike_multi",
+     "gt": "i",
+     "pred": "I",
+     "font": "lxgw",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0422",
+     "category": "vertical_lookalike_multi",
+     "gt": "i",
+     "pred": "l",
+     "font": "lxgw",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "l",
+       "score": 0.985,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0424",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "I",
+     "font": "lxgw",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 0.986,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0425",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "I",
+     "font": "lxgw",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 0.995,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0426",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "|",
+     "font": "lxgw",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0439",
+     "category": "vertical_lookalike_multi",
+     "gt": "丨",
+     "pred": "l",
+     "font": "noto_serif",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "l",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0442",
+     "category": "vertical_lookalike_multi",
+     "gt": "|",
+     "pred": "┤",
+     "font": "noto_serif",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "┤",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0454",
+     "category": "vertical_lookalike_multi",
+     "gt": "i",
+     "pred": "1",
+     "font": "noto_serif",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "1",
+       "score": 0.959,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0457",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "I",
+     "font": "noto_serif",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 0.99,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0458",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "I",
+     "font": "noto_serif",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 0.992,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0459",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "I",
+     "font": "noto_serif",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0472",
+     "category": "vertical_lookalike_multi",
+     "gt": "丨",
+     "pred": "I",
+     "font": "noto_sans",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0473",
+     "category": "vertical_lookalike_multi",
+     "gt": "丨",
+     "pred": "|",
+     "font": "noto_sans",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0474",
+     "category": "vertical_lookalike_multi",
+     "gt": "丨",
+     "pred": "|",
+     "font": "noto_sans",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0475",
+     "category": "vertical_lookalike_multi",
+     "gt": "|",
+     "pred": "┤",
+     "font": "noto_sans",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "┤",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0486",
+     "category": "vertical_lookalike_multi",
+     "gt": "I",
+     "pred": "|",
+     "font": "noto_sans",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0487",
+     "category": "vertical_lookalike_multi",
+     "gt": "i",
+     "pred": "l",
+     "font": "noto_sans",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "l",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0490",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "l",
+     "font": "noto_sans",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "l",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0491",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "l",
+     "font": "noto_sans",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "l",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0492",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "|",
+     "font": "noto_sans",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0505",
+     "category": "vertical_lookalike_multi",
+     "gt": "丨",
+     "pred": "I",
+     "font": "wqy",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0506",
+     "category": "vertical_lookalike_multi",
+     "gt": "丨",
+     "pred": "I",
+     "font": "wqy",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 0.991,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0507",
+     "category": "vertical_lookalike_multi",
+     "gt": "丨",
+     "pred": "I",
+     "font": "wqy",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 0.995,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0508",
+     "category": "vertical_lookalike_multi",
+     "gt": "|",
+     "pred": "I",
+     "font": "wqy",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 0.984,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0512",
+     "category": "vertical_lookalike_multi",
+     "gt": "l",
+     "pred": "|",
+     "font": "wqy",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0513",
+     "category": "vertical_lookalike_multi",
+     "gt": "l",
+     "pred": "|",
+     "font": "wqy",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0518",
+     "category": "vertical_lookalike_multi",
+     "gt": "I",
+     "pred": "|",
+     "font": "wqy",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0519",
+     "category": "vertical_lookalike_multi",
+     "gt": "I",
+     "pred": "|",
+     "font": "wqy",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0520",
+     "category": "vertical_lookalike_multi",
+     "gt": "i",
+     "pred": "l",
+     "font": "wqy",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "l",
+       "score": 0.985,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0521",
+     "category": "vertical_lookalike_multi",
+     "gt": "i",
+     "pred": "I",
+     "font": "wqy",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 0.99,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0522",
+     "category": "vertical_lookalike_multi",
+     "gt": "i",
+     "pred": "j",
+     "font": "wqy",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "j",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0523",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "l",
+     "font": "wqy",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "l",
+       "score": 0.992,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0524",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "I",
+     "font": "wqy",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0525",
+     "category": "vertical_lookalike_multi",
+     "gt": "Ⅰ",
+     "pred": "|",
+     "font": "wqy",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0538",
+     "category": "vertical_lookalike_multi",
+     "gt": "丨",
+     "pred": "I",
+     "font": "harmonyos",
+     "size": 32,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0539",
+     "category": "vertical_lookalike_multi",
+     "gt": "丨",
+     "pred": "I",
+     "font": "harmonyos",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "I",
+       "score": 0.995,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0540",
+     "category": "vertical_lookalike_multi",
+     "gt": "丨",
+     "pred": "|",
+     "font": "harmonyos",
+     "size": 64,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      }
+     ]
+    }
+   ]
+  },
+  "vertical_mixed_line": {
+   "total": 18,
+   "ok": 2,
+   "accuracy": 0.1111,
+   "wrong": [
+    {
+     "id": "rt-0438",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "丨|ｌ1Ⅰ丿ｌi",
+     "font": "lxgw",
+     "size": 64,
+     "slices": 8,
+     "detail": [
+      {
+       "label": "丨",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（毛笔竖→丨）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "ｌ",
+       "score": 0.951,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "1",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.977,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "ｌ",
+       "score": 0.951,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0469",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "丨|I1IＪ]i",
+     "font": "noto_serif",
+     "size": 32,
+     "slices": 8,
+     "detail": [
+      {
+       "label": "丨",
+       "score": 0.988,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "I",
+       "score": 0.974,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "1",
+       "score": 0.986,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "I",
+       "score": 0.993,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "Ｊ",
+       "score": 0.957,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "]",
+       "score": 0.927,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 0.907,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0470",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "十|]ll丿]i",
+     "font": "noto_serif",
+     "size": 48,
+     "slices": 8,
+     "detail": [
+      {
+       "label": "十",
+       "score": 0.921,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "]",
+       "score": 0.944,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "l",
+       "score": 0.975,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "l",
+       "score": 0.967,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.897,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "]",
+       "score": 0.944,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 0.966,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0471",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "丨|l1I丿li",
+     "font": "noto_serif",
+     "size": 64,
+     "slices": 8,
+     "detail": [
+      {
+       "label": "丨",
+       "score": 0.988,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "l",
+       "score": 0.976,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "1",
+       "score": 0.932,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "I",
+       "score": 0.964,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.95,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "l",
+       "score": 0.976,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 0.948,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0502",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "Ⅰ|1|⼃li",
+     "font": "noto_sans",
+     "size": 32,
+     "slices": 7,
+     "detail": [
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 0.981,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "1",
+       "score": 0.979,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "⼃",
+       "score": 0.987,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "l",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0503",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "Ⅰᥫl|丿|ᥥ",
+     "font": "noto_sans",
+     "size": 48,
+     "slices": 7,
+     "detail": [
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "ᥫ",
+       "score": 0.825,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "l",
+       "score": 0.89,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.909,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "ᥥ",
+       "score": 0.9,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0504",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "Ⅰᥫ1|丿li",
+     "font": "noto_sans",
+     "size": 64,
+     "slices": 7,
+     "detail": [
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "ᥫ",
+       "score": 0.835,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "1",
+       "score": 0.993,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.988,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "l",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0535",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "丨ᥫ1|丿|i",
+     "font": "wqy",
+     "size": 32,
+     "slices": 7,
+     "detail": [
+      {
+       "label": "丨",
+       "score": 0.979,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "ᥫ",
+       "score": 0.836,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "1",
+       "score": 0.988,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.968,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 0.953,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0536",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "Ⅰᥫ1|丿|i",
+     "font": "wqy",
+     "size": 48,
+     "slices": 7,
+     "detail": [
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "ᥫ",
+       "score": 0.836,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "1",
+       "score": 0.957,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.969,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0537",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "Ⅰᥫ1|丿|j",
+     "font": "wqy",
+     "size": 64,
+     "slices": 7,
+     "detail": [
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "ᥫ",
+       "score": 0.836,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "1",
+       "score": 0.945,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.962,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "j",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0568",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "ⅠＩ１|丿|i",
+     "font": "harmonyos",
+     "size": 32,
+     "slices": 7,
+     "detail": [
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "Ｉ",
+       "score": 0.993,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "１",
+       "score": 0.978,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.968,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 0.982,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0569",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "Ⅰ|I１|丿Ii",
+     "font": "harmonyos",
+     "size": 48,
+     "slices": 8,
+     "detail": [
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "I",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "１",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.958,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "I",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0570",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "Ⅰ||１|丿|i",
+     "font": "harmonyos",
+     "size": 64,
+     "slices": 8,
+     "detail": [
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "１",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.987,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0601",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "Ⅰ꠱1|ノlÎ",
+     "font": "misans",
+     "size": 32,
+     "slices": 7,
+     "detail": [
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "꠱",
+       "score": 0.941,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "1",
+       "score": 0.994,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "ノ",
+       "score": 0.938,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "l",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "Î",
+       "score": 0.94,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0602",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "Ⅰ|꜍II丿li",
+     "font": "misans",
+     "size": 48,
+     "slices": 8,
+     "detail": [
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "꜍",
+       "score": 0.865,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "I",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "I",
+       "score": 1,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.974,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "l",
+       "score": 0.987,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "i",
+       "score": 0.984,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0603",
+     "category": "vertical_mixed_line",
+     "gt": "丨|l1Ⅰ丿li",
+     "pred": "Ⅰ|刂1|丿|ᥩ",
+     "font": "misans",
+     "size": 64,
+     "slices": 8,
+     "detail": [
+      {
+       "label": "Ⅰ",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "刂",
+       "score": 0.718,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "1",
+       "score": 0.992,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "丿",
+       "score": 0.982,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "|",
+       "score": 1,
+       "modelName": "竖线中英混合几何专家（实心细竖条→|）",
+       "rule": "大模型首选定案"
+      },
+      {
+       "label": "ᥩ",
+       "score": 0.839,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    }
+   ]
+  },
+  "whole_char_protect": {
+   "total": 117,
+   "ok": 113,
+   "accuracy": 0.9658,
+   "wrong": [
+    {
+     "id": "rt-0629",
+     "category": "whole_char_protect",
+     "gt": "银",
+     "pred": "锒",
+     "font": "lxgw",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "锒",
+       "score": 0.915,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0635",
+     "category": "whole_char_protect",
+     "gt": "冷",
+     "pred": "泠",
+     "font": "lxgw",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "泠",
+       "score": 0.778,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0674",
+     "category": "whole_char_protect",
+     "gt": "冷",
+     "pred": "冶",
+     "font": "noto_serif",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "冶",
+       "score": 0.7,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    },
+    {
+     "id": "rt-0713",
+     "category": "whole_char_protect",
+     "gt": "冷",
+     "pred": "冷",
+     "font": "noto_sans",
+     "size": 48,
+     "slices": 1,
+     "detail": [
+      {
+       "label": "冷",
+       "score": 0.99,
+       "modelName": "大模型 · 全部小模型合并字形库",
+       "rule": "大模型首选定案"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "wrong_examples": [
+  {
+   "id": "rt-0003",
+   "category": "supplement",
+   "gt": "⺂",
+   "pred": "㇖",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "㇖",
+     "score": 0.867,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0004",
+   "category": "supplement",
+   "gt": "⺃",
+   "pred": "匕",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "匕",
+     "score": 0.739,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0006",
+   "category": "supplement",
+   "gt": "⺅",
+   "pred": "亻",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "亻",
+     "score": 0.977,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0010",
+   "category": "supplement",
+   "gt": "⺉",
+   "pred": "刂",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "刂",
+     "score": 0.985,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0011",
+   "category": "supplement",
+   "gt": "⺊",
+   "pred": "ꚱ",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "ꚱ",
+     "score": 0.952,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0016",
+   "category": "supplement",
+   "gt": "⺏",
+   "pred": "允",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "允",
+     "score": 0.787,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0019",
+   "category": "supplement",
+   "gt": "⺒",
+   "pred": "巳",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "巳",
+     "score": 0.974,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0020",
+   "category": "supplement",
+   "gt": "⺓",
+   "pred": "幺",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "幺",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0022",
+   "category": "supplement",
+   "gt": "⺕",
+   "pred": "ヨ",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "ヨ",
+     "score": 0.906,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0023",
+   "category": "supplement",
+   "gt": "⺖",
+   "pred": "忄",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "忄",
+     "score": 0.983,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0025",
+   "category": "supplement",
+   "gt": "⺘",
+   "pred": "扌",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "扌",
+     "score": 0.97,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0032",
+   "category": "supplement",
+   "gt": "⺠",
+   "pred": "民",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "民",
+     "score": 0.963,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0033",
+   "category": "supplement",
+   "gt": "⺡",
+   "pred": "氵",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "氵",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0035",
+   "category": "supplement",
+   "gt": "⺣",
+   "pred": "灬",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "灬",
+     "score": 0.955,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0038",
+   "category": "supplement",
+   "gt": "⺦",
+   "pred": "丬",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "丬",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0040",
+   "category": "supplement",
+   "gt": "⺨",
+   "pred": "犭",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "犭",
+     "score": 0.945,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0045",
+   "category": "supplement",
+   "gt": "⺭",
+   "pred": "礻",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "礻",
+     "score": 0.886,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0048",
+   "category": "supplement",
+   "gt": "⺰",
+   "pred": "纟",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "纟",
+     "score": 0.942,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0056",
+   "category": "supplement",
+   "gt": "⺸",
+   "pred": "竽",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "竽",
+     "score": 0.811,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0057",
+   "category": "supplement",
+   "gt": "⺹",
+   "pred": "夹",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "夹",
+     "score": 0.772,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0058",
+   "category": "supplement",
+   "gt": "⺺",
+   "pred": "肀",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "肀",
+     "score": 0.962,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0061",
+   "category": "supplement",
+   "gt": "⺽",
+   "pred": "臼",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "臼",
+     "score": 0.98,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0062",
+   "category": "supplement",
+   "gt": "⺾",
+   "pred": "艹",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "艹",
+     "score": 0.976,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0063",
+   "category": "supplement",
+   "gt": "⺿",
+   "pred": "艹",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "艹",
+     "score": 0.947,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0064",
+   "category": "supplement",
+   "gt": "⻀",
+   "pred": "艹",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "艹",
+     "score": 0.929,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0065",
+   "category": "supplement",
+   "gt": "⻁",
+   "pred": "虎",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "虎",
+     "score": 0.957,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0066",
+   "category": "supplement",
+   "gt": "⻂",
+   "pred": "衤",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "衤",
+     "score": 0.87,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0068",
+   "category": "supplement",
+   "gt": "⻄",
+   "pred": "西",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "西",
+     "score": 0.976,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0069",
+   "category": "supplement",
+   "gt": "⻅",
+   "pred": "见",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "见",
+     "score": 0.964,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0070",
+   "category": "supplement",
+   "gt": "⻆",
+   "pred": "角",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "角",
+     "score": 0.954,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0072",
+   "category": "supplement",
+   "gt": "⻈",
+   "pred": "讠",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "讠",
+     "score": 0.97,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0075",
+   "category": "supplement",
+   "gt": "⻋",
+   "pred": "车",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "车",
+     "score": 0.991,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0078",
+   "category": "supplement",
+   "gt": "⻎",
+   "pred": "辶",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "辶",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0079",
+   "category": "supplement",
+   "gt": "⻏",
+   "pred": "阝",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "阝",
+     "score": 0.976,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0080",
+   "category": "supplement",
+   "gt": "⻐",
+   "pred": "钅",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "钅",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0083",
+   "category": "supplement",
+   "gt": "⻓",
+   "pred": "长",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "长",
+     "score": 0.966,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0088",
+   "category": "supplement",
+   "gt": "⻘",
+   "pred": "青",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "青",
+     "score": 0.955,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0089",
+   "category": "supplement",
+   "gt": "⻙",
+   "pred": "韦",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "韦",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0090",
+   "category": "supplement",
+   "gt": "⻚",
+   "pred": "页",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "页",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0091",
+   "category": "supplement",
+   "gt": "⻛",
+   "pred": "风",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "风",
+     "score": 0.974,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0092",
+   "category": "supplement",
+   "gt": "⻜",
+   "pred": "飞",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "飞",
+     "score": 0.953,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0093",
+   "category": "supplement",
+   "gt": "⻝",
+   "pred": "食",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "食",
+     "score": 0.96,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0096",
+   "category": "supplement",
+   "gt": "⻠",
+   "pred": "饣",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "饣",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0098",
+   "category": "supplement",
+   "gt": "⻢",
+   "pred": "马",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "马",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0099",
+   "category": "supplement",
+   "gt": "⻣",
+   "pred": "骨",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "骨",
+     "score": 0.971,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0100",
+   "category": "supplement",
+   "gt": "⻤",
+   "pred": "鬼",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "鬼",
+     "score": 0.964,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0101",
+   "category": "supplement",
+   "gt": "⻥",
+   "pred": "鱼",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "鱼",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0102",
+   "category": "supplement",
+   "gt": "⻦",
+   "pred": "鸟",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "鸟",
+     "score": 0.964,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0103",
+   "category": "supplement",
+   "gt": "⻧",
+   "pred": "卤",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "卤",
+     "score": 0.974,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0104",
+   "category": "supplement",
+   "gt": "⻨",
+   "pred": "麦",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "麦",
+     "score": 0.97,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0105",
+   "category": "supplement",
+   "gt": "⻩",
+   "pred": "黄",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "黄",
+     "score": 0.963,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0106",
+   "category": "supplement",
+   "gt": "⻪",
+   "pred": "黾",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "黾",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0108",
+   "category": "supplement",
+   "gt": "⻬",
+   "pred": "齐",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "齐",
+     "score": 0.973,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0110",
+   "category": "supplement",
+   "gt": "⻮",
+   "pred": "齿",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "齿",
+     "score": 0.956,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0112",
+   "category": "supplement",
+   "gt": "⻰",
+   "pred": "龙",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "龙",
+     "score": 0.945,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0115",
+   "category": "supplement",
+   "gt": "⻳",
+   "pred": "龟",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "龟",
+     "score": 0.966,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0116",
+   "category": "kangxi",
+   "gt": "⼀",
+   "pred": "一",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "一",
+     "score": 0.987,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0117",
+   "category": "kangxi",
+   "gt": "⼁",
+   "pred": "丨",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "丨",
+     "score": 0.975,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0118",
+   "category": "kangxi",
+   "gt": "⼂",
+   "pred": "丶",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "丶",
+     "score": 0.979,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0119",
+   "category": "kangxi",
+   "gt": "⼃",
+   "pred": "丿",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "丿",
+     "score": 0.981,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0120",
+   "category": "kangxi",
+   "gt": "⼄",
+   "pred": "乙",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "乙",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0121",
+   "category": "kangxi",
+   "gt": "⼅",
+   "pred": "亅",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "亅",
+     "score": 0.976,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0122",
+   "category": "kangxi",
+   "gt": "⼆",
+   "pred": "二",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "二",
+     "score": 1,
+     "modelName": "横线/横画几何专家（clean 多横条）",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0123",
+   "category": "kangxi",
+   "gt": "⼇",
+   "pred": "亠",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "亠",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0124",
+   "category": "kangxi",
+   "gt": "⼈",
+   "pred": "人",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "人",
+     "score": 0.969,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0126",
+   "category": "kangxi",
+   "gt": "⼊",
+   "pred": "入",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "入",
+     "score": 0.977,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0127",
+   "category": "kangxi",
+   "gt": "⼋",
+   "pred": "八",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "八",
+     "score": 0.944,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0128",
+   "category": "kangxi",
+   "gt": "⼌",
+   "pred": "冂",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "冂",
+     "score": 0.989,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0129",
+   "category": "kangxi",
+   "gt": "⼍",
+   "pred": "宀",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "宀",
+     "score": 0.879,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0130",
+   "category": "kangxi",
+   "gt": "⼎",
+   "pred": "冫",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "冫",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0131",
+   "category": "kangxi",
+   "gt": "⼏",
+   "pred": "几",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "几",
+     "score": 0.97,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0132",
+   "category": "kangxi",
+   "gt": "⼐",
+   "pred": "凵",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "凵",
+     "score": 0.961,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0133",
+   "category": "kangxi",
+   "gt": "⼑",
+   "pred": "刀",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "刀",
+     "score": 0.944,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0134",
+   "category": "kangxi",
+   "gt": "⼒",
+   "pred": "力",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "力",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0135",
+   "category": "kangxi",
+   "gt": "⼓",
+   "pred": "勹",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "勹",
+     "score": 0.99,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0136",
+   "category": "kangxi",
+   "gt": "⼔",
+   "pred": "匕",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "匕",
+     "score": 0.94,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0137",
+   "category": "kangxi",
+   "gt": "⼕",
+   "pred": "匚",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "匚",
+     "score": 0.984,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0138",
+   "category": "kangxi",
+   "gt": "⼖",
+   "pred": "亡",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "亡",
+     "score": 0.809,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0139",
+   "category": "kangxi",
+   "gt": "⼗",
+   "pred": "十",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "十",
+     "score": 0.954,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  },
+  {
+   "id": "rt-0140",
+   "category": "kangxi",
+   "gt": "⼘",
+   "pred": "卜",
+   "font": "lxgw",
+   "size": 56,
+   "slices": 1,
+   "detail": [
+    {
+     "label": "卜",
+     "score": 0.986,
+     "modelName": "大模型 · 全部小模型合并字形库",
+     "rule": "大模型首选定案"
+    }
+   ]
+  }
+ ],
+ "note": "GT 精确逐字比对；单图为干净方块字，竖线混合行为整行文本比对；真实浏览器无头识别，诚实口径不查表不硬编码。"
+}
