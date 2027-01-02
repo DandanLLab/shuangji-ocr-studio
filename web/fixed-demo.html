@@ -87,6 +87,7 @@
     </div>
     <div class="badges">
       <span class="badge"><span class="dot"></span>当前 SDK <b id="sdkBadge">读取中</b></span>
+      <span class="badge"><span class="dot"></span>来源 <b id="sdkFromBadge">读取中</b></span>
       <span class="badge" id="engineBadge"><span class="dot"></span><span id="engineBadgeText">引擎启动中</span></span>
     </div>
   </header>
@@ -123,6 +124,7 @@
       </div>
       <dl class="kv">
         <dt>版本配置</dt><dd id="cfgMeta">读取 sj_frontend_version.json…</dd>
+        <dt>配置来源</dt><dd id="cfgSource">等待读取</dd>
         <dt>缓存键</dt><dd id="cacheKey">等待配置</dd>
         <dt>SDK 来源</dt><dd id="sdkSource">等待配置</dd>
         <dt>引擎地址</dt><dd id="engineTarget">同源在线引擎（embed 模式）</dd>
@@ -168,7 +170,7 @@
     log: $('logBox'), resultText: $('resultText'), resultMeta: $('resultMeta'),
     copy: $('copyBtn'), reload: $('reloadBtn'), elapsed: $('elapsed'),
     engineBadge: $('engineBadge'), engineBadgeText: $('engineBadgeText'), sdkSource: $('sdkSource'),
-    sdkBadge: $('sdkBadge'), cfgMeta: $('cfgMeta'), cacheKey: $('cacheKey'), engineTarget: $('engineTarget'), footerLinks: $('footerLinks')
+    sdkBadge: $('sdkBadge'), sdkFromBadge: $('sdkFromBadge'), cfgMeta: $('cfgMeta'), cfgSource: $('cfgSource'), cacheKey: $('cacheKey'), engineTarget: $('engineTarget'), footerLinks: $('footerLinks')
   };
 
   var VERSION_MIRRORS = [
@@ -215,6 +217,28 @@
     } catch (e) { return String(u).slice(0, 80); }
   }
 
+  function sourceLabel(u) {
+    try {
+      var x = new URL(u, location.href);
+      var host = x.hostname;
+      if (x.origin === location.origin) return '同源站点 · ' + host;
+      if (host === 'cdn.jsdelivr.net') return 'jsDelivr 主源';
+      if (host === 'fastly.jsdelivr.net') return 'jsDelivr Fastly 镜像';
+      if (host === 'testingcf.jsdelivr.net') return 'jsDelivr TestingCF 镜像';
+      if (host === 'gcore.jsdelivr.net') return 'jsDelivr Gcore 镜像';
+      if (host === 'raw.githubusercontent.com') return 'GitHub Raw';
+      if (host === 'github.com') return 'GitHub Raw（github.com）';
+      if (host === 'gitee.com') return 'Gitee 镜像';
+      if (/jsdelivr/.test(host)) return 'jsDelivr 镜像（' + host + '）';
+      if (/ghproxy|gh-proxy|ghfast|gitmirror|moeyy/.test(host)) return 'GitHub 加速镜像（' + host + '）';
+      if (host === 'cdn.statically.io') return 'Statically CDN';
+      if (host === 'raw.githack.com') return 'GitHack CDN';
+      return host;
+    } catch (e) { return '未知来源'; }
+  }
+  function linkHTML(u, labelText) {
+    return '<a href="' + String(u).replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">' + (labelText || u) + '</a>';
+  }
   function fetchConfigOne(url, timeoutMs) {
     return new Promise(function (resolve, reject) {
       var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -231,13 +255,16 @@
     });
   }
   function loadConfig() {
-    return fetchConfigOne('./sj_frontend_version.json?t=' + Date.now(), 2600).catch(function () {
+    var localUrl = new URL('./sj_frontend_version.json', location.href).href;
+    return fetchConfigOne('./sj_frontend_version.json?t=' + Date.now(), 2600).then(function (j) {
+      return { cfg: j, url: localUrl };
+    }).catch(function () {
       log('同源配置读取失败，回退 CDN 镜像配置');
       return new Promise(function (resolve, reject) {
         var done = false, left = VERSION_MIRRORS.length;
         VERSION_MIRRORS.forEach(function (u) {
           fetchConfigOne(u + '?_v=' + Date.now(), 4200).then(function (j) {
-            if (done) return; done = true; resolve(j);
+            if (done) return; done = true; resolve({ cfg: j, url: u.split('?')[0] });
           }).catch(function () { if (--left === 0 && !done) reject(new Error('所有配置源均不可达')); });
         });
       });
@@ -313,9 +340,10 @@
     els.sdkBadge.textContent = '加载中';
     els.cfgMeta.textContent = '前端 ' + ver + ' · 模型 ' + (cfg.modelVersion || '') + (sha ? ' · 提交 ' + sha.slice(0, 7) : '');
     els.cacheKey.textContent = 'shuangji-frontend-' + ver + ' / shuangji-model-shards-' + ver;
+    if (state.cfgSourceUrl) els.cfgSource.innerHTML = sourceLabel(state.cfgSourceUrl) + ' · ' + linkHTML(state.cfgSourceUrl);
     var engineUrl = new URL('./index.html?embed=1&v=' + encodeURIComponent(ver), location.href).href;
     state.engineUrl = engineUrl;
-    els.engineTarget.textContent = './web/index.html?embed=1 · v=' + ver;
+    els.engineTarget.innerHTML = sourceLabel(engineUrl) + ' · ' + linkHTML(engineUrl);
     els.footerLinks.innerHTML = '<a href="https://github.com/DandanLLab/shuangji-ocr-studio/tree/' + encodeURIComponent(sha || 'master') + '" target="_blank" rel="noopener">配置提交 ' + (sha ? sha.slice(0, 7) : 'master') + '</a> · <a href="https://dandanllab.github.io/shuangji-ocr-studio/web/index.html" target="_blank" rel="noopener">在线完整页</a>';
     try {
       var prev = localStorage.getItem('shuangji_demo_seen_version') || '';
@@ -503,13 +531,20 @@
 
   setStatus('正在读取版本配置…', '读取 sj_frontend_version.json，按配置决定本次加载的 SDK 与缓存版本。', 'var(--warn)', true);
   log('页面初始化：读取版本配置');
-  loadConfig().then(function (cfg) {
-    applyConfig(cfg);
-    var urls = buildSdkUrls(cfg);
+  loadConfig().then(function (res) {
+    state.cfgSourceUrl = res.url;
+    applyConfig(res.cfg);
+    var urls = buildSdkUrls(res.cfg);
+    els.sdkSource.textContent = '多源并发生效中（' + urls.length + ' 个候选源）…';
+    els.sdkFromBadge.textContent = '测速中';
     log('开始多源加载 SDK（共 ' + urls.length + ' 个源）');
     return loadSdkAny(urls).then(function (used) {
-      els.sdkSource.textContent = shortUrl(used);
-      log('SDK 已加载：' + shortUrl(used));
+      var full = used;
+      try { full = new URL(used, location.href).href; } catch (e) {}
+      var label = sourceLabel(full);
+      els.sdkFromBadge.textContent = label;
+      els.sdkSource.innerHTML = label + ' · ' + linkHTML(full);
+      log('SDK 已加载：' + label + ' · ' + full);
       boot();
     });
   }).catch(function (e) {
