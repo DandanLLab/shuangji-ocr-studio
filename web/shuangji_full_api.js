@@ -89,7 +89,7 @@
     options = options || {};
     var timeoutMs = options.timeoutMs || 180000;
     var bootTimeoutMs = options.bootTimeoutMs || 45000;
-    var modelTimeoutMs = options.modelLoadTimeoutMs || 180000;
+    var modelTimeoutMs = options.modelLoadTimeoutMs || 300000;
     var pollMs = options.pollMs || 250;
     var engineUrls = buildEngineUrlList(options);
     var state = { iframe: null, ready: false, status: null, pending: {}, seq: 0, readyPromise: null, readyResolve: null, readyReject: null,

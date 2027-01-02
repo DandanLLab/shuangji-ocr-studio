@@ -30,41 +30,55 @@
     return resolveUrl('./web/model_shards/', locHref);
   }
   function fetchOk(url) {
-    var tries = 0;
-    function once(limitTotal) {
+    var tries = 0, failStreak = 0, chunks = [], received = 0, total = 0, progressedAt = 0;
+    function once() {
       var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      var timedOut = '', idleTimer = null, totalTimer = null;
-      function cleanup() { if (idleTimer) clearTimeout(idleTimer); if (totalTimer) clearTimeout(totalTimer); }
-      function armIdle() { if (!ctrl) return; if (idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function () { timedOut = timedOut || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, 20000); }
+      var abortReason = '', idleTimer = null, slowTimer = null, before = received;
+      function cleanup() { if (idleTimer) clearTimeout(idleTimer); if (slowTimer) clearTimeout(slowTimer); }
+      function armIdle() { if (!ctrl) return; if (idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function () { abortReason = abortReason || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, 20000); }
       armIdle();
-      if (ctrl && limitTotal > 0) totalTimer = setTimeout(function () { timedOut = timedOut || '连接过慢'; try { ctrl.abort(); } catch (e) {} }, limitTotal);
-      var u = tries > 1 ? url + (url.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now() : url;
-      return fetch(u, { cache: 'default', signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
-        if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?') + ' ' + url);
-        if (!r.body || typeof r.body.getReader !== 'function') return r.arrayBuffer();
-        var reader = r.body.getReader(), chunks = [], got = 0;
+      // 20 秒内几乎没有进展（<8KB）就断开并换新连接，用 Range 断点续传
+      if (ctrl) slowTimer = setTimeout(function () { if (received - before < 8192) { abortReason = abortReason || '连接过慢'; try { ctrl.abort(); } catch (e) {} } }, 20000);
+      var headers = {};
+      if (received > 0) headers['Range'] = 'bytes=' + received + '-';
+      var u = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now();
+      return fetch(u, { cache: 'default', headers: headers, signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
+        if (r && r.status === 416 && total && received >= total) { cleanup(); return true; }
+        if (!r || !(r.ok || r.status === 206)) throw new Error('HTTP ' + (r ? r.status : '?') + ' ' + url);
+        var cr = r.headers.get('content-range');
+        var cl = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+        if (r.status === 200) { if (received > 0) { chunks = []; received = 0; } total = cl; }
+        else if (cr) { var m = /bytes\s+\d+-\d+\/(\d+)/.exec(cr); if (m) total = parseInt(m[1], 10) || total; else if (cl) total = received + cl; }
+        else if (cl) total = received + cl;
+        if (!r.body || typeof r.body.getReader !== 'function') {
+          return r.arrayBuffer().then(function (ab) { var u8 = new Uint8Array(ab); chunks.push(u8); received += u8.byteLength; cleanup(); return true; });
+        }
+        var reader = r.body.getReader();
         function pump() {
           return reader.read().then(function (res) {
-            if (res.done) {
-              cleanup();
-              var out = new Uint8Array(got), off = 0;
-              for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
-              return out.buffer;
-            }
-            if (res.value && res.value.byteLength) { chunks.push(res.value); got += res.value.byteLength; armIdle(); }
+            if (res.done) { cleanup(); return true; }
+            if (res.value && res.value.byteLength) { chunks.push(res.value); received += res.value.byteLength; armIdle(); }
             return pump();
           });
         }
         return pump();
-      }).catch(function (e) { cleanup(); throw (timedOut ? new Error(timedOut) : e); });
+      }).catch(function (e) { cleanup(); throw (abortReason ? new Error(abortReason) : e); }).then(function () {
+        if (total && received < total) throw new Error('下载不完整 ' + received + '/' + total);
+        return true;
+      });
     }
     function go() {
       tries++;
-      // GitHub Pages 偶发 503 / 截断限速：前 5 次单连接限时（过慢/停滞就换新连接重试），最后一次只检测停滞
-      var limitTotal = tries < 6 ? 60000 : 0;
-      return once(limitTotal).catch(function (e) {
-        if (tries < 6) return new Promise(function (res) { setTimeout(res, 300 * Math.min(tries, 5)); }).then(go);
-        throw e;
+      return once().then(function () {
+        var out = new Uint8Array(received), off = 0;
+        for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
+        return out.buffer;
+      }).catch(function (e) {
+        var msg = String((e && e.message) || e);
+        if (received > progressedAt) { failStreak = 0; progressedAt = received; } else failStreak++;
+        // GitHub Pages 偶发 503/截断：连续 5 次毫无进展即失败（交上层回退），有续传进展时最多重连 30 次
+        if (/^HTTP 4\d\d/.test(msg) || failStreak >= 5 || tries >= 30) throw e;
+        return new Promise(function (res) { setTimeout(res, 250 * Math.min(tries, 6)); }).then(go);
       });
     }
     return go();
