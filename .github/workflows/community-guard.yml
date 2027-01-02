@@ -26,10 +26,13 @@ jobs:
           EVENT_PATH: ${{ github.event_path }}
         run: |
           python3 - <<'PY'
+          import base64
           import collections
+          import ipaddress
           import json
           import os
           import re
+          import socket
           import sys
           import unicodedata
           import urllib.error
@@ -60,10 +63,16 @@ jobs:
               '教师蒸馏', '蒸馏合并', '离线蒸馏', '模型量化', '量化压缩', '量化变体', '分片',
               '基准测试', '冒烟测试', '强制门禁', '强制基准', '离线识别', '离线模型', '离线前端',
               '在线模型', '纯前端', '运行时包', 'tesseract', 'paddleocr', 'ddddocr', '万卷云舟',
-              '墨听', '有声漫', '漫画对话', '对话框识别', '文档识别', '油猴', '浏览器插件',
+              '漫画对话', '对话框识别', '文档识别', '油猴', '浏览器插件',
               '全字符表', '字符表', '码点', '编码映射', '识别准确率', '识别模型', '识别引擎',
               '识别模块', '识别算法', '识别结果', '验证码识别', '手绘', '生僻字', 'unicode',
+              '下游展示', '下游项目', '下游集成', '下游衍生', '二开', '二次开发', '衍生项目',
+              '漫画识别',
           ]
+          DERIVED_LINK_RE = re.compile(
+              r'(?:github\.com|gitee\.com)/[a-z0-9_.\-]+/shuangji-ocr-studio(?:[/?#\s]|$)',
+              re.I,
+          )
 
           CONTEXT_TERMS = CORE_TERMS + [
               '模型', '训练', '浏览器', '离线', '前端', '后端', '代码', '测试', '基准', '报错',
@@ -120,6 +129,17 @@ jobs:
               r'拦截|过滤|屏蔽|删除|检测|禁用|阻止|广告拦截|污染拦截|规则|策略|治理|举报|封禁|踢出|拉黑',
               re.I,
           )
+          DOWNSTREAM_RE = re.compile(
+              r'下游|二开|二次开发|衍生|基于(?:霜迹|本项目|shuangji|ocr)|漫画识别|'
+              r'漫画对话|对话框|集成|插件|应用|网站|工具|平台|小程序|app',
+              re.I,
+          )
+          SIGNATURE_TOKENS = (
+              'shuangji-ocr-studio', 'shuangji_ocr', 'dandanllab/shuangji', '霜迹', 'snowglyph',
+          )
+          IMAGE_URL_RE = re.compile(r'[.](?:png|jpe?g|gif|webp|bmp|svg|pdf)(?:[?#]|$)', re.I)
+          GITHUB_REPO_RE = re.compile(r'github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)', re.I)
+          GITEE_REPO_RE = re.compile(r'gitee\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)', re.I)
 
           URL_RE = re.compile(r'https?://[^\s<>"\'）)】]+|www\.[^\s<>"\'）)】]+', re.I)
           SHORT_HOSTS = {
@@ -171,6 +191,8 @@ jobs:
                   return True, 'project_name', True
               if REPO_LINK in combined.lower():
                   return True, 'repo_link', True
+              if DERIVED_LINK_RE.search(combined):
+                  return True, 'derived_downstream_link', False
               packed = compact(combined)
               hits = [term for term in CORE_TERMS if term in packed]
               if hits:
@@ -224,7 +246,7 @@ jobs:
                       host = (urllib.parse.urlparse(probe).hostname or '').lower()
                   except Exception:
                       host = ''
-                  if not host or is_safe_host(host):
+                  if not host or is_safe_host(host) or DERIVED_LINK_RE.search(url):
                       continue
                   external_hosts.append(host)
                   if (host in SHORT_HOSTS or re.match(r'^\d+\.\d+\.\d+\.\d+$', host)
@@ -450,6 +472,142 @@ jobs:
                   except Exception as exc:
                       print(f'comment GraphQL delete failed ({kind} {cid}): {exc}', file=sys.stderr)
 
+          def has_project_signature(text):
+              if not text:
+                  return False
+              low = text.lower()
+              return any(tok in low for tok in SIGNATURE_TOKENS)
+
+          def read_url(url, max_bytes=350000, timeout=8):
+              probe = url if re.match(r'^https?://', url, re.I) else 'https://' + url
+              parsed = urllib.parse.urlparse(probe)
+              if parsed.scheme not in ('http', 'https'):
+                  raise ValueError('unsupported scheme')
+              host = (parsed.hostname or '').lower()
+              if not host or host in ('localhost', '127.0.0.1', '::1') or host.endswith('.local'):
+                  raise ValueError('local host blocked')
+              try:
+                  infos = socket.getaddrinfo(host, None)
+                  addrs = []
+                  for info in infos:
+                      try:
+                          addrs.append(ipaddress.ip_address(info[4][0]))
+                      except ValueError:
+                          pass
+                  if addrs and all(
+                      a.is_private or a.is_loopback or a.is_link_local or a.is_reserved
+                      for a in addrs
+                  ):
+                      raise ValueError('private address blocked')
+              except ValueError:
+                  raise
+              except Exception:
+                  pass
+              req = urllib.request.Request(probe, headers={
+                  'User-Agent': 'Mozilla/5.0 shuangji-community-guard',
+                  'Accept': 'text/plain,text/html,application/json,application/xml,*/*',
+              })
+              with urllib.request.urlopen(req, timeout=timeout) as resp:
+                  raw = resp.read(max_bytes)
+                  charset = resp.headers.get_content_charset() or 'utf-8'
+              return raw.decode(charset, 'replace')
+
+          def verify_repo_source(url):
+              if REPO_LINK in url.lower() or DERIVED_LINK_RE.search(url):
+                  return True, 'official_or_derived'
+              gh = GITHUB_REPO_RE.search(url)
+              if gh:
+                  owner, repo = gh.group(1), gh.group(2).replace('.git', '')
+                  if owner.lower() == 'dandanllab' and repo.lower() == 'shuangji-ocr-studio':
+                      return True, 'official_repo'
+                  headers = {
+                      'Accept': 'application/vnd.github+json',
+                      'X-GitHub-Api-Version': '2022-11-28',
+                      'User-Agent': 'shuangji-community-guard',
+                  }
+                  if token:
+                      headers['Authorization'] = 'Bearer ' + token
+                  try:
+                      req = urllib.request.Request(
+                          f'{api_base}/repos/{owner}/{repo}', headers=headers
+                      )
+                      with urllib.request.urlopen(req, timeout=8) as resp:
+                          meta = json.loads(resp.read().decode('utf-8'))
+                      branch = meta.get('default_branch') or 'main'
+                      req = urllib.request.Request(
+                          f'{api_base}/repos/{owner}/{repo}/git/trees/{urllib.parse.quote(branch)}?recursive=1',
+                          headers=headers,
+                      )
+                      with urllib.request.urlopen(req, timeout=8) as resp:
+                          tree = json.loads(resp.read().decode('utf-8'))
+                      blobs = [item for item in tree.get('tree', []) if item.get('type') == 'blob']
+                      priority = re.compile(r'(readme|license|package\.json|pyproject|manifest|plugin|index\.|main\.|app\.|src/|lib/|script)', re.I)
+                      text_ext = re.compile(r'\.(?:md|txt|json|js|mjs|cjs|ts|tsx|jsx|py|kt|java|html|css|yml|yaml|xml|toml|ini|c|h|cpp|rs|go|sh)$', re.I)
+                      candidates = [b for b in blobs if text_ext.search(b.get('path', ''))]
+                      candidates.sort(key=lambda b: (0 if priority.search(b.get('path', '')) else 1, b.get('size', 999999)))
+                      for item in candidates[:12]:
+                          path = item['path']
+                          if item.get('size', 0) > 180000:
+                              continue
+                          raw_url = f'https://raw.githubusercontent.com/{owner}/{repo}/{urllib.parse.quote(branch)}/{urllib.parse.quote(path)}'
+                          try:
+                              req = urllib.request.Request(raw_url, headers={'User-Agent': 'shuangji-community-guard'})
+                              with urllib.request.urlopen(req, timeout=8) as resp:
+                                  content = resp.read(180000).decode('utf-8', 'replace')
+                              if has_project_signature(content):
+                                  return True, f'signed:{path}'
+                          except Exception:
+                              continue
+                  except Exception as exc:
+                      print(f'github source inspect failed for {owner}/{repo}: {exc}', file=sys.stderr)
+              gt = GITEE_REPO_RE.search(url)
+              if gt:
+                  owner, repo = gt.group(1), gt.group(2).replace('.git', '')
+                  for branch in ('master', 'main'):
+                      for name in ('README.md', 'README.en.md'):
+                          try:
+                              content = read_url(f'https://gitee.com/{owner}/{repo}/raw/{branch}/{name}')
+                              if has_project_signature(content):
+                                  return True, f'signed:README({branch})'
+                          except Exception:
+                              pass
+              try:
+                  content = read_url(url)
+                  if has_project_signature(content):
+                      return True, 'signed:page_source'
+                  return False, 'signature_missing:' + (urllib.parse.urlparse(url if re.match(r'^https?://', url, re.I) else 'https://' + url).hostname or '?')
+              except Exception as exc:
+                  return False, 'unreachable:' + (urllib.parse.urlparse(url if re.match(r'^https?://', url, re.I) else 'https://' + url).hostname or '?')
+
+          def unverified_downstream_links(text, project_context=False):
+              if os.environ.get('SKIP_LINK_VERIFY') == '1':
+                  return []
+              plain = clean_text(text)
+              if not DOWNSTREAM_RE.search(plain):
+                  return []
+              raw = plain
+              urls = URL_RE.findall(raw)
+              bad = []
+              seen = set()
+              checked = 0
+              for url in urls:
+                  probe = url if re.match(r'^https?://', url, re.I) else 'https://' + url
+                  if IMAGE_URL_RE.search(probe):
+                      continue
+                  key = probe.lower().rstrip('/')
+                  if key in seen:
+                      continue
+                  seen.add(key)
+                  if REPO_LINK in probe.lower() or DERIVED_LINK_RE.search(probe):
+                      continue
+                  checked += 1
+                  if checked > 4:
+                      break
+                  ok, why = verify_repo_source(probe)
+                  if not ok:
+                      bad.append(why)
+              return bad
+
           def is_bot(user):
               if not user:
                   return True
@@ -468,10 +626,15 @@ jobs:
               relevant, rel_reason, owned = project_relevance(title, body)
               defensive = bool(DEFENSIVE_RE.search(plain_text(title + '\n' + body)))
               spam, score, reasons, _ = analyze_spam(title + '\n' + body, project_context=owned, defensive=defensive)
+              bad_links = [] if spam else unverified_downstream_links(title + '\n' + body, project_context=owned)
               target = f'issue#{issue.get("number")}'
               if spam:
                   print(f'issue #{issue.get("number")} SPAM score={score} reasons={reasons}')
                   record('delete_issue_spam', target, score=score, reasons=reasons)
+                  delete_issue(issue, 'spam')
+              elif bad_links:
+                  print(f'issue #{issue.get("number")} UNSIGNED DOWNSTREAM LINKS {bad_links}')
+                  record('delete_issue_unsigned_downstream', target, detail='unsigned_downstream_link', score=score, reasons=bad_links)
                   delete_issue(issue, 'spam')
               elif not relevant:
                   print(f'issue #{issue.get("number")} OFF-TOPIC reason={rel_reason} score={score}')
@@ -493,10 +656,15 @@ jobs:
               project_ctx = bool(PROJECT_RE.search(body) or PROJECT_RE.search(parent_text))
               defensive = bool(DEFENSIVE_RE.search(plain_text(parent_text + '\n' + body)))
               spam, score, reasons, _ = analyze_spam(body, project_context=project_ctx, defensive=defensive)
+              bad_links = [] if spam else unverified_downstream_links(body, project_context=project_ctx)
               target = f'issue_comment#{comment.get("id")}'
               if spam:
                   print(f'issue_comment {comment.get("id")} SPAM score={score} reasons={reasons}')
                   record('delete_comment_spam', target, score=score, reasons=reasons)
+                  delete_comment('issue', comment)
+              elif bad_links:
+                  print(f'issue_comment {comment.get("id")} UNSIGNED DOWNSTREAM LINKS {bad_links}')
+                  record('delete_comment_unsigned_downstream', target, detail='unsigned_downstream_link', score=score, reasons=bad_links)
                   delete_comment('issue', comment)
               elif not relevant:
                   print(f'issue_comment {comment.get("id")} OFF-TOPIC reason={rel_reason} score={score}')
@@ -517,10 +685,15 @@ jobs:
               project_ctx = bool(PROJECT_RE.search(body) or PROJECT_RE.search(pr_text))
               defensive = bool(DEFENSIVE_RE.search(plain_text(pr_text + '\n' + body)))
               spam, score, reasons, _ = analyze_spam(body, project_context=project_ctx, defensive=defensive)
+              bad_links = [] if spam else unverified_downstream_links(body, project_context=project_ctx)
               target = f'review_comment#{comment.get("id")}'
               if spam:
                   print(f'review_comment {comment.get("id")} SPAM score={score} reasons={reasons}')
                   record('delete_review_comment_spam', target, score=score, reasons=reasons)
+                  delete_comment('review', comment)
+              elif bad_links:
+                  print(f'review_comment {comment.get("id")} UNSIGNED DOWNSTREAM LINKS {bad_links}')
+                  record('delete_review_comment_unsigned_downstream', target, detail='unsigned_downstream_link', score=score, reasons=bad_links)
                   delete_comment('review', comment)
               elif not relevant:
                   print(f'review_comment {comment.get("id")} OFF-TOPIC reason={rel_reason} score={score}')

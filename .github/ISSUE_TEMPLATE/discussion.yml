@@ -18,7 +18,7 @@ body:
         - 字根 / 笔画 / 字体 / 码表
         - 模型训练 / 专家 / 蒸馏 / 量化
         - 离线前端 / 运行时包 / 基准测试
-        - 墨听 / 有声漫等下游集成
+        - 漫画识别 / 漫画对话等下游集成
     validations:
       required: true
   - type: textarea

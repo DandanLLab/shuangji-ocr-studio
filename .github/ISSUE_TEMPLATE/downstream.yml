@@ -1,0 +1,55 @@
+name: 下游展示
+description: 展示从霜迹 OCR 工坊分支、二开或集成的下游项目
+title: "【霜迹·下游展示】"
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        允许展示下游项目，但下游链接的源码中必须包含本项目签名（`shuangji-ocr-studio`、`DandanLLab/shuangji-ocr-studio`、`霜迹` 或 `snowglyph`）。未带签名的外部链接会被自动删除；从本仓库 fork／分支出来的链接直接放行。
+  - type: input
+    id: name
+    attributes:
+      label: 下游项目名称
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: 与本项目的关系
+      options:
+        - 从本仓库 fork / 分支
+        - 二开（修改源码）
+        - 集成调用（模型 / 前端 / 识别能力）
+        - 漫画识别 / 漫画对话下游
+        - 其他衍生
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: 源码或展示链接
+      description: GitHub / Gitee 仓库或展示页面；源码中请保留本项目签名
+    validations:
+      required: true
+  - type: input
+    id: signature
+    attributes:
+      label: 签名位置
+      description: 例如 README 第 3 行、package.json 的 credit 字段、页面底部签名
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 下游说明
+      description: 用到了霜迹的哪些模块？实现了什么？
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 下游源码中确实保留本项目签名，链接与霜迹直接相关，不含广告或无关推广
+          required: true
