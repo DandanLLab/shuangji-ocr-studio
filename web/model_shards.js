@@ -867,6 +867,7 @@
           var work = [];
           var bi = blockByChar[c];
           if (bi >= 0) work.push(loadBlock(blocks[bi]));
+          var remainingGroups = 0;
           if (!(eopts && eopts.experts === false)) {
             var byExpert = new Map();
             var pairs = charShardLookup.get(c) || [];
@@ -894,14 +895,24 @@
                 });
               });
             }
-            byExpert.forEach(function (hit, ex) {
-              work.push(runPool(hit, Math.max(1, Math.min(concurrency, 3)), function (sh) { return loadExpertShard(ex, sh); }).catch(function (e) { STATE.error = String(e && e.message || e); }));
-            });
+            // 专家按优先级从高到低分批加载：清晰样本高置信后即可早停，慢网不用一次下完全部专家片
+            var maxExperts = (eopts && Number(eopts.maxExperts) > 0) ? Math.floor(Number(eopts.maxExperts)) : 0;
+            var groups = Array.from(byExpert.entries());
+            groups.sort(function (a, b) { return (Number(b[0].priority || 50) - Number(a[0].priority || 50)) || String(a[0].id).localeCompare(String(b[0].id)); });
+            var picked = 0;
+            for (var gi = 0; gi < groups.length; gi++) {
+              var g = groups[gi];
+              if (maxExperts && picked >= maxExperts) { remainingGroups++; continue; }
+              picked++;
+              (function (ex, hit) {
+                work.push(runPool(hit, Math.max(1, Math.min(concurrency, 3)), function (sh) { return loadExpertShard(ex, sh); }).catch(function (e) { STATE.error = String(e && e.message || e); }));
+              })(g[0], g[1]);
+            }
           }
           return Promise.all(work).then(function () {
             var hitExperts = [];
             Object.keys(expertLoadedChars).forEach(function (eid) { if (expertLoadedChars[eid] && expertLoadedChars[eid][c]) hitExperts.push(eid); });
-            return { char: ch, index: c, loaded: true, blockId: bi >= 0 ? blocks[bi].id : '', experts: hitExperts };
+            return { char: ch, index: c, loaded: true, blockId: bi >= 0 ? blocks[bi].id : '', experts: hitExperts, remaining: remainingGroups };
           });
         }
         function ensureNextBlock() {

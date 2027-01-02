@@ -17,7 +17,7 @@
  * 高级：const ocr = ShuangjiOCR.create({
  *         engineUrl: 'https://cdn.example.com/shuangji/web/index.html?embed=1',
  *         engineUrls: ['https://dandanllab.github.io/shuangji-ocr-studio/web/index.html?embed=1', 'https://你的镜像/shuangji/web/index.html?embed=1'],
- *         bootTimeoutMs: 45000, timeoutMs: 120000, modelLoadTimeoutMs: 300000,
+ *         bootTimeoutMs: 45000, timeoutMs: 300000, modelLoadTimeoutMs: 300000,
  *         quant: 'raw', defaultOptions: { threshold: 128, cleanTraj: true },
  *         backendUrl: 'http://127.0.0.1:8787', backendKey: '...', backendAccel: true, lineBlockContext: true
  *       });   // 可选后端原生加速；不传 backendUrl 时保持纯本地推理；多个引擎地址会按顺序自动回退
@@ -28,7 +28,7 @@
   else root.ShuangjiOCR = factory(root);
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function (root) {
   'use strict';
-  var VERSION = '1.1.0';
+  var VERSION = '1.1.1';
   function scriptBase() {
     try {
       var cs = (typeof document !== 'undefined') ? document.currentScript : null;
@@ -97,7 +97,7 @@
   }
   function create(options) {
     options = options || {};
-    var timeoutMs = options.timeoutMs || 120000;
+    var timeoutMs = options.timeoutMs || 300000;
     var modelTimeoutMs = options.modelLoadTimeoutMs || 300000;
     var bootTimeoutMs = options.bootTimeoutMs || 45000;
     var pollMs = options.pollMs || 250;

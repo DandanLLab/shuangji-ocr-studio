@@ -6985,10 +6985,12 @@
         return (info.shards || []).every(s => s.loaded);
       } catch (e) { return false; }
     }
-    if (shardProgressiveConfident(gm) && gm.char && charAllLoaded(gm.char)) return gm;
-    const triedChars = Object.create(null);
+    // 高置信早停：清晰样本已有高置信首选时直接用当前已加载片定案，
+    // 不再为候选字强制下载全部专家片/其它基础片（慢网下会多下几十 MB 导致识别超时）
+    if (shardProgressiveConfident(gm) && gm.char) return gm;
+    const charDone = Object.create(null);
     let lastChar = gm && gm.char;
-    for (let step = 0; step < 18; step++) {
+    for (let step = 0; step < 40; step++) {
       const candidateChars = [];
       if (gm && gm.char) candidateChars.push(gm.char);
       // 不自信时才把更多候选字纳入，避免为一个字预加载无关候选的专家片
@@ -7003,16 +7005,22 @@
       const beforeKey = beforeStats ? (beforeStats.loadedBlocks * 1000000 + beforeStats.loadedExpertShards) : 0;
       let addedChar = false;
       for (const ch of candidateChars) {
-        if (triedChars[ch]) continue;
-        triedChars[ch] = true;
-        try { await api.ensureChar(ch); addedChar = true; } catch (e) {}
+        if (charDone[ch]) continue;
+        try {
+          const r = await api.ensureChar(ch, { maxExperts: 1 });
+          addedChar = true;
+          if (!r || !r.remaining) charDone[ch] = true;
+        } catch (e) { charDone[ch] = true; }
       }
       const afterStats = statsOf();
       const afterKey = afterStats ? (afterStats.loadedBlocks * 1000000 + afterStats.loadedExpertShards) : 0;
       if (addedChar && afterKey !== beforeKey) gm = bestGlyphModelMatch(slice);
-      if (shardProgressiveConfident(gm) && (!gm.char || charAllLoaded(gm.char))) break;
+      if (shardProgressiveConfident(gm)) break;
       // 候选字变了但新候选的专家片尚未加载：继续循环先加载候选字对应片
       if (gm && gm.char && gm.char !== lastChar) { lastChar = gm.char; continue; }
+      let pendingChar = false;
+      for (const ch of candidateChars) if (!charDone[ch]) { pendingChar = true; break; }
+      if (pendingChar && afterKey !== beforeKey) continue;
       let hasMore = false;
       try { hasMore = api.hasUnloadedBlocks(); } catch (e) { hasMore = false; }
       if (!hasMore) {
