@@ -20,6 +20,17 @@
   <sub>字型库 · 字形解码 · 离线 OCR · 中文文字识别 · 雪花噪点去噪 · 彩底白字 · 浏览器内训练 · 验证码识别 · 量化模型 · file:// 离线网页</sub>
 </p>
 
+<p align="center">
+  <a href="https://dandanllab.github.io/shuangji-ocr-studio/web/"><img src="docs/assets/screenshot-app.png" alt="霜迹 OCR 工坊在线界面预览" width="900"></a>
+</p>
+
+<p align="center">
+  <a href="https://dandanllab.github.io/shuangji-ocr-studio/">项目首页</a> ·
+  <a href="https://dandanllab.github.io/shuangji-ocr-studio/docs/">文档中心（HTML）</a> ·
+  <a href="https://dandanllab.github.io/shuangji-ocr-studio/web/">在线试用</a> ·
+  <a href="https://github.com/DandanLLab/shuangji-ocr-studio/releases/latest">发布包</a>
+</p>
+
 ---
 
 ## 快速开始
@@ -138,6 +149,8 @@ ocr.close()
 | **统一大模型与导出** | 唯一通用大模型统一仲裁 24 个专家（含字根结构、笔画轨迹、扩展字体集）；模型按需分片与 O(1) 寻片、量化档位、运行时二进制包、浏览器 SDK 与 npm / pip 双轨 API |
 | **后端可选加速** | 原生特征批量预测、整行/整块上下文重排、教师辅助训练、字体扫描与模型托管；默认关闭、一键连接，失败自动回退纯前端 |
 
+> **外部模型兼容**：仓库只保留自研模型；Tesseract.js 7.0.0、ONNX Runtime Web 1.31.1、TensorFlow.js 4.22.0 只内置通用运行时（无模型文件），第三方 `.traineddata` / `.onnx` / TFJS 模型需用户手动选择、仅内存加载、不入库；默认始终加载霜迹自研统一大模型。说明见 [`docs/开源项目与模型转换.md`](docs/开源项目与模型转换.md)。
+>
 > **质量门禁**：每次模型或识别规则改动，发布前必须通过 843 条强制基准门禁（通用 820 + 易错专项 25）；未通过不打包、不发布。实测口径见 [`docs/基准测试与评估说明.md`](docs/基准测试与评估说明.md)。
 
 ---
@@ -162,6 +175,7 @@ ocr.close()
 | 整行/整块上下文与后端原生加速 | [`docs/整行整块上下文编码与后端加速说明.md`](docs/整行整块上下文编码与后端加速说明.md) |
 | Tesseract.js 教师模型 | [`docs/Tesseract.js融合说明.md`](docs/Tesseract.js融合说明.md) |
 | 全量字根拆解与五笔编码 | [`docs/字根拆解与五笔编码说明.md`](docs/字根拆解与五笔编码说明.md) · [`web/radical_lookup.html`](web/radical_lookup.html) |
+| 文档中心、GitHub Pages 托管与预览部署 | [在线文档中心](https://dandanllab.github.io/shuangji-ocr-studio/docs/)（直接渲染 `docs/*.md`） · [`docs/发布工作流与自动标签.md`](docs/发布工作流与自动标签.md) |
 
 ---
 

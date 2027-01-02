@@ -28,6 +28,7 @@
 | tesseract.js-core | 7.0.0（npm `tesseract.js-core`，LSTM 内核 3 档） | Apache-2.0 | `web/vendor/tesseract/core/tesseract-core-*-lstm.wasm.js`、`LICENSE.tesseract.js-core.txt` |
 | 离线内嵌资源包 | 由 `tools/build_tesseract_offline_bundle.py` 从上述通用运行时生成（仅 worker + lstm 内核，无语言包） | — | `web/vendor/tesseract/offline_bundle.js`（file:// 双击打开用） |
 | ONNX Runtime Web | 1.31.1（npm `onnxruntime-web`，CPU/WASM 通用运行时） | MIT | `web/vendor/onnxruntime/`（`ort.min.js` + wasm 运行时 + LICENSE/NOTICE，不含任何 ONNX 模型） |
+| marked | 12.0.2（npm `marked`，文档中心 Markdown 渲染器） | MIT | `web/vendor/marked/marked.min.js`、`LICENSE.marked.md` |
 | TensorFlow.js | 4.22.0（npm `@tensorflow/tfjs`，浏览器通用运行时） | Apache-2.0 | `web/vendor/tensorflow/tf.min.js` + LICENSE/NOTICE（不含任何模型权重） |
 
 - 仅用作**默认关闭的教师模型**（`web/tesseract_aux.js` v2.0：只有用户显式打开开关才加载，仅做教师打分/教师打标保存样本/难例 JSONL/行框校验来反哺训练，**不改写运行时识别结果**，主引擎仍是项目自研通用大模型）。

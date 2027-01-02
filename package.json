@@ -25,7 +25,7 @@
   ],
   "license": "MIT",
   "author": "DandanLLab",
-  "homepage": "https://dandanllab.github.io/shuangji-ocr-studio/web/",
+  "homepage": "https://dandanllab.github.io/shuangji-ocr-studio/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DandanLLab/shuangji-ocr-studio.git"

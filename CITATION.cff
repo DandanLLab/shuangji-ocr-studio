@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use 霜迹 OCR 工坊 in research or products, please cite this repository."
 title: "霜迹 OCR 工坊：离线噪点文字识别与模型训练工具"
 abstract: >-
-  霜迹 OCR 工坊（Shuangji OCR Studio）是开源离线 OCR 与模型训练工具，支持雪花噪点、彩底白字、
-  干扰线、验证码、长图切片与单字识别；纯浏览器 file:// 可运行与自训练，内置 21 位专家统一仲裁、
-  教师三元反哺、量化导出与 npm / pip 双轨 API。
+  霜迹 OCR 工坊（Shuangji OCR Studio）是开源离线 OCR 与模型训练工坊，主线为字型库 + 字形解码器 + 可训练工坊；
+  支持雪花噪点、彩底白字、干扰线、验证码、长图切片与单字识别；纯浏览器 file:// 可运行与自训练，
+  内置 24 个专家统一仲裁、教师三元反哺、量化导出与 npm / pip 双轨 API。
 type: software
 authors:
   - name: "DandanLLab"
