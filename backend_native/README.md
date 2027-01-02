@@ -55,7 +55,7 @@ const char *shuangji_native_last_error(void);
 
 ## 基准与验证
 
-- 942 张基准（`manifest_v25_final.json`）原生 CPU 批量实测：Top1 逐字准确率 57.11%（单字裁剪 66.09%；整图/方形整图不在原生单字原型路径内），2 核下平均 88.9ms/张；结果在 `reports/native_cpu_bench_942.json`（本机报告，不入库）。
+- 942 张基准（`manifest_v25_final.json`）原生 CPU 批量实测：Top1 逐字准确率 57.11%（单字裁剪 66.09%；整图/方形整图不在原生单字原型路径内），2 核下平均 54.9ms/张（批量按图像并行 + 组内不嵌套调度 + 4 路展开点积；优化前 88.9ms/张），单图约 77ms（特征 3ms + 打分 74ms，优化前约 130ms）；结果在 `reports/native_cpu_bench_942.json`（本机报告，不入库）。
 - 单图自测结果与旧 Python `model_file_engine.py` 原始打分一致（样本“雪”→ 暮 0.7281）；完整前端链路因含 dataset bank/专家/重排，输出不同。
 - 当前 4GB 云主机无真实 GPU/NPU 硬件（仅探测到 OpenCL/Vulkan/DRI 运行库），真实 GPU/NPU 插件性能需在有硬件机器上验证；参考插件仅验证 ABI 加载/选择/回退。
 - `/api/state` 已用运行时包轻量元数据避免重复解析大 JSON，OOM 问题已验证修复。

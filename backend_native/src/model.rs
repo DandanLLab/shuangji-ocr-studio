@@ -28,6 +28,7 @@ struct MetaHeader {
     name: Option<String>,
     charset: String,
     #[serde(default)]
+    #[allow(dead_code)]
     feature: serde_json::Value,
 }
 
@@ -93,6 +94,7 @@ pub struct Group {
     bytes_start: usize,
     norms: Vec<f32>,
     count: usize,
+    #[allow(dead_code)]
     extra: bool,
 }
 
@@ -253,6 +255,10 @@ impl ModelEngine {
     }
 
     pub fn predict_feature(&self, q: &[f32], topk: usize) -> Result<Prediction, String> {
+        self.predict_feature_parallel(q, topk, true)
+    }
+
+    pub fn predict_feature_parallel(&self, q: &[f32], topk: usize, inner_parallel: bool) -> Result<Prediction, String> {
         if q.len() != self.dim {
             return Err(format!("特征维度不匹配：{} != {}", q.len(), self.dim));
         }
@@ -285,7 +291,7 @@ impl ModelEngine {
             }
             let rows = match scored {
                 Some(v) => v,
-                None => score_group_cpu(self, g, q, wide),
+                None => score_group_cpu(self, g, q, wide, inner_parallel),
             };
             for (score, row) in rows {
                 let r = row as usize;
@@ -349,24 +355,46 @@ fn decode_norms(pack: &[u8], start: usize, count: usize) -> Result<Vec<f32>, Str
     Ok(norms)
 }
 
-fn score_group_cpu(engine: &ModelEngine, g: &Group, q: &[f32], wide: usize) -> Vec<(f32, u32)> {
+#[inline]
+fn dot_u8_f32(row: &[u8], q: &[f32]) -> f32 {
+    // 4 路独立累加便于 LLVM 自动向量化（u8→f32 + FMA），最后合并；尾部按标量补齐。
+    let n = row.len().min(q.len());
+    let mut a0 = 0f32;
+    let mut a1 = 0f32;
+    let mut a2 = 0f32;
+    let mut a3 = 0f32;
+    let mut j = 0usize;
+    while j + 4 <= n {
+        a0 += (row[j] as f32) * q[j];
+        a1 += (row[j + 1] as f32) * q[j + 1];
+        a2 += (row[j + 2] as f32) * q[j + 2];
+        a3 += (row[j + 3] as f32) * q[j + 3];
+        j += 4;
+    }
+    let mut s = (a0 + a1) + (a2 + a3);
+    while j < n {
+        s += (row[j] as f32) * q[j];
+        j += 1;
+    }
+    s
+}
+
+fn score_group_cpu(engine: &ModelEngine, g: &Group, q: &[f32], wide: usize, inner_parallel: bool) -> Vec<(f32, u32)> {
     if g.count == 0 {
         return Vec::new();
     }
     let dim = engine.dim;
     let bytes = &engine.data[g.bytes_start..g.bytes_start + g.count * dim];
-    let mut pairs: Vec<(f32, u32)> = (0..g.count)
-        .into_par_iter()
-        .map(|i| {
-            let base = i * dim;
-            let row = &bytes[base..base + dim];
-            let mut s = 0f32;
-            for j in 0..dim {
-                s += (row[j] as f32) * q[j];
-            }
-            (s / g.norms[i], i as u32)
-        })
-        .collect();
+    let eval = |i: usize| -> (f32, u32) {
+        let base = i * dim;
+        let row = &bytes[base..base + dim];
+        (dot_u8_f32(row, q) / g.norms[i], i as u32)
+    };
+    let mut pairs: Vec<(f32, u32)> = if inner_parallel {
+        (0..g.count).into_par_iter().map(eval).collect()
+    } else {
+        (0..g.count).map(eval).collect()
+    };
     let k = wide.min(pairs.len());
     if k < pairs.len() {
         pairs.select_nth_unstable_by(k - 1, |a, b| b.0.total_cmp(&a.0));

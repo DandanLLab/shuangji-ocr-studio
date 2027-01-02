@@ -241,13 +241,17 @@ impl NativeService {
     }
 
     pub fn predict_computed(&self, b64: &str, topk: usize) -> Result<PredictComputed, String> {
+        self.predict_computed_with_parallel(b64, topk, true)
+    }
+
+    pub fn predict_computed_with_parallel(&self, b64: &str, topk: usize, inner_parallel: bool) -> Result<PredictComputed, String> {
         let t0 = Instant::now();
         let rgb = decode_image_b64(b64)?;
         let f = extract_feature_from_rgb(&rgb, DEFAULT_FEATURE_N)
             .ok_or_else(|| "未检测到内部码点（空白图）".to_string())?;
         let feature_ms = t0.elapsed().as_secs_f64() * 1000.0;
         let t1 = Instant::now();
-        let prediction = self.engine.predict_feature(&f, topk)?;
+        let prediction = self.engine.predict_feature_parallel(&f, topk, inner_parallel)?;
         let score_ms = t1.elapsed().as_secs_f64() * 1000.0;
         let top_score = prediction.candidates.first().map(|c| c.score).unwrap_or(0.0);
         let text = prediction
@@ -332,9 +336,11 @@ impl NativeService {
         let topk = topk.clamp(1, 20);
         let n = images.len();
         let t0 = Instant::now();
+        // 批量时按图像并行（外层 Rayon），组内打分不再嵌套并行，避免小任务调度开销。
+        let inner_parallel = n == 1;
         let results: Vec<Value> = images
             .par_iter()
-            .map(|b64| match self.predict_computed(b64, topk) {
+            .map(|b64| match self.predict_computed_with_parallel(b64, topk, inner_parallel) {
                 Ok(p) => {
                     let cands: Vec<Value> = p
                         .prediction
