@@ -60,7 +60,14 @@ window.__SHUANGJI_CONFIG__ = {
         "/api/native_accel/score",
         "/api/model_file_predict",
         "/api/predict_multi",
-        "/api/predict_batch"
+        "/api/predict_batch",
+        "/api/feature_predict_batch",
+        "/api/context/health",
+        "/api/context/encode_block",
+        "/api/context/decode_block",
+        "/api/context/analyze",
+        "/api/context/rescore",
+        "/api/context/rescore_sequence"
       ]
     },
     "teacherUsage": "scoring_for_training"
@@ -467,5 +474,17 @@ window.__SHUANGJI_CONFIG__ = {
       "wGrayNoisy": 0.8
     },
     "source": "frontend-pretrained-default"
+  },
+  "repository": {
+    "primary": "github",
+    "github": "https://github.com/DandanLLab/shuangji-ocr-studio",
+    "githubGit": "https://github.com/DandanLLab/shuangji-ocr-studio.git",
+    "gitee": "https://gitee.com/DandanLLab/shuangji-ocr-studio",
+    "giteeGit": "https://gitee.com/DandanLLab/shuangji-ocr-studio.git",
+    "giteeAccountSuffix": "DandanLLab",
+    "giteeMode": "pull_mirror",
+    "giteeAutoSyncFromGithub": true,
+    "localPushDefault": "origin",
+    "note": "GitHub 为唯一主上游，本地代码只推 GitHub origin；Gitee 为只读镜像，由 Gitee 仓库镜像管理 Pull 方向自动从 GitHub 同步，不直接向 Gitee 推送。"
   }
 };

@@ -6,7 +6,8 @@
 `libshuangji_backend_native.so`，用 `shuangji_native_call` 统一转发原生路由：
   /api/health、/api/state、/api/load_models、/api/providers、
   /api/native_accel/status、/api/native_accel/providers、/api/native_accel/score、
-  /api/model_file_predict、/api/predict_multi、/api/predict_batch
+  /api/model_file_predict、/api/predict_multi、/api/predict_batch、
+  /api/feature_predict_batch（前端特征批量原生打分）、/api/context/*（整行/整块上下文编码与候选重排）
 
 桥接层只做 JSON 编解码和 ctypes 调用，推理/打分全部在原生库里完成，不经过 Python 解释层。
 """

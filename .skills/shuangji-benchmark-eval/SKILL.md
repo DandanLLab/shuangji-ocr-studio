@@ -96,3 +96,7 @@
 - V38.1 fresh 结果：942/942 100%（平均 922ms）、captcha_eval 120/120、captcha_common 808/808；报告在 `reports/codec_v382/`。
 - 审计：`python3 tools/audit_quantization.py` 21/21、`python3 tools/check_runtime_chains.py` 30/30（SJS3.1 语言块断言 ≥12，现 13 块）。
 - 强制门禁 `model/mandatory_benchmark.json` 843 条（universal 820 + 易错 25）不变；`mandatory_gate.py` 未变。
+
+
+## V38.6 上下文/后端加速自测（2027-01-02）
+- 改上下文或后端加速后至少跑：`node tools/line_block_context_selftest.mjs`（13 项）、`python3 tools/line_block_context_backend_selftest.py`（11 项，需先 `python3 tools/native_setup.py --build`）、`python3 tools/check_runtime_chains.py`、`node tools/smoke_benchmark.mjs`、`node tools/error_book_selftest.mjs`、`node tools/tesseract_teacher_selftest.mjs`、`node tools/ocr_api_selftest.mjs`、`python3 tools/build_standalone.py`。改识别逻辑后仍须按既有强制门禁/诚实基准口径回归；本轮未重跑全量 942，不得把历史 942/942 当作本轮新结果。

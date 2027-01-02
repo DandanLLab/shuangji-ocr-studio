@@ -557,6 +557,10 @@ class Handler(BaseHTTPRequestHandler):
             nd = native_dispatch(nd_path, 'GET')
             if nd is not None: return self._send(200, nd)
             return self._send(503, {'ok': False, 'error': '原生路由不可用：' + nd_path, 'native_backend': native_runtime_status()})
+        if path.startswith('/api/context/'):
+            nd = native_dispatch(path, 'GET')
+            if nd is not None: return self._send(200, nd)
+            return self._send(503, {'ok': False, 'error': '原生上下文路由不可用：' + path, 'native_backend': native_runtime_status()})
         if path == '/api/health':
             md = os.path.join(ROOT, 'model'); dd = os.path.join(ROOT, 'dataset')
             models = len(model_files()) if os.path.isdir(md) else 0
@@ -744,6 +748,10 @@ class Handler(BaseHTTPRequestHandler):
             nd = native_dispatch(nd_path, 'POST', body)
             if nd is not None: return self._send(200, nd)
             return self._send(503, {'ok': False, 'error': '原生路由不可用：' + nd_path, 'native_backend': native_runtime_status()})
+        if path == '/api/feature_predict_batch' or path.startswith('/api/context/'):
+            nd = native_dispatch(path, 'POST', body)
+            if nd is not None: return self._send(200, nd)
+            return self._send(503, {'ok': False, 'error': '原生路由不可用：' + path, 'native_backend': native_runtime_status()})
         if path in ('/api/model_file_predict', '/api/native_accel/score', '/api/predict_batch'):
             nd = native_dispatch(path, 'POST', body)
             if nd is not None: return self._send(200, nd)
@@ -1144,7 +1152,7 @@ def main():
     if NATIVE_BRIDGE is not None:
         _nrt = NATIVE_BRIDGE.get_native_runtime() if NATIVE_BRIDGE.native_backend_enabled() else None
         if _nrt is not None:
-            print('Native backend library connected: ' + _nrt.lib_path + ' (routes: /api/model_file_predict, /api/predict_multi, /api/native_accel/*, /api/predict_batch, /api/native/*)')
+            print('Native backend library connected: ' + _nrt.lib_path + ' (routes: /api/model_file_predict, /api/predict_multi, /api/native_accel/*, /api/predict_batch, /api/feature_predict_batch, /api/context/*, /api/native/*)')
         else:
             print('Native backend library not connected: ' + str(NATIVE_BRIDGE.native_runtime_error() or 'disabled'))
     if _auth.get('enabled'):

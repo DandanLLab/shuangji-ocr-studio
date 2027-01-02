@@ -7,6 +7,7 @@
 //!    统一分发全部原生路由，现有后端只需把路由转发过来即可复用原生识别/加速能力，无需重写业务）。
 
 pub mod accel;
+pub mod context;
 pub mod feature;
 pub mod ffi;
 pub mod model;
@@ -35,6 +36,7 @@ use tower_http::cors::{Any, CorsLayer};
 pub struct NativeService {
     pub root: PathBuf,
     pub engine: Arc<ModelEngine>,
+    pub context: Option<context::ContextEngine>,
     pub api_key: Option<String>,
     pub started_at: Instant,
     pub load_ms: f64,
@@ -60,7 +62,12 @@ impl NativeService {
         let t0 = Instant::now();
         let engine = ModelEngine::load(&model, accel)?;
         let load_ms = t0.elapsed().as_secs_f64() * 1000.0;
-        Ok(Self::from_engine(root, Arc::new(engine), api_key, load_ms))
+        let mut svc = Self::from_engine(root, Arc::new(engine), api_key, load_ms);
+        let ctx_path = svc.root.join("model").join("line_block_context.json");
+        if ctx_path.is_file() {
+            svc.context = context::ContextEngine::load(&ctx_path).ok();
+        }
+        Ok(svc)
     }
 
     pub fn from_engine(
@@ -69,9 +76,14 @@ impl NativeService {
         api_key: Option<String>,
         load_ms: f64,
     ) -> Self {
+        let context = {
+            let ctx_path = root.join("model").join("line_block_context.json");
+            if ctx_path.is_file() { context::ContextEngine::load(&ctx_path).ok() } else { None }
+        };
         Self {
             root,
             engine,
+            context,
             api_key,
             started_at: Instant::now(),
             load_ms,
@@ -118,6 +130,7 @@ impl NativeService {
                 "model_load_ms": self.load_ms,
             },
             "device_caps": self.caps_value(),
+            "context": self.context.as_ref().map(|c| c.health_json()).unwrap_or(json!({"available": false})),
             "uptime_ms": self.started_at.elapsed().as_millis() as u64,
             "time": now_string(),
         })
@@ -152,6 +165,7 @@ impl NativeService {
             "datasets": ds_names.len(),
             "dataset_names": ds_names,
             "teachers": 0,
+            "context": self.context.as_ref().map(|c| c.health_json()).unwrap_or(json!({"available": false})),
             "device_caps": self.caps_value(),
             "time": now_string(),
         })
@@ -373,6 +387,132 @@ impl NativeService {
         }))
     }
 
+    pub fn feature_predict_batch_json(&self, body: &Value) -> Result<Value, String> {
+        let items = body
+            .get("items")
+            .and_then(|v| v.as_array())
+            .ok_or("缺少 items 数组")?;
+        if items.is_empty() {
+            return Err("items 不能为空".to_string());
+        }
+        if items.len() > 512 {
+            return Err("单次最多 512 个特征项".to_string());
+        }
+        let topk = body.get("topk").and_then(|v| v.as_u64()).map(|v| v as usize).unwrap_or(8).clamp(1, 128);
+        let t0 = Instant::now();
+        let n = items.len();
+        let inner_parallel = n == 1;
+        let parsed: Vec<(Option<Vec<f32>>, Option<Vec<f32>>, f32, f32)> = items
+            .iter()
+            .map(|it| {
+                let g = match it.get("gray") {
+                    Some(v) if !v.is_null() => Some(json_f32_vec(v).map_err(|e| format!("gray: {e}"))?),
+                    _ => None,
+                };
+                let b = match it.get("binary") {
+                    Some(v) if !v.is_null() => Some(json_f32_vec(v).map_err(|e| format!("binary: {e}"))?),
+                    _ => None,
+                };
+                let wg = it.get("wGray").and_then(|v| v.as_f64()).unwrap_or(0.85) as f32;
+                let wb = it.get("wBin").and_then(|v| v.as_f64()).unwrap_or(0.15) as f32;
+                if g.is_none() && b.is_none() {
+                    return Err("gray 与 binary 至少提供一个".to_string());
+                }
+                Ok((g, b, wg, wb))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        let run_one = |idx: usize, inner_par: bool| -> Result<Value, String> {
+            let (ref g, ref b, wg, wb) = parsed[idx];
+            let t = Instant::now();
+            let cands = self.engine.predict_feature_pair_candidates(g.as_deref(), b.as_deref(), wg, wb, topk, inner_par)?;
+            let top = cands.first().map(|c| c.score).unwrap_or(0.0);
+            let text = cands.first().map(|c| c.char.clone()).unwrap_or_default();
+            let cv: Vec<Value> = cands
+                .iter()
+                .map(|c| json!({"char": c.char, "score": c.score, "group": c.group}))
+                .collect();
+            let _ = t;
+            Ok(json!({
+                "ok": true,
+                "text": text,
+                "top_score": top,
+                "candidates": cv,
+            }))
+        };
+        let results: Vec<Value> = if inner_parallel {
+            let mut v = Vec::with_capacity(n);
+            for i in 0..n { v.push(run_one(i, true)?); }
+            v
+        } else {
+            (0..n).into_par_iter().map(|i| run_one(i, false)).collect::<Result<Vec<_>, String>>()?
+        };
+        let total_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        Ok(json!({
+            "ok": true,
+            "count": n,
+            "results": results,
+            "engine": "native-rust-sjrp-v1",
+            "provider": self.engine.accel.active_provider,
+            "elapsed_ms": total_ms,
+            "per_item_ms": total_ms / n as f64,
+        }))
+    }
+
+    fn context_health_or_error(&self) -> Value {
+        match &self.context {
+            Some(c) => c.health_json(),
+            None => json!({"ok": false, "available": false, "error": "未加载 model/line_block_context.json"}),
+        }
+    }
+
+    fn context_analyze(&self, body: &Value) -> Result<Value, String> {
+        let c = self.context.as_ref().ok_or("上下文模型未加载（model/line_block_context.json）")?;
+        let gm = body.get("gm").unwrap_or(body);
+        let opts = body.get("opts").or_else(|| body.get("options"));
+        let ctx = body.get("ctx").or_else(|| body.get("context"));
+        let res = c.analyze_with_body(gm, ctx, opts, body);
+        let mut o = res.as_object().cloned().unwrap_or_default();
+        o.insert("ok".to_string(), json!(true));
+        Ok(Value::Object(o))
+    }
+
+    fn context_rescore(&self, body: &Value) -> Result<Value, String> {
+        let c = self.context.as_ref().ok_or("上下文模型未加载（model/line_block_context.json）")?;
+        let gm = body.get("gm").unwrap_or(body);
+        let opts = body.get("opts").or_else(|| body.get("options"));
+        let ctx = body.get("ctx").or_else(|| body.get("context"));
+        let res = c.rescore_value(gm, ctx, opts, body);
+        Ok(json!({"ok": true, "gm": res}))
+    }
+
+    fn context_rescore_sequence(&self, body: &Value) -> Result<Value, String> {
+        let c = self.context.as_ref().ok_or("上下文模型未加载（model/line_block_context.json）")?;
+        let items = body.get("items").unwrap_or(&Value::Null);
+        let opts = body.get("opts").or_else(|| body.get("options"));
+        Ok(c.rescore_sequence_value(items, opts, body))
+    }
+
+    fn context_encode_block(&self, body: &Value) -> Result<Value, String> {
+        let c = self.context.as_ref().ok_or("上下文模型未加载（model/line_block_context.json）")?;
+        let text = body.get("text").and_then(|v| v.as_str()).unwrap_or("");
+        let enc = c.encode_block_value(text);
+        let b64 = c.serialize_block_value(&enc)?;
+        Ok(json!({"ok": true, "encoding": enc, "b64": b64}))
+    }
+
+    fn context_decode_block(&self, body: &Value) -> Result<Value, String> {
+        let c = self.context.as_ref().ok_or("上下文模型未加载（model/line_block_context.json）")?;
+        let (enc, text) = if let Some(encv) = body.get("encoding").filter(|v| v.is_object()) {
+            (encv.clone(), c.decode_block_value(encv)?)
+        } else {
+            let b64 = body.get("b64").and_then(|v| v.as_str()).ok_or("缺少 b64 或 encoding")?;
+            let e = c.deserialize_block_value(b64)?;
+            let t = c.decode_block_value(&e)?;
+            (e, t)
+        };
+        Ok(json!({"ok": true, "text": text, "encoding": enc}))
+    }
+
     /// 统一路由分发：供 C ABI / 现有后端桥接层直接调用，覆盖全部原生路由。
     /// 返回 (HTTP 状态码, JSON 响应体)。
     pub fn dispatch(&self, method: &str, path: &str, body: &Value) -> (u16, Value) {
@@ -404,6 +544,31 @@ impl NativeService {
                     Err(e) => (400, json!({"ok": false, "error": e})),
                 }
             }
+            ("POST", "/api/feature_predict_batch") => match self.feature_predict_batch_json(body) {
+                Ok(v) => (200, v),
+                Err(e) => (400, json!({"ok": false, "error": e})),
+            },
+            ("GET", "/api/context/health") => (200, self.context_health_or_error()),
+            ("POST", "/api/context/encode_block") => match self.context_encode_block(body) {
+                Ok(v) => (200, v),
+                Err(e) => (400, json!({"ok": false, "error": e})),
+            },
+            ("POST", "/api/context/decode_block") => match self.context_decode_block(body) {
+                Ok(v) => (200, v),
+                Err(e) => (400, json!({"ok": false, "error": e})),
+            },
+            ("POST", "/api/context/analyze") => match self.context_analyze(body) {
+                Ok(v) => (200, v),
+                Err(e) => (400, json!({"ok": false, "error": e})),
+            },
+            ("POST", "/api/context/rescore") => match self.context_rescore(body) {
+                Ok(v) => (200, v),
+                Err(e) => (400, json!({"ok": false, "error": e})),
+            },
+            ("POST", "/api/context/rescore_sequence") => match self.context_rescore_sequence(body) {
+                Ok(v) => (200, v),
+                Err(e) => (400, json!({"ok": false, "error": e})),
+            },
             ("POST", "/api/predict_batch") => {
                 let images: Vec<String> = body
                     .get("images")
@@ -678,6 +843,20 @@ async fn predict_batch(
     }
 }
 
+async fn dispatch_get(State(state): State<Arc<NativeService>>, uri: axum::http::Uri) -> Response {
+    let (st, v) = state.dispatch("GET", uri.path(), &json!({}));
+    (StatusCode::from_u16(st).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), Json(v)).into_response()
+}
+
+async fn dispatch_post(
+    State(state): State<Arc<NativeService>>,
+    uri: axum::http::Uri,
+    Json(body): Json<Value>,
+) -> Response {
+    let (st, v) = state.dispatch("POST", uri.path(), &body);
+    (StatusCode::from_u16(st).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR), Json(v)).into_response()
+}
+
 async fn fallback_not_found() -> Response {
     (StatusCode::NOT_FOUND, Json(json!({"ok": false, "error": "not found", "service": "shuangji-backend-native"}))).into_response()
 }
@@ -700,6 +879,13 @@ pub fn native_router(state: Arc<NativeService>) -> Router {
         .route("/api/model_file_predict", post(model_file_predict))
         .route("/api/predict_multi", post(predict_multi))
         .route("/api/predict_batch", post(predict_batch))
+        .route("/api/feature_predict_batch", post(dispatch_post))
+        .route("/api/context/health", get(dispatch_get))
+        .route("/api/context/encode_block", post(dispatch_post))
+        .route("/api/context/decode_block", post(dispatch_post))
+        .route("/api/context/analyze", post(dispatch_post))
+        .route("/api/context/rescore", post(dispatch_post))
+        .route("/api/context/rescore_sequence", post(dispatch_post))
         .fallback(fallback_not_found)
         .layer(middleware::from_fn_with_state(state.clone(), auth_middleware))
         .layer(DefaultBodyLimit::max(64 * 1024 * 1024))

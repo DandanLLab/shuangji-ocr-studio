@@ -125,3 +125,13 @@
 - 人工确认才写入当前数据集（`kind=text`、`_user=true`、标签 `错题本,主动学习,...`；同图精确 bbox，跨会话用切片缩略图独立小图），不自动改写识别原文；确认样本直接复用现有 `#trainQuickBtn`，支持导出 `snow-glyph-dataset` 已确认训练集 JSON 与导入错题队列 JSON/JSONL。
 - 调试 `window.__SHUANGJI_ERROR_BOOK__`；自测 `node tools/error_book_selftest.mjs`（11/11）。新增独立评测集生成器 `tools/build_independent_eval_20270102.py`（40 张新分布短样本素材，见 `dataset/independent_eval_20270102/`）。
 
+
+
+## V38.6 整行/整块上下文编码 + 后端原生加速 + Gitee 只读镜像（2027-01-02）
+
+- **入口与脚本**：`web/index.html` 在 `app.js` 前引入 `line_block_context_data.js`、`line_block_context.js`；`tools/build_standalone.py` 内联这两份；改后 `node --check web/app.js web/line_block_context.js` 并重建 `霜迹.html`。上下文模型 `model/line_block_context.json` 由 `tools/train_line_block_context.py` 生成，前端数据副本 `web/line_block_context_data.js` 由训练脚本写出。
+- **前端开关与一键连接**：`#backendAccelToggle`（localStorage `shuangji_backend_accel`、覆盖变量 `window.__SJ_BACKEND_ACCEL__`）、`#lineBlockContextToggle`（`shuangji_line_block_context`、`__SJ_LINE_BLOCK_CONTEXT_ENABLED__`）、`#backendOneClickBtn`（健康检查→开启两开关→刷新状态）、`#backendAccelStatus`、`#lineBlockContextStatus`；均默认关闭。`prefetchBackendAccel` 64 片/批、topk≥32，优先 `/api/native/feature_predict_batch`，失败回退 `/api/feature_predict_batch`，请求失败清零缓存回退纯前端；命中缓存 `topCharOfModel` 用稀疏 topK（未命中 -1e9），`m.codec`/通道切换不走缓存。
+- **上下文重排**：`applyContextPrior` 单片 analyze/rescore；`offlineSlicesToText` 用 `groupSlicesIntoLines` 做几何行前缀，序列级 `rescoreSequence` 两遍双向行内 bigram，几何/校准覆盖切片跳过；默认阈值 `minSupport=1,minDelta=0.35,scoreGapMax=0.08,trustTop1Min=0.995`，`enabled=false` 只影子统计；不要为了“有效果”放宽到负 delta（会出现来回翻转），不得虚报改字收益。
+- **Rust 原生与路由**：`backend_native/src/context.rs`（`ContextEngine`）、`lib.rs` 路由 `/api/context/health|encode_block|decode_block|analyze|rescore_sequence|rescore` 与 `/api/feature_predict_batch`；`config.json backend.native.routes` 登记后 `tools/sync_config.py`；重编 `python3 tools/native_setup.py --build`；Python 后端 `server.py` 直连并保留 `/api/native/<rest>` 代理。自测：`node tools/line_block_context_selftest.mjs`（13/13）、`python3 tools/line_block_context_backend_selftest.py`（11/11）、`node tools/smoke_benchmark.mjs`、`node tools/error_book_selftest.mjs`、`node tools/ocr_api_selftest.mjs`、`python3 tools/check_runtime_chains.py`。
+- **诚实边界**：原生 raw 打分缺前端 codec/dataset bank/radical 权重（同一「雪」纯前端 0.965 / 后端加速 0.801 但结果正确），不得说分数等价；上下文冒烟 `chat_greeting` 开关均输出「大家好，这个是一个测试」、序列重排统计 0（默认阈值保守，未虚报）。
+- **Gitee 镜像**：GitHub 主上游、本地只推 `origin`；`config.json → repository` 与 `tools/setup_gitee_mirror.py --apply` 维护只读 `gitee` remote 与 `remote.pushDefault=origin`；Gitee 自动 Pull 同步需在 Gitee 网页「管理 → 仓库镜像管理」绑定 GitHub PAT（`repo` + `admin:repo_hook`），详见 `docs/Gitee镜像与上游同步说明.md`；Gitee 空间后缀与 GitHub 同名 `DandanLLab`。

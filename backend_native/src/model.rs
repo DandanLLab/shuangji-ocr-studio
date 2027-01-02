@@ -337,6 +337,94 @@ impl ModelEngine {
             fallback_notes,
         })
     }
+
+/// 灰/二值双特征加权原型打分（给前端后端加速模式用；返回去重后的 topK 候选）。
+pub fn predict_feature_pair_candidates(
+    &self,
+    q_gray: Option<&[f32]>,
+    q_bin: Option<&[f32]>,
+    w_gray: f32,
+    w_bin: f32,
+    topk: usize,
+    inner_parallel: bool,
+) -> Result<Vec<Candidate>, String> {
+    if q_gray.is_none() && q_bin.is_none() {
+        return Err("缺少特征向量（gray/binary 至少一个）".to_string());
+    }
+    if let Some(q) = q_gray {
+        if q.len() != self.dim {
+            return Err(format!("gray 特征维度不匹配：{} != {}", q.len(), self.dim));
+        }
+    }
+    if let Some(q) = q_bin {
+        if q.len() != self.dim {
+            return Err(format!("binary 特征维度不匹配：{} != {}", q.len(), self.dim));
+        }
+    }
+    let wg = if q_gray.is_some() { w_gray } else { 0.0 };
+    let wb = if q_bin.is_some() { w_bin } else { 0.0 };
+    let denom = (wg + wb).max(1e-6);
+    let wg = wg / denom;
+    let wb = wb / denom;
+    let wide = topk.max(40).min(128);
+    let mut best: HashMap<char, Candidate> = HashMap::new();
+    for g in &self.groups {
+        if g.count == 0 { continue; }
+        let dim = self.dim;
+        let bytes = &self.data[g.bytes_start..g.bytes_start + g.count * dim];
+        let eval = |i: usize| -> (f32, u32) {
+            let base = i * dim;
+            let row = &bytes[base..base + dim];
+            let s = match (q_gray, q_bin) {
+                (Some(qg), Some(qb)) => {
+                    let (dg, db) = dot_pair_u8_f32(row, qg, qb);
+                    dg * wg + db * wb
+                }
+                (Some(qg), None) => dot_u8_f32(row, qg) * wg,
+                (None, Some(qb)) => dot_u8_f32(row, qb) * wb,
+                _ => 0.0,
+            };
+            (s / g.norms[i], i as u32)
+        };
+        let mut pairs: Vec<(f32, u32)> = if inner_parallel {
+            (0..g.count).into_par_iter().map(eval).collect()
+        } else {
+            (0..g.count).map(eval).collect()
+        };
+        let k = wide.min(pairs.len());
+        if k < pairs.len() {
+            pairs.select_nth_unstable_by(k - 1, |a, b| b.0.total_cmp(&a.0));
+            pairs.truncate(k);
+        }
+        for (score, row) in pairs {
+            let r = row as usize;
+            let ch = if let Some(idxs) = &g.indices {
+                match idxs.get(r).and_then(|&ci| self.charset.get(ci as usize)) {
+                    Some(c) => *c,
+                    None => continue,
+                }
+            } else {
+                match self.charset.get(r) {
+                    Some(c) => *c,
+                    None => continue,
+                }
+            };
+            if ch == '\0' { continue; }
+            let replace = best.get(&ch).map(|old| score > old.score).unwrap_or(true);
+            if replace {
+                best.insert(ch, Candidate {
+                    char: ch.to_string(),
+                    score: (score * 10000.0).round() / 10000.0,
+                    group: g.name.clone(),
+                });
+            }
+        }
+    }
+    let mut cands: Vec<Candidate> = best.into_values().collect();
+    cands.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.char.cmp(&b.char)));
+    cands.truncate(topk.max(1));
+    Ok(cands)
+}
 }
 
 fn decode_norms(pack: &[u8], start: usize, count: usize) -> Result<Vec<f32>, String> {
@@ -353,6 +441,29 @@ fn decode_norms(pack: &[u8], start: usize, count: usize) -> Result<Vec<f32>, Str
         norms.push(v);
     }
     Ok(norms)
+}
+
+/// 同时计算一行原型与 gray/binary 两个查询向量的点积：行字节只读一遍（后端双特征加速核心热路径）。
+#[inline]
+fn dot_pair_u8_f32(row: &[u8], qg: &[f32], qb: &[f32]) -> (f32, f32) {
+    let n = row.len().min(qg.len()).min(qb.len());
+    let mut g0 = 0f32; let mut g1 = 0f32; let mut g2 = 0f32; let mut g3 = 0f32;
+    let mut b0 = 0f32; let mut b1 = 0f32; let mut b2 = 0f32; let mut b3 = 0f32;
+    let mut j = 0usize;
+    while j + 4 <= n {
+        let r0 = row[j] as f32; let r1 = row[j + 1] as f32; let r2 = row[j + 2] as f32; let r3 = row[j + 3] as f32;
+        g0 += r0 * qg[j]; g1 += r1 * qg[j + 1]; g2 += r2 * qg[j + 2]; g3 += r3 * qg[j + 3];
+        b0 += r0 * qb[j]; b1 += r1 * qb[j + 1]; b2 += r2 * qb[j + 2]; b3 += r3 * qb[j + 3];
+        j += 4;
+    }
+    let mut sg = (g0 + g1) + (g2 + g3);
+    let mut sb = (b0 + b1) + (b2 + b3);
+    while j < n {
+        let r = row[j] as f32;
+        sg += r * qg[j]; sb += r * qb[j];
+        j += 1;
+    }
+    (sg, sb)
 }
 
 #[inline]

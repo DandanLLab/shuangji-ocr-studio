@@ -360,6 +360,13 @@
           <button class="btn sm" id="dualStateBtn" type="button">刷新双模型状态</button>
           <button class="btn sm" id="saveRemoteBtn" type="button">保存当前数据集到后端</button>
         </div>
+        <div class="train-bar" style="margin-top:8px">
+          <label for="backendAccelToggle" title="开启后：切片特征批量送后端原生库（CPU/GPU/NPU 插件）打分，接口不可用或失败时自动回退纯前端本地打分"><input type="checkbox" id="backendAccelToggle"> 后端原生加速</label>
+          <label for="lineBlockContextToggle" title="开启后：按几何分行做双向行内 bigram 上下文，仅在已有候选表内保守重排；关闭时为影子诊断不改字"><input type="checkbox" id="lineBlockContextToggle"> 整行/整块上下文重排</label>
+          <button class="btn sm primary" id="backendOneClickBtn" type="button">一键连接后端并启用加速</button>
+          <span class="train-hint" id="backendAccelStatus">后端加速：关闭（默认纯前端本地推理）</span>
+          <span class="train-hint" id="lineBlockContextStatus">整行/整块上下文：加载中…</span>
+        </div>
         <div class="train-hint" id="dualModelStatus">双模型状态：本地离线预制模型 + 服务器模型（可填本机或远程地址，支持前后端分离部署、跨服务器加载模型与数据集）。</div>
         <div class="train-hint" id="backendStatus">未配置后端：纯前端运行，只能用霜迹自己的专属模型（内置通用大模型 + 前端训练/导出的 snow-glyph-prototype-model JSON），不能直接调用 ONNX/PyTorch/Paddle 等第三方原生模型（需启动后端转发或先用离线脚本转成霜迹模型）；需要后端时运行 <code>python3 backend/server.py</code>，填后端地址点「检测连接」。后端支持多模型加载（/api/load_models、/api/loaded_models）与算法：质心 / Softmax / MLP / 集成 / PyTorch / TensorFlow / scikit-learn；「从后端加载模型+数据集」会把后端已加载模型和数据集与前端当前数据合并。</div>
         <div class="train-bar" style="margin-top:8px">
@@ -449,6 +456,8 @@
 
 <script src="./big_model_data.js"></script>
   <script src="./config.js"></script>
+  <script src="./line_block_context_data.js"></script>
+  <script src="./line_block_context.js"></script>
   <script>
   // 通用大模型预取：趁着其它脚本还在下载/执行，先把默认 raw 大模型 gzip 资源请求发出去（HTTP/HTTPS 才预取）。
   // 预取结果交给 app.js 的 tryLoadRawModelResource 复用；加载失败或无预取时按原逻辑重新 fetch。

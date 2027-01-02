@@ -27,6 +27,12 @@
 > [!TIP]
 > 只想马上试用？克隆后双击根目录 **`霜迹.html`** 即可离线识别，无需安装依赖、无需启动后端，源码运行时不依赖外部 CDN。
 
+### 仓库上游与国内 Gitee 镜像
+
+- **GitHub 是唯一主上游**：本地只 `git push origin master` 到 [DandanLLab/shuangji-ocr-studio](https://github.com/DandanLLab/shuangji-ocr-studio)。
+- **Gitee 是只读自动镜像**：由 Gitee 仓库「管理 → 仓库镜像管理」以 Pull 方向自动从 GitHub 同步，本地不向 Gitee 推送；目标地址 `https://gitee.com/DandanLLab/shuangji-ocr-studio`（Gitee 个人空间后缀与 GitHub 同名 `DandanLLab`）。仓库创建与镜像绑定在 Gitee 网页一次性完成，未完成前该地址可能暂为 404。
+- 本地 `remote` 与 `pushDefault=origin` 可用 `python3 tools/setup_gitee_mirror.py --apply` 一键校正；Gitee 网页端一次性绑定步骤与排查见 [`docs/Gitee镜像与上游同步说明.md`](docs/Gitee镜像与上游同步说明.md)。
+
 ### 方式一 · 纯前端离线（30 秒）
 
 ```bash

@@ -87,7 +87,7 @@ _want_ids = ['raw', 'pq8-40', 'pq6-40', 'pq5-40', 'pq4-40', 'pq8-20', 'pq6-20', 
 add('前端默认直接加载未量化通用大模型 raw，不自动回退到其他档位', _cfg_q.get('defaultId') == 'raw' and _cfg_q.get('fallbackOnFailure') is False and _cfg_ids == _want_ids and all(k in app for k in ['tryLoadRawModelResource', 'tryLoadQuantModelById', '_targetId']) and '_loadOrder' not in app, f"defaultId={_cfg_q.get('defaultId')} fallbackOnFailure={_cfg_q.get('fallbackOnFailure')} order={_cfg_ids}")
 # 7 JS 语法（轻量静态：括号不校验，调用 node --check）
 import subprocess
-jsfiles = ['web/app.js','web/glyph_codec.js','web/stroke_codex.js','web/font_align_hd.js','web/font_stroke_coupling.js','web/dataset_bank.js','web/targeted_reranker.js','web/context_model.js','web/custom_model_adapters.js']
+jsfiles = ['web/app.js','web/glyph_codec.js','web/stroke_codex.js','web/font_align_hd.js','web/font_stroke_coupling.js','web/dataset_bank.js','web/targeted_reranker.js','web/context_model.js','web/custom_model_adapters.js','web/line_block_context.js']
 badj = []
 for f in jsfiles:
     if subprocess.run(['node','--check',f],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode != 0: badj.append(f)

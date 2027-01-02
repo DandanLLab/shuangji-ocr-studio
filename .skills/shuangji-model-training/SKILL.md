@@ -76,3 +76,7 @@
 - `shuangji-train paths` 查看运行时根/数据目录/离线教师/LLM Key 配置；`--data-dir DIR` 或 `SHUANGJI_DATA_DIR` 统一写 `DIR/datasets` 与 `DIR/models`（不设时默认 `~/.shuangji-ocr`，仓库开发模式仍用 `dataset/`/`model/`）；训练脚本统一用 `tools/training_paths.py` 解析，支持任意 cwd。
 - 子命令：`ddddocr --src ... --name ...`（ddddocr 离线教师打标→切字数据集+原型模型）、`convert --src ... --name ...`（开源数据集转本包）、`quick`/`quick-js`（字体/JSONL 字形快速训练）、`llm prompt|generate-text|label-images|convert-labels|synthesize`（LLM/VLM 辅助：OpenAI 兼容 `/v1/chat/completions`，`OPENAI_API_KEY`/`OPENAI_BASE_URL`；无 Key 或 `--offline` 用内置语料或导出离线请求 JSONL，不联网也能用）。
 - 后端离线教师（ddddocr/ONNX/PIL/numpy/tesseract CLI/LLM）只做训练辅助，不参与前端运行时；前端不加载这些教师，Tesseract.js 教师默认关闭。改训练脚本/输出目录后要实测 `shuangji-train paths`、`llm prompt`、`llm generate-text --offline`、`llm synthesize`、`ddddocr`（至少小样本）并确认产物落在数据目录。
+
+
+## 整行/整块上下文模型（V38.6，2027-01-02）
+- 训练：`python3 tools/train_line_block_context.py` → `model/line_block_context.json`（`snow-line-block-context`，1202 字/1547 行/478 块/10656 bigram）并写出 `web/line_block_context_data.js`；修改语料或阈值后必须重建数据 JS、`python3 tools/build_standalone.py`、跑 `node tools/line_block_context_selftest.mjs` 与 `python3 tools/line_block_context_backend_selftest.py`。默认保守阈值不得为提升改字数而放宽。

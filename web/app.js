@@ -1897,7 +1897,7 @@
     continuousTextInput: null, saveContinuousBtn: null,
     kindHint: document.getElementById('kindHint'),
     trainModeSelect: document.getElementById('trainModeSelect'), trainQuickBtn: document.getElementById('trainQuickBtn'), trainWeightsBtn: document.getElementById('trainWeightsBtn'), trainHint: document.getElementById('trainHint'),
-    backendUrlInput: document.getElementById('backendUrlInput'), backendKeyInput: document.getElementById('backendKeyInput'), backendAlgoSelect: document.getElementById('backendAlgoSelect'), backendHealthBtn: document.getElementById('backendHealthBtn'), backendMergeBtn: document.getElementById('backendMergeBtn'), backendTrainWeightsBtn: document.getElementById('backendTrainWeightsBtn'), backendConvertBtn: document.getElementById('backendConvertBtn'), backendLoadBundleBtn: document.getElementById('backendLoadBundleBtn'), backendRecognizeBtn: document.getElementById('backendRecognizeBtn'), backendStatus: document.getElementById('backendStatus'), dualModelStatus: document.getElementById('dualModelStatus'), dualStateBtn: document.getElementById('dualStateBtn'), saveRemoteBtn: document.getElementById('saveRemoteBtn'),
+    backendUrlInput: document.getElementById('backendUrlInput'), backendKeyInput: document.getElementById('backendKeyInput'), backendAlgoSelect: document.getElementById('backendAlgoSelect'), backendHealthBtn: document.getElementById('backendHealthBtn'), backendMergeBtn: document.getElementById('backendMergeBtn'), backendTrainWeightsBtn: document.getElementById('backendTrainWeightsBtn'), backendConvertBtn: document.getElementById('backendConvertBtn'), backendLoadBundleBtn: document.getElementById('backendLoadBundleBtn'), backendRecognizeBtn: document.getElementById('backendRecognizeBtn'), backendAccelToggle: document.getElementById('backendAccelToggle'), lineBlockContextToggle: document.getElementById('lineBlockContextToggle'), backendOneClickBtn: document.getElementById('backendOneClickBtn'), backendAccelStatus: document.getElementById('backendAccelStatus'), lineBlockContextStatus: document.getElementById('lineBlockContextStatus'), backendStatus: document.getElementById('backendStatus'), dualModelStatus: document.getElementById('dualModelStatus'), dualStateBtn: document.getElementById('dualStateBtn'), saveRemoteBtn: document.getElementById('saveRemoteBtn'),
     smallModelDatasetSelect: document.getElementById('smallModelDatasetSelect'), smallModelRangeStart: document.getElementById('smallModelRangeStart'), smallModelRangeEnd: document.getElementById('smallModelRangeEnd'), trainSmallModelBtn: document.getElementById('trainSmallModelBtn'), smallModelHint: document.getElementById('smallModelHint'),
     saveSampleBtn: document.getElementById('saveSampleBtn'), selectionInfo: document.getElementById('selectionInfo'),
     downloadLlmPromptBtn: document.getElementById('downloadLlmPromptBtn'), importLlmDatasetBtn: document.getElementById('importLlmDatasetBtn'),
@@ -3230,6 +3230,113 @@
   }
   // ---------- 后端训练服务联动（可选） ----------
   const BACKEND_KEY = 'shuangji_backend_url';
+  let __SJ_BACKEND_ACCEL_CACHE__ = new Map();
+  let __SJ_BACKEND_ACCEL_STATS__ = { used: 0, batches: 0, items: 0, fallback: 0, elapsedMs: 0, lastError: '' };
+  try { window.__SJ_BACKEND_ACCEL_STATS__ = __SJ_BACKEND_ACCEL_STATS__; } catch (e) {}
+  function backendAccelEnabled(){
+    try {
+      if (typeof window.__SJ_BACKEND_ACCEL__ === 'boolean') return window.__SJ_BACKEND_ACCEL__;
+      if (dEls.backendAccelToggle && dEls.backendAccelToggle.checked) return true;
+      if (localStorage.getItem('shuangji_backend_accel') === '1') return true;
+    } catch (e) {}
+    return false;
+  }
+  function lineBlockContextEnabled(){
+    try {
+      if (typeof window.__SJ_LINE_BLOCK_CONTEXT_ENABLED__ === 'boolean') return window.__SJ_LINE_BLOCK_CONTEXT_ENABLED__;
+      if (dEls.lineBlockContextToggle && dEls.lineBlockContextToggle.checked) return true;
+      if (localStorage.getItem('shuangji_line_block_context') === '1') return true;
+    } catch (e) {}
+    return false;
+  }
+  function backendUrlForHint(){
+    try { return String((dEls.backendUrlInput && dEls.backendUrlInput.value) || localStorage.getItem(BACKEND_KEY) || '').trim(); } catch (e) { return ''; }
+  }
+  function updateBackendAccelStatus(extra){
+    const el = dEls.backendAccelStatus || document.getElementById('backendAccelStatus'); if (!el) return;
+    const on = backendAccelEnabled();
+    const st = __SJ_BACKEND_ACCEL_STATS__ || {};
+    const base = backendUrlForHint();
+    el.textContent = '后端加速：' + (on ? '已开启（原生库批量打分，失败自动回退纯前端）' : '关闭（默认纯前端本地推理）')
+      + (base ? ' · 后端 ' + base : ' · 未配置后端')
+      + (st.used ? ' · 已用原生打分 ' + st.used + ' 片' : '')
+      + (st.fallback ? ' · 已回退 ' + st.fallback + ' 次' : '')
+      + (extra ? ' · ' + extra : '');
+  }
+  function updateLineBlockContextStatus(){
+    const el = dEls.lineBlockContextStatus || document.getElementById('lineBlockContextStatus'); if (!el) return;
+    const lbc = window.ShuangjiLineBlockContext;
+    let info = null; try { info = lbc && lbc.modelInfo ? lbc.modelInfo() : null; } catch (e) {}
+    const on = lineBlockContextEnabled();
+    el.textContent = '整行/整块上下文：' + (on ? '重排开启（仅候选表内保守重排）' : '影子模式（诊断不改字）')
+      + (info ? (' · ' + info.charset + ' 字 / ' + info.bigram_count + ' bigram / ' + info.line_count + ' 行') : ' · 模型未加载');
+  }
+  function backendAccelCacheGet(slice, m){
+    try {
+      if (!backendAccelEnabled() || !m || m.codec) return null;
+      if (window.__SJ_INK_CHANNEL_MODE__ || window.__SJ_FORCE_RAW_INK_SLICE__) return null;
+      const ent = __SJ_BACKEND_ACCEL_CACHE__.get(slice);
+      if (!ent || ent.model !== m) return null;
+      return ent.candidates && ent.candidates.length ? ent.candidates : null;
+    } catch (e) { return null; }
+  }
+  async function backendApiFirst(paths, body, opts){
+    for (const p of (paths || [])){
+      const r = await backendApi(p, body, Object.assign({}, opts || {}, { silent: true }));
+      if (r && r.ok !== false) return r;
+    }
+    return null;
+  }
+  async function prefetchBackendAccel(slices, bigModel){
+    __SJ_BACKEND_ACCEL_CACHE__ = new Map();
+    if (!backendAccelEnabled() || !bigModel || bigModel.codec) return false;
+    if (!getBackendUrl()){ updateBackendAccelStatus('未填写后端地址'); return false; }
+    if (!window.ShuangjiLineBlockContext){ /* 上下文模型与原生加速互相独立 */ }
+    const rcfg = recognitionCfg();
+    const fcfg = rcfg.feature || {};
+    const logicRcfg = (runtimeLogic() && runtimeLogic().recognition) || {};
+    const items = [], metas = [];
+    for (const slice of (slices || [])){
+      try {
+        const qG = glyphFeatureFromSlice(slice, bigModel, 'gray');
+        const qB = glyphFeatureFromSlice(slice, bigModel, 'binary');
+        if (!qG || !qB) continue;
+        const dstate = (slice && slice.densityState) || 'low';
+        const wGray = dstate === 'clean' ? (fcfg.wGrayClean ?? 0.88) : dstate === 'low' ? (fcfg.wGrayLow ?? 0.85) : (fcfg.wGrayNoisy ?? 0.80);
+        items.push({ gray: Array.from(qG), binary: Array.from(qB), wGray, wBin: 1 - wGray });
+        metas.push(slice);
+      } catch (e) {}
+    }
+    if (!items.length) return false;
+    const topk = Math.max(32, Number((fcfg || {}).refineCandidateCount || 8) * 4);
+    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    let done = 0;
+    try {
+      for (let off = 0; off < items.length; off += 64){
+        const chunk = items.slice(off, off + 64);
+        const res = await backendApiFirst(['/api/native/feature_predict_batch', '/api/feature_predict_batch'], { items: chunk, topk }, { timeoutMs: Math.max(8000, chunk.length * 900) });
+        if (!res || !res.ok || !Array.isArray(res.results)) throw new Error('后端特征打分不可用');
+        for (let i = 0; i < chunk.length; i++){
+          const r = res.results[i];
+          const sl = metas[off + i];
+          if (r && sl) __SJ_BACKEND_ACCEL_CACHE__.set(sl, { model: bigModel, candidates: r.candidates || [], top: r.text || '', topScore: r.top_score || 0 });
+        }
+        done += chunk.length;
+        __SJ_BACKEND_ACCEL_STATS__.batches++;
+        __SJ_BACKEND_ACCEL_STATS__.items += chunk.length;
+      }
+      const ms = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
+      __SJ_BACKEND_ACCEL_STATS__.elapsedMs += Math.round(ms);
+      updateBackendAccelStatus('本次预计算 ' + done + ' 片特征，' + Math.round(ms) + 'ms');
+      return done > 0;
+    } catch (e) {
+      __SJ_BACKEND_ACCEL_STATS__.fallback++;
+      __SJ_BACKEND_ACCEL_STATS__.lastError = String((e && e.message) || e);
+      updateBackendAccelStatus('不可用，已回退纯前端本地打分：' + __SJ_BACKEND_ACCEL_STATS__.lastError);
+      __SJ_BACKEND_ACCEL_CACHE__ = new Map();
+      return false;
+    }
+  }
   function getBackendUrl(){
     let v = (dEls.backendUrlInput && dEls.backendUrlInput.value || '').trim().replace(/\/+$/, '');
     if (location.protocol === 'file:' && v && !new URLSearchParams(location.search).get('backend')){
@@ -3240,21 +3347,23 @@
     try { if (v) localStorage.setItem(BACKEND_KEY, v); else localStorage.removeItem(BACKEND_KEY); } catch (e) {}
     return v;
   }
-  async function backendApi(path, body){
+  async function backendApi(path, body, opts){
+    opts = opts || {};
     const base = getBackendUrl();
-    if (!base){ alert('请先填写后端地址，例如 http://127.0.0.1:8787（运行 python3 backend/server.py 启动）'); return null; }
+    if (!base){ if (!opts.silent) alert('请先填写后端地址，例如 http://127.0.0.1:8787（运行 python3 backend/server.py 启动）'); return null; }
     try {
       const keyName = (((window.__SHUANGJI_CONFIG__ || {}).backend || {}).auth || {}).headerName || 'X-API-Key';
       const apiKey = (dEls.backendKeyInput && dEls.backendKeyInput.value || localStorage.getItem('shuangji_backend_key') || '').trim();
       const headers = { 'Content-Type': 'application/json' };
       if (apiKey){ headers[keyName] = apiKey; headers['Authorization'] = 'Bearer ' + apiKey; }
-      const r = await fetch(base + path, { method: body === undefined ? 'GET' : 'POST', headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout((((window.__SHUANGJI_CONFIG__ || {}).backend || {}).fetchTimeoutMs || 60000)) : undefined });
+      const timeoutMs = Number(opts.timeoutMs || (((window.__SHUANGJI_CONFIG__ || {}).backend || {}).fetchTimeoutMs || 60000));
+      const r = await fetch(base + path, { method: body === undefined ? 'GET' : 'POST', headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined });
       const data = await r.json().catch(() => ({}));
       if (r.status === 401 || data.auth_required) throw new Error('API Key 校验失败：后端已开启密钥保护，请在「API Key」输入框填写服务器 config.json 中 backend.auth.apiKey（密钥只保存在后端，不会下发到前端）');
       if (!r.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + r.status));
       return data;
     } catch (e) {
-      if (dEls.backendStatus) dEls.backendStatus.textContent = '后端连接失败：' + (e.message || e) + '；请确认已运行 python3 backend/server.py 且地址正确（无后端时可继续纯前端手动操作）';
+      if (!opts.silent && dEls.backendStatus) dEls.backendStatus.textContent = '后端连接失败：' + (e.message || e) + '；请确认已运行 python3 backend/server.py 且地址正确（无后端时可继续纯前端手动操作）';
       return null;
     }
   }
@@ -3346,10 +3455,65 @@
       } catch (e) {}
     })();
   }
+  (function initBackendAccelAndContextUI(){
+    try {
+      if (dEls.backendAccelToggle){
+        let v = '0'; try { v = localStorage.getItem('shuangji_backend_accel') || '0'; } catch (e) {}
+        dEls.backendAccelToggle.checked = (v === '1');
+        dEls.backendAccelToggle.addEventListener('change', () => {
+          try { localStorage.setItem('shuangji_backend_accel', dEls.backendAccelToggle.checked ? '1' : '0'); } catch (e) {}
+          updateBackendAccelStatus();
+        });
+      }
+      if (dEls.lineBlockContextToggle){
+        let v = '0'; try { v = localStorage.getItem('shuangji_line_block_context') || '0'; } catch (e) {}
+        dEls.lineBlockContextToggle.checked = (v === '1');
+        dEls.lineBlockContextToggle.addEventListener('change', () => {
+          try { localStorage.setItem('shuangji_line_block_context', dEls.lineBlockContextToggle.checked ? '1' : '0'); } catch (e) {}
+          updateLineBlockContextStatus();
+        });
+      }
+      updateBackendAccelStatus();
+      updateLineBlockContextStatus();
+    } catch (e) {}
+    if (dEls.backendOneClickBtn) dEls.backendOneClickBtn.addEventListener('click', async () => {
+      let base = ((dEls.backendUrlInput && dEls.backendUrlInput.value) || '').trim().replace(/\/+$/, '');
+      if (!base && location.protocol && location.protocol.indexOf('http') === 0) base = location.origin;
+      if (!base){
+        const cfg = window.__SHUANGJI_CONFIG__ || {};
+        base = String(((cfg.backend || {}).publicUrl) || ((cfg.frontend || {}).defaultBackend) || 'http://127.0.0.1:8787').trim().replace(/\/+$/, '');
+      }
+      if (dEls.backendUrlInput) dEls.backendUrlInput.value = base;
+      try { if (base){ localStorage.setItem(BACKEND_KEY, base); localStorage.setItem('shuangji_backend_manual', '1'); } } catch (e) {}
+      if (dEls.backendStatus) dEls.backendStatus.textContent = '正在一键连接后端并检测原生加速能力…';
+      const d = await backendApi('/api/health', undefined, { silent: false });
+      if (!d || !d.ok){ if (dEls.backendStatus) dEls.backendStatus.textContent = '一键连接失败：未检测到后端（' + base + '），请先运行 python3 start.py 或 python3 backend/server.py'; return; }
+      const nh = await backendApiFirst(['/api/native/context/health', '/api/context/health'], undefined, { silent: true });
+      const na = await backendApiFirst(['/api/native/native_accel/status', '/api/native_accel/status'], undefined, { silent: true });
+      const nctx = (nh && nh.ok) ? ('原生上下文引擎 ' + (nh.charset || nh.charset_size || 0) + ' 字 / ' + (nh.bigram_count || 0) + ' bigram') : '原生上下文引擎未连接';
+      const nacc = (na && na.ok) ? ('原生加速 ' + (na.engine || na.version || '已连接')) : '原生加速状态未知';
+      if (dEls.backendAccelToggle){ dEls.backendAccelToggle.checked = true; try { localStorage.setItem('shuangji_backend_accel', '1'); } catch (e) {} }
+      if (dEls.lineBlockContextToggle){ dEls.lineBlockContextToggle.checked = true; try { localStorage.setItem('shuangji_line_block_context', '1'); } catch (e) {} }
+      if (dEls.backendStatus) dEls.backendStatus.textContent = '已一键连接后端：' + (d.service || 'shuangji-backend') + ' · 已开启后端原生加速（原生特征批量打分，失败自动回退纯前端）· 已开启整行/整块上下文重排（' + nctx + ' · ' + nacc + '）';
+      updateBackendAccelStatus('已连接 ' + base);
+      updateLineBlockContextStatus();
+      refreshDualModelState();
+    });
+  })();
   if (dEls.backendHealthBtn) dEls.backendHealthBtn.addEventListener('click', async () => {
     if (dEls.backendStatus) dEls.backendStatus.textContent = '正在检测后端连接…';
     const d = await backendApi('/api/health');
-    if (d && d.ok){ dEls.backendStatus.textContent = '后端已连接：' + d.service + ' · 模型文件 ' + d.models_files + ' 个 · 数据集目录 ' + d.datasets + ' 个 · 原生教师 ' + (d.teachers || 0) + ' 个（仅用于教师打分与训练辅助，不直接识别）· ' + d.time; refreshDualModelState(); }
+    if (d && d.ok){
+      let nativeTxt = '';
+      try {
+        const nh = await backendApiFirst(['/api/native/context/health', '/api/context/health'], undefined, { silent: true });
+        const na = await backendApiFirst(['/api/native/native_accel/status', '/api/native_accel/status'], undefined, { silent: true });
+        if (nh && nh.ok) nativeTxt += ' · 原生上下文引擎 ' + (nh.charset || nh.charset_size || 0) + ' 字/' + (nh.bigram_count || 0) + ' bigram';
+        if (na && na.ok) nativeTxt += ' · 原生库 ' + (na.engine || na.version || '已连接');
+      } catch (e) {}
+      dEls.backendStatus.textContent = '后端已连接：' + d.service + ' · 模型文件 ' + d.models_files + ' 个 · 数据集目录 ' + d.datasets + ' 个 · 原生教师 ' + (d.teachers || 0) + ' 个（仅用于教师打分与训练辅助，不直接识别）' + nativeTxt + ' · ' + d.time;
+      refreshDualModelState();
+    }
   });
   if (dEls.backendMergeBtn) dEls.backendMergeBtn.addEventListener('click', async () => {
     if (dEls.backendStatus) dEls.backendStatus.textContent = '正在让后端扫描 model/ 并合并大模型…';
@@ -3417,9 +3581,9 @@
     const d = await backendApi('/api/predict_multi', { image_base64: b64 });
     if (d && d.ok){
       const txt = (d.results || []).map(r => r.ok ? (r.model + '：' + r.text + ' ' + (r.score || '')) : (r.model + '：失败 ' + (r.error || ''))).join('；');
-      const primary = (d.primary ? '主结果（优先教师/原生模型）：' + d.primary + ' · ' : '');
+      const primary = (d.primary ? '主结果（后端原生大模型）：' + d.primary + ' · ' : '');
       if (dEls.backendStatus) dEls.backendStatus.textContent = primary + '后端多模型识别结果：' + txt;
-      if (d.primary && dEls.matchOutput) { dEls.matchOutput.innerHTML = '<div class="result-text"></div><div class="result-meta"></div>'; dEls.matchOutput.querySelector('.result-text').textContent = d.primary; dEls.matchOutput.querySelector('.result-meta').textContent = '后端原生教师/多模型优先结果（不做转换/蒸馏）：' + d.primary; if (dEls.matchStatus) dEls.matchStatus.textContent = '后端识别完成：' + d.primary; }
+      if (d.primary && dEls.matchOutput) { dEls.matchOutput.innerHTML = '<div class="result-text"></div><div class="result-meta"></div>'; dEls.matchOutput.querySelector('.result-text').textContent = d.primary; dEls.matchOutput.querySelector('.result-meta').textContent = '后端原生大模型识别结果（教师仅用于打分/训练辅助，不直接输出）：' + d.primary; if (dEls.matchStatus) dEls.matchStatus.textContent = '后端识别完成：' + d.primary; }
     }
   });
   if (dEls.trainSmallModelBtn) dEls.trainSmallModelBtn.addEventListener('click', trainSmallModelFromDataset);
@@ -3973,9 +4137,7 @@
     const qGray = glyphFeatureFromSlice(slice, m, 'gray');
     const qBin = glyphFeatureFromSlice(slice, m, 'binary');
     if (!qGray && !qBin) return null;
-    const C = m.C; const sGray = new Float32Array(C), sBin = new Float32Array(C);
-    if (qGray) scoreFeatureAgainstModel(qGray, m, sGray, slice);
-    if (qBin) scoreFeatureAgainstModel(qBin, m, sBin, slice);
+    const C = m.C;
     const dstate = (slice && slice.densityState) || 'low';
     const rcfg = recognitionCfg();
     const fcfg = rcfg.feature || {};
@@ -3984,10 +4146,37 @@
     const wBin = 1 - wGray;
     const comb = new Float32Array(C);
     let bestScore = -1, bestCi = -1;
-    for (let c = 0; c < C; c++){
-      const score = qGray && qBin ? (sGray[c] * wGray + sBin[c] * wBin) : (qGray ? sGray[c] : sBin[c]);
-      comb[c] = score;
-      if (score > bestScore){ bestScore = score; bestCi = c; }
+    let accelUsed = false;
+    // 后端原生加速：预计算缓存命中的切片直接用原生库返回的 topK 稀疏分（仅覆盖候选，其余记 -1e9 不参与排序）
+    const accCands = (qGray && qBin) ? backendAccelCacheGet(slice, m) : null;
+    if (accCands && accCands.length){
+      try {
+        comb.fill(-1e9);
+        if (!m._sjAccelIdx){ const mp = Object.create(null); for (let i = 0; i < C; i++) mp[m.charset[i]] = i; m._sjAccelIdx = mp; }
+        for (const c of accCands){
+          const ci = m._sjAccelIdx[c.char];
+          if (ci == null) continue;
+          const sc = Number(c.score) || 0;
+          if (sc > comb[ci]) comb[ci] = sc;
+          if (sc > bestScore){ bestScore = sc; bestCi = ci; }
+        }
+        if (bestCi >= 0 && bestScore >= 0){
+          accelUsed = true;
+          __SJ_BACKEND_ACCEL_STATS__.used++;
+          try { window.__SJ_BACKEND_ACCEL_LAST__ = { sliceIndex: slice && slice.index, count: accCands.length, top: m.charset[bestCi] }; } catch (e) {}
+        }
+      } catch (e) { accelUsed = false; bestScore = -1; bestCi = -1; }
+    }
+    if (!accelUsed){
+      comb.fill(0);
+      const sGray = new Float32Array(C), sBin = new Float32Array(C);
+      if (qGray) scoreFeatureAgainstModel(qGray, m, sGray, slice);
+      if (qBin) scoreFeatureAgainstModel(qBin, m, sBin, slice);
+      for (let c = 0; c < C; c++){
+        const score = qGray && qBin ? (sGray[c] * wGray + sBin[c] * wBin) : (qGray ? sGray[c] : sBin[c]);
+        comb[c] = score;
+        if (score > bestScore){ bestScore = score; bestCi = c; }
+      }
     }
     if (bestScore < 0 || bestCi < 0) return null;
     // 相似字 / 相近字精排：原始原型分只差一点时，对 Top-6 候选做结构级复核
@@ -4262,7 +4451,7 @@
   }
   // 离线上下文先验重排：仅当模型 top1/top2 分数接近时，用包内语料汉字 unigram 对数频次做轻微纠偏；不查表、不改写原文
   // 弱项字对受限先验：仅当 top1/top2 命中同一预设弱项字对，且 top1 在包内语料极罕见、top2 常见时才纠偏；其它字完全不动
-  function applyContextPrior(gm, slice, prevChar){
+  function applyContextPrior(gm, slice, prevChar, contextText){
     try {
       // 多切片行内拉丁/数字语境下的跨文字形近字消歧：西里尔/希腊同形字（如 т 与 T）与拉丁候选几乎打平时，优先拉丁候选（不查表，只看候选分数与同行语境）
       try {
@@ -4282,6 +4471,30 @@
           }
         }
       } catch (e) {}
+      // 整行/整块上下文编码（默认影子诊断不改字；开启开关后才在已有候选表内做保守 bigram 重排）
+      try {
+        const lbc = window.ShuangjiLineBlockContext;
+        if (lbc && gm && Array.isArray(gm.candidates) && gm.candidates.length >= 2){
+          const lbCtx = { prevText: (contextText != null && contextText !== '') ? String(contextText) : String(prevChar || '') };
+          if (lineBlockContextEnabled()){
+            const lbRes = lbc.rescore(gm, lbCtx, { enabled: true });
+            if (lbRes && lbRes !== gm && lbRes.lineBlockContextApplied){
+              const st = window.__SJ_LINE_BLOCK_STATS__ || { shadow: 0, applied: 0 };
+              st.applied = (st.applied || 0) + 1;
+              window.__SJ_LINE_BLOCK_STATS__ = st;
+              return lbRes;
+            }
+          } else {
+            const diag = lbc.analyze(gm, lbCtx, {});
+            if (diag && diag.applied){
+              const st = window.__SJ_LINE_BLOCK_STATS__ || { shadow: 0, applied: 0 };
+              st.shadow = (st.shadow || 0) + 1;
+              st.last = { from: diag.from, to: diag.to, delta: diag.delta, context: String(lbCtx.prevText).slice(-24) };
+              window.__SJ_LINE_BLOCK_STATS__ = st;
+            }
+          }
+        }
+      } catch (e) { /* 整行/整块上下文失败时保持原识别链 */ }
       // 针对性形近字重排：在 top6 候选内查找已训练的弱项字对，用切片特征判别后重排；不查表、不改写原文
       const rr = window.__SHUANGJI_TARGETED_RERANKER__;
       if (!rr || !rr.pairs || !gm || !gm.candidates || gm.candidates.length < 2 || !slice) return gm;
@@ -6396,10 +6609,26 @@
     if (captchaText) dEls.matchStatus.textContent = '正在用通用大模型识别（命中模型规则校准）…';
     else dEls.matchStatus.textContent = '正在直接用通用大模型识别图片文字…';
     if (!silent) dEls.matchOutput.textContent = '识别中…';
+    // 后端原生加速：切片特征一次批量送后端原生库（CPU Rayon / GPU / NPU 插件）打分，缓存 topK 供 topCharOfModel 使用；失败自动回退纯前端
+    __SJ_BACKEND_ACCEL_CACHE__ = new Map();
+    if (backendAccelEnabled()){
+      try {
+        const __bigAccelModel = bigGlyphModelOf(models);
+        if (__bigAccelModel && !__bigAccelModel.codec){
+          if (dEls.matchStatus) dEls.matchStatus.textContent = '后端原生加速：正在批量预计算切片特征并打分…';
+          await prefetchBackendAccel(slices, __bigAccelModel);
+        }
+      } catch (e) { __SJ_BACKEND_ACCEL_STATS__.fallback++; __SJ_BACKEND_ACCEL_STATS__.lastError = String((e && e.message) || e); }
+    }
+    // 整行/整块上下文：先按几何 y 分行，行内按前缀累积上下文，序列结束后再做一次双向行内重排
+    let __lbcLineMap = null;
+    try { if (window.ShuangjiLineBlockContext && window.ShuangjiLineBlockContext.groupSlicesIntoLines) __lbcLineMap = window.ShuangjiLineBlockContext.groupSlicesIntoLines(slices, {}); } catch (e) {}
+    const __lbcLinePrefix = Object.create(null);
     const results = [];
     let prevSliceChar = '';
     for (let sliceIdx = 0; sliceIdx < slices.length; sliceIdx++){
       const slice = slices[sliceIdx];
+      const __sliceLine = (__lbcLineMap && __lbcLineMap.lineOf && __lbcLineMap.lineOf[sliceIdx] != null) ? __lbcLineMap.lineOf[sliceIdx] : 0;
       // 去噪后仅剩极少墨迹像素的切片是噪点残片（不是文字），不送模型识别，避免把孤立滤波残渣识别成假字
       try {
         if (lastResult && slice && slice.cell){
@@ -6413,6 +6642,7 @@
           if (_inkCnt < _minInk){
             results.push({ index: slice.index, best: null, score: 0, usedModel: false, modelName: '', candidates: [], decisionRule: '噪点残片（墨迹像素 ' + _inkCnt + ' < ' + _minInk + '），不参与识别' });
             prevSliceChar = '';
+            __lbcLinePrefix[__sliceLine] = '';
             continue;
           }
           // 细长稀疏残片守卫：长图边缘的背景细线/雪花轨迹常被切成又窄又高但墨迹密度极低的片（如 10×37 仅 19 像素），
@@ -6423,6 +6653,7 @@
           if (_bw > 0 && _bh >= 24 && _bw <= 14 && _inkCnt <= 32 && (_inkCnt / Math.max(1, _bw * _bh)) < 0.10){
             results.push({ index: slice.index, best: null, score: 0, usedModel: false, modelName: '', candidates: [], decisionRule: '细线残片（' + _bw + '×' + _bh + ' 仅 ' + _inkCnt + ' 像素），不参与识别' });
             prevSliceChar = '';
+            __lbcLinePrefix[__sliceLine] = '';
             continue;
           }
           }
@@ -6431,7 +6662,7 @@
       let best = null, usedModel = false, modelBest = null, gm = null;
       if (models.length){
         gm = await bestGlyphModelMatchOnDemand(slice);
-        if (gm) gm = applyContextPrior(gm, slice, prevSliceChar);
+        if (gm) gm = applyContextPrior(gm, slice, prevSliceChar, __lbcLinePrefix[__sliceLine] || '');
         const dsState = (slice && slice.densityState) || 'low';
         const dynThr = dsState === 'clean' ? 0.34 : dsState === 'low' ? 0.40 : dsState === 'medium' ? 0.46 : 0.52;
         // 低置信汉字切片的多通道复核：clean/raw 墨迹 + 彩色感知/灰度/R/G/B/gamma 通道，只在分差明显更清晰且不回退主候选时采用
@@ -6637,9 +6868,54 @@
           }
         }
       } catch(e) { /* 保持原判 */ }
-      results.push({ index: slice.index, best, score: best ? best.score : 0, usedModel, modelName: best && best.modelName || '', candidates: (modelBest && modelBest.candidates) || [], decisionRule: (gm && gm.decisionRule) || '' });
+      const __ctxGm = gm ? { char: gm.char, score: gm.score, candidates: (gm.candidates || []).map(c => ({ char: c.char, score: c.score })), hdStrong: !!gm.hdStrong, hdMargin: gm.hdMargin || 0, modelName: gm.modelName || '' } : null;
+      results.push({ index: slice.index, best, score: best ? best.score : 0, usedModel, modelName: best && best.modelName || '', candidates: (modelBest && modelBest.candidates) || [], decisionRule: (gm && gm.decisionRule) || '', contextGm: __ctxGm });
       prevSliceChar = (best && best.item && best.item.s && best.item.s.label) || '';
+      __lbcLinePrefix[__sliceLine] = (__lbcLinePrefix[__sliceLine] || '') + prevSliceChar;
     }
+    // 整行/整块上下文 · 序列级双向行内重排（几何分行；默认影子统计不改字，开启后只改候选表内已有字）
+    try {
+      const __lbc = window.ShuangjiLineBlockContext;
+      if (__lbc && typeof __lbc.rescoreSequence === 'function' && __lbcLineMap){
+        const __items = [], __ridxs = [];
+        for (let i = 0; i < results.length; i++){
+          const r = results[i];
+          const cg = r && r.contextGm;
+          if (!cg || !cg.char || !Array.isArray(cg.candidates) || cg.candidates.length < 2) continue;
+          const rl = r.best && r.best.item && r.best.item.s && r.best.item.s.label;
+          const rm = r.best && r.best.modelName;
+          if (!r.best || rl !== cg.char || rm !== cg.modelName) continue; // 几何专家/校准已覆盖的切片不参与候选重排
+          __items.push({ line: __lbcLineMap.lineOf[i] || 0, gm: cg });
+          __ridxs.push(i);
+        }
+        if (__items.length){
+          const __lbEnabled = lineBlockContextEnabled();
+          const __seq = __lbc.rescoreSequence(__items, { enabled: __lbEnabled });
+          let __applied = 0;
+          for (let k = 0; k < __items.length; k++){
+            const after = __seq.items && __seq.items[k] && __seq.items[k].gm;
+            const r = results[__ridxs[k]];
+            if (!after || !r) continue;
+            if (__lbEnabled && after.lineBlockContextApplied && after.char !== r.contextGm.char){
+              r.best.item.s.label = after.char;
+              r.best.score = after.score;
+              r.best.modelName = after.modelName || r.best.modelName;
+              r.score = after.score;
+              r.modelName = r.best.modelName;
+              r.candidates = after.candidates || r.candidates;
+              r.decisionRule = (r.decisionRule ? r.decisionRule + ' · ' : '') + '整行/整块上下文重排';
+              r.contextGm = after;
+              __applied++;
+            }
+          }
+          const st = window.__SJ_LINE_BLOCK_STATS__ || { shadow: 0, applied: 0 };
+          st.sequenceShadow = (st.sequenceShadow || 0) + (__seq.shadow || 0);
+          st.sequenceApplied = (st.sequenceApplied || 0) + __applied;
+          st.sequenceLast = { items: __items.length, applied: __seq.applied || 0, shadow: __seq.shadow || 0, changes: (__seq.changes || []).slice(0, 8) };
+          window.__SJ_LINE_BLOCK_STATS__ = st;
+        }
+      }
+    } catch (e) { /* 序列级上下文失败时保持原识别链 */ }
     // 破折号成对几何校准：相邻两片都是贴合的中间扁横条，且片间墨迹几乎零缝隙（—— 常连成一条），按规则合并判定为 —；
     // 汉字“一一”字间有字距空隙，不会命中。规则阈值由 runtime_logic.geometry_experts.horizontal_marks.dash_pairs 提供。
     try {
