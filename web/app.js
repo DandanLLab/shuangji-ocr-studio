@@ -451,7 +451,14 @@
   }
 
   function loadImageFile(file){
-    if (!file || !file.type.startsWith('image/')){ alert('请选择图片文件（JPG / PNG / BMP / WebP）'); return; }
+    // 部分手机/网盘选择器返回的 file.type 为空，按扩展名兜底识别，避免选了图却毫无反应
+    const _fname = String((file && file.name) || '').toLowerCase();
+    const _extOk = /\.(png|jpe?g|bmp|webp|gif|avif)$/.test(_fname);
+    if (!file || !((file.type && file.type.startsWith('image/')) || _extOk)){
+      if (/\.heic$|\.heif$/.test(_fname)) alert('当前浏览器不支持 HEIC/HEIF 图片，请转成 JPG 或 PNG 后再选择');
+      else alert('请选择图片文件（JPG / PNG / BMP / WebP）');
+      return;
+    }
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
@@ -461,7 +468,7 @@
         const cx = c.getContext('2d'); cx.drawImage(img, 0, 0);
         setImageData(cx.getImageData(0, 0, w, h), w + '×' + h);
       };
-      img.onerror = () => alert('图片加载失败，请换一张试试');
+      img.onerror = () => alert(/\.heic$|\.heif$/.test(_fname) ? '当前浏览器不支持 HEIC/HEIF 图片，请转成 JPG 或 PNG 后再试' : '图片加载失败，请换一张试试');
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
@@ -1999,6 +2006,7 @@
   els.dropZone.addEventListener('click', () => els.fileInput.click());
   els.fileInput.addEventListener('change', (e) => {
     const f = e.target.files && e.target.files[0];
+    try { e.target.value = ''; } catch (err) {}
     if (f) loadImageFile(f);
   });
   ['dragenter','dragover'].forEach(ev => els.dropZone.addEventListener(ev, (e) => {
@@ -8435,6 +8443,22 @@
   initDenoiseTemplates();
   initDenoiseModal();
   try { initQuantVariantUI(); } catch (e) {}
+  // 启动引导会把约 7.7MB 的 builtin_datasets_data.js 放到 app.js 之后加载：先让界面/选图/模型加载可用，数据到位后再幂等并入内置数据集
+  window.__SJ_APPLY_BUILTIN_DATASETS__ = function(){
+    try {
+      if (!datasetStore || !Array.isArray(window.__SHUANGJI_BUILTIN_DATASETS__)) return;
+      var prevActive = datasetStore.activeDatasetId;
+      appendBuiltinDatasets(datasetStore);
+      if (prevActive && datasetStore.datasets.some(function(d){ return d.id === prevActive; })) datasetStore.activeDatasetId = prevActive;
+      try { persistStore(); } catch (e) {}
+      if (typeof renderDatasetUI === 'function') renderDatasetUI();
+      if (window.__SHUANGJI_ONE_BIG_MODEL__ && els.modelStatus){
+        var txt = els.modelStatus.textContent || '';
+        if (/内置数据集已加载/.test(txt)) els.modelStatus.textContent = txt.replace(/\d+ 个内置数据集已加载/, (datasetStore.datasets || []).length + ' 个内置数据集已加载');
+      }
+    } catch (e) {}
+  };
+  window.__SJ_MARK_UI_READY__ = function(){ try { window.__SJ_UI_READY__ = true; } catch (e) {} };
   (async function initDatasetImage(){
     // 先直接加载通用大模型（全部训练好的模型已合并），失败则自动逐个加载全部模型（未合并也支持全部加载）
     let bigOk = false;

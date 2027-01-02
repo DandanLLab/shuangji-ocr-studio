@@ -86,7 +86,7 @@ def main():
             tmp.unlink()
         except OSError:
             pass
-    assert full["caps"] == {"tier": "full", "apiVersion": "1.1.0", "methods": 43, "opts": 9}, full["caps"]
+    assert full["caps"] == {"tier": "full", "apiVersion": "1.1.0", "methods": 45, "opts": 9}, full["caps"]
     assert full["rec"]["text"] == "雪" and full["rec"]["slices"] == 1 and full["rec"]["avg"] > 0.9, full["rec"]
     assert full["rec"]["threshold"] == 128 and 1 <= full["rec"]["cands"] <= 5
     assert "threshold" in full["bad"]

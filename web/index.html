@@ -492,9 +492,10 @@
       });
     } catch (e) {}
     var GROUP_A = ['big_model_data.js','config.js','line_block_context_data.js','line_block_context.js'];
-    var GROUP_B = ['context_model.js','targeted_reranker.js','custom_model_adapters.js','builtin_datasets_data.js','glyph_codec.js','model_shards.js','stroke_codex.js','stroke_brush_data.js','dataset_bank.js','dataset_bank_data.js','error_brush_specialist_data.js','handdrawn_stroke_data.js','font_align_hd.js','font_stroke_coupling_data.js','font_stroke_coupling.js','mandatory_gate_status.js','tesseract_aux.js'];
+    var GROUP_B = ['context_model.js','targeted_reranker.js','custom_model_adapters.js','glyph_codec.js','model_shards.js','stroke_codex.js','stroke_brush_data.js','dataset_bank.js','dataset_bank_data.js','error_brush_specialist_data.js','handdrawn_stroke_data.js','font_align_hd.js','font_stroke_coupling_data.js','font_stroke_coupling.js','mandatory_gate_status.js','tesseract_aux.js'];
     var PREFETCH_STEP = '@@PREFETCH__MODEL__@@';
-    var steps = GROUP_A.concat([PREFETCH_STEP], EXTRA_BEFORE_APP.concat(GROUP_B), ['app.js'], ['shuangji_ocr_api.js']);
+    // builtin_datasets_data.js（约 7.7MB）放到 app.js 之后：页面按钮/选图/模型加载先恢复可用，内置数据集数据到了再并入数据集列表
+    var steps = GROUP_A.concat([PREFETCH_STEP], EXTRA_BEFORE_APP.concat(GROUP_B), ['app.js'], ['shuangji_ocr_api.js'], ['builtin_datasets_data.js']);
     var scriptBaseUrl = SCRIPT_BASE;
     try { scriptBaseUrl = new URL(SCRIPT_BASE, document.baseURI || location.href).href; } catch (e) {}
     try { window.__SJ_SCRIPT_BASE_URL__ = scriptBaseUrl; } catch (e) {}
@@ -627,6 +628,10 @@
             document.head.appendChild(el);
           } catch (e) { failBoot(step + ' 执行失败：' + ((e && e.message) || e)); return; }
           boot.loaded++; boot.current = step;
+          if (step === 'builtin_datasets_data.js'){
+            try { if (typeof window.__SJ_APPLY_BUILTIN_DATASETS__ === 'function') window.__SJ_APPLY_BUILTIN_DATASETS__(); } catch (e) {}
+          }
+          if (step === 'app.js'){ try { if (typeof window.__SJ_MARK_UI_READY__ === 'function') window.__SJ_MARK_UI_READY__(); } catch (e) {} }
         }
         finishBootCheck();
       })().catch(function(e){ failBoot((e && e.message) || String(e)); });
@@ -645,7 +650,12 @@
               var el = document.createElement('script');
               el.src = scriptUrl(step) + (tries > 1 ? (('?_r=' + tries + '_' + Date.now())) : '');
               el.async = false;
-              el.onload = function(){ boot.loaded++; boot.current = step; resolve(); };
+              el.onload = function(){
+                boot.loaded++; boot.current = step;
+                if (step === 'builtin_datasets_data.js'){ try { if (typeof window.__SJ_APPLY_BUILTIN_DATASETS__ === 'function') window.__SJ_APPLY_BUILTIN_DATASETS__(); } catch (e) {} }
+                if (step === 'app.js'){ try { if (typeof window.__SJ_MARK_UI_READY__ === 'function') window.__SJ_MARK_UI_READY__(); } catch (e) {} }
+                resolve();
+              };
               el.onerror = function(){
                 if (el.parentNode) el.parentNode.removeChild(el);
                 if (tries < 4) setTimeout(attempt, 250 * tries);
