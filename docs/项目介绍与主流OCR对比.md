@@ -6,6 +6,37 @@
 
 ---
 
+## 先说主线：一个字型库 + 字形解码器
+
+更准确地说，霜迹的核心是：**底层一个字型库，中层一个字形解码器，上层才是离线 OCR 工坊与应用**。
+
+| 层 | 是什么 | 在霜迹里的对应物 |
+|---|---|---|
+| **字型库（glyph library）** | 把“每个字长什么样”编码成可检索、可匹配、可扩展的字形资产，不是 `.ttf/.otf` 字体文件 | 统一大模型的 69,427 字通用质心原型 + 24 个专家；28 字体家族 × 7165 码点、32×32 骨架；SJS3 笔画码表（11 种书写系统、25,085 条字条、去重 14,882 字符）；FSC1 字体↔笔画耦合；SJB1 同源记忆库；字根 / 几何 / 笔锋画像 |
+| **字形解码器（glyph decoder）** | 把输入图像中的字形“解码”成字型库里的候选字与分数 | 预处理 / 去噪决策 → 自动或手动切片 → 400 维字形特征 → 与字型库原型 / 专家匹配 → 每片 Top-K 候选与分数 → 结构精排、笔画 / 字体骨架 / 几何校验、弱项上下文规则 → 最终文本与判定依据 |
+| **工坊与应用层** | 把字型库和解码器送到用户手里，并让错例能回流训练 | `霜迹.html` 纯前端离线、npm / pip 库、CLI、可选后端原生加速；数据集与打标、错题本、教师打分 / 打标 / 难例、浏览器自训、专家合并、强制基准门禁 |
+
+需要说清楚的两点：
+
+- **“字型库”不是字体文件库**：`.ttf/.otf` 是给屏幕和排版渲染用的字体；霜迹的字型库是给识别用的字形原型、骨架、笔画、耦合关系和专家特征库。字体扫描 / 字体码表可以把外部字体转成字型库资产，但两者不是同一个东西。
+- **“解码字型库”不是解压字库文件**：这里的解码是“拿输入图片里的字形去字型库中检索、匹配、打分并解出字符”，类似字形检索 + 字形分类 + 规则校验，而不是解析字体文件格式。
+
+因此霜迹的主线可以概括为：**建字型库 → 解码字型库 → 拿用户错例反哺字型库**。识别单元是“一个字”的字形，不是整页版面或整段语言；整页 PDF、表格、公式、票据卡证不在主线，上下文规则只是候选接近时的安全阀，不是大语言模型主导。它也不是纯模板匹配：原型 + 专家 + 笔画 / 字体耦合 + 规则 + 强制门禁，能处理噪点、形变、水印、装饰字体，并支持把错例继续训练、合并专家。
+
+### 我们和通用 OCR 的区别（按机制）
+
+| 维度 | 通用 OCR（PaddleOCR / Tesseract / EasyOCR / RapidOCR 等） | 霜迹（字形识别工坊） |
+|---|---|---|
+| 核心任务 | 检测文本行 / 版面 → 序列识别整行或整页文本 | 去噪 / 切片 → 逐字字形特征 → 原型 / 专家匹配 → 每片 Top-K 候选 |
+| 模型形态 | CRNN / CTC / LSTM / Transformer / VLM 端到端权重 | 字形原型质心 + 24 个专家 + 笔画码表 + 字体-笔画耦合 + 规则包 |
+| 上下文 | 语言模型 / 序列解码强依赖上下文 | 上下文只做弱项重排与高置信保护，不是主识别来源 |
+| 训练闭环 | 多数是训练整行识别模型，门槛较高 | 浏览器可打标、自训、教师反哺、专家合并、强制门禁 |
+| 输出解释 | 通常是整行文本 + 置信度 | 每片 Top-K 候选、分数、去噪决策、规则依据 |
+| 强项 | 通用印刷体、长行、多语言、文档解析 | 噪点 / 验证码 / 单字 / 形近字 / 水印截图 / 装饰字体 / 可再训 |
+| 弱项 | 噪点、验证码、单字、可解释性通常不是重点 | 通用长句泛化弱（独立集整行 0/40、逐字 LCS 47.54%），不做整页文档解析 |
+
+---
+
 ## 一、霜迹是什么
 
 **霜迹 OCR 工坊（Shuangji OCR Studio）是一个离线优先、可解释、可继续训练的噪点 / 验证码 / 印刷体文字识别工坊**，交付形态同时包括：
@@ -91,9 +122,45 @@
 
 ---
 
-## 三、霜迹和它们的本质区别
+## 三、有没有类似的项目？
 
-### 1. 赛道定位不同：不是“又一个通用 OCR”
+有，但要分成「机制相似」「形态相似」「字符级可训练」三类看；目前没有一个和霜迹完全同构。
+
+### 1. 机制上最像：字形级识别 / 字形检索 / 样本高效 OCR
+
+| 项目 | 它做什么 | 与霜迹的相似点 | 关键区别 |
+|---|---|---|---|
+| **EffOCR**（哈佛 Dell Research） | 把文字识别当作度量学习 / 图像检索，而不是序列或语言建模；localizer 定位字符、字母、字形或词，recognizer 给字形分配身份 | 明确走“字形级 + 检索 / 度量学习 + 样本高效”路线，和霜迹的原型匹配最接近 | Python + Detectron2 / MMDetection / ONNX，偏文档与文本行；不是浏览器 `file://`，也没有霜迹的教师闭环、24 专家、噪点 / 验证码与强制门禁 |
+| **mo-ocr（小篆字形检索库）** | 对少量篆书单字建立 HOG 特征索引，用余弦相似度返回候选字形，不训练分类模型 | 单字、字形特征、相似度候选 Top-K，路线接近 | 垂直古文字（篆书）检索，不是通用字符集；不是纯前端，也不提供自训 / 教师闭环 |
+| **obfuscated-cjk-ocr** | 对混淆 Web 字体渲染出的 CJK 字形做 occupancy + density 两阶段最近邻识别 | 字形网格特征 + 最近邻候选 + 单字识别 | Python 研究项目，专做字体混淆反制，不是通用 OCR 工坊 |
+| **histogram_text_matcher** | Rust 字素直方图匹配，用于游戏等固定字形场景 | 基于字形外观的原型匹配 | 极端垂直、固定字体场景，无通用字表与训练体系 |
+| **Kraken** | 历史文献 OCR / HTR，可训练版面、阅读顺序、字符识别，输出字符切分与置信度 | 字符级切分与置信度、可训练、支持自建模型 | PyTorch 序列识别路线，对象是整页历史文献；不是浏览器字形原型工坊 |
+
+### 2. 形态上最像：浏览器离线 OCR / 离线验证码
+
+| 项目 | 形态 | 与霜迹的相似点 | 区别 |
+|---|---|---|---|
+| **ddddocr-webjs** | 基于 ddddocr ONNX 模型的浏览器扩展 / 油猴脚本，IndexedDB 缓存、完全离线 | 浏览器内、完全离线、验证码识别 | 只做验证码，绑定 ddddocr 模型，不提供字形白盒候选、自训与教师平台 |
+| **captcha-bypass** | 基于 onnxruntime-web 的跨平台验证码服务（CLI / Server / MCP） | 离线验证码、ONNX、多端 | 是服务 / 二进制，不是浏览器字形工坊；能力集中在验证码与滑块 |
+| **Tesseract.js** | 浏览器 / Node 的 Tesseract WASM 封装 | 离线浏览器 OCR、零后端 | 整行 LSTM 黑盒，不暴露逐字字形原型，不提供本地训练工坊；霜迹只把它当默认关闭的教师 |
+| **PaddleOCR.js / @paddleocr/paddleocr-js / web-sdk-PP-OCRv6 / eSearch-OCR / webOcr** | 把 PP-OCR 检测 + 识别模型经 ONNX Runtime Web 搬进浏览器 | 浏览器本地 OCR、无需后端 | 通用整行 OCR 推理封装，模型不能像霜迹那样用字形原型 / 专家在本地再训，也不做噪点 / 验证码字形闭环 |
+| **Glypho** | Rust 核心 + Python / Node / Web 运行时的多语言 OCR | 本地优先、跨语言运行时、Web 可用 | 通用 OCR 引擎，不是字形原型工坊，不提供浏览器内训练与教师反哺 |
+| **Umi-OCR / RapidOCR** | 离线桌面 OCR / ONNX 轻量部署 | 离线、轻量、易用 | 桌面应用 / 通用部署工具，不是字形级白盒与可训练平台 |
+
+### 3. 一句话结论
+
+- **按“字形识别 / 字形检索”机制看**：最接近的是 EffOCR、mo-ocr、obfuscated-cjk-ocr、Kraken；但它们要么是 Python / 研究框架，要么垂直古文字或历史文献，**没有一个把字形原型 + 噪点 / 验证码 / 单字 / 水印 + 浏览器纯离线 + 教师反哺 + 本地自训做成完整工坊**。
+- **按“浏览器离线 OCR”形态看**：ddddocr-webjs、Tesseract.js、PaddleOCR.js 系列、Glypho 很像，但它们都是**通用 OCR 或验证码推理**，不是以字形特征为核心、开放 Top-K 候选和再训练闭环的工坊。
+- **所以霜迹的差异化不是“又一个 OCR 引擎”，而是“字型库 + 字形解码器 + 可训练工坊”这条细分赛道；形态上直接对标 ddddocr-webjs / Tesseract.js / PaddleOCR.js 等，机制上参考 EffOCR / Kraken 等字形级路线，通用文档能力以 PaddleOCR / MinerU / 云 OCR 为上限。**
+- **如果只问“有没有一个现成的开源字型库能直接解码所有汉字”？** 没有和我们完全等价的：字体文件库（Google Fonts / Noto / 思源等）提供的是渲染字形，不是识别用原型库；EffOCR / mo-ocr 提供的是特定任务的字形检索 / 度量学习框架；Tesseract / PaddleOCR 提供的是训练好的整行识别权重。霜迹做的是把字体、笔画、骨架、单字样本和专家统一成可解码的字型库，并配套纯离线解码器和训练闭环。
+
+---
+
+## 四、霜迹和它们的本质区别
+
+### 1. 赛道定位不同：主线是“字型库 + 字形解码”，不是“又一个通用 OCR”
+
+霜迹的主线始终是**字型库 + 字形解码器 + 可训练工坊**：核心资产是逐字字形特征、原型/专家、笔画与字体耦合、规则包和本地训练闭环，而不是整页版面或序列语言模型。
 
 主流开源 OCR（PaddleOCR、Tesseract、EasyOCR、RapidOCR）主要解决「给定一张图 / 一页文档，尽量准确地把整行 / 整页文字读出来」；云 OCR 主要解决「在联网、按次付费前提下提供稳定通用识别与结构化能力」。
 
@@ -125,8 +192,8 @@
 | 对比对象 | 他们干嘛 | 我们干嘛 |
 |---|---|---|
 | **飞桨 PaddleOCR / 百度 OCR** | 通用中文 / 多语言 OCR、文档解析、云 API，追求整页与通用场景准确率、工程规模 | 离线浏览器切片识别与可训练工坊；把 PaddleOCR 等输出当教师数据，不与其拼整页文档能力 |
-| **Tesseract / Tesseract.js** | 印刷体整行 LSTM OCR，语言多、生态老 | Tesseract.js 仅作为默认关闭的教师；霜迹主引擎是自研原型 + 专家 + 规则 |
-| **EasyOCR / RapidOCR** | PyTorch / ONNX 通用多语言 OCR 与部署 | 无 PyTorch / ONNX 运行时依赖（纯前端 + 可选原生加速）；关注单字、噪点、验证码、形近字与再训练 |
+| **Tesseract / Tesseract.js** | 印刷体整行 LSTM OCR，语言多、生态老 | Tesseract.js 仅作为默认关闭的教师；霜迹主引擎是字型库原型 + 专家 + 字形解码规则 |
+| **EasyOCR / RapidOCR** | PyTorch / ONNX 通用多语言 OCR 与部署 | 无 PyTorch / ONNX 运行时依赖（纯前端 + 可选原生加速）；关注字型库、字形解码、单字 / 噪点 / 验证码 / 形近字与再训练 |
 | **Umi-OCR** | 面向普通用户的离线桌面 OCR 软件 | 浏览器页面 + npm / pip 库 + CLI + 训练平台，不是桌面壳；可嵌入自己的网页 / 服务 |
 | **MinerU / Docling / Marker / PaddleOCR-VL** | 整页 PDF / 文档转 Markdown、版面表格公式解析 | 不做整页文档解析；专注切片级文字、噪点与可解释反馈闭环 |
 | **云 OCR API（百度 / 阿里 / 腾讯 / 华为 / 火山 / TextIn / Google / AWS / Azure）** | 联网 API，通用识别、票据卡证、文档结构化，按量计费、有 SLA | 本地离线、无按次费用、数据不出本机、可本地再训；卡证票据与大批量通用文档场景不占优 |
@@ -135,12 +202,13 @@
 
 ---
 
-## 四、怎么选
+## 五、怎么选
 
 | 你的需求 | 优先选择 | 说明 |
 |---|---|---|
 | 浏览器 / 手机网页离线识别、`file://` 可用、不能联网 | **霜迹** | 纯前端可跑，后端仅可选加速 |
 | 雪花噪点、验证码、单字、形近字、水印截图，需要看候选与依据、需要本地再训 | **霜迹** | 切片 Top-K 白盒 + 教师反哺 + 专家合并 + 强制门禁 |
+| 只看字形本身、想自建字型库 / 单字字形检索与解码模型 | **霜迹 / EffOCR / Kraken** | 霜迹是字型库 + 字形解码器 + 浏览器难例工坊；EffOCR 偏样本高效度量学习；Kraken 偏历史文献字符级训练 |
 | 中文通用印刷体、批量场景文字、服务端高吞吐 | **PaddleOCR / RapidOCR / EasyOCR** | 成熟通用模型与部署生态，通常需要 Python / ONNX / GPU 或服务端 |
 | 扫描件整行印刷体、PDF 文本层 | **Tesseract / OCRmyPDF** | 老牌整行 LSTM，语言包丰富 |
 | 整页 PDF / Office 转 Markdown、版面表格公式 | **MinerU / Docling / Marker / PaddleOCR-VL** | 文档解析赛道，霜迹不做整页结构化 |
@@ -150,7 +218,7 @@
 
 ---
 
-## 五、参考与来源
+## 六、参考与来源
 
 - PaddleOCR：<https://github.com/PaddlePaddle/PaddleOCR>；PaddleOCR 3.0 技术报告：<https://arxiv.org/pdf/2507.05595v1>
 - Tesseract：<https://github.com/tesseract-ocr/tesseract>；Tesseract.js：<https://github.com/naptha/tesseract.js>
@@ -165,4 +233,17 @@
 - 百度智能云 OCR 文档：<https://cloud.baidu.com/product/ocr.html>
 - Apple Vision 文本识别：<https://developer.apple.com/documentation/vision/recognizing-text-in-images/>
 - Google ML Kit：<https://developers.google.com/ml-kit/vision/text-recognition/v2>
+- 字形识别 / 字形检索相似项目：
+  - EffOCR：<https://github.com/dell-research-harvard/effocr>
+  - mo-ocr 小篆字形检索：<https://huggingface.co/spaces/mnhkahn/mo-ocr>
+  - obfuscated-cjk-ocr：<https://github.com/albond/obfuscated-cjk-ocr>
+  - histogram_text_matcher：<https://github.com/iwanders/histogram_text_matcher>
+  - Kraken：<https://github.com/mittagessen/kraken>
+- 浏览器离线 OCR / 验证码相似形态：
+  - ddddocr-webjs：<https://github.com/MakotoArai-CN/ddddocr-webjs>
+  - captcha-bypass：<https://github.com/Hiram-Wong/ddddocr-node-bin>
+  - PaddleOCR.js：<https://github.com/X3ZvaWQ/paddleocr.js/>、<https://www.npmjs.com/package/@paddleocr/paddleocr-js>
+  - web-sdk-PP-OCRv6：<https://github.com/chenmohan123/web-sdk-PP-OCRv6>
+  - eSearch-OCR：<https://github.com/xushengfeng/eSearch-OCR/>
+  - Glypho：<https://github.com/rinqaku/Glypho>
 - 本仓库能力与实测：`docs/架构与设计思路.md`、`docs/基准测试与评估说明.md`、`docs/开源项目与模型转换.md`、`docs/Tesseract.js融合说明.md`
