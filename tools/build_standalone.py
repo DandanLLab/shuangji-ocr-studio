@@ -54,7 +54,9 @@ def compute_frontend_version(root):
     if commit:
         jd = 'https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@%s/web/model_shards/' % commit
         info['cdnCommit'] = commit
-        info['cdnBases'] = [jd, jd.replace('https://cdn.jsdelivr.net/', 'https://fastly.jsdelivr.net/')]
+        info['cdnBases'] = [jd, jd.replace('https://cdn.jsdelivr.net/', 'https://fastly.jsdelivr.net/'),
+                            jd.replace('https://cdn.jsdelivr.net/', 'https://testingcf.jsdelivr.net/'),
+                            jd.replace('https://cdn.jsdelivr.net/', 'https://gcore.jsdelivr.net/')]
     return info
 
 def write_frontend_version(root):

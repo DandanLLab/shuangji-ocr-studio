@@ -123,7 +123,10 @@
       });
     });
   }
-  function fetchOk(url, progress) {
+  function fetchOk(url, progress, fopts) {
+    var idleMs = (fopts && Number(fopts.idleMs)) || 20000;
+    var maxFailStreak = (fopts && Number(fopts.maxFailStreak)) || 5;
+    var maxTries = (fopts && Number(fopts.maxTries)) || 30;
     var tries = 0, failStreak = 0, chunks = [], received = 0, total = 0, progressedAt = 0, lastReportAt = 0;
     function report(force) {
       if (!progress) return;
@@ -136,10 +139,10 @@
       var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
       var abortReason = '', idleTimer = null, slowTimer = null, before = received;
       function cleanup() { if (idleTimer) clearTimeout(idleTimer); if (slowTimer) clearTimeout(slowTimer); }
-      function armIdle() { if (!ctrl) return; if (idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function () { abortReason = abortReason || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, 20000); }
+      function armIdle() { if (!ctrl) return; if (idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function () { abortReason = abortReason || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, idleMs); }
       armIdle();
       // 20 秒内几乎没有进展（<8KB）就断开并换新连接，用 Range 断点续传
-      if (ctrl) slowTimer = setTimeout(function () { if (received - before < 8192) { abortReason = abortReason || '连接过慢'; try { ctrl.abort(); } catch (e) {} } }, 20000);
+      if (ctrl) slowTimer = setTimeout(function () { if (received - before < 8192) { abortReason = abortReason || '连接过慢'; try { ctrl.abort(); } catch (e) {} } }, idleMs);
       var headers = {};
       if (received > 0) headers['Range'] = 'bytes=' + received + '-';
       var u = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now();
@@ -180,7 +183,7 @@
         var msg = String((e && e.message) || e);
         if (received > progressedAt) { failStreak = 0; progressedAt = received; } else failStreak++;
         // GitHub Pages 偶发 503/截断：连续 5 次毫无进展即失败（交上层回退），有续传进展时最多重连 30 次
-        if (/^HTTP 4\d\d/.test(msg) || failStreak >= 5 || tries >= 30) throw e;
+        if (/^HTTP 4\d\d/.test(msg) || failStreak >= maxFailStreak || tries >= maxTries) throw e;
         return new Promise(function (res) { setTimeout(res, 250 * Math.min(tries, 6)); }).then(go);
       });
     }
@@ -204,8 +207,11 @@
   }
   // 大分片（≥1MB，如 raw 的 base-00.bin.gz 7.6MB）在慢速静态托管上单连接只有几十~百 KB/s：
   // 切成 1MB 的 Range 分块并发下载（每块独立断点续传重试），服务端不支持 Range 或失败时退回单连接 fetchOk。
-  function fetchRangeParallel(url, total, progress) {
+  function fetchRangeParallel(url, total, progress, fopts) {
     var CHUNK = 1024 * 1024, MAXCONC = 6;
+    var idleMs = (fopts && Number(fopts.idleMs)) || 25000;
+    var maxFailStreak = (fopts && Number(fopts.maxFailStreak)) || 5;
+    var maxTries = (fopts && Number(fopts.maxTries)) || 15;
     if (!(total > 0) || typeof fetch !== 'function' || typeof AbortController === 'undefined'){ var ne = new Error('no range'); ne.code = 'NORANGE'; return Promise.reject(ne); }
     var chunks = [];
     for (var s = 0; s < total; s += CHUNK) chunks.push({ s: s, e: Math.min(total, s + CHUNK) - 1, buf: null, got: 0 });
@@ -227,7 +233,7 @@
         function once() {
           tries++;
           var ctrl = new AbortController();
-          var abortReason = '', idleTimer = setTimeout(function () { abortReason = abortReason || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, 25000);
+          var abortReason = '', idleTimer = setTimeout(function () { abortReason = abortReason || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, idleMs);
           var headers = { Range: 'bytes=' + (c.s + c.got) + '-' + c.e };
           var u = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_rc=' + idx + '_' + tries + '_' + Date.now();
           return fetch(u, { cache: 'default', headers: headers, signal: ctrl.signal }).then(function (r) {
@@ -247,7 +253,7 @@
                 if (res.value && res.value.byteLength) {
                   parts.push(res.value); c.got += res.value.byteLength;
                   clearTimeout(idleTimer);
-                  idleTimer = setTimeout(function () { abortReason = abortReason || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, 25000);
+                  idleTimer = setTimeout(function () { abortReason = abortReason || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, idleMs);
                   report(false);
                 }
                 return pump();
@@ -267,7 +273,7 @@
             var msg = String((e && e.message) || e);
             if (abortReason) msg = abortReason;
             if (c.got > progressed) { failStreak = 0; progressed = c.got; } else failStreak++;
-            if (/^HTTP 4\d\d/.test(msg) || failStreak >= 5 || tries >= 15) { reject(new Error('分块下载失败 ' + idx + '：' + msg)); return; }
+            if (/^HTTP 4\d\d/.test(msg) || failStreak >= maxFailStreak || tries >= maxTries) { reject(new Error('分块下载失败 ' + idx + '：' + msg)); return; }
             setTimeout(function () {
               parts = []; c.got = 0; report(false);
               once();
@@ -300,13 +306,17 @@
     var prog = (opts && typeof opts.onProgress === 'function') ? function (rec, tot) { try { opts.onProgress(rel, rec, tot); } catch (e) {} } : null;
     function fetchNet() {
       var job;
+      // 多源场景下快速失败：连接停滞/超时几秒就交给外层切备用地址，避免卡在 0% 上百秒
+      var ff = !!(opts && (opts._failFast || opts.failFast));
+      var subOpts = ff ? { idleMs: 7000, maxFailStreak: 1, maxTries: 1 } : null;
       if (size >= 1048576 && /^https?:/i.test(url)) {
-        job = fetchRangeParallel(url, size, prog).catch(function () {
+        job = fetchRangeParallel(url, size, prog, subOpts).catch(function (e) {
+          if (ff && !(e && e.code === 'NORANGE')) throw e;
           // 并行分块失败（不支持 Range/某块多次超时）：退回单连接断点续传整片，不直接判定失败
-          return fetchOk(url, prog);
+          return fetchOk(url, prog, subOpts);
         });
       } else {
-        job = fetchOk(url, prog);
+        job = fetchOk(url, prog, subOpts);
       }
       return job;
     }
@@ -343,45 +353,76 @@
       });
     });
   }
+  // 某个根地址失败、备用地址成功后，记住本页会话的优选根地址，后续分片不再重复先撞坏源
+  var PREFERRED_SHARD_MODEL_BASE = Object.create(null);
   function fetchShard(base, rel, meta, opts) {
     // 同一分片可在多个根地址（CDN / 同源站点）下提供：逐个尝试，前一个失败自动切下一个
+    var roots = [];
+    function addRoot(root) {
+      if (root && roots.indexOf(root) < 0) roots.push(root);
+    }
+    var alts = (opts && opts._altBases) || [];
+    var prefRoot = PREFERRED_SHARD_MODEL_BASE[base];
+    if (prefRoot) addRoot(prefRoot);
+    addRoot(base);
+    for (var ai = 0; ai < alts.length; ai++) addRoot(alts[ai]);
     var urls = [];
-    function addUrl(root) {
+    for (var ri = 0; ri < roots.length; ri++) {
       try {
-        var h = new URL(rel, root).href;
+        var h = new URL(rel, roots[ri]).href;
         if (urls.indexOf(h) < 0) urls.push(h);
       } catch (e) {}
     }
-    addUrl(base);
-    var alts = (opts && opts._altBases) || [];
-    for (var ai = 0; ai < alts.length; ai++) addUrl(alts[ai]);
-    function fetchFromUrl(url) {
+    function fetchFromUrl(url, fopts) {
       var pool = null;
-      if (!(opts && opts.useWorkers === false) && /^https?:/i.test(url)) {
+      if (!(fopts && fopts._noPool) && !(opts && opts.useWorkers === false) && /^https?:/i.test(url)) {
         try {
           var accel = window.__SJ_MOBILE_ACCEL__;
           pool = accel && typeof accel.getPool === 'function' ? accel.getPool() : null;
         } catch (e) { pool = null; }
       }
-      if (!pool) return fetchShardMain(url, rel, meta, opts);
+      if (!pool) return fetchShardMain(url, rel, meta, fopts);
       var verify = !(opts && opts.verify === false);
       var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-      return pool.fetchShard(url, verify && meta && meta.sha256 ? { sha256: meta.sha256 } : null).then(function (res) {
+      var poolJob = pool.fetchShard(url, verify && meta && meta.sha256 ? { sha256: meta.sha256 } : null).then(function (res) {
         var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
         ACCEL.workerShards++;
         ACCEL.workerBytes += res.bytes || 0;
         ACCEL.workerMs += now - t0;
         return res.buf;
-      }).catch(function () {
-        ACCEL.fallbackShards++;
-        return fetchShardMain(url, rel, meta, opts);
+      });
+      if (!(fopts && fopts._failFast) && urls.length <= 1) {
+        return poolJob.catch(function () {
+          ACCEL.fallbackShards++;
+          return fetchShardMain(url, rel, meta, fopts);
+        });
+      }
+      // 多源快速失败：Worker 下载也加超时，超时直接走主线程同源快速重试/切备用地址
+      return new Promise(function (resolve, reject) {
+        var settled = false;
+        var timer = setTimeout(function () {
+          if (settled) return; settled = true;
+          ACCEL.fallbackShards++;
+          fetchShardMain(url, rel, meta, Object.assign({}, fopts, { _failFast: true })).then(resolve, reject);
+        }, 7000);
+        poolJob.then(function (buf) { if (settled) return; settled = true; clearTimeout(timer); resolve(buf); }, function () {
+          if (settled) return; settled = true; clearTimeout(timer); ACCEL.fallbackShards++;
+          fetchShardMain(url, rel, meta, Object.assign({}, fopts, { _failFast: true })).then(resolve, reject);
+        });
       });
     }
+    var multi = urls.length > 1;
     function attempt(i, lastErr) {
       if (i >= urls.length) return Promise.reject(lastErr || new Error('分片下载失败：' + rel));
-      return fetchFromUrl(urls[i]).catch(function (e) {
+      var fopts = multi ? Object.assign({}, opts, { _failFast: true }) : opts;
+      return fetchFromUrl(urls[i], fopts).then(function (buf) {
+        if (roots[i] && roots[i] !== base) PREFERRED_SHARD_MODEL_BASE[base] = roots[i];
+        else if (roots[i] === base && PREFERRED_SHARD_MODEL_BASE[base]) delete PREFERRED_SHARD_MODEL_BASE[base];
+        return buf;
+      }, function (e) {
         if (i + 1 < urls.length) {
           try { console.warn('分片地址失败，切换备用地址：' + rel + ' · ' + String((e && e.message) || e)); } catch (e2) {}
+          try { window.__SJ_LAST_SHARD_FAILOVER__ = { rel: rel, from: urls[i], to: urls[i + 1], reason: String((e && e.message) || e), at: Date.now() }; } catch (e3) {}
           return attempt(i + 1, e);
         }
         throw e;

@@ -7046,6 +7046,7 @@
     if (shardProgressiveConfident(gm) && gm.char) return gm;
     const charDone = Object.create(null);
     let lastChar = gm && gm.char;
+    let onlineExpertBatch = 1;
     for (let step = 0; step < 40; step++) {
       const candidateChars = [];
       if (gm && gm.char) candidateChars.push(gm.char);
@@ -7063,7 +7064,7 @@
       for (const ch of candidateChars) {
         if (charDone[ch]) continue;
         try {
-          const r = await api.ensureChar(ch, { maxExperts: 1 });
+          const r = await api.ensureChar(ch, { maxExperts: onlineExpertBatch });
           addedChar = true;
           if (!r || !r.remaining) charDone[ch] = true;
         } catch (e) { charDone[ch] = true; }
@@ -7072,6 +7073,8 @@
       const afterKey = afterStats ? (afterStats.loadedBlocks * 1000000 + afterStats.loadedExpertShards) : 0;
       if (addedChar && afterKey !== beforeKey) gm = bestGlyphModelMatch(slice);
       if (shardProgressiveConfident(gm)) break;
+      // 首批 1 个专家用于清晰样本快速定案；仍不自信的难样本改为每轮多专家并发补齐，避免逐片串行拖慢
+      onlineExpertBatch = 5;
       // 候选字变了但新候选的专家片尚未加载：继续循环先加载候选字对应片
       if (gm && gm.char && gm.char !== lastChar) { lastChar = gm.char; continue; }
       let pendingChar = false;
