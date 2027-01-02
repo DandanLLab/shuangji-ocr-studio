@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-V38.4-0ea5e9?style=for-the-badge">
+  <img alt="version" src="https://img.shields.io/badge/version-V38.5-0ea5e9?style=for-the-badge">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge">
   <img alt="offline" src="https://img.shields.io/badge/offline-file%3A%2F%2F-0f172a?style=for-the-badge&logo=html5&logoColor=white">
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A518-339933?style=for-the-badge&logo=nodedotjs&logoColor=white">
@@ -123,7 +123,7 @@ npm install github:DandanLLab/shuangji-ocr-studio
 |---|---|
 | **噪点与彩底** | 雪花噪点、水印、干扰线、验证码；轨迹 / 去噪专家拆分；白底、蓝底白字、红绿黄彩底与多底色分块归一化；干净图守卫不误擦字 |
 | **字形与符号** | 全字表 + 字体码表 + 笔画码表 + 几何画像；部首低权重专家不影响整字；横线 / 长破折号 / 等号 / 竖线中英混排专项 |
-| **训练与反哺** | 纯浏览器可自训；默认关闭的 Tesseract.js 教师模型只做打分、标注与三元对比，不改写运行时识别结果 |
+| **训练与反哺** | 纯浏览器可自训；**错题本 + 主动学习**自动收集低置信/教师分歧/教师失败切片，人工确认后进入当前数据集或导出训练集（不改写原文）；默认关闭的 Tesseract.js 教师模型只做打分、标注与三元对比，不改写运行时识别结果 |
 | **统一专家与导出** | 通用大模型统一仲裁 24 个专家（含字根结构、笔画轨迹、扩展字体集三类全覆盖专家）；支持大模型按需动态分片与 O(1) 快速寻片、量化档位、运行时二进制包、离线 `file://`、浏览器 SDK 与 npm / pip 双轨 API |
 
 > [!IMPORTANT]

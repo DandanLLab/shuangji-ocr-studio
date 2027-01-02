@@ -118,3 +118,10 @@
 - `web/app.js` 本轮修复：`idxAll` 过滤 `[\u31C0-\u31EF]`；`case_height` 参考高度 `/[A-Za-z0-9]/`；输出前 `normalizeLatinWidth`；`applyContextPrior` 信任保护跳过全角孪生候选；`runtime_logic.json` `rerank_trust_top1_min=0.97` + 重跑 `embed_big_model.py`。
 - 基准：`reports/codec_v382/bench_943.json` 942/942、`bench_captcha_eval.json` 120/120、`bench_captcha_common.json` 808/808；改代码后必须 fresh 重跑；单路 `--resume --batch 25`。
 - 开源：`docs/开源清单与白名单.md` / `model/open_source_whitelist.json`；默认 raw 不自动回退（`fallbackOnFailure=false`），8 档 PQ 为 V37.8 7,165 字表快照。
+
+## 2027-01-02 B2 错题本 · 主动学习（识别层/数据集）
+- 新增 `#errorBookCard` 面板与 `localStorage['shuangji_error_book_v1']` 错题队列（上限 240，含缩略图/候选/教师建议/状态）。
+- 自动采集：低置信（`tesseractAux.lowScoreThreshold` 默认 0.80）、候选分差小（`minGapThreshold` 默认 0.06）、教师逐片分歧、教师打标失败；基准调试模式（`__SJ_BENCH_DEBUG__`）跳过自动采集避免拖慢 942/843。
+- 人工确认才写入当前数据集（`kind=text`、`_user=true`、标签 `错题本,主动学习,...`；同图精确 bbox，跨会话用切片缩略图独立小图），不自动改写识别原文；确认样本直接复用现有 `#trainQuickBtn`，支持导出 `snow-glyph-dataset` 已确认训练集 JSON 与导入错题队列 JSON/JSONL。
+- 调试 `window.__SHUANGJI_ERROR_BOOK__`；自测 `node tools/error_book_selftest.mjs`（11/11）。新增独立评测集生成器 `tools/build_independent_eval_20270102.py`（40 张新分布短样本素材，见 `dataset/independent_eval_20270102/`）。
+

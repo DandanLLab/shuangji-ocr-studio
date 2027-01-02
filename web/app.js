@@ -1908,6 +1908,7 @@
     confApplyBtn: document.getElementById('confApplyBtn'), confSummary: document.getElementById('confSummary'),
     matchOutput: document.getElementById('matchOutput'), matchStatus: document.getElementById('matchStatus'),
     tessAuxToggle: document.getElementById('tessAuxToggle'), tessAuxStatus: document.getElementById('tessAuxStatus'), tessTeacherScoreBtn: document.getElementById('tessTeacherScoreBtn'), tessTeacherLabelBtn: document.getElementById('tessTeacherLabelBtn'), tessHardCasesBtn: document.getElementById('tessHardCasesBtn'), tessHardClearBtn: document.getElementById('tessHardClearBtn'), tessTeacherCacheClearBtn: document.getElementById('tessTeacherCacheClearBtn'), tessTeacherReport: document.getElementById('tessTeacherReport'), tessTeacherPanel: document.getElementById('tessTeacherPanel'),
+    errorBookSummary: document.getElementById('errorBookSummary'), errorBookFilter: document.getElementById('errorBookFilter'), errorBookCaptureBtn: document.getElementById('errorBookCaptureBtn'), errorBookRefreshBtn: document.getElementById('errorBookRefreshBtn'), errorBookExportBtn: document.getElementById('errorBookExportBtn'), errorBookExportConfirmedBtn: document.getElementById('errorBookExportConfirmedBtn'), errorBookImportBtn: document.getElementById('errorBookImportBtn'), errorBookImportInput: document.getElementById('errorBookImportInput'), errorBookTrainBtn: document.getElementById('errorBookTrainBtn'), errorBookStatus: document.getElementById('errorBookStatus'), errorBookList: document.getElementById('errorBookList'),
     sampleCount: document.getElementById('sampleCount'), sampleList: document.getElementById('sampleList')
   };
   const overlayCtx = dEls.boxOverlay.getContext('2d');
@@ -5217,6 +5218,7 @@
       const fp = teacherImageFp();
       const record = buildTeacherRecord(res, payload, fp);
       const saved = saveTeacherScoreRecord(record);
+      let ebAdded = 0; try { if (typeof errorBookAddTeacherDisagreements === 'function') ebAdded = errorBookAddTeacherDisagreements(record); } catch (e) {}
       try {
         lastRecognition.tesseractTeacher = {
           mode: res.mode || '', conf: res.conf != null ? Math.round(res.conf) : null, tessText: res.tessText || '',
@@ -5235,6 +5237,7 @@
       if (saved) notes.push('已保存到本机浏览器存储（localStorage，最多保留 30 张图片），刷新或下次打开同一张图片会自动读取；清除浏览器数据或点「清空教师结果缓存」前一直保留');
       else notes.push('本机浏览器存储空间不足，本次教师逐片结果仅保留在当前页面，建议先点「清空教师结果缓存」清理旧记录');
       if (hard && hard.saved) notes.push('已记录为教师难例（本地已存 ' + hard.count + ' 条，可点「导出教师难例 JSONL」）');
+      if (ebAdded) notes.push('已把 ' + ebAdded + ' 条教师分歧切片加入「错题本 · 主动学习」待确认队列（只读记录，不自动改写识别结果）');
       else if (hard && hard.reason) notes.push('难例记录：' + hard.reason);
       setTessTeacherReport(teacherReportText(record, notes.join('\n')));
       if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = '教师打分完成：一致 ' + (ts.agree || 0) + '/' + ((record.picked && record.picked.length) || ts.total || 0) + ' 片（全部 ' + ((record.allSlices && record.allSlices.length) || record.teacherScores.length) + ' 片逐片结果已全部显示）；不改写识别结果';
@@ -5291,8 +5294,8 @@
       const cfg = tesseractAuxCfg();
       const minConf = cfg.teacherLabelMinConf != null ? cfg.teacherLabelMinConf : 75;
       window.__SJ_TESSERACT_TEACHER_LAST__ = { kind: 'label', text: tessText, confidence: conf, confidenceRaw: confRaw, words: out.words || [], lines: out.lines || [], charConfs: out.charConfs || null, t: Date.now() };
-      if (!tessText){ setTessTeacherReport('Tesseract 教师打标：教师未识别出文字，未保存样本。'); return; }
-      if (conf < minConf){ setTessTeacherReport('Tesseract 教师打标：整行置信 ' + Math.round(conf) + '% 低于阈值 ' + minConf + '%，未保存样本；教师结果：「' + tessText + '」'); return; }
+      if (!tessText){ setTessTeacherReport('Tesseract 教师打标：教师未识别出文字，未保存样本。'); try { if (typeof errorBookAddTeacherLabelFailure === 'function') errorBookAddTeacherLabelFailure('教师未识别出文字', { tessText: '', conf: conf }); } catch (e) {} return; }
+      if (conf < minConf){ setTessTeacherReport('Tesseract 教师打标：整行置信 ' + Math.round(conf) + '% 低于阈值 ' + minConf + '%，未保存样本；教师结果：「' + tessText + '」'); try { if (typeof errorBookAddTeacherLabelFailure === 'function') errorBookAddTeacherLabelFailure('教师整行置信低于阈值 ' + minConf + '%', { tessText: tessText, conf: conf }); } catch (e) {} return; }
       const slices = (lastRecognition && lastRecognition.slices) || (lastResult && lastResult.slices) || [];
       if (!slices.length){
         if (dEls.labelInput){ dEls.labelInput.value = tessText; dEls.labelInput.dataset.auto = '1'; }
@@ -5320,6 +5323,7 @@
       else msg += '无法逐片对齐';
       msg += '；未写入数据集（避免脏标签），可人工核对后保存。';
       setTessTeacherReport(msg);
+      try { if (typeof errorBookAddTeacherLabelFailure === 'function') errorBookAddTeacherLabelFailure((per && per.skipped) === 'count-mismatch' ? '切分与教师字数不一致' : ((per && per.skipped) === 'align-incomplete' ? '逐片对齐不完整' : '无法逐片对齐'), { localText: localText, tessText: tessText, conf: conf }); } catch (e) {}
     } catch (e) { setTessTeacherReport('Tesseract 教师打标失败：' + String((e && e.message) || e)); }
   }
   function exportTeacherHardCases(){
@@ -5348,6 +5352,497 @@
     if (dEls.tessTeacherLabelBtn) dEls.tessTeacherLabelBtn.disabled = !on;
     if (dEls.tessAuxStatus) dEls.tessAuxStatus.textContent = on ? '教师模型已开启：只做教师打分/打标/难例挖掘，反哺数据集与训练，不改写识别结果' : '教师模型已关闭（默认）：不加载 Tesseract 资源，不参与识别与训练';
   }
+
+  /* ---------- 错题本 · 主动学习（B2） ----------
+   * 聚合三类主动学习信号：低置信/候选分差小切片、教师逐片分歧、教师打标失败；
+   * 所有条目先进入待确认队列（localStorage 持久化），人工确认才写入当前数据集；
+   * 确认样本复用现有「快速训练当前数据集」入口；教师结果只读，不自动改正识别原文。 */
+  const ERROR_BOOK_KEY = 'shuangji_error_book_v1';
+  const ERROR_BOOK_MAX = 240;
+  function errorBookCfg(){
+    try {
+      const c = ((window.__SHUANGJI_CONFIG__ || {}).frontend || {}).tesseractAux || {};
+      const eb = ((window.__SHUANGJI_CONFIG__ || {}).frontend || {}).errorBook || {};
+      return Object.assign({
+        lowScoreThreshold: c.lowScoreThreshold != null ? c.lowScoreThreshold : 0.80,
+        minGapThreshold: c.minGapThreshold != null ? c.minGapThreshold : 0.06,
+        maxItems: ERROR_BOOK_MAX
+      }, eb);
+    } catch (e) { return { lowScoreThreshold: 0.80, minGapThreshold: 0.06, maxItems: ERROR_BOOK_MAX }; }
+  }
+  function errorBookSourceLabel(src){
+    return ({
+      'low-confidence': '低置信', 'low-gap': '分差小', 'teacher-disagree': '教师分歧',
+      'teacher-label-fail': '教师失败', 'user-flag': '手动采集', 'manual': '当前采集'
+    })[src] || (src || '错题');
+  }
+  function readErrorBook(){
+    try {
+      const v = JSON.parse(localStorage.getItem(ERROR_BOOK_KEY) || '[]');
+      if (Array.isArray(v)) return v.filter(x => x && typeof x === 'object').map(x => {
+        if (!x.id) x.id = uid('eb');
+        if (!x.status || ['pending', 'confirmed', 'ignored'].indexOf(x.status) < 0) x.status = 'pending';
+        if (!x.t) x.t = Date.now();
+        return x;
+      });
+    } catch (e) {}
+    return [];
+  }
+  function writeErrorBook(list){
+    const max = Math.max(20, Number(errorBookCfg().maxItems) || ERROR_BOOK_MAX);
+    let arr = Array.isArray(list) ? list.slice() : [];
+    if (arr.length > max) arr = arr.slice(0, max);
+    try { localStorage.setItem(ERROR_BOOK_KEY, JSON.stringify(arr)); return true; }
+    catch (e) {
+      try {
+        // 空间不足时仍保留待确认条目，并逐级精简缩略图
+        arr = arr.slice(0, Math.max(20, Math.floor(max / 2))).map((x, i) => i < 40 ? x : Object.assign({}, x, { thumb: '' }));
+        localStorage.setItem(ERROR_BOOK_KEY, JSON.stringify(arr)); return true;
+      } catch (e2) { return false; }
+    }
+  }
+  function errorBookNormalizeCands(cands){
+    const out = [];
+    (Array.isArray(cands) ? cands : []).forEach(c => {
+      if (!c) return;
+      const ch = c.char != null ? c.char : (c.label != null ? c.label : '');
+      if (!ch) return;
+      const sc = Number(c.score != null ? c.score : 0);
+      if (!out.some(x => x.char === ch)) out.push({ char: String(ch), score: isFinite(sc) ? sc : 0 });
+    });
+    return out.sort((a, b) => b.score - a.score).slice(0, 12);
+  }
+  function errorBookDedupeKey(it){
+    return [it.imageFp || it.imageName || '', it.sliceIndex != null ? it.sliceIndex : '', it.source || '',
+      it.localChar || '', it.teacherChar || '', it.suggestedChar || '', it.why || ''].join('|');
+  }
+  function errorBookThumbFromCurrent(cell){
+    try {
+      if (!originalImageData || !cell || !(cell.w > 0) || !(cell.h > 0)) return '';
+      return makeThumbFromImageData(originalImageData, { x: Math.max(0, cell.x | 0), y: Math.max(0, cell.y | 0), w: Math.max(1, cell.w | 0), h: Math.max(1, cell.h | 0) }) || '';
+    } catch (e) { return ''; }
+  }
+  function errorBookNormalizeItem(raw){
+    const it = Object.assign({}, raw || {});
+    if (!it.id) it.id = uid('eb');
+    if (!it.t) it.t = Date.now();
+    if (!it.source) it.source = 'manual';
+    if (!it.status || ['pending', 'confirmed', 'ignored'].indexOf(it.status) < 0) it.status = 'pending';
+    it.sliceIndex = it.sliceIndex != null ? Number(it.sliceIndex) : 0;
+    it.localChar = String(it.localChar != null ? it.localChar : '');
+    it.localScore = Number(it.localScore != null ? it.localScore : (it.score != null ? it.score : 0));
+    if (!isFinite(it.localScore)) it.localScore = 0;
+    it.gap = Number(it.gap != null ? it.gap : 1);
+    if (!isFinite(it.gap)) it.gap = 1;
+    it.candidates = errorBookNormalizeCands(it.candidates);
+    it.teacherChar = String(it.teacherChar != null ? it.teacherChar : '');
+    it.suggestedChar = String(it.suggestedChar != null ? it.suggestedChar : (it.teacherChar || ''));
+    it.label = String(it.label != null ? it.label : '');
+    it.note = String(it.note != null ? it.note : '');
+    if (it.cell && typeof it.cell === 'object') it.cell = { x: Number(it.cell.x) || 0, y: Number(it.cell.y) || 0, w: Number(it.cell.w) || 0, h: Number(it.cell.h) || 0 };
+    return it;
+  }
+  function addErrorBookItems(rawList, opts){
+    opts = opts || {};
+    const incoming = (Array.isArray(rawList) ? rawList : [rawList]).filter(Boolean).map(errorBookNormalizeItem);
+    if (!incoming.length) return 0;
+    let list = readErrorBook();
+    const seen = new Set(list.map(errorBookDedupeKey));
+    let added = 0;
+    incoming.forEach(it => {
+      const key = errorBookDedupeKey(it);
+      if (seen.has(key)) return;
+      seen.add(key);
+      list.unshift(it);
+      added++;
+    });
+    if (added){
+      writeErrorBook(list);
+      if (!opts.silentUI && dEls.errorBookList) renderErrorBook();
+    }
+    return added;
+  }
+  function addErrorBookItem(raw, opts){ return addErrorBookItems([raw], opts); }
+  function errorBookCaptureFromRecognition(rec, opts){
+    opts = opts || {};
+    if (!rec || !Array.isArray(rec.results) || !rec.results.length) return [];
+    // 基准脚本自带调试标志；除非显式强制，避免在 942/843 全量基准里写大量浏览器存储拖慢测量
+    if (!opts.force && window.__SJ_BENCH_DEBUG__) return [];
+    const cfg = errorBookCfg();
+    const fp = teacherImageFp();
+    const slices = Array.isArray(rec.slices) ? rec.slices : [];
+    const raw = [];
+    rec.results.forEach(r => {
+      if (!r || !r.best || !r.best.item || !r.best.item.s) return;
+      const ch = String(r.best.item.s.label || '');
+      if (!ch) return;
+      const score = Number(r.score != null ? r.score : (r.best.score != null ? r.best.score : 0));
+      const cands = errorBookNormalizeCands((r.candidates && r.candidates.length ? r.candidates : (r.best && r.best.candidates)) || []);
+      let gap = 1;
+      if (cands.length >= 2){
+        const second = cands.find(c => c.char !== ch);
+        if (second) gap = score - Number(second.score || 0);
+      } else if (cands.length === 1 && cands[0].char !== ch) gap = 0;
+      const low = score < Number(cfg.lowScoreThreshold != null ? cfg.lowScoreThreshold : 0.80);
+      const smallGap = gap < Number(cfg.minGapThreshold != null ? cfg.minGapThreshold : 0.06);
+      if (!opts.forceAll && !low && !smallGap) return;
+      const sl = slices.find(s => s && s.index === r.index) || slices[r.index] || null;
+      const cell = sl && sl.cell ? { x: sl.cell.x, y: sl.cell.y, w: sl.cell.w, h: sl.cell.h } : null;
+      const source = low ? 'low-confidence' : 'low-gap';
+      const secondCh = cands.find(c => c.char !== ch);
+      raw.push({
+        source: opts.forceAll && opts.source ? opts.source : source,
+        status: 'pending', imageFp: fp, imageName: currentImageName || '', imageId: currentImageId || '',
+        imageW: originalImageData ? originalImageData.width : 0, imageH: originalImageData ? originalImageData.height : 0,
+        sliceIndex: r.index != null ? r.index : 0, cell,
+        localChar: ch, localScore: score, gap: gap, candidates: cands,
+        suggestedChar: secondCh ? secondCh.char : '', teacherChar: '', verdict: '', why: low ? 'low-score' : 'small-gap',
+        note: '本地识别「' + ch + '」置信 ' + Math.round(score * 100) + '%，候选分差 ' + Math.round(Math.max(0, gap) * 100) + '%' + (secondCh ? '，次选「' + secondCh.char + '」' : ''),
+        thumb: errorBookThumbFromCurrent(cell)
+      });
+    });
+    if (!raw.length) return [];
+    const added = addErrorBookItems(raw, { silentUI: true });
+    if (!opts.silentUI && dEls.errorBookList) renderErrorBook();
+    return added;
+  }
+  function errorBookAddTeacherDisagreements(rec){
+    if (!rec || !Array.isArray(rec.teacherScores)) return 0;
+    const fp = rec.fp || teacherImageFp();
+    const slices = (lastResult && Array.isArray(lastResult.slices)) ? lastResult.slices : [];
+    const pickedArr = Array.isArray(rec.picked) ? rec.picked : [];
+    const raw = [];
+    rec.teacherScores.forEach(s => {
+      if (!s || !s.verdict || s.verdict === 'agree' || s.verdict === 'no-slice') return;
+      const si = s.sliceIndex != null ? s.sliceIndex : (s.pos != null ? s.pos : 0);
+      const pk = pickedArr.find(p => p && p.index === si) || pickedArr[s.pos] || null;
+      const sl = slices.find(x => x && x.index === si) || null;
+      const cell = sl && sl.cell ? { x: sl.cell.x, y: sl.cell.y, w: sl.cell.w, h: sl.cell.h } : null;
+      const localCh = s.local != null ? s.local : (pk && pk.label != null ? pk.label : '');
+      const teacherCh = s.teacher != null ? s.teacher : '';
+      raw.push({
+        source: 'teacher-disagree', status: 'pending', imageFp: fp, imageName: rec.image || currentImageName || '',
+        imageId: currentImageId || '', imageW: rec.w || (originalImageData ? originalImageData.width : 0), imageH: rec.h || (originalImageData ? originalImageData.height : 0),
+        sliceIndex: si, cell, localChar: localCh, localScore: s.localScore != null ? s.localScore : (pk ? pk.score || 0 : 0),
+        gap: s.gap != null ? s.gap : 0, candidates: errorBookNormalizeCands((pk && pk.candidates) || []),
+        suggestedChar: teacherCh, teacherChar: teacherCh, verdict: s.verdict || '', why: s.why || '',
+        note: '教师逐片分歧：本地「' + localCh + '」→ 教师「' + (teacherCh || '空') + '」 · ' + (s.verdict || '') + (s.why ? '/' + s.why : '') + '（教师结果只读，不自动改写）',
+        thumb: errorBookThumbFromCurrent(cell)
+      });
+    });
+    if (!raw.length) return 0;
+    const n = addErrorBookItems(raw, { silentUI: true });
+    if (dEls.errorBookList) renderErrorBook();
+    return n;
+  }
+  function errorBookAddTeacherLabelFailure(reason, info){
+    info = info || {};
+    const slices = (lastResult && Array.isArray(lastResult.slices)) ? lastResult.slices : [];
+    const first = slices[0] || null;
+    const cell = first && first.cell ? { x: first.cell.x, y: first.cell.y, w: first.cell.w, h: first.cell.h } : null;
+    const localText = String(info.localText != null ? info.localText : '');
+    const tessText = String(info.tessText != null ? info.tessText : '');
+    const item = {
+      source: 'teacher-label-fail', status: 'pending', imageFp: info.fp || teacherImageFp(), imageName: info.imageName || currentImageName || '',
+      imageId: currentImageId || '', imageW: originalImageData ? originalImageData.width : 0, imageH: originalImageData ? originalImageData.height : 0,
+      sliceIndex: info.sliceIndex != null ? info.sliceIndex : 0, cell,
+      localChar: localText.slice(0, 12), localScore: info.conf != null ? Number(info.conf) / 100 : 0,
+      gap: 0, candidates: [], suggestedChar: tessText.slice(0, 12), teacherChar: tessText.slice(0, 12),
+      verdict: 'teacher-label-fail', why: reason || 'teacher-fail',
+      note: '教师打标失败：' + (reason || '未保存') + (tessText ? '；教师结果「' + tessText + '」' : '') + '（未自动写入数据集/未自动改正原文）',
+      thumb: errorBookThumbFromCurrent(cell)
+    };
+    const n = addErrorBookItem(item, { silentUI: true });
+    if (dEls.errorBookList) renderErrorBook();
+    return n;
+  }
+  function errorBookOverlap(a, b){
+    const ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+    const iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    const inter = ix * iy;
+    return inter > 0 && inter >= 0.5 * Math.min(Math.max(1, a.w * a.h), Math.max(1, b.w * b.h));
+  }
+  function errorBookWriteSampleToDataset(item, label){
+    const ds = activeDataset();
+    if (!ds) return { ok: false, error: '当前没有可用数据集' };
+    const fpNow = teacherImageFp();
+    const sameImg = !!(originalImageData && item.cell && item.cell.w > 0 && item.cell.h > 0 && ((item.imageFp && item.imageFp === fpNow) || (!item.imageFp && item.imageName && item.imageName === currentImageName)));
+    let imageRec = null, box = null, thumb = item.thumb || '';
+    if (sameImg){
+      imageRec = ensureCurrentImageInDataset(ds);
+      box = { x: Math.max(0, item.cell.x | 0), y: Math.max(0, item.cell.y | 0), w: Math.max(1, item.cell.w | 0), h: Math.max(1, item.cell.h | 0) };
+      thumb = errorBookThumbFromCurrent(box) || thumb;
+    } else if (item.thumb){
+      const imgId = 'ebimg_' + String(item.id || item.imageFp || 'x').replace(/[^A-Za-z0-9_-]/g, '_');
+      let rec = (ds.images || []).find(im => im && im.id === imgId);
+      if (!rec){
+        rec = { id: imgId, name: '错题切片 · ' + (item.imageName || '未知图片'), width: 120, height: 90, dataUrl: item.thumb, created: Date.now(), _user: true, _errorBook: true };
+        ds.images = ds.images || []; ds.images.push(rec);
+      }
+      imageRec = rec; box = { x: 0, y: 0, w: 120, h: 90 };
+    } else if (item.cell && originalImageData){
+      imageRec = ensureCurrentImageInDataset(ds);
+      box = { x: Math.max(0, item.cell.x | 0), y: Math.max(0, item.cell.y | 0), w: Math.max(1, item.cell.w | 0), h: Math.max(1, item.cell.h | 0) };
+    } else {
+      return { ok: false, error: '该错题缺少切片位置和缩略图，无法写入样本' };
+    }
+    ds.samples = ds.samples || [];
+    ds.samples = ds.samples.filter(s => {
+      if (!s || s.imageId !== imageRec.id || (s.kind || 'text') !== 'text') return true;
+      return !errorBookOverlap(s, box);
+    });
+    const sample = {
+      id: uid('s'), imageId: imageRec.id, x: box.x, y: box.y, w: box.w, h: box.h,
+      label: String(label || '').trim(), kind: 'text', tags: '错题本,主动学习,' + (item.source || 'manual'),
+      note: '错题本确认（' + errorBookSourceLabel(item.source) + '）：原识别「' + (item.localChar || '') + '」' + (item.teacherChar ? '，教师「' + item.teacherChar + '」' : '') + (item.why ? '，信号 ' + item.why : ''),
+      thumb: thumb || '', created: Date.now(), _user: true, _errorBook: true, errorBookId: item.id
+    };
+    ds.samples.push(sample);
+    sampleMaskCache.clear();
+    persistStore();
+    try { renderDatasetUI(); drawOverlay(); updateSelectionInfo(); } catch (e) {}
+    return { ok: true, datasetName: ds.name, sampleId: sample.id, imageId: imageRec.id, box };
+  }
+  function confirmErrorBookItem(id, label){
+    const list = readErrorBook();
+    const item = list.find(x => x.id === id);
+    if (!item) return { ok: false, error: '错题条目不存在' };
+    const lab = String(label != null ? label : (item.suggestedChar || item.teacherChar || item.localChar || '')).trim();
+    if (!lab) return { ok: false, error: '确认标签不能为空' };
+    const wr = errorBookWriteSampleToDataset(item, lab);
+    if (!wr.ok) return wr;
+    item.status = 'confirmed'; item.label = lab; item.confirmedAt = Date.now(); item.confirmedIn = wr.datasetName;
+    writeErrorBook(list);
+    renderErrorBook();
+    const msg = '已确认「' + lab + '」并写入数据集「' + wr.datasetName + '」1 条错题样本（不改写当前识别原文）；可直接点「用已确认样本快速训练」复用现有训练入口。';
+    if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = msg;
+    if (dEls.matchStatus) dEls.matchStatus.textContent = msg;
+    return { ok: true, label: lab, written: wr };
+  }
+  function setErrorBookStatus(id, status){
+    const list = readErrorBook();
+    const item = list.find(x => x.id === id);
+    if (!item) return false;
+    item.status = status;
+    writeErrorBook(list);
+    renderErrorBook();
+    if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '错题条目已标记为「' + ({ pending: '待确认', confirmed: '已确认', ignored: '已忽略' }[status] || status) + '」。';
+    return true;
+  }
+  function deleteErrorBookItem(id){
+    const list = readErrorBook().filter(x => x.id !== id);
+    writeErrorBook(list);
+    renderErrorBook();
+    if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '已删除错题条目。';
+  }
+  function errorBookSummary(){
+    const list = readErrorBook();
+    const c = { total: list.length, pending: 0, confirmed: 0, ignored: 0 };
+    list.forEach(x => { if (x.status === 'pending') c.pending++; else if (x.status === 'confirmed') c.confirmed++; else if (x.status === 'ignored') c.ignored++; });
+    return c;
+  }
+  function renderErrorBook(){
+    const listEl = dEls.errorBookList; if (!listEl) return;
+    const all = readErrorBook();
+    const c = errorBookSummary();
+    if (dEls.errorBookSummary) dEls.errorBookSummary.textContent = '错题本：待确认 ' + c.pending + ' · 已确认 ' + c.confirmed + ' · 已忽略 ' + c.ignored;
+    const filter = (dEls.errorBookFilter && dEls.errorBookFilter.value) || 'pending';
+    const items = all.filter(x => filter === 'all' ? true : x.status === filter).sort((a, b) => (b.t || 0) - (a.t || 0));
+    listEl.innerHTML = '';
+    if (!items.length){
+      listEl.innerHTML = '<div class="error-book-empty">' + (all.length ? '当前筛选下没有错题条目；可切换「全部」查看。' : '暂无错题记录：识别出现低置信/分差小切片，或教师打分出现分歧/失败时会自动进入待确认队列；也可点「把当前识别结果加入错题本」手动采集。') + '</div>';
+      return;
+    }
+    items.slice(0, 120).forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'eb-card ' + (item.status === 'confirmed' ? 'confirmed' : item.status === 'ignored' ? 'ignored' : '');
+      const srcLabel = errorBookSourceLabel(item.source);
+      const badgeCls = item.source === 'teacher-disagree' ? 'teacher' : item.source === 'teacher-label-fail' ? 'fail' : item.status === 'confirmed' ? 'ok' : '';
+      const scorePct = item.localScore != null ? Math.round(Number(item.localScore) * 100) : null;
+      const gapPct = item.gap != null ? Math.round(Math.max(0, Number(item.gap)) * 100) : null;
+      let html = '<div class="eb-head"><span class="eb-badge ' + badgeCls + '">' + escTxt(srcLabel) + '</span>' +
+        '<span class="eb-meta">' + escTxt(item.imageName || '未命名图片') + ' · 第' + ((item.sliceIndex | 0) + 1) + '片' + (item.status === 'confirmed' ? ' · 已确认' : item.status === 'ignored' ? ' · 已忽略' : '') + '</span></div>';
+      if (item.thumb) html += '<img class="eb-img" alt="错题切片" src="' + item.thumb + '">';
+      html += '<div class="eb-row"><span class="eb-char">' + escTxt(item.localChar || '空') + '</span>' +
+        (scorePct != null ? '<span>本地分 ' + scorePct + '%</span>' : '') +
+        (gapPct != null ? '<span>分差 ' + gapPct + '%</span>' : '') +
+        (item.teacherChar ? '<span>教师建议「' + escTxt(item.teacherChar) + '」</span>' : '') + '</div>';
+      if (item.candidates && item.candidates.length){
+        html += '<div class="eb-cands">' + item.candidates.slice(0, 6).map(cd => '<span class="eb-cand">' + escTxt(cd.char) + ' ' + Math.round((cd.score || 0) * 100) + '%</span>').join('') + '</div>';
+      }
+      if (item.source === 'teacher-label-fail' && item.note) html += '<div class="eb-suggest">' + escTxt(item.note) + '</div>';
+      else if (item.note) html += '<div class="eb-meta">' + escTxt(item.note) + '</div>';
+      if (item.suggestedChar && item.suggestedChar !== item.localChar && item.source !== 'teacher-label-fail') html += '<div class="eb-suggest">建议候选「' + escTxt(item.suggestedChar) + '」 · 仅建议，不自动改写</div>';
+      const defaultLabel = item.status === 'confirmed' ? (item.label || item.suggestedChar || item.localChar || '') : (item.suggestedChar || item.teacherChar || item.localChar || '');
+      if (item.status === 'confirmed'){
+        html += '<div class="eb-row">确认标签：<b class="eb-char">' + escTxt(item.label || '') + '</b>' + (item.confirmedIn ? '<span>已写入「' + escTxt(item.confirmedIn) + '」</span>' : '') + '</div>';
+        html += '<div class="eb-actions"><button type="button" class="btn sm" data-eb-act="restore">恢复待确认</button><button type="button" class="btn sm ghost" data-eb-act="delete">删除</button></div>';
+      } else if (item.status === 'ignored'){
+        html += '<div class="eb-actions"><button type="button" class="btn sm" data-eb-act="restore">恢复待确认</button><button type="button" class="btn sm ghost" data-eb-act="delete">删除</button></div>';
+      } else {
+        html += '<div class="eb-edit-row"><input type="text" class="eb-label-input" value="' + escTxt(defaultLabel) + '" placeholder="确认/修改标签"></div>';
+        html += '<div class="eb-actions"><button type="button" class="btn sm primary" data-eb-act="confirm">确认入库</button><button type="button" class="btn sm" data-eb-act="ignore">忽略</button><button type="button" class="btn sm ghost" data-eb-act="delete">删除</button></div>';
+      }
+      card.innerHTML = html;
+      card.addEventListener('click', (ev) => {
+        const b = ev.target && ev.target.closest ? ev.target.closest('button[data-eb-act]') : null;
+        if (!b) return;
+        const act = b.getAttribute('data-eb-act');
+        if (act === 'confirm'){
+          const inp = card.querySelector('.eb-label-input');
+          const r = confirmErrorBookItem(item.id, inp ? inp.value : '');
+          if (!r.ok && dEls.errorBookStatus) dEls.errorBookStatus.textContent = '确认失败：' + (r.error || '未知错误');
+        } else if (act === 'ignore') setErrorBookStatus(item.id, 'ignored');
+        else if (act === 'restore') setErrorBookStatus(item.id, 'pending');
+        else if (act === 'delete') deleteErrorBookItem(item.id);
+      });
+      listEl.appendChild(card);
+    });
+  }
+  function errorBookDownload(name, text, mime){
+    const blob = new Blob([text], { type: mime || 'application/octet-stream' });
+    const a = document.createElement('a');
+    a.download = name; a.href = URL.createObjectURL(blob); a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function errorBookExportQueue(){
+    const list = readErrorBook();
+    if (!list.length){ if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '错题本为空，暂无可导出队列。'; return 0; }
+    const text = list.map(x => JSON.stringify(x)).join('\n') + '\n';
+    const d = new Date(); const pad = n => String(n).padStart(2, '0');
+    errorBookDownload('shuangji_error_book_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.jsonl', text, 'application/x-ndjson');
+    if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '已导出错题队列 ' + list.length + ' 条 JSONL（含状态、候选、教师建议与切片缩略图；可再导入或用于训练分析）。';
+    return list.length;
+  }
+  function errorBookConfirmedDatasetPayload(){
+    const confirmed = readErrorBook().filter(x => x.status === 'confirmed' && x.label);
+    const ds = { id: uid('ds'), name: '错题本已确认样本 ' + new Date().toLocaleString(), category: 'glyph_text', description: '错题本 · 主动学习确认样本，可直接导入当前数据集或复用现有训练入口', created: Date.now(), images: [], samples: [] };
+    confirmed.forEach((item, i) => {
+      let imageId = '';
+      if (item.thumb){
+        imageId = 'ebexp_img_' + i;
+        ds.images.push({ id: imageId, name: '错题切片 · ' + (item.imageName || i), width: 120, height: 90, dataUrl: item.thumb });
+      }
+      ds.samples.push({
+        id: 'ebexp_s_' + i, imageId: imageId || ('ebexp_noimg_' + i),
+        x: imageId ? 0 : (item.cell ? item.cell.x : 0), y: imageId ? 0 : (item.cell ? item.cell.y : 0),
+        w: imageId ? 120 : (item.cell ? item.cell.w : 32), h: imageId ? 90 : (item.cell ? item.cell.h : 32),
+        label: String(item.label || '').trim(), kind: 'text', tags: '错题本,主动学习,' + (item.source || 'manual'),
+        note: '错题本确认：' + (item.localChar || '') + ' → ' + (item.label || '') + (item.teacherChar ? '（教师建议 ' + item.teacherChar + '）' : ''),
+        thumb: item.thumb || '', created: item.confirmedAt || item.t || Date.now(), _user: true
+      });
+    });
+    return { format: 'snow-glyph-dataset', version: 1, exportedAt: new Date().toISOString(), datasets: [ds], itemCount: confirmed.length };
+  }
+  function errorBookExportConfirmedDataset(){
+    const payload = errorBookConfirmedDatasetPayload();
+    if (!payload.itemCount){ if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '还没有已确认错题；先在待确认队列点「确认入库」。'; return 0; }
+    const d = new Date(); const pad = n => String(n).padStart(2, '0');
+    errorBookDownload('shuangji_error_book_confirmed_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.json', JSON.stringify(payload), 'application/json');
+    if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '已导出已确认错题训练集 JSON（' + payload.itemCount + ' 条文字样本，format=snow-glyph-dataset），可在「数据集管理 → 导入数据集」导入或直接用于训练。';
+    return payload.itemCount;
+  }
+  function errorBookParseImportText(text, fileName){
+    let incoming = [];
+    const t = String(text || '').trim();
+    if (!t) return incoming;
+    try {
+      const o = JSON.parse(t);
+      if (Array.isArray(o)) incoming = o;
+      else if (o && Array.isArray(o.items)) incoming = o.items;
+      else if (o && Array.isArray(o.datasets)) incoming = []; // 训练集 JSON 不是错题队列
+    } catch (e) {
+      t.split(/\r?\n/).forEach(line => { line = line.trim(); if (!line) return; try { const o = JSON.parse(line); if (o && typeof o === 'object') incoming.push(o); } catch (e2) {} });
+    }
+    if (!incoming.length && fileName) {
+      // 也允许导入「错题本已确认训练集」JSON：转成已确认错题队列条目
+      try {
+        const o = JSON.parse(t);
+        if (o && Array.isArray(o.datasets)) {
+          o.datasets.forEach(ds => (ds.samples || []).forEach(smp => {
+            if (!smp || (smp.kind || 'text') !== 'text' || !smp.label) return;
+            const img = (ds.images || []).find(im => im.id === smp.imageId);
+            incoming.push({
+              source: 'user-flag', status: 'confirmed', imageFp: 'import:' + (img && img.id || smp.imageId || ''), imageName: (img && img.name) || '导入错题集',
+              sliceIndex: 0, cell: { x: smp.x || 0, y: smp.y || 0, w: smp.w || 32, h: smp.h || 32 },
+              localChar: smp.label, label: smp.label, suggestedChar: smp.label, note: smp.note || '从已确认训练集导入',
+              thumb: smp.thumb || (img && img.dataUrl) || ''
+            });
+          }));
+        }
+      } catch (e3) {}
+    }
+    return incoming;
+  }
+  async function errorBookImportFiles(files){
+    const arr = Array.from(files || []);
+    let added = 0, errs = 0;
+    for (const file of arr){
+      try {
+        const txt = await file.text();
+        const incoming = errorBookParseImportText(txt, file.name);
+        if (!incoming.length){ errs++; continue; }
+        const normalized = incoming.map(x => errorBookNormalizeItem(Object.assign({}, x, { id: x.id || uid('eb'), status: x.status || (x.label ? 'confirmed' : 'pending') })));
+        added += addErrorBookItems(normalized, { silentUI: true });
+      } catch (e) { errs++; }
+    }
+    renderErrorBook();
+    if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '导入错题队列完成：新增 ' + added + ' 条' + (errs ? '，失败 ' + errs + ' 个文件' : '') + '（自动按内容去重；已确认条目不自动改写当前识别）。';
+    return { added: added, errs: errs };
+  }
+  function errorBookCaptureCurrent(){
+    if (!lastRecognition || !Array.isArray(lastRecognition.results) || !lastRecognition.results.length){
+      if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '当前还没有识别结果：请先完成一次识别，再采集到错题本。';
+      return 0;
+    }
+    const added = errorBookCaptureFromRecognition(lastRecognition, { force: true, forceAll: true, source: 'user-flag', silentUI: true });
+    renderErrorBook();
+    if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '已把当前识别结果采集到错题本：新增 ' + added + ' 条（已跳过重复），全部进入待确认队列，未改写识别原文。';
+    return added;
+  }
+  function initErrorBookUI(){
+    if (dEls.errorBookRefreshBtn) dEls.errorBookRefreshBtn.addEventListener('click', renderErrorBook);
+    if (dEls.errorBookFilter) dEls.errorBookFilter.addEventListener('change', renderErrorBook);
+    if (dEls.errorBookCaptureBtn) dEls.errorBookCaptureBtn.addEventListener('click', errorBookCaptureCurrent);
+    if (dEls.errorBookExportBtn) dEls.errorBookExportBtn.addEventListener('click', errorBookExportQueue);
+    if (dEls.errorBookExportConfirmedBtn) dEls.errorBookExportConfirmedBtn.addEventListener('click', errorBookExportConfirmedDataset);
+    if (dEls.errorBookImportBtn) dEls.errorBookImportBtn.addEventListener('click', () => { if (dEls.errorBookImportInput) dEls.errorBookImportInput.click(); });
+    if (dEls.errorBookImportInput) dEls.errorBookImportInput.addEventListener('change', async () => {
+      const files = dEls.errorBookImportInput.files;
+      await errorBookImportFiles(files);
+      dEls.errorBookImportInput.value = '';
+    });
+    if (dEls.errorBookTrainBtn) dEls.errorBookTrainBtn.addEventListener('click', () => {
+      const c = errorBookSummary();
+      if (!c.confirmed){ if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '还没有已确认错题；先在待确认队列确认入库，再点此按钮。'; return; }
+      if (dEls.trainQuickBtn){
+        try { dEls.trainQuickBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        dEls.trainQuickBtn.click();
+        if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '已触发当前数据集的「快速训练当前数据集」入口（已确认错题 ' + c.confirmed + ' 条已写入当前数据集）；训练结果以页面训练提示为准。';
+      } else if (dEls.errorBookStatus) dEls.errorBookStatus.textContent = '已确认错题已写入当前数据集；请在下方「训练方式」点「快速训练当前数据集」复用训练入口。';
+    });
+    renderErrorBook();
+    try {
+      window.__SHUANGJI_ERROR_BOOK__ = {
+        read: readErrorBook,
+        summary: errorBookSummary,
+        add: (raw) => addErrorBookItems([raw]),
+        captureCurrent: errorBookCaptureCurrent,
+        captureFromRecognition: errorBookCaptureFromRecognition,
+        addTeacherDisagreements: errorBookAddTeacherDisagreements,
+        addTeacherLabelFailure: errorBookAddTeacherLabelFailure,
+        confirm: confirmErrorBookItem,
+        ignore: (id) => setErrorBookStatus(id, 'ignored'),
+        restore: (id) => setErrorBookStatus(id, 'pending'),
+        remove: deleteErrorBookItem,
+        exportQueueText: () => readErrorBook().map(x => JSON.stringify(x)).join('\n') + '\n',
+        confirmedDataset: errorBookConfirmedDatasetPayload,
+        importText: (text, fileName) => { const inc = errorBookParseImportText(text, fileName || 'import.json'); const n = addErrorBookItems(inc.map(x => Object.assign({}, x, { status: x.status || 'pending' }))); renderErrorBook(); return n; },
+        clear: () => { writeErrorBook([]); renderErrorBook(); }
+      };
+    } catch (e) {}
+  }
+  initErrorBookUI();
 
   let sliceResultSelectedIndex = null;
   let sliceResultEdits = {};
@@ -6208,6 +6703,7 @@
     sliceResultEdits = {}; sliceResultSelectedIndex = null;
     lastRecognition = { results, slices, dsName: ds.name, forcedText: singleLabel || '' };
     try { window.__SJ_LAST_RECOGNITION_DATA__ = lastRecognition; } catch (e) {}
+    try { if (typeof errorBookCaptureFromRecognition === 'function') errorBookCaptureFromRecognition(lastRecognition); } catch (e) {}
     if (dEls.confPanel) dEls.confPanel.style.display = 'flex';
     setConfBand(confBand || 'all');
   }

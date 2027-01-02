@@ -1,0 +1,93 @@
+[
+ {
+  "dataset": "independent_eval_20270102",
+  "id": "clean_long__misans_regular__t0",
+  "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/clean_long__misans_regular__t0.png",
+  "label": "先帝创业未半而中道崩殂，今天",
+  "category": "clean_long",
+  "font_id": "misans_regular",
+  "size": [
+   620,
+   140
+  ],
+  "image_md5": "4e7e35d83b55f8d97b24ad0e7ccb7dc1"
+ },
+ {
+  "dataset": "independent_eval_20270102",
+  "id": "clean_long__zcool_xiaowei__t0",
+  "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/clean_long__zcool_xiaowei__t0.png",
+  "label": "作奸犯科及为忠善者，宜付有司",
+  "category": "clean_long",
+  "font_id": "zcool_xiaowei",
+  "size": [
+   633,
+   138
+  ],
+  "image_md5": "6e9fe0cf3a708f4bd36fd75035209d56"
+ },
+ {
+  "dataset": "independent_eval_20270102",
+  "id": "watermark__lxgw_wenkai__t0",
+  "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/watermark__lxgw_wenkai__t0.png",
+  "label": "使内外异法也。侍中侍郎郭攸之",
+  "category": "watermark",
+  "font_id": "lxgw_wenkai",
+  "size": [
+   620,
+   137
+  ],
+  "image_md5": "d663bd4a30b6d6674f05deeabf6dee27"
+ },
+ {
+  "dataset": "independent_eval_20270102",
+  "id": "screenshot__harmonyos_regular__t0",
+  "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/screenshot__harmonyos_regular__t0.png",
+  "label": "中尚书长史参军，此悉贞良死节",
+  "category": "screenshot",
+  "font_id": "harmonyos_regular",
+  "size": [
+   620,
+   215
+  ],
+  "image_md5": "3d27cef156a3e58379fd8b85b14361d2"
+ },
+ {
+  "dataset": "independent_eval_20270102",
+  "id": "noise__misans_regular__t0",
+  "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/noise__misans_regular__t0.png",
+  "label": "裨补阙漏，有所广益。将军向宠",
+  "category": "noise",
+  "font_id": "misans_regular",
+  "size": [
+   648,
+   141
+  ],
+  "image_md5": "1714ab48b97004fccd859a8c3d52895b"
+ },
+ {
+  "dataset": "independent_eval_20270102",
+  "id": "mixed_en_digits__lxgw_wenkai__t0",
+  "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/mixed_en_digits__lxgw_wenkai__t0.png",
+  "label": "Order A7-19B, Qty 24, Code X9K2",
+  "category": "mixed_en_digits",
+  "font_id": "lxgw_wenkai",
+  "size": [
+   707,
+   135
+  ],
+  "image_md5": "93efc2365074618154124d3dfbbd043d"
+ },
+ {
+  "dataset": "independent_eval_20270102",
+  "id": "multiline__zcool_xiaowei__t0",
+  "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/multiline__zcool_xiaowei__t0.png",
+  "label": "自远方来，不亦乐乎？人不知而",
+  "category": "multiline",
+  "font_id": "zcool_xiaowei",
+  "size": [
+   332,
+   186
+  ],
+  "image_md5": "51ffa96f3bcc132b2830000ad3ef3fef"
+ }
+]

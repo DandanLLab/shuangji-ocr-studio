@@ -243,6 +243,30 @@
         <div class="teacher-slice-panel" id="tessTeacherPanel" hidden></div>
       </div>
 
+      <div class="sub-card error-book-card" id="errorBookCard">
+        <div class="sub-card-title">错题本 · 主动学习 <span class="sub">自动聚合低置信、分差小、教师分歧、教师失败切片；确认后写入当前数据集并可直接训练；只给建议，不自动改正识别原文</span></div>
+        <div class="error-book-bar">
+          <span class="tag" id="errorBookSummary">错题本：暂无记录</span>
+          <select id="errorBookFilter" title="按状态筛选错题本">
+            <option value="pending">待确认</option>
+            <option value="all">全部</option>
+            <option value="confirmed">已确认</option>
+            <option value="ignored">已忽略</option>
+          </select>
+          <button class="btn sm" id="errorBookCaptureBtn" type="button">把当前识别结果加入错题本</button>
+          <button class="btn sm" id="errorBookRefreshBtn" type="button">刷新队列</button>
+        </div>
+        <div class="error-book-bar">
+          <button class="btn sm" id="errorBookExportBtn" type="button">导出错题队列 JSONL</button>
+          <button class="btn sm" id="errorBookExportConfirmedBtn" type="button">导出已确认训练集 JSON</button>
+          <button class="btn sm" id="errorBookImportBtn" type="button">导入错题队列</button>
+          <input type="file" id="errorBookImportInput" accept=".jsonl,.json,.txt" multiple hidden>
+          <button class="btn sm primary" id="errorBookTrainBtn" type="button">用已确认样本快速训练</button>
+        </div>
+        <div class="train-hint" id="errorBookStatus">错题本保存在本机浏览器存储；确认后会写入当前数据集，直接复用现有「快速训练当前数据集 / 训练模型权重并导出」入口。教师结果只读，不会自动改写识别结果。</div>
+        <div class="error-book-list" id="errorBookList"></div>
+      </div>
+
       <div class="sub-card">
         <div class="sub-card-title">通用大模型 <span class="sub">默认直接加载未量化通用大模型，不自动回退到其他档位；小模型已全部合并进大模型，量化档位可按需手动切换</span></div>
         <div class="train-bar big-model-bar">

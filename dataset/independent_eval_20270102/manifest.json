@@ -1,0 +1,529 @@
+{
+ "format": "shuangji-independent-eval-v1",
+ "name": "independent_eval_20270102",
+ "created": "2027-01-02",
+ "note": "新增独立泛化评测集（40 张）：公共领域短句 + 新分布（水印/截图/噪点/英文数字/多行，短样本控制无头评测耗时）；仅评测，不进训练集",
+ "total": 40,
+ "items": [
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "clean_long__misans_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/clean_long__misans_regular__t0.png",
+   "label": "先帝创业未半而中道崩殂，今天",
+   "category": "clean_long",
+   "font_id": "misans_regular",
+   "size": [
+    620,
+    140
+   ],
+   "image_md5": "4e7e35d83b55f8d97b24ad0e7ccb7dc1"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "clean_long__misans_regular__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/clean_long__misans_regular__t1.png",
+   "label": "然侍卫之臣不懈于内，忠志之士",
+   "category": "clean_long",
+   "font_id": "misans_regular",
+   "size": [
+    620,
+    139
+   ],
+   "image_md5": "c59456084f49ec8145995f95aea92c9b"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "clean_long__lxgw_wenkai__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/clean_long__lxgw_wenkai__t0.png",
+   "label": "下也。诚宜开张圣听，以光先帝",
+   "category": "clean_long",
+   "font_id": "lxgw_wenkai",
+   "size": [
+    620,
+    137
+   ],
+   "image_md5": "ce497fa0248e00727afa9ba0f85fba3b"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "clean_long__lxgw_wenkai__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/clean_long__lxgw_wenkai__t1.png",
+   "label": "失义，以塞忠谏之路也。宫中府",
+   "category": "clean_long",
+   "font_id": "lxgw_wenkai",
+   "size": [
+    620,
+    136
+   ],
+   "image_md5": "50a74a17e6f064a435669e38dbe539b9"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "clean_long__zcool_xiaowei__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/clean_long__zcool_xiaowei__t0.png",
+   "label": "作奸犯科及为忠善者，宜付有司",
+   "category": "clean_long",
+   "font_id": "zcool_xiaowei",
+   "size": [
+    633,
+    138
+   ],
+   "image_md5": "6e9fe0cf3a708f4bd36fd75035209d56"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "clean_long__zcool_xiaowei__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/clean_long__zcool_xiaowei__t1.png",
+   "label": "使内外异法也。侍中侍郎郭攸之",
+   "category": "clean_long",
+   "font_id": "zcool_xiaowei",
+   "size": [
+    633,
+    134
+   ],
+   "image_md5": "fe03bd0988eea33959d661f7c2814c37"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "clean_long__harmonyos_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/clean_long__harmonyos_regular__t0.png",
+   "label": "帝简拔以遗陛下。愚以为宫中之",
+   "category": "clean_long",
+   "font_id": "harmonyos_regular",
+   "size": [
+    620,
+    137
+   ],
+   "image_md5": "257e79354ff586344a5694f54fe7740c"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "clean_long__harmonyos_regular__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/clean_long__harmonyos_regular__t1.png",
+   "label": "裨补阙漏，有所广益。将军向宠",
+   "category": "clean_long",
+   "font_id": "harmonyos_regular",
+   "size": [
+    620,
+    139
+   ],
+   "image_md5": "1bcb2500e32c90b59b42a19498ec9a84"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "watermark__misans_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/watermark__misans_regular__t0.png",
+   "label": "失义，以塞忠谏之路也。宫中府",
+   "category": "watermark",
+   "font_id": "misans_regular",
+   "size": [
+    620,
+    139
+   ],
+   "image_md5": "4c4cfc03f376e2f7e28ca3e1c2734c84"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "watermark__misans_regular__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/watermark__misans_regular__t1.png",
+   "label": "作奸犯科及为忠善者，宜付有司",
+   "category": "watermark",
+   "font_id": "misans_regular",
+   "size": [
+    620,
+    139
+   ],
+   "image_md5": "8800932eb7c271effd080f145616e1cd"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "watermark__lxgw_wenkai__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/watermark__lxgw_wenkai__t0.png",
+   "label": "使内外异法也。侍中侍郎郭攸之",
+   "category": "watermark",
+   "font_id": "lxgw_wenkai",
+   "size": [
+    620,
+    137
+   ],
+   "image_md5": "d663bd4a30b6d6674f05deeabf6dee27"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "watermark__lxgw_wenkai__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/watermark__lxgw_wenkai__t1.png",
+   "label": "帝简拔以遗陛下。愚以为宫中之",
+   "category": "watermark",
+   "font_id": "lxgw_wenkai",
+   "size": [
+    620,
+    137
+   ],
+   "image_md5": "e6fc5a389ade1fe2d2f7e9508449799f"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "watermark__zcool_xiaowei__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/watermark__zcool_xiaowei__t0.png",
+   "label": "裨补阙漏，有所广益。将军向宠",
+   "category": "watermark",
+   "font_id": "zcool_xiaowei",
+   "size": [
+    633,
+    138
+   ],
+   "image_md5": "f2ccb0e5db1776b38eca9e098f5fe5dd"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "watermark__zcool_xiaowei__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/watermark__zcool_xiaowei__t1.png",
+   "label": "称之曰能，是以众议举宠为督",
+   "category": "watermark",
+   "font_id": "zcool_xiaowei",
+   "size": [
+    594,
+    137
+   ],
+   "image_md5": "6859edd69bbc736ecb17e9aa74512136"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "watermark__harmonyos_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/watermark__harmonyos_regular__t0.png",
+   "label": "睦，优劣得所。亲贤臣，远小人",
+   "category": "watermark",
+   "font_id": "harmonyos_regular",
+   "size": [
+    620,
+    139
+   ],
+   "image_md5": "b3d38b4b16662bbe9f3c40e88113103d"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "watermark__harmonyos_regular__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/watermark__harmonyos_regular__t1.png",
+   "label": "后汉所以倾颓也。先帝在时，每",
+   "category": "watermark",
+   "font_id": "harmonyos_regular",
+   "size": [
+    620,
+    139
+   ],
+   "image_md5": "dc0a80725dfa78a59d979aad59e1c5fd"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "screenshot__misans_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/screenshot__misans_regular__t0.png",
+   "label": "使内外异法也。侍中侍郎郭攸之",
+   "category": "screenshot",
+   "font_id": "misans_regular",
+   "size": [
+    620,
+    213
+   ],
+   "image_md5": "0feabee035e219d267ef6842e7d29e88"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "screenshot__misans_regular__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/screenshot__misans_regular__t1.png",
+   "label": "帝简拔以遗陛下。愚以为宫中之",
+   "category": "screenshot",
+   "font_id": "misans_regular",
+   "size": [
+    620,
+    212
+   ],
+   "image_md5": "25fb11cfa6da8836c119de781b8c87f5"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "screenshot__lxgw_wenkai__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/screenshot__lxgw_wenkai__t0.png",
+   "label": "裨补阙漏，有所广益。将军向宠",
+   "category": "screenshot",
+   "font_id": "lxgw_wenkai",
+   "size": [
+    620,
+    212
+   ],
+   "image_md5": "9b2777dfc16f43214918da167ffbb5e9"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "screenshot__lxgw_wenkai__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/screenshot__lxgw_wenkai__t1.png",
+   "label": "称之曰能，是以众议举宠为督",
+   "category": "screenshot",
+   "font_id": "lxgw_wenkai",
+   "size": [
+    582,
+    212
+   ],
+   "image_md5": "8852c1deb2dd2f73cffccfef34613925"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "screenshot__zcool_xiaowei__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/screenshot__zcool_xiaowei__t0.png",
+   "label": "睦，优劣得所。亲贤臣，远小人",
+   "category": "screenshot",
+   "font_id": "zcool_xiaowei",
+   "size": [
+    633,
+    213
+   ],
+   "image_md5": "26ee7aa87adb5c94a1b6eb82a0ae4c34"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "screenshot__zcool_xiaowei__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/screenshot__zcool_xiaowei__t1.png",
+   "label": "后汉所以倾颓也。先帝在时，每",
+   "category": "screenshot",
+   "font_id": "zcool_xiaowei",
+   "size": [
+    633,
+    213
+   ],
+   "image_md5": "79d96d357ca070f248518bb01e1a772b"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "screenshot__harmonyos_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/screenshot__harmonyos_regular__t0.png",
+   "label": "中尚书长史参军，此悉贞良死节",
+   "category": "screenshot",
+   "font_id": "harmonyos_regular",
+   "size": [
+    620,
+    215
+   ],
+   "image_md5": "3d27cef156a3e58379fd8b85b14361d2"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "screenshot__harmonyos_regular__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/screenshot__harmonyos_regular__t1.png",
+   "label": "子曰：学而时习之，不亦说乎？",
+   "category": "screenshot",
+   "font_id": "harmonyos_regular",
+   "size": [
+    620,
+    215
+   ],
+   "image_md5": "fd3cb2f202d02621cc49d7ce0bf4ace5"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "noise__misans_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/noise__misans_regular__t0.png",
+   "label": "裨补阙漏，有所广益。将军向宠",
+   "category": "noise",
+   "font_id": "misans_regular",
+   "size": [
+    648,
+    141
+   ],
+   "image_md5": "1714ab48b97004fccd859a8c3d52895b"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "noise__misans_regular__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/noise__misans_regular__t1.png",
+   "label": "称之曰能，是以众议举宠为督",
+   "category": "noise",
+   "font_id": "misans_regular",
+   "size": [
+    608,
+    141
+   ],
+   "image_md5": "382c9e5a857c0ff17b9ea6a2b06a3792"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "noise__lxgw_wenkai__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/noise__lxgw_wenkai__t0.png",
+   "label": "睦，优劣得所。亲贤臣，远小人",
+   "category": "noise",
+   "font_id": "lxgw_wenkai",
+   "size": [
+    648,
+    139
+   ],
+   "image_md5": "f853405590fab1f670a9b46da787e09b"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "noise__lxgw_wenkai__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/noise__lxgw_wenkai__t1.png",
+   "label": "后汉所以倾颓也。先帝在时，每",
+   "category": "noise",
+   "font_id": "lxgw_wenkai",
+   "size": [
+    648,
+    139
+   ],
+   "image_md5": "4d8f6fa1b2f2b95cf1b8810b856a3677"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "noise__zcool_xiaowei__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/noise__zcool_xiaowei__t0.png",
+   "label": "中尚书长史参军，此悉贞良死节",
+   "category": "noise",
+   "font_id": "zcool_xiaowei",
+   "size": [
+    661,
+    140
+   ],
+   "image_md5": "1101e24e07929da39e13836d65171df8"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "noise__zcool_xiaowei__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/noise__zcool_xiaowei__t1.png",
+   "label": "子曰：学而时习之，不亦说乎？",
+   "category": "noise",
+   "font_id": "zcool_xiaowei",
+   "size": [
+    661,
+    139
+   ],
+   "image_md5": "3f7747a9ec363356ec35123260341bc1"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "noise__harmonyos_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/noise__harmonyos_regular__t0.png",
+   "label": "自远方来，不亦乐乎？人不知而",
+   "category": "noise",
+   "font_id": "harmonyos_regular",
+   "size": [
+    648,
+    142
+   ],
+   "image_md5": "b952d20c83a925f6d92222113f5919f9"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "noise__harmonyos_regular__t1",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/noise__harmonyos_regular__t1.png",
+   "label": "不亦君子乎？有子曰：其为人",
+   "category": "noise",
+   "font_id": "harmonyos_regular",
+   "size": [
+    608,
+    138
+   ],
+   "image_md5": "19f9b28b18a2595a6443936cb67c5d25"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "mixed_en_digits__misans_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/mixed_en_digits__misans_regular__t0.png",
+   "label": "Invoice 2027-01-02 Total 138.50 USD",
+   "category": "mixed_en_digits",
+   "font_id": "misans_regular",
+   "size": [
+    735,
+    130
+   ],
+   "image_md5": "6f3ea70ca9373f25f92c8b649ea6fd0b"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "mixed_en_digits__lxgw_wenkai__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/mixed_en_digits__lxgw_wenkai__t0.png",
+   "label": "Order A7-19B, Qty 24, Code X9K2",
+   "category": "mixed_en_digits",
+   "font_id": "lxgw_wenkai",
+   "size": [
+    707,
+    135
+   ],
+   "image_md5": "93efc2365074618154124d3dfbbd043d"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "mixed_en_digits__zcool_xiaowei__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/mixed_en_digits__zcool_xiaowei__t0.png",
+   "label": "HTTP 200 OK, latency 12.8 ms",
+   "category": "mixed_en_digits",
+   "font_id": "zcool_xiaowei",
+   "size": [
+    578,
+    134
+   ],
+   "image_md5": "d20e6a2d3b7b0774249468272057e56d"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "mixed_en_digits__harmonyos_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/mixed_en_digits__harmonyos_regular__t0.png",
+   "label": "Invoice 2027-01-02 Total 138.50 USD",
+   "category": "mixed_en_digits",
+   "font_id": "harmonyos_regular",
+   "size": [
+    737,
+    130
+   ],
+   "image_md5": "4159c3d7bf52f12b971d7deb6698aa4f"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "multiline__misans_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/multiline__misans_regular__t0.png",
+   "label": "睦，优劣得所。亲贤臣，远小人",
+   "category": "multiline",
+   "font_id": "misans_regular",
+   "size": [
+    326,
+    192
+   ],
+   "image_md5": "368e4ea0cd54368a519fafc8749b5434"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "multiline__lxgw_wenkai__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/multiline__lxgw_wenkai__t0.png",
+   "label": "中尚书长史参军，此悉贞良死节",
+   "category": "multiline",
+   "font_id": "lxgw_wenkai",
+   "size": [
+    326,
+    188
+   ],
+   "image_md5": "b4719487d05663203f642da35792e10b"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "multiline__zcool_xiaowei__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/multiline__zcool_xiaowei__t0.png",
+   "label": "自远方来，不亦乐乎？人不知而",
+   "category": "multiline",
+   "font_id": "zcool_xiaowei",
+   "size": [
+    332,
+    186
+   ],
+   "image_md5": "51ffa96f3bcc132b2830000ad3ef3fef"
+  },
+  {
+   "dataset": "independent_eval_20270102",
+   "id": "multiline__harmonyos_regular__t0",
+   "image": "/home/user/Doubao/chats/65814121438978/sj_repo/dataset/independent_eval_20270102/images/multiline__harmonyos_regular__t0.png",
+   "label": "弟，而好犯上者，鲜矣；不好犯",
+   "category": "multiline",
+   "font_id": "harmonyos_regular",
+   "size": [
+    326,
+    192
+   ],
+   "image_md5": "8bd24ba4114d38ff44003d38e271da79"
+  }
+ ]
+}
