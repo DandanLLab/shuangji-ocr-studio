@@ -663,13 +663,16 @@
         try {
           if (!/^https?:$/.test(location.protocol) || typeof caches === 'undefined') return null;
           var ver = null, verJson = null;
-          try {
-            var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-            var tid = setTimeout(function(){ try { if (ctrl) ctrl.abort(); } catch (e) {} }, 5000);
-            var r = await fetch(scriptUrl('sj_frontend_version.json') + '?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
-            clearTimeout(tid);
-            if (r && r.ok){ var j = await r.json(); if (j && j.version) ver = String(j.version); verJson = j || null; }
-          } catch (e) {}
+          for (var vtry = 0; vtry < 3 && !verJson; vtry++){
+            try {
+              var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+              var tid = setTimeout(function(){ try { if (ctrl) ctrl.abort(); } catch (e) {} }, 6000);
+              var r = await fetch(scriptUrl('sj_frontend_version.json') + '?t=' + Date.now() + '_' + vtry, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+              clearTimeout(tid);
+              if (r && r.ok){ var j = await r.json(); if (j && j.version){ ver = String(j.version); verJson = j; } }
+            } catch (e) {}
+            if (!verJson) await new Promise(function(res){ setTimeout(res, 350); });
+          }
           /*__SJ_CDN_BEGIN__*/
           // 部署版（web/index.html）才启用模型分片 CDN；根目录单文件 霜迹.html 构建时会整段移除。
           // 本机 / 局域网 / file:// 启动时全部跳过，只用本机资源，不开 CDN。

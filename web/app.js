@@ -7051,10 +7051,17 @@
       dEls.matchStatus.textContent = '无法识别：通用大模型未加载';
       return;
     }
-    // 高清字体骨架锚点/多语言笔画码表：大模型就绪后后台懒加载，首次识别前确保就绪（与全量预加载结果一致）
-    try { await ensureRecognitionAuxDataLoaded(); } catch (e) {}
-    // 高清字体骨架锚点懒解码：首次识别前等它解码完成，避免第一张干净单字错过锚点定案（文件协议/无头同样生效）
-    try { if (!window.__SJ_FONT_ALIGN_HD_OBJ__ && window.__SJ_FONT_ALIGN_HD__ && window.__SJ_FONT_ALIGN_HD__.decode) await window.__SJ_FONT_ALIGN_HD__.decode(); } catch (e) {}
+    // 高清字体骨架锚点/多语言笔画码表：大模型就绪后后台懒加载。它们体积大（笔画码表约 22MB + 高清字体约 12MB），
+    // 慢网下如果一直干等会让“模型已就绪但上传图片不出字”。这里最多等 0.8 秒（已缓存/快到的直接受益），
+    // 没到齐就先用通用大模型直接识别出结果，辅助数据继续后台加载，不阻塞界面。
+    try {
+      if (dEls.matchStatus) dEls.matchStatus.textContent = '正在识别：通用大模型已就绪（笔画/字体辅助数据后台加载中，不阻塞识别）…';
+      if (!silent) dEls.matchOutput.textContent = '识别中…';
+      var _auxP = Promise.resolve().then(function(){ return ensureRecognitionAuxDataLoaded(); }).catch(function(){ return false; });
+      await Promise.race([_auxP, new Promise(function(res){ setTimeout(function(){ res(false); }, 800); })]);
+    } catch (e) {}
+    // 高清字体骨架锚点：数据已到位时解码（不等待尚未下载完成的数据）
+    try { if (window.__SHUANGJI_FONT_ALIGN_HD_GZ_B64__ && !window.__SJ_FONT_ALIGN_HD_OBJ__ && window.__SJ_FONT_ALIGN_HD__ && window.__SJ_FONT_ALIGN_HD__.decode) await window.__SJ_FONT_ALIGN_HD__.decode(); } catch (e) {}
     // 教师只做教师打分/训练辅助，不直接参与运行时识别；主识别始终走自研统一大模型 + 专家 + 规则
     if (!lastResult || lastResult.w !== originalImageData.width || lastResult.h !== originalImageData.height){
       processImage();
