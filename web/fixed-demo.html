@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>霜迹 OCR · 固定版本演示</title>
+<title>霜迹 OCR · 在线体验演示</title>
 <style>
   :root{
     --bg:#0d1117; --panel:#161b22; --panel-2:#1c232d; --line:#2a3441;
@@ -82,23 +82,22 @@
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>霜迹 OCR · 固定版本演示</h1>
-      <p>通过公开 SDK 嵌入在线识别引擎，验证前端脚本与模型分片的持久缓存与版本更新策略。</p>
+      <h1>霜迹 OCR · 使用大厅</h1>
+      <p>演示页面读取配置文件动态加载当前版本 SDK 与模型分片，选图即可预览并识别；配置更新时缓存自动跟着更新。</p>
     </div>
     <div class="badges">
-      <span class="badge"><span class="dot"></span>SDK 固定 <b>3c2e621</b></span>
+      <span class="badge"><span class="dot"></span>当前 SDK <b id="sdkBadge">读取中</b></span>
       <span class="badge" id="engineBadge"><span class="dot"></span><span id="engineBadgeText">引擎启动中</span></span>
     </div>
   </header>
 
   <div class="grid">
-    <!-- 左：图片输入与预览 -->
     <section class="card">
-      <h2>选择图片 <span>支持点击、拖拽或手机相册</span></h2>
+      <h2>选择图片 <span>支持点击、拖拽、粘贴或手机相册</span></h2>
       <div class="drop" id="dropZone">
         <div class="placeholder">
           <div class="big">点击选择图片，或把图片拖到这里</div>
-          <div class="hint">建议使用清晰的单字、验证码或印刷体图片<br>图片只在当前浏览器内处理</div>
+          <div class="hint">也可以直接 Ctrl/⌘+V 粘贴截图<br>图片只在当前浏览器内处理</div>
         </div>
         <canvas id="previewCanvas"></canvas>
       </div>
@@ -109,23 +108,24 @@
         <button id="recognizeBtn" type="button" disabled>开始识别</button>
       </div>
       <div class="note" style="margin-top:14px">
-        <b>缓存机制：</b>首次访问会把前端脚本和模型分片保存在浏览器缓存；之后刷新页面直接读取缓存，不再重新下载。只有前端更新，或前端引用的大模型发生变化时才重新拉取。
+        <b>动态更新：</b>页面读取 <code>sj_frontend_version.json</code> 里的版本号、模型版本和提交号；版本没变时前端与模型分片直接复用浏览器缓存，配置一变就按新版本重新加载。
       </div>
     </section>
 
-    <!-- 右：状态与结果 -->
     <section class="card">
       <h2>引擎状态 <span id="elapsed"></span></h2>
       <div class="status-box">
         <span class="dot" id="statusDot" style="background:var(--warn);animation:pulse 1.2s ease-in-out infinite"></span>
         <div style="min-width:0">
-          <div class="status-title" id="statusTitle">正在加载引擎…</div>
-          <div class="status-sub" id="statusSub">首次打开需要下载前端脚本与模型分片并写入缓存，请稍候。</div>
+          <div class="status-title" id="statusTitle">正在读取配置…</div>
+          <div class="status-sub" id="statusSub">先读取版本配置，再按配置加载对应版本的 SDK 与模型分片。</div>
         </div>
       </div>
       <dl class="kv">
-        <dt>SDK 来源</dt><dd id="sdkSource">固定提交 3c2e621 · jsDelivr</dd>
-        <dt>引擎页</dt><dd>GitHub Pages 在线页（embed 模式，共享持久缓存）</dd>
+        <dt>版本配置</dt><dd id="cfgMeta">读取 sj_frontend_version.json…</dd>
+        <dt>缓存键</dt><dd id="cacheKey">等待配置</dd>
+        <dt>SDK 来源</dt><dd id="sdkSource">等待配置</dd>
+        <dt>引擎地址</dt><dd id="engineTarget">同源在线引擎（embed 模式）</dd>
         <dt>模型状态</dt><dd id="modelState">等待中</dd>
       </dl>
       <div class="log" id="logBox"></div>
@@ -146,24 +146,19 @@
   </div>
 
   <div class="note">
-    <b>本页固定了什么：</b>SDK 脚本固定引用提交 <code>3c2e621</code> 的 <code>web/shuangji_ocr_api.js</code>，不跟随 <code>@master</code> 的 CDN 缓存漂移；嵌入的引擎页使用在线页 <code>web/index.html?embed=1</code>，其资源缓存键来自 <code>web/sj_frontend_version.json</code>（前端文件 + 所引用大模型清单与分片）。<br>
-    <b>怎么验证：</b>首次打开等待引擎就绪并识别一次；点击「刷新页面」后引擎应明显更快就绪，浏览器网络面板里 <code>app.js</code> 与 <code>base-00.bin.gz</code> 不再重新请求。
+    <b>配置驱动：</b>本页每次打开都会重新读取 <code>web/sj_frontend_version.json</code>（同源优先，失败自动回退到 CDN 镜像），用其中的 <code>version</code> 作为前端与模型分片缓存键、用 <code>cdnCommit</code> 定位本次 SDK 与分片地址；页面标签、缓存键、SDK 来源都按配置实时显示。<br>
+    <b>缓存更新：</b>配置里的前端脚本、所引用大模型或分片任一变化，<code>version</code> 随之变化，引擎会清理旧版本缓存并重新拉取；没有变化时刷新页面直接复用缓存，不再重复下载。
   </div>
 
   <footer>
-    <span>霜迹 OCR · 固定版本演示页</span>
-    <span><a href="https://github.com/DandanLLab/shuangji-ocr-studio/tree/3c2e621" target="_blank" rel="noopener">源码提交 3c2e621</a> · <a href="https://dandanllab.github.io/shuangji-ocr-studio/web/index.html" target="_blank" rel="noopener">在线完整页</a></span>
+    <span>霜迹 OCR · 在线演示页（配置动态更新）</span>
+    <span id="footerLinks"><a href="https://github.com/DandanLLab/shuangji-ocr-studio" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://dandanllab.github.io/shuangji-ocr-studio/web/index.html" target="_blank" rel="noopener">在线完整页</a></span>
   </footer>
 </div>
 
 <script>
 (function () {
   'use strict';
-
-  var PINNED_COMMIT = '3c2e621';
-  var PINNED_SDK = 'https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@' + PINNED_COMMIT + '/web/shuangji_ocr_api.js';
-  var FALLBACK_SDK = 'https://dandanllab.github.io/shuangji-ocr-studio/web/shuangji_ocr_api.js';
-  var ENGINE_URL = 'https://dandanllab.github.io/shuangji-ocr-studio/web/index.html?embed=1';
 
   var $ = function (id) { return document.getElementById(id); };
   var els = {
@@ -172,10 +167,25 @@
     statusSub: $('statusSub'), statusDot: $('statusDot'), modelState: $('modelState'),
     log: $('logBox'), resultText: $('resultText'), resultMeta: $('resultMeta'),
     copy: $('copyBtn'), reload: $('reloadBtn'), elapsed: $('elapsed'),
-    engineBadge: $('engineBadge'), engineBadgeText: $('engineBadgeText'), sdkSource: $('sdkSource')
+    engineBadge: $('engineBadge'), engineBadgeText: $('engineBadgeText'), sdkSource: $('sdkSource'),
+    sdkBadge: $('sdkBadge'), cfgMeta: $('cfgMeta'), cacheKey: $('cacheKey'), engineTarget: $('engineTarget'), footerLinks: $('footerLinks')
   };
 
-  var state = { imageData: null, ocr: null, ready: false, busy: false, failed: false, bootAt: Date.now(), pollTimer: null, elapsedTimer: null };
+  var VERSION_MIRRORS = [
+    'https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/sj_frontend_version.json',
+    'https://fastly.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/sj_frontend_version.json',
+    'https://testingcf.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/sj_frontend_version.json',
+    'https://gcore.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/sj_frontend_version.json',
+    'https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/sj_frontend_version.json',
+    'https://github.com/DandanLLab/shuangji-ocr-studio/raw/master/web/sj_frontend_version.json',
+    'https://ghproxy.imciel.com/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/sj_frontend_version.json',
+    'https://gh-proxy.com/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/sj_frontend_version.json',
+    'https://ghproxy.net/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/sj_frontend_version.json',
+    'https://ghfast.top/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/sj_frontend_version.json',
+    'https://mirror.ghproxy.com/https://raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/master/web/sj_frontend_version.json'
+  ];
+
+  var state = { cfg: null, ocr: null, ready: false, busy: false, failed: false, bootAt: Date.now(), pollTimer: null, elapsedTimer: null, imageData: null, previewUrl: '' };
 
   function log(msg) {
     var d = document.createElement('div');
@@ -197,22 +207,123 @@
   function updateElapsed() {
     els.elapsed.textContent = '已等待 ' + Math.round((Date.now() - state.bootAt) / 1000) + ' 秒';
   }
+  function shortUrl(u) {
+    try {
+      var x = new URL(u, location.href);
+      var host = x.hostname.replace(/^www\./, '');
+      return host + x.pathname.replace(/^\/gh\/DandanLLab\/shuangji-ocr-studio@[^/]+\//, '/').replace(/^\/https?:\/\/raw\.githubusercontent\.com\/DandanLLab\/shuangji-ocr-studio\/[^/]+\//, '/');
+    } catch (e) { return String(u).slice(0, 80); }
+  }
 
-  function loadScript(src, onload, onerror) {
-    var s = document.createElement('script');
-    s.src = src; s.async = true;
-    s.onload = onload; s.onerror = onerror;
-    document.head.appendChild(s);
+  function fetchConfigOne(url, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var done = false;
+      var tid = setTimeout(function () { if (done) return; done = true; try { ctrl && ctrl.abort(); } catch (e) {} reject(new Error('timeout')); }, timeoutMs);
+      fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
+        if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
+        return r.json();
+      }).then(function (j) {
+        if (done) return; done = true; clearTimeout(tid);
+        if (!j || !j.version) throw new Error('配置缺少 version');
+        resolve(j);
+      }).catch(function (e) { if (done) return; done = true; clearTimeout(tid); reject(e); });
+    });
+  }
+  function loadConfig() {
+    return fetchConfigOne('./sj_frontend_version.json?t=' + Date.now(), 2600).catch(function () {
+      log('同源配置读取失败，回退 CDN 镜像配置');
+      return new Promise(function (resolve, reject) {
+        var done = false, left = VERSION_MIRRORS.length;
+        VERSION_MIRRORS.forEach(function (u) {
+          fetchConfigOne(u + '?_v=' + Date.now(), 4200).then(function (j) {
+            if (done) return; done = true; resolve(j);
+          }).catch(function () { if (--left === 0 && !done) reject(new Error('所有配置源均不可达')); });
+        });
+      });
+    });
+  }
+
+  function buildSdkUrls(cfg) {
+    var sha = cfg.cdnCommit || 'master';
+    var ver = encodeURIComponent(cfg.version || String(Date.now()));
+    var rawRel = 'raw.githubusercontent.com/DandanLLab/shuangji-ocr-studio/' + sha + '/web/shuangji_ocr_api.js';
+    var list = [
+      './shuangji_ocr_api.js?v=' + ver,
+      'https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@' + sha + '/web/shuangji_ocr_api.js?v=' + ver,
+      'https://fastly.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@' + sha + '/web/shuangji_ocr_api.js?v=' + ver,
+      'https://testingcf.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@' + sha + '/web/shuangji_ocr_api.js?v=' + ver,
+      'https://gcore.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@' + sha + '/web/shuangji_ocr_api.js?v=' + ver,
+      'https://' + rawRel + '?v=' + ver,
+      'https://github.com/DandanLLab/shuangji-ocr-studio/raw/' + sha + '/web/shuangji_ocr_api.js?v=' + ver,
+      'https://gitee.com/DandanLLab/shuangji-ocr-studio/raw/master/web/shuangji_ocr_api.js?v=' + ver,
+      'https://ghproxy.imciel.com/https://' + rawRel + '?v=' + ver,
+      'https://gh-proxy.com/https://' + rawRel + '?v=' + ver,
+      'https://ghproxy.net/https://' + rawRel + '?v=' + ver,
+      'https://ghfast.top/https://' + rawRel + '?v=' + ver,
+      'https://ghproxy.cc/https://' + rawRel + '?v=' + ver,
+      'https://mirror.ghproxy.com/https://' + rawRel + '?v=' + ver,
+      'https://hub.gitmirror.com/https://' + rawRel + '?v=' + ver,
+      'https://cdn.statically.io/gh/DandanLLab/shuangji-ocr-studio/' + sha + '/web/shuangji_ocr_api.js?v=' + ver,
+      'https://raw.githack.com/DandanLLab/shuangji-ocr-studio/' + sha + '/web/shuangji_ocr_api.js?v=' + ver
+    ];
+    return list.filter(function (u, i, a) { return a.indexOf(u) === i; });
+  }
+  function loadSdkAny(urls) {
+    return new Promise(function (resolve, reject) {
+      var done = false, left = urls.length, nodes = [];
+      urls.forEach(function (url) {
+        var s = document.createElement('script'), settled = false;
+        var tid = setTimeout(function () { if (settled) return; settled = true; try { s.parentNode && s.parentNode.removeChild(s); } catch (e) {} if (--left === 0 && !done) reject(new Error('SDK 加载超时')); }, 7000);
+        s.src = url; s.async = true;
+        s.onload = function () {
+          if (settled) return; settled = true; clearTimeout(tid);
+          if (window.ShuangjiOCR && !done) {
+            done = true;
+            nodes.forEach(function (n) { if (n !== s) { try { n.parentNode && n.parentNode.removeChild(n); } catch (e) {} } });
+            resolve(url);
+          } else if (--left === 0 && !done) reject(new Error('SDK 加载失败'));
+        };
+        s.onerror = function () {
+          if (settled) return; settled = true; clearTimeout(tid);
+          try { s.parentNode && s.parentNode.removeChild(s); } catch (e) {}
+          if (--left === 0 && !done) reject(new Error('所有 SDK 源均加载失败'));
+        };
+        nodes.push(s);
+        (document.head || document.documentElement).appendChild(s);
+      });
+    });
   }
 
   function markReady() {
     if (state.ready) return;
     state.ready = true;
     log('通用大模型已就绪，可以识别图片');
-    setStatus('引擎已就绪', '可以直接选择图片开始识别；刷新页面会复用本地缓存。', 'var(--accent-2)', false);
+    var v = window.ShuangjiOCR && window.ShuangjiOCR.version ? ' · SDK v' + window.ShuangjiOCR.version : '';
+    setStatus('引擎已就绪', '版本 ' + (state.cfg.version) + v + '；刷新页面会复用本地缓存，配置更新时才重新加载。', 'var(--accent-2)', false);
     setEngineBadge('引擎已就绪', 'ok');
-    els.modelState.textContent = '通用大模型已就绪';
+    els.modelState.textContent = '通用大模型已就绪（模型 ' + (state.cfg.modelVersion || '') + '）';
     updateRecognizeButton();
+  }
+
+  function applyConfig(cfg) {
+    state.cfg = cfg;
+    var ver = String(cfg.version || '');
+    var sha = String(cfg.cdnCommit || '');
+    els.sdkBadge.textContent = '加载中';
+    els.cfgMeta.textContent = '前端 ' + ver + ' · 模型 ' + (cfg.modelVersion || '') + (sha ? ' · 提交 ' + sha.slice(0, 7) : '');
+    els.cacheKey.textContent = 'shuangji-frontend-' + ver + ' / shuangji-model-shards-' + ver;
+    var engineUrl = new URL('./index.html?embed=1&v=' + encodeURIComponent(ver), location.href).href;
+    state.engineUrl = engineUrl;
+    els.engineTarget.textContent = './web/index.html?embed=1 · v=' + ver;
+    els.footerLinks.innerHTML = '<a href="https://github.com/DandanLLab/shuangji-ocr-studio/tree/' + encodeURIComponent(sha || 'master') + '" target="_blank" rel="noopener">配置提交 ' + (sha ? sha.slice(0, 7) : 'master') + '</a> · <a href="https://dandanllab.github.io/shuangji-ocr-studio/web/index.html" target="_blank" rel="noopener">在线完整页</a>';
+    try {
+      var prev = localStorage.getItem('shuangji_demo_seen_version') || '';
+      if (prev && prev !== ver) log('检测到配置更新：' + prev + ' → ' + ver + '，缓存键已切换');
+      else if (prev === ver) log('配置版本未变：' + ver + '，将复用浏览器缓存');
+      localStorage.setItem('shuangji_demo_seen_version', ver);
+    } catch (e) {}
+    log('已读取配置：前端 ' + ver + ' · 模型 ' + (cfg.modelVersion || '') + ' · SDK 提交 ' + (sha ? sha.slice(0, 7) : 'master'));
   }
 
   function boot() {
@@ -222,11 +333,12 @@
       setEngineBadge('SDK 不可用', 'err');
       return;
     }
-    log('SDK 已加载：' + (window.ShuangjiOCR.version || ''));
-    setStatus('正在启动识别引擎…', '正在创建嵌入引擎页（embed 模式）。', 'var(--warn)', true);
+    els.sdkBadge.textContent = 'v' + (window.ShuangjiOCR.version || '?');
+    log('SDK 已加载：v' + (window.ShuangjiOCR.version || ''));
+    setStatus('正在启动识别引擎…', '正在创建嵌入引擎页（embed 模式），配置版本 ' + state.cfg.version + '。', 'var(--warn)', true);
     var ocr;
     try {
-      ocr = window.ShuangjiOCR.create({ engineUrl: ENGINE_URL, bootTimeoutMs: 300000, modelLoadTimeoutMs: 300000, timeoutMs: 300000 });
+      ocr = window.ShuangjiOCR.create({ engineUrl: state.engineUrl, bootTimeoutMs: 300000, modelLoadTimeoutMs: 300000, timeoutMs: 300000 });
     } catch (e) {
       log('创建引擎失败：' + (e && e.message || e));
       setStatus('引擎创建失败', String(e && e.message || e), 'var(--danger)', false);
@@ -257,12 +369,10 @@
         }
         var live = (st.status || '').trim();
         if (st.big) {
-          els.modelState.textContent = '通用大模型已就绪';
+          els.modelState.textContent = '通用大模型已就绪（模型 ' + (state.cfg.modelVersion || '') + '）';
           if (state.busy) {
             setStatus('正在识别…', live || '模型正在处理当前图片，首次识别会按需下载专家分片。', 'var(--accent)', true);
-          } else if (!state.failed) {
-            markReady();
-          }
+          } else if (!state.failed) markReady();
         } else if (state.busy) {
           setStatus('正在识别…', live || '模型正在处理当前图片。', 'var(--accent)', true);
         } else {
@@ -274,19 +384,16 @@
             setStatus('正在加载模型与分片…', '已加载 ' + st.models + ' 个模型，正在准备通用大模型。', 'var(--warn)', true);
           } else {
             els.modelState.textContent = '正在加载前端脚本与模型分片…';
-            setStatus('正在加载模型与分片…', '首次需下载前端脚本与约 7.3MB 模型分片，慢网可能需要几分钟；完成后会写入浏览器缓存。', 'var(--warn)', true);
+            setStatus('正在加载模型与分片…', '首次需下载前端脚本与按需模型分片，慢网可能需要几分钟；完成后会写入浏览器缓存。', 'var(--warn)', true);
           }
           setEngineBadge('模型加载中', 'busy');
         }
-      })
-      .catch(function () {});
+      }).catch(function () {});
     clearTimeout(state.pollTimer);
     state.pollTimer = setTimeout(pollStatus, 900);
   }
 
-  function updateRecognizeButton() {
-    els.recog.disabled = !(state.ready && state.imageData) || state.busy;
-  }
+  function updateRecognizeButton() { els.recog.disabled = !(state.ready && state.imageData) || state.busy; }
 
   function setPreviewFromCanvas(srcCanvas) {
     var dst = els.canvas;
@@ -295,12 +402,10 @@
     dst.width = Math.max(1, Math.round(srcCanvas.width * scale));
     dst.height = Math.max(1, Math.round(srcCanvas.height * scale));
     var ctx = dst.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, dst.width, dst.height);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, dst.width, dst.height);
     ctx.drawImage(srcCanvas, 0, 0, dst.width, dst.height);
-    try {
-      state.imageData = ctx.getImageData(0, 0, dst.width, dst.height);
-    } catch (e) {
+    try { state.imageData = ctx.getImageData(0, 0, dst.width, dst.height); }
+    catch (e) {
       state.imageData = null;
       setStatus('图片读取失败', '浏览器安全策略阻止了读取该图片像素，请换一张图片。', 'var(--danger)', false);
       return;
@@ -315,40 +420,30 @@
 
   function loadFile(file) {
     if (!file) return;
-    if (file.type && file.type.indexOf('image/') !== 0) {
-      log('已忽略非图片文件：' + (file.name || ''));
-      return;
-    }
-    var url = URL.createObjectURL(file);
+    if (file.type && file.type.indexOf('image/') !== 0) { log('已忽略非图片文件：' + (file.name || '')); return; }
+    try { if (state.previewUrl) URL.revokeObjectURL(state.previewUrl); state.previewUrl = URL.createObjectURL(file); } catch (e) {}
+    var url = state.previewUrl;
     var img = new Image();
     img.onload = function () {
       var c = document.createElement('canvas');
       c.width = img.naturalWidth || img.width;
       c.height = img.naturalHeight || img.height;
       var cx = c.getContext('2d');
-      cx.fillStyle = '#ffffff';
-      cx.fillRect(0, 0, c.width, c.height);
+      cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, c.width, c.height);
       cx.drawImage(img, 0, 0);
-      URL.revokeObjectURL(url);
       setPreviewFromCanvas(c);
     };
-    img.onerror = function () {
-      URL.revokeObjectURL(url);
-      log('图片解码失败：' + (file.name || ''));
-    };
+    img.onerror = function () { log('图片解码失败：' + (file.name || '')); };
     img.src = url;
   }
 
   function makeSample() {
-    var c = document.createElement('canvas');
-    c.width = 240; c.height = 240;
+    var c = document.createElement('canvas'); c.width = 240; c.height = 240;
     var cx = c.getContext('2d');
-    cx.fillStyle = '#ffffff';
-    cx.fillRect(0, 0, 240, 240);
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, 240, 240);
     cx.fillStyle = '#111111';
     cx.font = 'bold 170px "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
-    cx.textAlign = 'center';
-    cx.textBaseline = 'middle';
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.fillText('雪', 120, 128);
     setPreviewFromCanvas(c);
     log('已生成内置示例：单字「雪」');
@@ -356,8 +451,7 @@
 
   function recognize() {
     if (!state.ocr || !state.imageData || state.busy) return;
-    state.busy = true;
-    state.failed = false;
+    state.busy = true; state.failed = false;
     updateRecognizeButton();
     els.recog.textContent = '识别中…';
     setStatus('正在识别…', '模型正在处理当前图片，首次识别会按需下载专家分片。', 'var(--accent)', true);
@@ -373,7 +467,9 @@
       var items = ['总耗时 ' + cost + ' ms'];
       if (engineMs != null) items.push('引擎 ' + engineMs + ' ms');
       items.push('切片 ' + sliceCount + ' 片');
-      items.forEach(function (t) { var s = document.createElement('span'); s.textContent = t; els.resultMeta.appendChild(s); });
+      items.push('SDK v' + (window.ShuangjiOCR && window.ShuangjiOCR.version || ''));
+      items.push('版本 ' + state.cfg.version);
+      items.forEach(function (t) { var sp = document.createElement('span'); sp.textContent = t; els.resultMeta.appendChild(sp); });
       els.copy.disabled = !text;
       log('识别完成：' + (text || '（空）') + ' · ' + cost + ' ms · ' + sliceCount + ' 片');
       setStatus('识别完成', '可以继续换图或刷新页面验证缓存复用。', 'var(--accent-2)', false);
@@ -382,70 +478,45 @@
       state.failed = true;
       setStatus('识别失败', String(err && err.message || err), 'var(--danger)', false);
     }).then(function () {
-      state.busy = false;
-      els.recog.textContent = '开始识别';
-      updateRecognizeButton();
+      state.busy = false; els.recog.textContent = '开始识别'; updateRecognizeButton();
     });
   }
 
-  // 事件绑定
   els.pick.addEventListener('click', function (e) { e.stopPropagation(); els.file.click(); });
   els.drop.addEventListener('click', function () { els.file.click(); });
-  els.file.addEventListener('change', function () {
-    if (els.file.files && els.file.files[0]) loadFile(els.file.files[0]);
-    els.file.value = '';
-  });
-  ['dragenter', 'dragover'].forEach(function (evt) {
-    els.drop.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); els.drop.classList.add('dragover'); });
-  });
-  ['dragleave', 'drop'].forEach(function (evt) {
-    els.drop.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); els.drop.classList.remove('dragover'); });
-  });
-  els.drop.addEventListener('drop', function (e) {
-    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f) loadFile(f);
+  els.file.addEventListener('change', function () { if (els.file.files && els.file.files[0]) loadFile(els.file.files[0]); els.file.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (evt) { els.drop.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); els.drop.classList.add('dragover'); }); });
+  ['dragleave', 'drop'].forEach(function (evt) { els.drop.addEventListener(evt, function (e) { e.preventDefault(); e.stopPropagation(); els.drop.classList.remove('dragover'); }); });
+  els.drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f); });
+  window.addEventListener('paste', function (e) {
+    var items = (e.clipboardData && e.clipboardData.items) || [];
+    for (var i = 0; i < items.length; i++) if (items[i].type && items[i].type.indexOf('image/') === 0) { var f = items[i].getAsFile(); if (f) { e.preventDefault(); loadFile(f); return; } }
   });
   els.sample.addEventListener('click', makeSample);
   els.recog.addEventListener('click', recognize);
   els.copy.addEventListener('click', function () {
-    var txt = els.resultText.textContent || '';
-    if (!txt) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () {
-        els.copy.textContent = '已复制';
-        setTimeout(function () { els.copy.textContent = '复制'; }, 1500);
-      });
-    }
+    var txt = els.resultText.textContent || ''; if (!txt) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { els.copy.textContent = '已复制'; setTimeout(function () { els.copy.textContent = '复制'; }, 1500); });
   });
   els.reload.addEventListener('click', function () { location.reload(); });
   state.elapsedTimer = setInterval(updateElapsed, 500);
 
-  log('页面初始化，SDK 固定提交 ' + PINNED_COMMIT);
-  setStatus('正在加载 SDK…', '从固定提交地址加载公开 SDK。', 'var(--warn)', true);
-  var sdkStarted = false, fallbackStarted = false;
-  function startSdk(source) {
-    if (sdkStarted) return;
-    sdkStarted = true;
-    if (source === 'cdn') {
-      els.sdkSource.textContent = '固定提交 ' + PINNED_COMMIT + ' · jsDelivr';
-      log('SDK 脚本加载完成（固定提交）');
-    } else {
-      els.sdkSource.textContent = '回退：GitHub Pages 在线 SDK';
-      log('SDK 脚本加载完成（备用地址）');
-    }
-    boot();
-  }
-  function loadFallbackSdk() {
-    if (sdkStarted || fallbackStarted) return;
-    fallbackStarted = true;
-    log('固定提交 SDK 未在 8 秒内到达，切换备用地址');
-    loadScript(FALLBACK_SDK, function () { startSdk('fallback'); }, function () {
-      setStatus('SDK 加载失败', '固定版本与备用地址均不可达，请检查网络。', 'var(--danger)', false);
-      setEngineBadge('SDK 不可用', 'err');
+  setStatus('正在读取版本配置…', '读取 sj_frontend_version.json，按配置决定本次加载的 SDK 与缓存版本。', 'var(--warn)', true);
+  log('页面初始化：读取版本配置');
+  loadConfig().then(function (cfg) {
+    applyConfig(cfg);
+    var urls = buildSdkUrls(cfg);
+    log('开始多源加载 SDK（共 ' + urls.length + ' 个源）');
+    return loadSdkAny(urls).then(function (used) {
+      els.sdkSource.textContent = shortUrl(used);
+      log('SDK 已加载：' + shortUrl(used));
+      boot();
     });
-  }
-  loadScript(PINNED_SDK, function () { startSdk('cdn'); }, loadFallbackSdk);
-  setTimeout(loadFallbackSdk, 8000);
+  }).catch(function (e) {
+    log('初始化失败：' + (e && e.message || e));
+    setStatus('配置读取失败', String(e && e.message || e), 'var(--danger)', false);
+    setEngineBadge('配置不可用', 'err');
+  });
 })();
 </script>
 </body>

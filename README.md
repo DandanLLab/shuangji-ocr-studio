@@ -29,8 +29,8 @@
   <a href="https://dandanllab.github.io/shuangji-ocr-studio/">项目首页</a> ·
   <a href="https://dandanllab.github.io/shuangji-ocr-studio/docs/">文档中心（HTML）</a> ·
   <a href="https://dandanllab.github.io/shuangji-ocr-studio/web/">在线试用</a> ·
-  <a href="https://dandanllab.github.io/shuangji-ocr-studio/web/try.html">极简在线体验</a> ·
-  <a href="https://dandanllab.github.io/shuangji-ocr-studio/web/fixed-demo.html">固定版本演示页</a> ·
+  <a href="https://dandanllab.github.io/shuangji-ocr-studio/web/fixed-demo.html">使用大厅（在线演示页）</a> ·
+  <a href="https://dandanllab.github.io/shuangji-ocr-studio/web/try.html">极简识图</a> ·
   <a href="https://github.com/DandanLLab/shuangji-ocr-studio/releases/latest">发布包</a>
 </p>
 

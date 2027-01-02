@@ -17,7 +17,8 @@
   #preview.on{display:block}
   #result{font-size:clamp(30px,7vw,54px);font-weight:600;line-height:1.45;letter-spacing:.12em;word-break:break-all;white-space:pre-wrap;min-height:1.45em;user-select:text;cursor:text}
   #result.empty{font-size:14px;letter-spacing:0;font-weight:400;color:#5d6b7c;min-height:0}
-  #status{font-size:12px;color:var(--muted);min-height:18px;letter-spacing:.04em}
+  #status{font-size:12px;color:var(--muted);min-height:18px;letter-spacing:.04em;line-height:1.7;word-break:break-all}
+  #status b{color:#9fb4c8;font-weight:500}
   .links{position:fixed;left:0;right:0;bottom:16px;text-align:center;font-size:11px;color:#4f5d6d;user-select:none}
   .links a{color:#6f8194;text-decoration:none;margin:0 7px}
   .links a:hover{color:var(--accent)}
@@ -37,11 +38,38 @@
 <script>
 (function () {
   'use strict';
-  var STATE = { ocr: null, ready: null, busy: false, lastFile: null };
+  var STATE = { ocr: null, ready: null, busy: false, lastFile: null, meta: { version: '', modelVersion: '', commit: '' }, pollTimer: null, previewUrl: '' };
   var $ = function (id) { return document.getElementById(id); };
   var body = document.body, fileInput = $('fileInput'), preview = $('preview'), result = $('result'), status = $('status'), hint = $('hint');
 
-  function setStatus(t) { status.textContent = t || ''; }
+  function setStatus(t) { status.innerHTML = t || ''; }
+  function metaText() {
+    var m = STATE.meta, parts = [];
+    if (window.ShuangjiOCR && window.ShuangjiOCR.version) parts.push('SDK v' + window.ShuangjiOCR.version);
+    if (m.version) parts.push('前端 ' + m.version);
+    if (m.modelVersion) parts.push('模型 ' + m.modelVersion);
+    return parts.join(' · ');
+  }
+  function loadVersionMeta() {
+    fetch('./sj_frontend_version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return;
+      STATE.meta.version = String(j.version || '');
+      STATE.meta.modelVersion = String(j.modelVersion || '');
+      STATE.meta.commit = String(j.cdnCommit || '').slice(0, 7);
+      if (!STATE.ready) setStatus('正在加载识别引擎…' + (metaText() ? ' · ' + metaText() : ''));
+      else if (!STATE.busy) setStatus('就绪 · ' + metaText());
+    }).catch(function () {});
+  }
+  function startStatusPoll(ocr) {
+    if (STATE.pollTimer) clearInterval(STATE.pollTimer);
+    STATE.pollTimer = setInterval(function () {
+      if (STATE.ready) { clearInterval(STATE.pollTimer); STATE.pollTimer = null; return; }
+      ocr.status().then(function (st) {
+        var txt = (st && (st.status || st.lastError)) ? String(st.status || st.lastError) : '';
+        if (txt) setStatus('正在加载识别引擎… · ' + txt.slice(0, 80) + (metaText() ? ' · ' + metaText() : ''));
+      }).catch(function () {});
+    }, 800);
+  }
 
   function injectScript(url, timeoutMs) {
     return new Promise(function (resolve, reject) {
@@ -104,8 +132,15 @@
     STATE.ready = loadSdk().then(function () {
       var ocr = window.ShuangjiOCR.create({ engineUrl: './index.html?embed=1', bootTimeoutMs: 300000, modelLoadTimeoutMs: 300000, timeoutMs: 300000 });
       STATE.ocr = ocr;
-      setStatus('正在加载模型，马上就好…');
-      return ocr.ready().then(function () { setStatus(''); hint.innerHTML = '<b>点一下或把图片拖进来</b>，马上出字 · 支持拍照、粘贴、拖拽'; return ocr; });
+      setStatus('正在加载识别引擎…' + (metaText() ? ' · ' + metaText() : ''));
+      startStatusPoll(ocr);
+      return ocr.ready().then(function () {
+        STATE.ready = true;
+        if (STATE.pollTimer) { clearInterval(STATE.pollTimer); STATE.pollTimer = null; }
+        if (!STATE.busy) setStatus('就绪' + (metaText() ? ' · ' + metaText() : ''));
+        hint.innerHTML = '<b>点一下或把图片拖进来</b>，马上出字 · 支持拍照、粘贴、拖拽';
+        return ocr;
+      });
     }).catch(function (e) {
       setStatus('引擎加载失败，请刷新重试');
       throw e;
@@ -116,19 +151,27 @@
   function runRecognize(file) {
     if (!file) return;
     STATE.lastFile = file;
-    try { preview.src = URL.createObjectURL(file); preview.classList.add('on'); } catch (e) {}
+    try {
+      if (STATE.previewUrl) { try { URL.revokeObjectURL(STATE.previewUrl); } catch (e) {} }
+      STATE.previewUrl = URL.createObjectURL(file);
+      preview.src = STATE.previewUrl; preview.alt = file.name || '待识别图片'; preview.classList.add('on');
+    } catch (e) {}
+    STATE.busy = true;
     result.classList.remove('empty');
     result.textContent = '识别中…';
-    setStatus('正在识别…');
+    setStatus('正在识别…' + (metaText() ? ' · ' + metaText() : ''));
     ensureEngine().then(function (ocr) {
       return ocr.recognize(file);
     }).then(function (r) {
+      STATE.busy = false;
       result.textContent = (r && r.text) ? r.text : '（没有识别到文字）';
       var ms = r && r.ms ? Math.round(r.ms) : 0;
-      setStatus(ms ? ('用时 ' + ms + ' 毫秒 · 再点一下可换一张') : '再点一下可换一张');
+      var slices = r && r.slices ? (Array.isArray(r.slices) ? r.slices.length : r.slices) : 0;
+      setStatus(((ms ? '用时 ' + ms + ' 毫秒' : '识别完成') + (slices ? ' · ' + slices + ' 片' : '') + (metaText() ? ' · ' + metaText() : '') + ' · 再点一下换一张'));
     }).catch(function (e) {
+      STATE.busy = false;
       result.textContent = '识别失败';
-      setStatus(String((e && e.message) || e || '未知错误'));
+      setStatus(String((e && e.message) || e || '未知错误') + (metaText() ? ' · ' + metaText() : ''));
     });
   }
 
@@ -150,6 +193,7 @@
       if (items[i].type && items[i].type.indexOf('image/') === 0) { var f = items[i].getAsFile(); if (f) { e.preventDefault(); runRecognize(f); return; } }
     }
   });
+  loadVersionMeta();
   ensureEngine().catch(function () {});
 })();
 </script>
