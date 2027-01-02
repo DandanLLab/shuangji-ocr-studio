@@ -5,7 +5,7 @@
   python3 tools/setup_gitee_mirror.py --apply          # 写入/校正本地 remote 与默认推送上游
   python3 tools/setup_gitee_mirror.py --status         # 只查看当前 git 与镜像配置
   python3 tools/setup_gitee_mirror.py --gitee-url URL  # 临时覆盖 Gitee 地址
-说明：Gitee 侧的“自动从 GitHub 同步仓库”需要在 Gitee 仓库 管理 → 仓库镜像管理 中绑定（见 docs/Gitee镜像与上游同步说明.md）。
+说明：Gitee 只做只读 Pull 镜像（见 docs/Gitee镜像与上游同步说明.md）。
 """
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def main() -> int:
         print(m)
     if a.apply:
         print("本地 Git 已按“GitHub 主上游、Gitee 只读镜像”配置；日常只需 git push origin master。")
-    print("Gitee 自动同步（需在 Gitee 网页一次性绑定）：仓库 管理 → 仓库镜像管理 → 添加镜像 → 镜像方向 Pull → 选择 GitHub DandanLLab/shuangji-ocr-studio → GitHub 私人令牌（repo + admin:repo_hook）→ 勾选“自动从 GitHub 同步仓库”。")
+    print("Gitee 只读 Pull 镜像：同步状态见 Gitee 仓库 管理 → 仓库镜像管理；日常只需 git push origin master。")
     return 0
 
 
