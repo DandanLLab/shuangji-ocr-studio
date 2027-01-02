@@ -1,5 +1,5 @@
 {
- "_说明": "后端原生教师服务清单。开启后识别直接问教师模型，不转换不蒸馏学生模型。http 类型示例：{name,type:'http',url:'http://127.0.0.1:8000/predict',mode:'multipart'|'json_base64',text_field:'result'}；onnx 类型：{name,type:'onnx',path:'model/opensource/xxx.onnx',charset:'model/.../charset.json'}。",
+ "_说明": "后端原生教师服务清单。教师只用于教师打分/打标/难例挖掘与训练辅助，不直接输出运行时识别结果；蒸馏只在显式调用或训练管线触发。http 类型示例：{name,type:'http',url:'http://127.0.0.1:8000/predict',mode:'multipart'|'json_base64',text_field:'result'}；onnx 类型：{name,type:'onnx',path:'model/opensource/xxx.onnx',charset:'model/.../charset.json'}。",
  "teachers": [
   {
    "name": "ddddocr-common",
@@ -16,7 +16,9 @@
    "enabled": true
   }
  ],
- "prefer_teacher_by_default": true,
- "distill_only_when_no_teacher": true,
- "_策略": "默认检测到教师模型就直接用教师（原生教师推理），不蒸馏不转换；只有没有可用教师时蒸馏才作为后置可选手段（/api/distill_ddddocr 手动调用）。"
+ "prefer_teacher_by_default": false,
+ "distill_only_when_no_teacher": false,
+ "_策略": "检测到教师模型时，教师只用于教师打分、教师打标、难例挖掘与训练辅助（生成训练样本/蒸馏数据），不直接输出运行时识别结果；主识别始终由自研统一大模型 + 专家 + 规则决定；蒸馏/教师打标训练通过显式接口或训练管线触发。",
+ "teacher_usage": "scoring_for_training",
+ "teacher_direct_inference": false
 }

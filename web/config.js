@@ -13,7 +13,7 @@ window.__SHUANGJI_CONFIG__ = {
     "publicUrl": "",
     "corsAllowOrigin": "*",
     "autoMergeModels": true,
-    "preferTeacherByDefault": true,
+    "preferTeacherByDefault": false,
     "fetchTimeoutMs": 60000,
     "detectTimeoutMs": 1200,
     "endpoints": {
@@ -43,7 +43,27 @@ window.__SHUANGJI_CONFIG__ = {
       ],
       "protectPrefix": "/api/",
       "apiKeyConfigured": false
-    }
+    },
+    "native": {
+      "enabled": true,
+      "provider": "auto",
+      "plugin": "",
+      "model": "",
+      "fallbackToPython": true,
+      "routes": [
+        "/api/health",
+        "/api/state",
+        "/api/load_models",
+        "/api/providers",
+        "/api/native_accel/status",
+        "/api/native_accel/providers",
+        "/api/native_accel/score",
+        "/api/model_file_predict",
+        "/api/predict_multi",
+        "/api/predict_batch"
+      ]
+    },
+    "teacherUsage": "scoring_for_training"
   },
   "frontend": {
     "autoDetectBackend": true,

@@ -8,7 +8,11 @@ installed:
   2) Optional training teachers: ddddocr, onnxruntime (skip with --core-only).
   3) Python package: pip install -e . (shuangji_ocr, shuangji-ocr, shuangji-train).
   4) npm package: npm install -g . (global shuangji-ocr / shuangji-train).
-  5) Verify runtime paths and data directories.
+  5) Rust native backend: auto-install Rust toolchain via rustup if missing, add C linker
+     build tools when missing, then `cargo build --release` (Cargo.lock + crates downloaded
+     automatically) and install `shuangji-backend-native` + `libshuangji_backend_native.*`
+     into `backend_native/bin/`; verify with a native self-test.
+  6) Verify runtime paths and data directories.
 
 Methods:
   Method A (full chain):
@@ -23,7 +27,10 @@ Options:
   --skip-deps     Skip Python dependency checks/install
   --skip-pip      Skip installing the local Python package
   --skip-npm      Skip installing the global npm package
-  --node-only     Alias of --skip-pip --skip-deps; install npm package only
+  --node-only     Alias of --skip-pip --skip-deps --skip-native; install npm package only
+  --skip-native   Skip Rust native backend prerequisite check/build
+  --native-only   Install/build only the Rust native backend (implies --skip-deps --skip-pip --skip-npm)
+  --no-auto-install-rust  Do not auto-install Rust via rustup when missing
   --force         Reinstall packages even when already installed
 """
 from __future__ import annotations
@@ -135,8 +142,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--node-only",
         action="store_true",
-        help="Install only the npm package (implies --skip-pip --skip-deps)",
+        help="Install only the npm package (implies --skip-pip --skip-deps --skip-native)",
     )
+    parser.add_argument("--skip-native", action="store_true", help="Skip Rust native backend prerequisite check/build")
+    parser.add_argument(
+        "--native-only",
+        action="store_true",
+        help="Install/build only the Rust native backend (implies --skip-deps --skip-pip --skip-npm)",
+    )
+    parser.add_argument("--no-auto-install-rust", action="store_true", help="Do not auto-install Rust via rustup when missing")
     parser.add_argument("--force", action="store_true", help="Reinstall packages even if already installed")
     args = parser.parse_args(argv)
 
@@ -144,6 +158,12 @@ def main(argv: list[str] | None = None) -> int:
         args.skip_pip = True
         args.skip_deps = True
         args.skip_npm = False
+        args.skip_native = True
+    if args.native_only:
+        args.skip_pip = True
+        args.skip_deps = True
+        args.skip_npm = True
+        args.skip_native = False
 
     root = pathlib.Path(args.root).expanduser().resolve()
     if not (root / "package.json").is_file() or not (root / "shuangji_ocr" / "__init__.py").is_file():
@@ -156,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     mode = (
         "Method B: Node.js (npm) package only"
         if args.node_only
-        else "Method A: Python package + Node.js package (full chain)"
+        else ("Native backend only (Rust)" if args.native_only else "Method A: Python + Node.js + Rust native backend (full chain)")
     )
     node_ver = "not found"
     npm_ver = "not found"
@@ -174,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.skip_deps:
         teacher_note = "" if args.core_only else " + ddddocr / onnxruntime"
-        print(f"\n[1/4] Python dependencies (Pillow / numpy / fonttools{teacher_note})")
+        print(f"\n[1/5] Python dependencies (Pillow / numpy / fonttools{teacher_note})")
         missing: list[str] = []
         for dist, mod, spec in CORE:
             version = _pip_version(dist)
@@ -206,10 +226,10 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print("  Optional training teachers skipped (--core-only).")
     else:
-        print("\n[1/4] Python dependencies skipped (--skip-deps).")
+        print("\n[1/5] Python dependencies skipped (--skip-deps).")
 
     if not args.skip_pip:
-        print("\n[2/4] Local Python package (pip install -e ., lightweight wrapper only)")
+        print("\n[2/5] Local Python package (pip install -e ., lightweight wrapper only)")
         current = None if args.force else _pip_version("shuangji-ocr")
         if current:
             print(f"  Already installed, skipping: shuangji-ocr {current} (use --force to reinstall)")
@@ -231,10 +251,10 @@ def main(argv: list[str] | None = None) -> int:
         print("  Data/models default to ~/.shuangji-ocr/{datasets,models,exports,cache},")
         print("  or set SHUANGJI_DATA_DIR=/any/dir; commands: shuangji-train paths / shuangji-ocr --runtime-info")
     else:
-        print("\n[2/4] Local Python package skipped (--skip-pip).")
+        print("\n[2/5] Local Python package skipped (--skip-pip).")
 
     if not args.skip_npm:
-        print("\n[3/4] Global npm package (npm install -g .)")
+        print("\n[3/5] Global npm package (npm install -g .)")
         npm, package_json, version = npm_global_install_state()
         if not npm:
             print("  Node.js/npm not found. Install Node.js >= 18 or pass --skip-npm to install Python only.")
@@ -250,9 +270,62 @@ def main(argv: list[str] | None = None) -> int:
             if rc != 0:
                 failed.append("global npm package install failed")
     else:
-        print("\n[3/4] Global npm package skipped (--skip-npm).")
+        print("\n[3/5] Global npm package skipped (--skip-npm).")
 
-    print("\n[4/4] Verifying runtime paths, data directories, and installed commands")
+    if not args.skip_native:
+        print("\n[4/5] Rust native backend library (CPU/GPU/NPU plugin ABI)")
+        try:
+            tools_dir = str(ROOT / "tools")
+            if tools_dir not in sys.path:
+                sys.path.insert(0, tools_dir)
+            import native_setup
+            versions = native_setup.tool_versions()
+            if versions.get("cargo"):
+                print(f"  Rust toolchain: {versions.get('cargo')} / {versions.get('rustc')}")
+            else:
+                print("  Rust toolchain not found; auto-installing prerequisites if allowed ...")
+            res = native_setup.build_native(
+                root=root,
+                dry_run=args.dry_run,
+                auto_install_rust=not args.no_auto_install_rust,
+                jobs=2 if (os.cpu_count() or 2) <= 2 else None,
+            )
+            if res.get("ok") and not args.dry_run:
+                versions = native_setup.tool_versions()
+                print(f"  Native library: {res.get('lib')}")
+                print(f"  Native binary : {res.get('binary')}")
+                if versions.get("cargo"):
+                    print(f"  Toolchain     : {versions.get('cargo')}")
+                sample = root / "reports" / "bench_manifest" / "crops" / "builtin_seed_00000.png"
+                if res.get("binary_ready") and sample.is_file():
+                    try:
+                        vr = subprocess.run(
+                            [res["binary"], "--self-test", str(sample), "--root", str(root), "--provider", "cpu"],
+                            capture_output=True, text=True, timeout=90,
+                        )
+                        if vr.returncode == 0:
+                            payload = json.loads(vr.stdout)
+                            print(
+                                "  Native self-test: OK  top1=%s score=%s elapsed=%sms provider=%s"
+                                % (payload.get("text"), round(float(payload.get("top_score") or 0), 4), round(float(payload.get("elapsed_ms") or 0), 1), payload.get("provider"))
+                            )
+                        else:
+                            print("  Native self-test failed: " + ((vr.stderr or vr.stdout or "").strip()[:240]))
+                            failed.append("native backend self-test failed")
+                    except Exception as exc:
+                        print(f"  Native self-test skipped: {exc}")
+            elif res.get("ok") and args.dry_run:
+                print("  (--dry-run: native build commands printed only)")
+            else:
+                print("  Native backend build failed: " + str(res.get("error") or "unknown error"))
+                failed.append("Rust native backend prerequisite/build failed")
+        except Exception as exc:
+            print(f"  Native backend step failed: {exc}")
+            failed.append("Rust native backend step failed: " + str(exc))
+    else:
+        print("\n[4/5] Rust native backend skipped (--skip-native / --node-only).")
+
+    print("\n[5/5] Verifying runtime paths, data directories, and installed commands")
     if args.dry_run:
         print("  (--dry-run: verification skipped)")
     else:

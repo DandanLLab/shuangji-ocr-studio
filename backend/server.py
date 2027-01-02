@@ -22,6 +22,13 @@ import os, sys, json, subprocess, argparse, time, urllib.parse, base64, glob, te
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); TOOLS = os.path.join(ROOT, 'tools')
+try:
+    import native_runtime as NATIVE_BRIDGE
+except Exception as _native_import_err:
+    NATIVE_BRIDGE = None
+    _NATIVE_IMPORT_ERR = str(_native_import_err)
+else:
+    _NATIVE_IMPORT_ERR = ''
 ALLOWED_TOOLS = {
     'auto_merge_models.py', 'combine_models.py', 'embed_big_model.py', 'build_standalone.py',
     'train_model_weights.py', 'ddddocr_bridge.py', 'build_models_manifest.py', 'build_dataset_index.py',
@@ -61,7 +68,8 @@ BACKEND_WEIGHTS = []  # 后端保存的外部权重/模型（.onnx/.pt/.pth/.h5/
 
 TEACHERS_FILE = os.path.join(HERE, 'teachers.json')
 def discover_teachers_from_dirs():
-    """自动检测目录里的原生教师模型：model/opensource/**/*.onnx（及 model/teachers/），默认直接使用教师，不蒸馏。"""
+    """自动检测目录里的原生教师模型：model/opensource/**/*.onnx（及 model/teachers/）。
+    检测到的教师只用于教师打分/打标/难例挖掘与训练辅助（蒸馏、生成训练样本），不直接输出运行时识别结果。"""
     found = []
     base = os.path.join(ROOT, 'model')
     search_dirs = [os.path.join(base, 'opensource'), os.path.join(base, 'teachers')]
@@ -95,18 +103,27 @@ def load_teachers_config():
     try:
         d = json.load(open(TEACHERS_FILE, encoding='utf-8'))
         if isinstance(d.get('teachers'), list): lst = d['teachers']
-        prefer = bool(d.get('prefer_teacher_by_default', True))
-        distill_fallback = bool(d.get('distill_only_when_no_teacher', True))
+        prefer = bool(d.get('prefer_teacher_by_default', False))
+        distill_fallback = bool(d.get('distill_only_when_no_teacher', False))
     except Exception: pass
     names = set(str(x.get('name')) for x in lst if isinstance(x, dict))
     paths = set(str(x.get('path')) for x in lst if isinstance(x, dict))
     for e in discover_teachers_from_dirs():
         if e['name'] not in names and e['path'] not in paths:
-            # 同名常见模型：config 已登记路径则跳过；其余自动补齐为教师，默认直接使用
+            # 同名常见模型：config 已登记路径则跳过；其余自动补齐为教师（仅用于教师打分/训练辅助）
             lst.append(e); names.add(e['name']); paths.add(e['path'])
     return lst
 def save_teachers_config(lst):
-    json.dump({'_说明': '后端原生教师服务清单', 'teachers': lst}, open(TEACHERS_FILE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    doc = {
+        '_说明': "后端原生教师服务清单。教师只用于教师打分/打标/难例挖掘与训练辅助，不直接输出运行时识别结果；蒸馏只在显式调用或训练管线触发。http 类型示例：{name,type:'http',url:'http://127.0.0.1:8000/predict',mode:'multipart'|'json_base64',text_field:'result'}；onnx 类型：{name,type:'onnx',path:'model/opensource/xxx.onnx',charset:'model/.../charset.json'}。",
+        'teachers': lst,
+        'prefer_teacher_by_default': False,
+        'distill_only_when_no_teacher': False,
+        'teacher_usage': TEACHER_USAGE,
+        'teacher_direct_inference': False,
+        '_策略': '检测到教师模型时，教师只用于教师打分、教师打标、难例挖掘与训练辅助（生成训练样本/蒸馏数据），不直接输出运行时识别结果；主识别始终由自研统一大模型 + 专家 + 规则决定；蒸馏/教师打标训练通过显式接口或训练管线触发。',
+    }
+    json.dump(doc, open(TEACHERS_FILE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 def teacher_http_predict(t, image_path, image_b64):
     import urllib.request, uuid
@@ -161,6 +178,57 @@ def predict_teachers(image_path, image_b64, only=None):
         res.update({'teacher': name, 'type': typ, 'native': True})
         results.append(res)
     return results
+
+TEACHER_USAGE = 'scoring_for_training'
+
+
+def teacher_score_candidates(image_path, image_b64, candidates=None, reference_text='', only=None):
+    """教师打分（训练辅助）：调用教师模型为当前样本/候选打分，供打标、难例挖掘与训练反哺使用。
+
+    重要：教师结果只写入 teacher_scores 元数据，绝不参与运行时识别主结果、不改写 primary/text。
+    """
+    cand_chars = []
+    if isinstance(candidates, list):
+        for c in candidates:
+            if isinstance(c, str):
+                if c: cand_chars.append(c[:1])
+            elif isinstance(c, dict):
+                ch = str(c.get('char') or c.get('text') or '')
+                if ch: cand_chars.append(ch[:1])
+    ref = str(reference_text or '').strip()
+    preds = predict_teachers(image_path, image_b64, only)
+    scores = []
+    votes = {}
+    for r in preds:
+        ok = bool(r.get('ok'))
+        ttext = str(r.get('text') or '').strip()
+        first = ttext[:1] if ttext else ''
+        if ok and first:
+            votes[first] = votes.get(first, 0) + 1
+        scores.append({
+            'teacher': r.get('teacher'),
+            'type': r.get('type'),
+            'ok': ok,
+            'error': r.get('error', ''),
+            'text': ttext,
+            'first_char': first,
+            'in_candidates': bool(first and first in cand_chars),
+            'agrees_with_top1': bool(first and cand_chars and first == cand_chars[0]),
+            'agrees_with_reference': bool(ref and ttext == ref),
+            'role': TEACHER_USAGE,
+            'applied_to_recognition': False,
+        })
+    return {
+        'ok': True,
+        'role': TEACHER_USAGE,
+        'applied_to_recognition': False,
+        'direct_inference': False,
+        'scores': scores,
+        'vote_counts': votes,
+        'teacher_count': len(scores),
+        'note': '教师只用于打分/打标/难例挖掘与训练辅助，不直接输出识别结果、不改写运行时识别。',
+    }
+
 
 ADAPTER_DIR = os.path.join(HERE, 'adapters')
 def load_adapters():
@@ -228,6 +296,12 @@ def load_model_entries(names=None):
         fp = resolve_model_path(n)
         if not os.path.isfile(fp): errors.append({'file': n, 'error': '文件不存在'}); continue
         try:
+            # 大模型 JSON 达 380MB+，与原生运行时同时常驻内存时整份 json.load 会触发 OOM：
+            # big_model.json 用运行时包头轻量元数据代替整份反序列化（只读几十 KB）。
+            if os.path.basename(fp) == 'big_model.json' and os.path.getsize(fp) > 20 * 1024 * 1024:
+                meta = load_big_model_meta_light()
+                loaded.append({'file': n, 'name': meta.get('name') or n, 'chars': meta.get('charset_size') or 0, 'bytes': os.path.getsize(fp), 'lightweight': True})
+                continue
             o = json.load(open(fp, encoding='utf-8'))
             if o.get('format') != 'snow-glyph-prototype-model': errors.append({'file': n, 'error': '不是霜迹原型模型格式'}); continue
             loaded.append({'file': n, 'name': o.get('name') or n, 'chars': len(o.get('charset') or ''), 'bytes': os.path.getsize(fp)})
@@ -369,6 +443,60 @@ def effective_auth():
         auth['apiKey'] = secrets.token_urlsafe(24)
     return auth
 
+def load_big_model_meta_light():
+    """轻量读取大模型名称/字符数/专家名：优先读运行时包头（几十 KB），避免整份 big_model.json 占内存。"""
+    import gzip, struct
+    rp = os.path.join(ROOT, 'web', 'big_model_runtime.bin.gz')
+    try:
+        with gzip.open(rp, 'rb') as fh:
+            pre = fh.read(12)
+            if len(pre) == 12 and pre[:4] == b'SJRP':
+                _magic, _ver, hlen = struct.unpack('<4sII', pre)
+                hdr = json.loads(fh.read(hlen).decode('utf-8'))
+                model = hdr.get('model') or {}
+                return {
+                    'name': model.get('name') or '通用大模型',
+                    'charset_size': int(model.get('C') or 0),
+                    'extras': [x.get('name') for x in (model.get('extraLists') or []) if isinstance(x, dict)],
+                }
+    except Exception:
+        pass
+    bp = os.path.join(ROOT, 'model', 'big_model.json')
+    try:
+        bm = json.load(open(bp, encoding='utf-8'))
+        return {
+            'name': bm.get('name') or '通用大模型',
+            'charset_size': len(bm.get('charset') or ''),
+            'extras': [e.get('name') for e in (bm.get('prototypes', {}).get('extra') or [])],
+        }
+    except Exception:
+        return {'name': '', 'charset_size': 0, 'extras': []}
+
+
+def native_runtime_status():
+    if NATIVE_BRIDGE is None:
+        return {'enabled': False, 'available': False, 'error': _NATIVE_IMPORT_ERR or 'native_runtime import failed'}
+    return NATIVE_BRIDGE.native_runtime_info()
+
+
+def native_dispatch(path, method='GET', body=None):
+    """把支持的原生路由直接转发到 Rust 原生库（进程内 ctypes 调用，自动探测/失败回退旧 Python 逻辑）。"""
+    if NATIVE_BRIDGE is None or not NATIVE_BRIDGE.native_backend_enabled():
+        return None
+    rt = NATIVE_BRIDGE.get_native_runtime()
+    if rt is None:
+        return None
+    try:
+        resp = rt.call(path, method, body)
+        if isinstance(resp, dict):
+            resp.setdefault('native', True)
+            resp.setdefault('runtime', 'rust')
+            resp.setdefault('engine', 'native-rust-sjrp-v1')
+        return resp
+    except Exception:
+        return None
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args): pass
     def _cors_origin(self):
@@ -420,6 +548,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._auth_ok('GET'): return
         path = urllib.parse.urlparse(self.path).path.rstrip('/')
+        if path in ('/api/native_accel/status', '/api/native_accel/providers', '/api/providers'):
+            nd = native_dispatch(path, 'GET')
+            if nd is not None: return self._send(200, nd)
+            return self._send(503, {'ok': False, 'error': '原生后端库未连接：' + str(native_runtime_status().get('error') or '未构建或已禁用'), 'native_backend': native_runtime_status()})
+        if path.startswith('/api/native/'):
+            nd_path = '/api/' + path[len('/api/native/'):]
+            nd = native_dispatch(nd_path, 'GET')
+            if nd is not None: return self._send(200, nd)
+            return self._send(503, {'ok': False, 'error': '原生路由不可用：' + nd_path, 'native_backend': native_runtime_status()})
         if path == '/api/health':
             md = os.path.join(ROOT, 'model'); dd = os.path.join(ROOT, 'dataset')
             models = len(model_files()) if os.path.isdir(md) else 0
@@ -429,7 +566,7 @@ class Handler(BaseHTTPRequestHandler):
                 import stroke_trajectory as st
                 scx = st.get_codex().version
             except Exception: pass
-            return self._send(200, {'ok': True, 'service': 'shuangji-backend', 'root': ROOT, 'models_files': models, 'datasets': len(os.listdir(dd)) if os.path.isdir(dd) else 0, 'teachers': tcount, 'prefer_teacher_by_default': True, 'trajectory_engine': True, 'stroke_codex_version': scx, 'time': time.strftime('%Y-%m-%d %H:%M:%S')})
+            return self._send(200, {'ok': True, 'service': 'shuangji-backend', 'root': ROOT, 'models_files': models, 'datasets': len(os.listdir(dd)) if os.path.isdir(dd) else 0, 'teachers': tcount, 'prefer_teacher_by_default': False, 'teacher_usage': TEACHER_USAGE, 'teacher_direct_inference': False, 'trajectory_engine': True, 'stroke_codex_version': scx, 'native_backend': native_runtime_status(), 'time': time.strftime('%Y-%m-%d %H:%M:%S')})
         if path == '/api/stroke_codex_info':
             try:
                 import stroke_trajectory as st
@@ -469,7 +606,7 @@ class Handler(BaseHTTPRequestHandler):
             cfg = {}
             try: cfg = json.load(open(TEACHERS_FILE, encoding='utf-8'))
             except Exception: pass
-            return self._send(200, {'ok': True, 'teachers': ts, 'count': len(ts), 'config': 'backend/teachers.json', 'prefer_teacher_by_default': cfg.get('prefer_teacher_by_default', True), 'distill_only_when_no_teacher': cfg.get('distill_only_when_no_teacher', True)})
+            return self._send(200, {'ok': True, 'teachers': ts, 'count': len(ts), 'config': 'backend/teachers.json', 'prefer_teacher_by_default': False, 'teacher_usage': cfg.get('teacher_usage', TEACHER_USAGE), 'teacher_direct_inference': False, 'distill_only_when_no_teacher': cfg.get('distill_only_when_no_teacher', False), 'note': '教师用于教师打分/打标/难例挖掘与训练辅助，不直接输出识别结果'})
         if path == '/api/adapters':
             ads = load_adapters()
             return self._send(200, {'ok': True, 'adapters': [{'file': a['file'], 'name': a['name'], 'extensions': a.get('extensions'), 'error': a.get('error')} for a in ads], 'hook_dir': 'backend/adapters'})
@@ -491,14 +628,8 @@ class Handler(BaseHTTPRequestHandler):
             except Exception: pass
             return self._send(200, {'ok': True, 'config': cfg, 'root': ROOT})
         if path == '/api/state':
-            bp = os.path.join(ROOT, 'model', 'big_model.json')
-            big_name = ''; big_chars = 0; extras = []
-            try:
-                bm = json.load(open(bp, encoding='utf-8'))
-                big_name = bm.get('name') or '通用大模型'
-                big_chars = len(bm.get('charset') or '')
-                extras = [e.get('name') for e in (bm.get('prototypes', {}).get('extra') or [])]
-            except Exception: pass
+            _bm_meta = load_big_model_meta_light()
+            big_name = _bm_meta.get('name') or ''; big_chars = _bm_meta.get('charset_size') or 0; extras = _bm_meta.get('extras') or []
             loaded, errors = load_model_entries(ACTIVE_MODELS) if ACTIVE_MODELS else ([], [])
             dd = os.path.join(ROOT, 'dataset')
             ds_dirs = [x for x in sorted(os.listdir(dd)) if os.path.isdir(os.path.join(dd, x))] if os.path.isdir(dd) else []
@@ -608,7 +739,35 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._auth_ok('POST'): return
         path = urllib.parse.urlparse(self.path).path.rstrip('/'); body = self._body()
+        if path.startswith('/api/native/'):
+            nd_path = '/api/' + path[len('/api/native/'):]
+            nd = native_dispatch(nd_path, 'POST', body)
+            if nd is not None: return self._send(200, nd)
+            return self._send(503, {'ok': False, 'error': '原生路由不可用：' + nd_path, 'native_backend': native_runtime_status()})
+        if path in ('/api/model_file_predict', '/api/native_accel/score', '/api/predict_batch'):
+            nd = native_dispatch(path, 'POST', body)
+            if nd is not None: return self._send(200, nd)
         if path == '/api/predict_multi':
+            # 教师不再直接参与识别输出；大模型请求优先直接走原生库（失败自动回退旧 Python 逻辑）。
+            _req_models = body.get('models') if isinstance(body.get('models'), list) else []
+            _only_big = (not _req_models) or all(str(x) in ('big_model.json', 'big_model', '通用大模型') for x in _req_models)
+            if _only_big:
+                nd = native_dispatch(path, 'POST', body)
+                if nd is not None:
+                    nd['prefer_teacher_by_default'] = False
+                    nd['teacher_usage'] = TEACHER_USAGE
+                    if body.get('include_teacher_scores'):
+                        try:
+                            raw_t = base64.b64decode(str(body.get('image_base64') or '').split(',', 1)[-1])
+                            tf_t = tempfile.NamedTemporaryFile(suffix='.png', delete=False); tf_t.write(raw_t); tf_t.close()
+                            try:
+                                nd['teacher_scores'] = teacher_score_candidates(tf_t.name, str(body.get('image_base64') or ''), (nd.get('results') or [{}])[0].get('candidates') or [], body.get('reference_text') or '')
+                            finally:
+                                try: os.unlink(tf_t.name)
+                                except Exception: pass
+                        except Exception as e:
+                            nd['teacher_scores'] = {'ok': False, 'error': str(e), 'role': TEACHER_USAGE, 'applied_to_recognition': False}
+                    return self._send(200, nd)
             b64 = str(body.get('image_base64') or '')
             if ',' in b64 and b64.strip().startswith('data:'): b64 = b64.split(',', 1)[1]
             if not b64: return self._send(400, {'ok': False, 'error': '缺少 image_base64'})
@@ -621,6 +780,13 @@ class Handler(BaseHTTPRequestHandler):
             results = []
             import re
             for n in names:
+                if str(n) in ('big_model.json', 'big_model', '通用大模型'):
+                    _nd = native_dispatch('/api/model_file_predict', 'POST', {'image_base64': b64, 'topk': int(body.get('topk') or 5)})
+                    if _nd is not None:
+                        results.append({'model': n, 'ok': True, 'text': _nd.get('text', ''), 'score': str(_nd.get('top_score', '')),
+                                        'score_value': _nd.get('top_score', 0), 'native': True, 'engine': _nd.get('engine'),
+                                        'provider': _nd.get('provider'), 'candidates': _nd.get('candidates', [])})
+                        continue
                 mp = resolve_model_path(n)
                 if not os.path.isfile(mp): results.append({'model': n, 'ok': False, 'error': '模型不存在'}); continue
                 args = [mp, tf.name]
@@ -631,19 +797,24 @@ class Handler(BaseHTTPRequestHandler):
                 text = line[-1].split('：', 1)[1] if line and '：' in line[-1] else (line[-1] if line else '')
                 pair = text.split()[:2]
                 results.append({'model': n, 'ok': True, 'text': pair[0] if pair else '', 'score': pair[1] if len(pair) > 1 else '', 'raw': text[:300]})
-            teacher_results = predict_teachers(tf.name, b64)
+            # 教师不再直接输出识别结果：这里不做 predict_teachers 直接识别；
+            # 只有显式请求 include_teacher_scores 时才调用教师打分，且只写入 teacher_scores 训练元数据。
+            teacher_scores = None
+            if body.get('include_teacher_scores'):
+                flat_cands = []
+                for r0 in results:
+                    for c0 in (r0.get('candidates') or [])[:10]:
+                        if isinstance(c0, dict) and c0.get('char'): flat_cands.append(c0['char'])
+                teacher_scores = teacher_score_candidates(tf.name, b64, flat_cands, body.get('reference_text') or '')
             try: os.unlink(tf.name)
             except Exception: pass
-            for tr in teacher_results:
-                results.append({'model': '教师·' + str(tr.get('teacher')), 'ok': bool(tr.get('ok')), 'text': tr.get('text', ''), 'score': '原生教师', 'native': True, 'error': tr.get('error', '')})
             primary = ''
-            if body.get('prefer_teacher', True):
-                for tr in teacher_results:
-                    if tr.get('ok') and tr.get('text'): primary = tr['text']; break
-            if not primary:
-                for r in results:
-                    if r.get('ok') and r.get('text'): primary = r['text']; break
-            return self._send(200, {'ok': True, 'models': names, 'results': results, 'primary': primary})
+            for r in results:
+                if r.get('ok') and r.get('text'): primary = r['text']; break
+            resp = {'ok': True, 'models': names, 'results': results, 'primary': primary,
+                    'prefer_teacher_by_default': False, 'teacher_usage': TEACHER_USAGE}
+            if teacher_scores is not None: resp['teacher_scores'] = teacher_scores
+            return self._send(200, resp)
         if path == '/api/import_weight':
             fn = os.path.basename(str(body.get('filename') or '').strip())
             b64 = str(body.get('base64') or '')
@@ -673,7 +844,7 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     note = '已保存到后端 model/weights/；自动矩阵转换未成功（可能不是标准权重布局），后端已登记，可后续用后端转换工具处理：' + ((e1 or o1)[-180:])
             elif ext == '.onnx':
-                # 原生教师：直接登记为教师模型，直接问教师拿结果，不转换/不蒸馏学生模型
+                # 原生教师：登记为教师模型，只用于教师打分/打标/难例与训练辅助，不直接输出识别结果
                 lst = [x for x in load_teachers_config() if isinstance(x, dict) and x.get('name') != fn]
                 entry = {'name': fn, 'type': 'onnx', 'path': os.path.join('model', 'weights', fn), 'enabled': True}
                 if body.get('charset'): entry['charset'] = body['charset']
@@ -681,9 +852,9 @@ class Handler(BaseHTTPRequestHandler):
                 lst.append(entry); save_teachers_config(lst)
                 try:
                     import onnxruntime  # noqa
-                    note = 'ONNX 模型已登记为后端原生教师模型（onnxruntime 可用）：识别时直接问教师拿结果，不转换、不蒸馏；如需字符集可在 backend/teachers.json 补充 charset'
+                    note = 'ONNX 模型已登记为后端教师模型（onnxruntime 可用）：只用于教师打分/打标/难例挖掘与训练辅助，不直接输出识别结果；如需字符集可在 backend/teachers.json 补充 charset'
                 except Exception:
-                    note = 'ONNX 模型已登记为后端原生教师模型；当前环境未安装 onnxruntime，安装后可直接用教师模型识别（无需蒸馏）'
+                    note = 'ONNX 模型已登记为后端教师模型；当前环境未安装 onnxruntime，安装后可用于教师打分/打标与训练辅助（不直接输出识别结果）'
             elif ext in ('.pt', '.pth', '.h5', '.keras', '.pb', '.tflite', '.bin', '.ckpt', '.safetensors'):
                 note = '外部框架模型（' + ext + '）已加载到后端 model/weights/，由后端保存/按框架处理；前端不直接运行'
             # 若上传的其实是霜迹原型模型 JSON，也自动并入大模型
@@ -730,7 +901,22 @@ class Handler(BaseHTTPRequestHandler):
             lst = [x for x in lst if isinstance(x, dict) and x.get('name') != t['name']]
             lst.append(t); save_teachers_config(lst)
             return self._send(200, {'ok': True, 'teachers': lst})
+        if path == '/api/teacher_score':
+            # 教师打分（训练辅助）：仅返回教师对候选/样本的评分记录，不改写运行时识别结果
+            b64 = str(body.get('image_base64') or '')
+            if ',' in b64 and b64.strip().startswith('data:'): b64 = b64.split(',', 1)[1]
+            if not b64: return self._send(400, {'ok': False, 'error': '缺少 image_base64'})
+            try:
+                raw = base64.b64decode(b64)
+                tf = tempfile.NamedTemporaryFile(suffix='.png', delete=False); tf.write(raw); tf.close()
+            except Exception as e: return self._send(400, {'ok': False, 'error': '图片解码失败：' + str(e)})
+            only = body.get('teachers') if isinstance(body.get('teachers'), list) else None
+            res = teacher_score_candidates(tf.name, b64, body.get('candidates') if isinstance(body.get('candidates'), list) else [], body.get('reference_text') or '', only)
+            try: os.unlink(tf.name)
+            except Exception: pass
+            return self._send(200, res)
         if path == '/api/teacher_predict':
+            # 兼容接口：仅供显式调用/调试；教师结果不进入运行时识别主链路
             b64 = str(body.get('image_base64') or '')
             if ',' in b64 and b64.strip().startswith('data:'): b64 = b64.split(',', 1)[1]
             if not b64: return self._send(400, {'ok': False, 'error': '缺少 image_base64'})
@@ -743,7 +929,11 @@ class Handler(BaseHTTPRequestHandler):
             try: os.unlink(tf.name)
             except Exception: pass
             okres = [r for r in res if r.get('ok')]
-            return self._send(200, {'ok': True, 'results': res, 'primary': (okres[0]['text'] if okres else ''), 'count': len(res)})
+            for r in res:
+                r['role'] = TEACHER_USAGE; r['applied_to_recognition'] = False
+            return self._send(200, {'ok': True, 'results': res, 'primary': (okres[0]['text'] if okres else ''), 'count': len(res),
+                                    'role': TEACHER_USAGE, 'applied_to_recognition': False, 'direct_inference': False,
+                                    'note': '兼容调试接口：教师不直接参与运行时识别，请使用 /api/teacher_score 做训练辅助打分'})
         if path == '/api/model_file_predict':
             # 脱离前端的通用大模型文件推理：直接加载 big_model.json / big_model_data.bin.gz
             b64 = str(body.get('image_base64') or '')
@@ -951,6 +1141,12 @@ def main():
         srv = ThreadingHTTPServer((a.host, a.port), Handler); chosen = a.port
     print(f'Shuangji backend service started: http://{a.host}:{chosen}  root: {ROOT}')
     _auth = effective_auth()
+    if NATIVE_BRIDGE is not None:
+        _nrt = NATIVE_BRIDGE.get_native_runtime() if NATIVE_BRIDGE.native_backend_enabled() else None
+        if _nrt is not None:
+            print('Native backend library connected: ' + _nrt.lib_path + ' (routes: /api/model_file_predict, /api/predict_multi, /api/native_accel/*, /api/predict_batch, /api/native/*)')
+        else:
+            print('Native backend library not connected: ' + str(NATIVE_BRIDGE.native_runtime_error() or 'disabled'))
     if _auth.get('enabled'):
         print('Authentication enabled (set config.json backend.auth.enabled=false to disable).')
         print('API Key: ' + str(_auth.get('apiKey') or '') + '   (frontend can fill it with ?key=...)')

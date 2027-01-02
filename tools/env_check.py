@@ -126,6 +126,35 @@ def run(auto_install=True):
             print(f"Note: optional dependency {module} not installed ({description}); "
                   "offline frontend and basic backend still work.")
 
+    # Rust 原生后端前置检查（缺失 Rust 时，auto_install 模式会自动调用 rustup 安装）
+    try:
+        tools_dir = os.path.join(ROOT, "tools")
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        import native_setup
+        versions = native_setup.tool_versions()
+        has_cargo = bool(versions.get("cargo") and versions.get("rustc"))
+        if not has_cargo and auto_install:
+            print("Rust toolchain not found; trying automatic rustup installation (minimal profile) ...")
+            native_setup.install_rust(dry_run=False)
+            versions = native_setup.tool_versions()
+            has_cargo = bool(versions.get("cargo") and versions.get("rustc"))
+        record(
+            "Rust toolchain (native backend)",
+            has_cargo,
+            (versions.get("cargo") or "cargo not found") + (" / " + versions.get("rustc") if versions.get("rustc") else ""),
+        )
+        art = native_setup.native_artifacts(ROOT)
+        record(
+            "Native backend library",
+            bool(art.get("lib_ready")),
+            art.get("lib") or "not built yet (run install.py or start.py to auto-build)",
+        )
+        if has_cargo and not art.get("lib_ready"):
+            print("Note: native backend library can be built automatically by start.py or `python3 install.py --native-only`.")
+    except Exception as exc:
+        print(f"Note: native backend check skipped: {exc}")
+
     try:
         with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as handle:
             cfg = json.load(handle).get("backend", {})

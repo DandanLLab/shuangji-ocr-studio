@@ -15,6 +15,8 @@ Examples:
   python3 start.py --server --public --foreground
   python3 start.py --server --install-service
   python3 start.py --docker
+  python3 start.py --no-native        # disable in-process Rust native library
+  python3 start.py --native-standalone  # run pure native Rust HTTP API server only
 
 This is the only Python launcher for startup/deployment. OS wrappers start.sh /
 start.bat only locate Python and delegate here; fallback static servers stay in
@@ -222,6 +224,90 @@ def install_stop_handlers() -> None:
             pass
 
 
+def prepare_native_backend(args: argparse.Namespace, verbose: bool = True) -> dict:
+    """启动前自动检查/构建原生后端库，并设置环境变量让现有 Python 后端自动联动原生库。"""
+    if getattr(args, "no_native", False):
+        os.environ["SHUANGJI_NATIVE_BACKEND"] = "0"
+        if verbose:
+            print("Native backend library: disabled by --no-native (Python backend only).")
+        return {"ok": False, "disabled": True}
+    provider = getattr(args, "native_provider", None)
+    plugin = getattr(args, "native_plugin", None)
+    if provider:
+        os.environ["SHUANGJI_ACCEL_PROVIDER"] = provider
+    if plugin:
+        os.environ["SHUANGJI_ACCEL_LIB"] = plugin
+    try:
+        tools_dir = str(ROOT / "tools")
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        import native_setup
+        res = native_setup.ensure_native_built(
+            root=ROOT,
+            auto_install_rust=False,
+            jobs=2 if (os.cpu_count() or 2) <= 2 else None,
+            verbose=verbose,
+        )
+        if res.get("ok"):
+            os.environ["SHUANGJI_NATIVE_BACKEND"] = "1"
+            if verbose:
+                print(f"Native backend library: ready ({res.get('lib')})")
+                print(f"Native backend binary : {res.get('binary')}")
+                print("Native acceleration: enabled in-process; existing backend routes will connect automatically.")
+        else:
+            if verbose:
+                print("Native backend library: unavailable — " + str(res.get("error") or "not built"))
+                print("Hint: run `python3 install.py` (auto-installs Rust prerequisites and builds the native library); falling back to Python backend.")
+        return res
+    except Exception as exc:
+        if verbose:
+            print(f"Native backend library check skipped: {exc}")
+        return {"ok": False, "error": str(exc)}
+
+
+def run_native_standalone(args: argparse.Namespace) -> int:
+    """只启动纯原生 Rust HTTP API 服务（无 Python 业务层）。"""
+    res = prepare_native_backend(args, verbose=True)
+    binary = res.get("binary") or ""
+    if not res.get("ok") or not binary or not pathlib.Path(binary).is_file():
+        print("Cannot start native standalone server: native binary is unavailable. Run `python3 install.py` first.")
+        return 1
+    host = args.host or backend_cfg().get("host") or "127.0.0.1"
+    if host in ("0.0.0.0", "::", ""):
+        bind_host = host
+    else:
+        bind_host = host
+    preferred = int(args.port or backend_cfg().get("port") or 8787)
+    port, existing = choose_port(preferred, "127.0.0.1" if bind_host in ("0.0.0.0", "::") else bind_host)
+    if existing:
+        print(f"Detected a running backend on port {port}; opening the frontend.")
+        open_url(build_url(port), args.no_browser)
+        return 0
+    if port != preferred:
+        print(f"Port {preferred} is busy; using free port {port}.")
+    cmd = [binary, "--host", bind_host, "--port", str(port), "--root", str(ROOT)]
+    if getattr(args, "native_provider", None):
+        cmd += ["--provider", args.native_provider]
+    if getattr(args, "native_plugin", None):
+        cmd += ["--plugin", args.native_plugin]
+    print("Starting pure native Rust backend (API only; frontend HTML is served by Python launcher / static host).")
+    proc = subprocess.Popen(cmd, cwd=str(ROOT))
+    try:
+        if not wait_health(port, bind_host, proc, timeout=25.0):
+            rc = proc.poll()
+            print(f"Native backend did not become healthy in time (exit code: {rc}).")
+            return 1
+        print(f"Native API ready: http://127.0.0.1:{port}/api/health")
+        print(f"API routes: /api/health /api/state /api/model_file_predict /api/predict_multi /api/predict_batch /api/native_accel/* /api/providers")
+        try:
+            return proc.wait()
+        except KeyboardInterrupt:
+            print("\nStopping native backend...")
+            return 0
+    finally:
+        terminate_process(proc)
+
+
 def run_local(args: argparse.Namespace) -> int:
     install_stop_handlers()
     if args.check_env:
@@ -242,6 +328,12 @@ def run_local(args: argparse.Namespace) -> int:
 
     if not args.skip_env_check:
         run_env_check(auto_install=True)
+
+    if getattr(args, "native_standalone", False):
+        args.host = host
+        args.port = port
+        return run_native_standalone(args)
+    prepare_native_backend(args)
 
     print(f"Starting backend + frontend host: http://127.0.0.1:{port}/ (backend: http://{host}:{port})")
     proc = subprocess.Popen(
@@ -326,6 +418,8 @@ def run_server(args: argparse.Namespace) -> int:
 
     if not args.skip_env_check:
         run_env_check(auto_install=False)
+
+    prepare_native_backend(args)
 
     if health_ok(port, host):
         print(f"Backend is already running on port {port}.")
@@ -415,6 +509,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--foreground", action="store_true", help="Server mode: run backend in the foreground")
     parser.add_argument("--install-service", action="store_true", help="Server mode: install and start systemd service (root)")
     parser.add_argument("--docker", action="store_true", help="Docker mode: build and start docker compose service")
+    parser.add_argument("--no-native", action="store_true", help="Disable in-process Rust native backend library (Python backend only)")
+    parser.add_argument("--native-standalone", action="store_true", help="Run the pure native Rust HTTP API server only (no static frontend host)")
+    parser.add_argument("--native-provider", default=None, help="Native provider: auto|cpu|gpu|npu (default auto)")
+    parser.add_argument("--native-plugin", default=None, help="Path to a ShuangjiAccel native plugin (.so/.dylib/.dll)")
     return parser
 
 

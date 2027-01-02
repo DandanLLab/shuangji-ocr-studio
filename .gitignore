@@ -126,3 +126,7 @@ native/android-webview/app/src/main/assets/www/
 
 # 分片增量构建缓存（本地构建用，不入库）
 web/model_shards/.shard_build_cache.json
+
+# Rust 原生后端本机构建产物（由 install.py / start.py 自动构建并安装到 bin/，不入库）
+backend_native/target/
+backend_native/bin/

@@ -3349,7 +3349,7 @@
   if (dEls.backendHealthBtn) dEls.backendHealthBtn.addEventListener('click', async () => {
     if (dEls.backendStatus) dEls.backendStatus.textContent = '正在检测后端连接…';
     const d = await backendApi('/api/health');
-    if (d && d.ok){ dEls.backendStatus.textContent = '后端已连接：' + d.service + ' · 模型文件 ' + d.models_files + ' 个 · 数据集目录 ' + d.datasets + ' 个 · 原生教师 ' + (d.teachers || 0) + ' 个（默认直接使用教师，不蒸馏）· ' + d.time; refreshDualModelState(); }
+    if (d && d.ok){ dEls.backendStatus.textContent = '后端已连接：' + d.service + ' · 模型文件 ' + d.models_files + ' 个 · 数据集目录 ' + d.datasets + ' 个 · 原生教师 ' + (d.teachers || 0) + ' 个（仅用于教师打分与训练辅助，不直接识别）· ' + d.time; refreshDualModelState(); }
   });
   if (dEls.backendMergeBtn) dEls.backendMergeBtn.addEventListener('click', async () => {
     if (dEls.backendStatus) dEls.backendStatus.textContent = '正在让后端扫描 model/ 并合并大模型…';
@@ -6316,27 +6316,7 @@
     try { await ensureRecognitionAuxDataLoaded(); } catch (e) {}
     // 高清字体骨架锚点懒解码：首次识别前等它解码完成，避免第一张干净单字错过锚点定案（文件协议/无头同样生效）
     try { if (!window.__SJ_FONT_ALIGN_HD_OBJ__ && window.__SJ_FONT_ALIGN_HD__ && window.__SJ_FONT_ALIGN_HD__.decode) await window.__SJ_FONT_ALIGN_HD__.decode(); } catch (e) {}
-    // 默认直接使用原生教师：已配置后端且检测到教师模型时，直接问教师拿整图结果（不蒸馏、不转换）
-    const _beUrl = getBackendUrl();
-    if (_beUrl){
-      try {
-        const cvT = document.createElement('canvas'); cvT.width = originalImageData.width; cvT.height = originalImageData.height;
-        cvT.getContext('2d').drawImage(originalImageData, 0, 0);
-        const b64T = cvT.toDataURL('image/png').split(',')[1];
-        const _ac = new AbortController();
-        const _tm = setTimeout(() => _ac.abort(), 1500);
-        const _resp = await fetch(_beUrl + '/api/teacher_predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image_base64: b64T }), signal: _ac.signal });
-        clearTimeout(_tm);
-        const td = await _resp.json().catch(() => null);
-        if (td && td.ok && td.primary){
-          const txtT = td.primary;
-          if (dEls.matchOutput){ dEls.matchOutput.innerHTML = '<div class="result-text"></div><div class="result-meta"></div>'; dEls.matchOutput.querySelector('.result-text').textContent = txtT; dEls.matchOutput.querySelector('.result-meta').textContent = '默认直接使用原生教师模型（不蒸馏、不转换）：' + (td.results || []).filter(r => r.ok).map(r => r.teacher).join(' / '); }
-          if (dEls.matchStatus) dEls.matchStatus.textContent = '原生教师模型识别完成：' + txtT + '（默认直接用教师，未做蒸馏）';
-          lastRecognition = null;
-          return;
-        }
-      } catch (e) { /* 后端未开启或无教师时继续用本地通用大模型 */ }
-    }
+    // 教师只做教师打分/训练辅助，不直接参与运行时识别；主识别始终走自研统一大模型 + 专家 + 规则
     if (!lastResult || lastResult.w !== originalImageData.width || lastResult.h !== originalImageData.height){
       processImage();
     }
