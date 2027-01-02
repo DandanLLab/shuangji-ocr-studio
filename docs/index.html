@@ -4,9 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>文档中心 · 霜迹 OCR 工坊</title>
-<meta name="description" content="霜迹 OCR 工坊文档中心：直接渲染 docs/ 下已有 Markdown 文档，纯静态页面，由 GitHub Pages 托管。">
+<meta name="description" content="霜迹 OCR 工坊文档中心：直接渲染 docs/ 下已有 Markdown 文档，包含项目介绍、安装调用、架构设计、API、基准测试与发布工作流说明。">
+<meta name="keywords" content="霜迹OCR文档,离线OCR文档,字型库,字形解码,浏览器OCR,安装与库调用,API文档,GitHub Pages,发布工作流">
+<meta name="author" content="DandanLLab">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="theme-color" content="#07111f">
+<link rel="canonical" id="canonicalLink" href="https://dandanllab.github.io/shuangji-ocr-studio/docs/">
+<link rel="sitemap" type="application/xml" href="https://dandanllab.github.io/shuangji-ocr-studio/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="霜迹 OCR 工坊">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" id="ogTitle" content="文档中心 · 霜迹 OCR 工坊">
+<meta property="og:description" id="ogDesc" content="直接渲染 docs/ 下已有 Markdown 文档，包含项目介绍、安装调用、架构设计、API 与发布部署说明。">
+<meta property="og:url" content="https://dandanllab.github.io/shuangji-ocr-studio/docs/">
+<meta property="og:image" content="https://dandanllab.github.io/shuangji-ocr-studio/docs/assets/screenshot-app.png">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="960">
+<meta property="og:image:alt" content="霜迹 OCR 工坊文档中心与在线识别界面">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" id="twTitle" content="文档中心 · 霜迹 OCR 工坊">
+<meta name="twitter:description" id="twDesc" content="直接渲染 docs/ 下已有 Markdown 文档。">
+<meta name="twitter:image" content="https://dandanllab.github.io/shuangji-ocr-studio/docs/assets/screenshot-app.png">
+<meta name="twitter:image:alt" content="霜迹 OCR 工坊文档中心">
 <link rel="icon" href="./assets/logo-icon.svg" type="image/svg+xml">
+<script type="application/ld+json" id="docJsonLd">{}</script>
 <style>
 :root{--bg:#07111f;--panel:#0d1b2d;--panel2:#0a1626;--line:rgba(148,163,184,.22);--text:#e2e8f0;--muted:#94a3b8;--cyan:#38bdf8;--green:#34d399;--amber:#fbbf24}
 *{box-sizing:border-box}
@@ -14,6 +35,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(1000px 520px at 92% -10%,rgba(56,189,248,.15),transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75}
 a{color:var(--cyan);text-decoration:none}
 a:hover{text-decoration:underline}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .top{position:sticky;top:0;z-index:20;background:rgba(7,17,31,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .top-inner{max-width:1320px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;color:#f8fafc;font-weight:700}
@@ -91,7 +113,19 @@ a:hover{text-decoration:underline}
         <a id="githubMdLink" href="#" target="_blank" rel="noopener">在 GitHub 打开</a>
       </span>
     </div>
-    <article class="article loading markdown" id="article">正在加载文档…</article>
+    <article class="article loading markdown" id="article"><h1 class="sr-only">霜迹 OCR 工坊文档中心</h1>正在加载文档…</article>
+    <noscript>
+      <section class="article markdown">
+        <h1>霜迹 OCR 工坊文档中心</h1>
+        <p>本页使用 JavaScript 按需读取并渲染 docs/ 下的 Markdown 原文。未启用脚本时可直接访问 GitHub 文档目录：</p>
+        <ul>
+          <li><a href="https://github.com/DandanLLab/shuangji-ocr-studio/tree/master/docs">GitHub docs 文档目录</a></li>
+          <li><a href="https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/项目介绍与主流OCR对比.md">项目介绍与主流 OCR 对比</a></li>
+          <li><a href="https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/安装与库调用说明.md">安装与库调用说明</a></li>
+          <li><a href="https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/发布工作流与自动标签.md">发布工作流与自动标签</a></li>
+        </ul>
+      </section>
+    </noscript>
   </main>
 </div>
 
@@ -242,6 +276,60 @@ a:hover{text-decoration:underline}
       a.classList.toggle('active', a.getAttribute('data-doc') === doc);
     });
   }
+  var SITE = 'https://dandanllab.github.io/shuangji-ocr-studio/';
+  function setMeta(selector, value) {
+    var el = document.querySelector(selector);
+    if (el) el.setAttribute('content', value);
+  }
+  function plainSummary(md) {
+    var source = String(md || '');
+    var quote = source.match(/^>\s*(.+)$/m);
+    if (quote) source = quote[1];
+    var text = source
+      .replace(/^---[\s\S]*?---\s*/, '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/`([^`]*)`/g, '$1')
+      .replace(/^\s*\|.*$/gm, ' ')
+      .replace(/^\s*---+\s*$/gm, ' ')
+      .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s*/gm, '')
+      .replace(/[|*_~]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return text.length > 150 ? text.slice(0, 150) + '…' : text;
+  }
+  function updateSeo(doc, mdText, heading) {
+    var title = (heading || doc.replace(/^.*\//, '').replace(/\.md$/i, '')) + ' · 霜迹 OCR 工坊文档中心';
+    var summary = plainSummary(mdText);
+    var desc = (heading ? heading + '：' : '') + (summary || '霜迹 OCR 工坊文档中心：直接渲染 docs/ 下已有 Markdown 文档。');
+    if (desc.length > 160) desc = desc.slice(0, 158) + '…';
+    var isDefault = doc === DEFAULT_DOC && !new URLSearchParams(location.search).get('doc');
+    var url = isDefault ? SITE + 'docs/' : SITE + 'docs/?doc=' + encodeURIComponent(doc);
+    document.title = title;
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[property="og:url"]', url);
+    setMeta('meta[name="twitter:title"]', title);
+    setMeta('meta[name="twitter:description"]', desc);
+    var canonical = document.getElementById('canonicalLink');
+    if (canonical) canonical.setAttribute('href', url);
+    var ld = document.getElementById('docJsonLd');
+    if (ld) ld.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'TechArticle',
+      headline: heading || doc.replace(/\.md$/i, ''),
+      description: desc,
+      url: url,
+      mainEntityOfPage: url,
+      inLanguage: 'zh-CN',
+      author: { '@type': 'Organization', name: 'DandanLLab', url: 'https://github.com/DandanLLab' },
+      isPartOf: { '@type': 'WebSite', name: '霜迹 OCR 工坊', url: SITE },
+      license: 'https://opensource.org/license/mit',
+      image: SITE + 'docs/assets/screenshot-app.png'
+    });
+  }
   function showError(doc, err) {
     article.className = 'article error';
     article.innerHTML = '';
@@ -281,6 +369,8 @@ a:hover{text-decoration:underline}
         article.innerHTML = html;
         addHeadingIds(article);
         rewriteLinks(article, doc);
+        var headingEl = article.querySelector('h1');
+        updateSeo(doc, md, headingEl ? headingEl.textContent : '');
         window.scrollTo(0, 0);
       })
       .catch(function (err) {

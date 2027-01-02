@@ -1,6 +1,6 @@
 # 霜迹 OCR 工坊（Shuangji OCR Studio）
 
-> 离线噪点文字识别与模型训练工具：雪花噪点、彩底白字、干扰线、验证码、长图切片、单字识别；纯浏览器 `file://` 可运行、可自训、可量化导出。
+> 字型库 + 字形解码器 + 可训练工坊：开源离线 OCR，纯浏览器 `file://` 可运行、可自训、可量化导出；支持雪花噪点、彩底白字、干扰线、验证码、长图切片、单字与形近字识别。
 
 ## 核心事实
 
@@ -8,7 +8,9 @@
 - 仓库：https://github.com/DandanLLab/shuangji-ocr-studio
 - 国内只读镜像：https://gitee.com/DandanLLab/shuangji-ocr-studio
 - 在线入口：https://dandanllab.github.io/shuangji-ocr-studio/
-- 在线试用：https://dandanllab.github.io/shuangji-ocr-studio/web/index.html
+- 在线试用：https://dandanllab.github.io/shuangji-ocr-studio/web/
+- 文档中心（直接渲染 docs/ 原文）：https://dandanllab.github.io/shuangji-ocr-studio/docs/
+- 站点地图：https://dandanllab.github.io/shuangji-ocr-studio/sitemap.xml
 - 许可：MIT
 - 包版本：npm / pip `1.1.0`
 - 技术栈：原生 JavaScript + HTML/CSS + Python + Node.js；纯前端运行不依赖后端与外部 CDN
@@ -18,6 +20,7 @@
 - 可选后端：原生特征批量预测、整行/整块上下文重排、教师训练辅助、字体扫描与模型托管；默认关闭、一键连接、失败回退纯前端
 - 接口：浏览器轻量/全量 SDK、Node API/CLI、Python 包、npm / pip 安装
 - 运行方式：双击根目录 `霜迹.html`（file://）或打开 `web/index.html`；可选 `python3 start.py` 启动后端
+- 外部模型兼容：仓库只保留自研模型；Tesseract.js / ONNX Runtime Web / TensorFlow.js 只内置通用运行时（无模型文件），第三方模型需手动选择、仅内存加载、不入库，默认始终加载自研统一大模型
 
 ## 快速索引
 
@@ -35,7 +38,9 @@
 - [踩坑与修复记录](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/踩坑与修复记录.md)
 - [整行/整块上下文与后端加速](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/整行整块上下文编码与后端加速说明.md)
 - [Tesseract.js 教师模型](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/Tesseract.js融合说明.md)
+- [发布工作流与自动标签（含 GitHub Pages 文档中心与预览部署）](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/发布工作流与自动标签.md)
+- [项目介绍与主流 OCR 对比](https://github.com/DandanLLab/shuangji-ocr-studio/blob/master/docs/项目介绍与主流OCR对比.md)
 
 ## 关键词
 
-离线 OCR、中文 OCR、浏览器 OCR、噪点文字识别、雪花噪点、彩底白字、去噪、验证码识别、长图文字识别、单字识别、字形识别、字体识别、字库、OCR 训练、浏览器内训练、教师模型、三元对比、量化模型、file:// 离线网页、Mixture of Experts、纯前端 OCR、开源 OCR。
+离线 OCR、中文 OCR、浏览器 OCR、噪点文字识别、雪花噪点、彩底白字、去噪、验证码识别、长图文字识别、单字识别、字形识别、字形解码、字型库、字体识别、字库、OCR 训练、浏览器内训练、教师模型、三元对比、量化模型、file:// 离线网页、ONNX Runtime Web、Tesseract.js、Mixture of Experts、纯前端 OCR、开源 OCR。
