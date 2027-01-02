@@ -130,3 +130,10 @@ web/model_shards/.shard_build_cache.json
 # Rust 原生后端本机构建产物（由 install.py / start.py 自动构建并安装到 bin/，不入库）
 backend_native/target/
 backend_native/bin/
+
+# 干净文档固定评测集页面图（v001 eval 锁定入库；训练页图本地生成）
+!dataset/clean_doc_corpus/v001/eval/images/*.png
+
+# 干净文档语料/评测报告（只保留 md 报告）
+!reports/clean_doc/
+!reports/clean_doc/*.md

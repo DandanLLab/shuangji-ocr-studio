@@ -1,0 +1,232 @@
+{
+  "schema": "shuangji-clean-doc-sources-v1",
+  "created": "2027-01-02",
+  "note": "仅收录公版古籍正文与项目原创补充；按回/章隔离 train/eval。",
+  "v001_sources": [
+    "xiyouji",
+    "shuihu",
+    "sanguo",
+    "honglou",
+    "daodejing"
+  ],
+  "entries": [
+    {
+      "id": "xiyouji",
+      "title": "西游记",
+      "author": "吴承恩",
+      "dynasty": "明",
+      "kind": "public-domain-classic",
+      "license": "public-domain",
+      "source_repo": "https://github.com/hunterhug/china-literary",
+      "source_commit": "35ad7f8201cf7dac46fc5dbe762f58391055554a",
+      "source_urls": [
+        "https://raw.githubusercontent.com/hunterhug/china-literary/35ad7f8201cf7dac46fc5dbe762f58391055554a/西游记/原文版西游记/第一回　灵根育孕源流出　心性修持大道生-原文.html",
+        "https://raw.githubusercontent.com/hunterhug/china-literary/35ad7f8201cf7dac46fc5dbe762f58391055554a/西游记/原文版西游记/第二回　悟彻菩提真妙理　断魔归本合元神-原文.html"
+      ],
+      "file": "xiyouji.txt",
+      "sha256": "d3d8bfdae15f07086e97076105702d449b04d35d6b6407fc97202c07209f7cac",
+      "train_chapters": [
+        "第一回　灵根育孕源流出　心性修持大道生"
+      ],
+      "eval_chapters": [
+        "第二回　悟彻菩提真妙理　断魔归本合元神"
+      ],
+      "train_range": [
+        0,
+        59
+      ],
+      "eval_range": [
+        59,
+        102
+      ],
+      "paragraphs_total": 102,
+      "paragraphs_train": 59,
+      "paragraphs_eval": 43,
+      "chars_total": 13870,
+      "chars_train": 6862,
+      "chars_eval": 7008,
+      "use_in_v001": true
+    },
+    {
+      "id": "shuihu",
+      "title": "水浒传",
+      "author": "施耐庵",
+      "dynasty": "明",
+      "kind": "public-domain-classic",
+      "license": "public-domain",
+      "source_repo": "https://github.com/hunterhug/china-literary",
+      "source_commit": "35ad7f8201cf7dac46fc5dbe762f58391055554a",
+      "source_urls": [
+        "https://raw.githubusercontent.com/hunterhug/china-literary/35ad7f8201cf7dac46fc5dbe762f58391055554a/水浒传/原文版水浒传/第一回 张天师祈禳瘟疫 洪太尉误走妖魔-原文.html",
+        "https://raw.githubusercontent.com/hunterhug/china-literary/35ad7f8201cf7dac46fc5dbe762f58391055554a/水浒传/原文版水浒传/第二回 王教头私走延安府 九纹龙大闹史家村-原文.html"
+      ],
+      "file": "shuihu.txt",
+      "sha256": "a9e9824680d70218e39c9201f29edfd3a57d193b35a2e771ed001419f4e0ae15",
+      "train_chapters": [
+        "第一回 张天师祈禳瘟疫 洪太尉误走妖魔"
+      ],
+      "eval_chapters": [
+        "第二回 王教头私走延安府 九纹龙大闹史家村"
+      ],
+      "train_range": [
+        0,
+        31
+      ],
+      "eval_range": [
+        31,
+        88
+      ],
+      "paragraphs_total": 88,
+      "paragraphs_train": 31,
+      "paragraphs_eval": 57,
+      "chars_total": 19372,
+      "chars_train": 5654,
+      "chars_eval": 13718,
+      "use_in_v001": true
+    },
+    {
+      "id": "sanguo",
+      "title": "三国演义",
+      "author": "罗贯中",
+      "dynasty": "明",
+      "kind": "public-domain-classic",
+      "license": "public-domain",
+      "source_repo": "https://github.com/hunterhug/china-literary",
+      "source_commit": "35ad7f8201cf7dac46fc5dbe762f58391055554a",
+      "source_urls": [
+        "https://raw.githubusercontent.com/hunterhug/china-literary/35ad7f8201cf7dac46fc5dbe762f58391055554a/三国演义/原文版三国演义/第一回 宴桃园豪杰三结义 斩黄巾英雄首立功-原文.html",
+        "https://raw.githubusercontent.com/hunterhug/china-literary/35ad7f8201cf7dac46fc5dbe762f58391055554a/三国演义/原文版三国演义/第二回 张翼德怒鞭督邮 何国舅谋诛宦竖-原文.html"
+      ],
+      "file": "sanguo.txt",
+      "sha256": "c8bb9ba5fabacea563ef87ecc6eb9690aa4ba786da44e2c370b0588acabb720d",
+      "train_chapters": [
+        "第一回 宴桃园豪杰三结义 斩黄巾英雄首立功"
+      ],
+      "eval_chapters": [
+        "第二回 张翼德怒鞭督邮 何国舅谋诛宦竖"
+      ],
+      "train_range": [
+        0,
+        34
+      ],
+      "eval_range": [
+        34,
+        62
+      ],
+      "paragraphs_total": 62,
+      "paragraphs_train": 34,
+      "paragraphs_eval": 28,
+      "chars_total": 10402,
+      "chars_train": 4672,
+      "chars_eval": 5730,
+      "use_in_v001": true
+    },
+    {
+      "id": "honglou",
+      "title": "红楼梦",
+      "author": "曹雪芹",
+      "dynasty": "清",
+      "kind": "public-domain-classic",
+      "license": "public-domain",
+      "source_repo": "https://github.com/hunterhug/china-literary",
+      "source_commit": "35ad7f8201cf7dac46fc5dbe762f58391055554a",
+      "source_urls": [
+        "https://raw.githubusercontent.com/hunterhug/china-literary/35ad7f8201cf7dac46fc5dbe762f58391055554a/红楼梦/原文版红楼梦/第一回 甄士隐梦幻识通灵 贾雨村风尘怀闺秀-原文.html",
+        "https://raw.githubusercontent.com/hunterhug/china-literary/35ad7f8201cf7dac46fc5dbe762f58391055554a/红楼梦/原文版红楼梦/第二回 贾夫人仙逝扬州城 冷子兴演说荣国府-原文.html"
+      ],
+      "file": "honglou.txt",
+      "sha256": "0ecff2546fe27b1b96c398c180b054e98b6d8c66a67e4bb94e2486f8c28ae261",
+      "train_chapters": [
+        "第一回 甄士隐梦幻识通灵 贾雨村风尘怀闺秀"
+      ],
+      "eval_chapters": [
+        "第二回 贾夫人仙逝扬州城 冷子兴演说荣国府"
+      ],
+      "train_range": [
+        0,
+        38
+      ],
+      "eval_range": [
+        38,
+        53
+      ],
+      "paragraphs_total": 53,
+      "paragraphs_train": 38,
+      "paragraphs_eval": 15,
+      "chars_total": 12347,
+      "chars_train": 6711,
+      "chars_eval": 5636,
+      "use_in_v001": true
+    },
+    {
+      "id": "daodejing",
+      "title": "道德经",
+      "author": "老子",
+      "dynasty": "春秋",
+      "kind": "public-domain-classic",
+      "license": "public-domain",
+      "source_repo": "https://github.com/kwezdj123/DAODEJING",
+      "source_commit": "5c984434667fb89f1d88fde3cefb70c9176b584a",
+      "source_urls": [
+        "https://raw.githubusercontent.com/kwezdj123/DAODEJING/5c984434667fb89f1d88fde3cefb70c9176b584a/%E9%81%93%E5%BE%B7%E7%BB%8F.md"
+      ],
+      "file": "daodejing.txt",
+      "sha256": "2d29333a36214ed80e5e4595f0ec755a526810687ee5fe662dc0defd16d998a9",
+      "train_chapters": [
+        "第1章-第40章"
+      ],
+      "eval_chapters": [
+        "第41章-第81章"
+      ],
+      "train_range": [
+        0,
+        40
+      ],
+      "eval_range": [
+        40,
+        81
+      ],
+      "paragraphs_total": 81,
+      "paragraphs_train": 40,
+      "paragraphs_eval": 41,
+      "chars_total": 6370,
+      "chars_train": 3240,
+      "chars_eval": 3130,
+      "use_in_v001": true
+    },
+    {
+      "id": "zibian",
+      "title": "自写补充句子",
+      "author": "霜迹项目",
+      "dynasty": "现代",
+      "kind": "self-authored",
+      "license": "project-original",
+      "source_repo": "",
+      "source_commit": "",
+      "source_urls": [],
+      "file": "zibian.txt",
+      "sha256": "f15763145914e2f5c45baa5800b1ff6cfbae7e04ec3412d7d7752e1edabd4732",
+      "train_chapters": [
+        "前半段落（备用）"
+      ],
+      "eval_chapters": [
+        "后半段落（备用）"
+      ],
+      "train_range": [
+        0,
+        11
+      ],
+      "eval_range": [
+        11,
+        22
+      ],
+      "paragraphs_total": 22,
+      "paragraphs_train": 11,
+      "paragraphs_eval": 11,
+      "chars_total": 1625,
+      "chars_train": 828,
+      "chars_eval": 797,
+      "use_in_v001": false
+    }
+  ]
+}
