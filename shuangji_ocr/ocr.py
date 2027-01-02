@@ -32,6 +32,10 @@ class ShuangjiOCR:
       timeout=300        单次调用超时（秒）
       node=None          Node 可执行文件（默认 node，或环境变量 SHUANGJI_NODE）
       default_options    默认识别参数，如 {'threshold': 128, 'simThreshold': 0.62}
+      backend_url=None   可选后端地址（如 http://127.0.0.1:8787）；传入后默认启用后端原生特征加速（失败自动回退本地）
+      backend_key=None   后端 API Key（也读取环境变量 SHUANGJI_BACKEND_KEY）
+      backend_accel=None 是否启用原生加速（None=按 backend_url 自动；False=只连接不加速）
+      line_block_context=None 是否启用后端整行/整块上下文重排（默认 False）
     识别参数（recognize 的 options 或关键字参数）：
       threshold 0..255 / denoise 0..8 / sliceCount 0..12 / simThreshold 0.35..0.90 / maxArea 4..200
       cleanTraj / cleanIsolated / skipClean / keepGlyph（bool）
@@ -50,18 +54,33 @@ class ShuangjiOCR:
         timeout: float = 300.0,
         node: Optional[str] = None,
         default_options: Optional[dict] = None,
+        backend_url: Optional[str] = None,
+        backend_key: Optional[str] = None,
+        backend_accel: Optional[bool] = None,
+        line_block_context: Optional[bool] = None,
         **_: Any,
     ):
         self.quant = quant or "raw"
         self.timeout = float(timeout)
         self.node = node
         self.default_options = dict(default_options or {})
+        self.backend_url = backend_url
+        self.backend_key = backend_key
+        self.backend_accel = backend_accel
+        self.line_block_context = line_block_context
         self._bridge: Optional[NodeBridge] = None
 
     # ---- 生命周期 ----
+    def _new_bridge(self) -> NodeBridge:
+        return NodeBridge(
+            quant=self.quant, node=self.node,
+            backend_url=self.backend_url, backend_key=self.backend_key,
+            backend_accel=self.backend_accel, line_block_context=self.line_block_context,
+        )
+
     def _api(self) -> NodeBridge:
         if self._bridge is None:
-            self._bridge = NodeBridge(quant=self.quant, node=self.node)
+            self._bridge = self._new_bridge()
             if self.default_options:
                 # 轻量引擎通过上层 defaultOptions 传参：走 status 前的 setParams 不可用（轻量无 setParams），
                 # 因此默认参数在每次 recognize 时由 Python 端合并。
@@ -104,6 +123,19 @@ class ShuangjiOCR:
     def capabilities(self) -> dict:
         """返回引擎能力、全部识别参数规格（key/type/min/max/step/default/description）与输出字段。"""
         return self._call("capabilities", [])
+
+    def backend_status(self) -> dict:
+        """返回可选后端/原生加速状态与统计（未配置后端时 url 为空、accel 为 False）。"""
+        return self._call("backendStatus", [])
+
+    def set_backend(self, backend_url: str = "", backend_key: Optional[str] = None,
+                    backend_accel: Optional[bool] = None, line_block_context: Optional[bool] = None) -> dict:
+        """运行时配置后端原生加速（不传 backend_url 则关闭；传 URL 默认开启加速，失败自动回退本地）。"""
+        opts = {"backendUrl": backend_url or ""}
+        if backend_key is not None: opts["backendKey"] = backend_key
+        if backend_accel is not None: opts["backendAccel"] = bool(backend_accel)
+        if line_block_context is not None: opts["lineBlockContext"] = bool(line_block_context)
+        return self._call("setBackend", [opts])
 
     def runtime_info(self) -> dict:
         """返回运行时定位与已安装检测信息（不加载模型；复用已有安装，不重复安装）。"""

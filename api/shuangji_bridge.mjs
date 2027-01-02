@@ -12,20 +12,27 @@ import { runtimeInfo } from './shuangji_runtime.mjs';
 const argv = process.argv.slice(2);
 function arg(name, def) { const i = argv.indexOf(name); return i >= 0 && i + 1 < argv.length ? argv[i + 1] : def; }
 const QUANT = arg('--quant', 'raw');
+const BACKEND_URL = arg('--backend-url', '');
+const BACKEND_KEY = process.env.SHUANGJI_BACKEND_KEY || arg('--backend-key', '');
+const BACKEND_ACCEL_RAW = arg('--backend-accel', undefined);
+const LINE_BLOCK_CONTEXT_RAW = arg('--line-block-context', undefined);
+const parseOptBool = (v) => (v === undefined ? undefined : /^(1|true|yes|on)$/i.test(String(v)));
+const BACKEND_ACCEL = parseOptBool(BACKEND_ACCEL_RAW);
+const LINE_BLOCK_CONTEXT = parseOptBool(LINE_BLOCK_CONTEXT_RAW);
 const writeLine = (obj) => process.stdout.write(JSON.stringify(obj) + '\n');
 console.log = () => {};
 console.error = () => {};
 
 let full = null;
 async function ensure() {
-  if (!full) full = await createFull({ quant: QUANT, silent: true });
+  if (!full) full = await createFull({ quant: QUANT, silent: true, backendUrl: BACKEND_URL, backendKey: BACKEND_KEY, backendAccel: BACKEND_ACCEL, lineBlockContext: LINE_BLOCK_CONTEXT });
   return full;
 }
 function lightCapabilities(c) {
   const x = Object.assign({}, c, {
     tier: 'light', apiVersion: API_VERSION, runtime: 'node-light-api',
     methods: ['ready', 'status', 'capabilities', 'recognize', 'recognizeFile', 'recognizePixels', 'recognizeBatch'],
-    features: { inference: true, modelManagement: false, dataset: false, training: false, teacher: false, backendBridge: false }
+    features: { inference: true, modelManagement: false, dataset: false, training: false, teacher: false, backendBridge: true, backendAccel: true }
   });
   delete x.teacher; delete x.fullFeatures;
   return x;
@@ -48,6 +55,8 @@ async function handle(req) {
   if (api === 'light') {
     if (method === 'status') return f.status();
     if (method === 'capabilities') return lightCapabilities(await f.capabilities());
+    if (method === 'backendStatus') return f.backendStatus();
+    if (method === 'setBackend') return f.setBackend(params[0] || {});
     if (method === 'recognizeFile') return f.recognizeFile(params[0], params[1] || {});
     if (method === 'recognize') return f.recognize(params[0], params[1] || {});
     if (method === 'recognizePixels') { const x = pixelsParams(params[0] || params); return f.recognizePixels(x.width, x.height, x.data, x.options); }

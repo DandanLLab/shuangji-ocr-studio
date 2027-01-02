@@ -22,7 +22,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { initHeadless, decodeImageBuffer, getSandbox } from '../tools/headless_app.mjs';
+import { initHeadless, decodeImageBuffer, getSandbox, configureBackend, getHeadlessBackendStatus } from '../tools/headless_app.mjs';
 import { findRuntimeRoot, runtimeInfo, dataPaths, ensureDataDirs } from './shuangji_runtime.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -31,6 +31,18 @@ export const ROOT = (_ROOT_HIT && _ROOT_HIT.root) || path.resolve(HERE, '..');
 export { runtimeInfo, findRuntimeRoot, dataPaths, ensureDataDirs };
 export const API_VERSION = '1.1.0';
 export const ENGINE_VERSION = '38.3';
+
+function backendConfigFrom(options = {}) {
+  const o = options || {};
+  const b = (o.backend && typeof o.backend === 'object') ? o.backend : {};
+  const url = String(o.backendUrl ?? b.url ?? '').trim().replace(/\/+$/, '');
+  const key = String(o.backendKey ?? o.apiKey ?? b.key ?? '').trim();
+  const accelRaw = (o.backendAccel !== undefined) ? o.backendAccel : (b.accel !== undefined ? b.accel : b.enabled);
+  const accel = (accelRaw === undefined || accelRaw === null) ? !!url : !!accelRaw;
+  const ctxRaw = (o.lineBlockContext !== undefined) ? o.lineBlockContext : b.context;
+  const context = (ctxRaw === undefined || ctxRaw === null) ? false : !!ctxRaw;
+  return { backendUrl: url, backendKey: key, backendAccel: accel, lineBlockContext: context };
+}
 
 let core = null; // { quant, sb, st }
 async function ensureCore(quant = 'raw', silent = true) {
@@ -76,6 +88,7 @@ export async function createFull(options = {}) {
   const quant = options.quant || 'raw';
   const silent = options.silent !== false;
   const c = await ensureCore(quant, silent);
+  configureBackend(backendConfigFrom(options));
   const sb = c.sb;
   const full = sb.ShuangjiFull;
   if (!full) throw new Error('全量 API 不可用：web/app.js 未暴露 window.ShuangjiFull（请确认使用 V38.3 源码）');
@@ -179,9 +192,11 @@ export async function createFull(options = {}) {
     getTeacherHardCases: async function () { return callFull('getTeacherHardCases', []); },
     getTeacherHardCasesJsonl: async function () { return callFull('getTeacherHardCasesJsonl', []); },
     clearTeacherHardCases: async function () { return callFull('clearTeacherHardCases', []); },
-    // 后端联动
+    // 后端联动（可选；默认不连接。传 backendUrl 或调用 setBackend() 后启用原生特征加速，失败自动回退纯本地）
     getBackendUrl: async function () { return callFull('getBackendUrl', []); },
     setBackendUrl: async function (url) { return callFull('setBackendUrl', [url]); },
+    backendStatus: function () { return getHeadlessBackendStatus(); },
+    setBackend: function (opts) { return configureBackend(backendConfigFrom(opts || {})); },
     backendCall: async function (p, body) { return callFull('backendCall', [p, body]); },
     close() { /* 共用引擎单例；接口对齐用 */ }
   };

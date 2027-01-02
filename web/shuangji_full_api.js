@@ -32,6 +32,27 @@
   }
   var DEFAULT_BASE = scriptBase();
   function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+  function upsertParam(url, key, value) {
+    var ek = encodeURIComponent(key), ev = encodeURIComponent(String(value));
+    var re = new RegExp('([?&])' + ek.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=[^&]*');
+    if (re.test(url)) return url.replace(re, '$1' + ek + '=' + ev);
+    return url + (url.indexOf('?') >= 0 ? '&' : '?') + ek + '=' + ev;
+  }
+  function backendOptions(options) {
+    var b = (options && options.backend && typeof options.backend === 'object') ? options.backend : {};
+    var url = (options.backendUrl !== undefined ? options.backendUrl : (b.url !== undefined ? b.url : ''));
+    var key = (options.backendKey !== undefined ? options.backendKey : (options.apiKey !== undefined ? options.apiKey : (b.key !== undefined ? b.key : '')));
+    var accelRaw = (options.backendAccel !== undefined ? options.backendAccel : (b.accel !== undefined ? b.accel : b.enabled));
+    var ctxRaw = (options.lineBlockContext !== undefined ? options.lineBlockContext : b.context);
+    return {
+      url: String(url || '').trim().replace(/\/+$/, ''),
+      key: String(key || '').trim(),
+      accel: (accelRaw === undefined || accelRaw === null) ? !!url : !!accelRaw,
+      accelExplicit: accelRaw !== undefined && accelRaw !== null,
+      context: (ctxRaw === undefined || ctxRaw === null) ? false : !!ctxRaw,
+      contextExplicit: ctxRaw !== undefined && ctxRaw !== null
+    };
+  }
   function buildEngineUrl(options) {
     var url;
     if (options.engineUrl) url = String(options.engineUrl);
@@ -41,6 +62,11 @@
       var q = 'quant=' + encodeURIComponent(options.quant);
       if (!new RegExp('[?&]' + q + '(?:&|$)').test(url)) url += (url.indexOf('?') >= 0 ? '&' : '?') + q;
     }
+    var bk = backendOptions(options);
+    if (bk.url) url = upsertParam(url, 'backend', bk.url);
+    if (bk.key) url = upsertParam(url, 'key', bk.key);
+    if (bk.accelExplicit || bk.url) url = upsertParam(url, 'backendAccel', bk.accel ? '1' : '0');
+    if (bk.contextExplicit || bk.context) url = upsertParam(url, 'lineBlockContext', bk.context ? '1' : '0');
     if (!/(?:\?|&)embed=1(?:&|$)/.test(url)) url += (url.indexOf('?') >= 0 ? '&' : '?') + 'embed=1';
     return url;
   }
@@ -225,7 +251,7 @@
      'getLastRecognition', 'getCurrentImage', 'listDatasets', 'getActiveDataset', 'setActiveDataset', 'listSamples', 'importDatasetText', 'exportDatasets', 'datasetCounts',
      'saveSample', 'saveRecognitionAsSamples', 'removeSample', 'trainActiveDataset', 'trainAndExportModel', 'trainSmallModel',
      'getTeacherConfig', 'setTeacherEnabled', 'teacherScore', 'teacherLabel', 'getTeacherHardCases', 'getTeacherHardCasesJsonl', 'clearTeacherHardCases',
-     'getBackendUrl', 'setBackendUrl', 'backendCall'
+     'getBackendUrl', 'setBackendUrl', 'backendStatus', 'backendCall'
     ].forEach(function (n) { api[n] = bind(n); });
     return api;
   }
@@ -237,7 +263,7 @@
    'getLastRecognition', 'getCurrentImage', 'listDatasets', 'getActiveDataset', 'setActiveDataset', 'listSamples', 'importDatasetText', 'exportDatasets', 'datasetCounts',
    'saveSample', 'saveRecognitionAsSamples', 'removeSample', 'trainActiveDataset', 'trainAndExportModel', 'trainSmallModel',
    'getTeacherConfig', 'setTeacherEnabled', 'teacherScore', 'teacherLabel', 'getTeacherHardCases', 'getTeacherHardCasesJsonl', 'clearTeacherHardCases',
-   'getBackendUrl', 'setBackendUrl', 'backendCall'
+   'getBackendUrl', 'setBackendUrl', 'backendStatus', 'backendCall'
   ].forEach(function (n) { out[n] = function () { var inst = getDefault(); return inst[n].apply(inst, arguments); }; });
   return out;
 });

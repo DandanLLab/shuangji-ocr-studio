@@ -98,5 +98,13 @@
 - 强制门禁 `model/mandatory_benchmark.json` 843 条（universal 820 + 易错 25）不变；`mandatory_gate.py` 未变。
 
 
-## V38.6 上下文/后端加速自测（2027-01-02）
+## V38.6 上下文/后端加速/客户端接入自测（2027-01-02）
+- 客户端后端加速（需先启动 `python3 backend/server.py --host 127.0.0.1 --port 8798`，Key 在 `backend/runtime_auth.json`）：
+  - Node 轻量/全量：`createOCR/createFull({backendUrl,backendKey,lineBlockContext})` 识别得 `雪`，`backendStatus().accelStats.used>0 && fallback===0`；坏地址 `http://127.0.0.1:9` 必须回退 `fallback:1` 且仍返回 `雪`。
+  - CLI：`SHUANGJI_BACKEND_KEY=<key> node api/shuangji_ocr.mjs reports/bench_manifest/crops/builtin_seed_00000.png --backend http://127.0.0.1:8798 --line-block-context 1 --json` 的 `backend.accel` 为真。
+  - Python：`create_ocr/create_full(backend_url=..., backend_key=...)` 的 `backend_status()['accelStats']` 命中；`set_backend('')` 关闭。
+  - 浏览器 SDK：临时同源测试页引入 SDK，`create({engineUrl:'/web/index.html', backendUrl, backendKey, backendAccel:true, lineBlockContext:true})`，`backendStatus().accelStats.used>0`、`fallback===0`；测完删除临时页。
+  - 服务器同源：打开 `http://127.0.0.1:8798/?key=<key>` 自动发现同源后端，点 `#backendOneClickBtn` 后识别 `builtin_seed_00000.png`，`window.__SJ_BACKEND_ACCEL_STATS__.fallback===0` 且请求含 `/api/native/feature_predict_batch`；无 Key 打开根地址会 401 属预期。
+- 每轮已跑既有：`node tools/line_block_context_selftest.mjs` 13/13、`python3 tools/line_block_context_backend_selftest.py` 11/11、`node tools/ocr_api_selftest.mjs`、`node tools/full_api_selftest.mjs`、`python3 tools/python_api_selftest.py`、`python3 tools/dual_api_browser_selftest.py`、`node tools/smoke_benchmark.mjs`、`node tools/error_book_selftest.mjs`、`python3 tools/check_runtime_chains.py`、`python3 tools/build_standalone.py`；全量 942 非本轮新结果。
+
 - 改上下文或后端加速后至少跑：`node tools/line_block_context_selftest.mjs`（13 项）、`python3 tools/line_block_context_backend_selftest.py`（11 项，需先 `python3 tools/native_setup.py --build`）、`python3 tools/check_runtime_chains.py`、`node tools/smoke_benchmark.mjs`、`node tools/error_book_selftest.mjs`、`node tools/tesseract_teacher_selftest.mjs`、`node tools/ocr_api_selftest.mjs`、`python3 tools/build_standalone.py`。改识别逻辑后仍须按既有强制门禁/诚实基准口径回归；本轮未重跑全量 942，不得把历史 942/942 当作本轮新结果。

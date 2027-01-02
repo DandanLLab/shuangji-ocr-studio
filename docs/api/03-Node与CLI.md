@@ -34,6 +34,21 @@ await full.setBackendUrl(''); full.close();
 - `api/shuangji_full.mjs --help` / `--version` 可查看用法；`api/shuangji_full.mjs` 的 `createFullApi` / `createOCRFull` 为同名别名导出。
 
 ---
+## 4.1 可选后端原生加速（默认关闭）
+
+```js
+// 轻量/全量都可传；不传 backendUrl 时完全纯本地离线（不发起任何 /api 请求）
+const ocr = await createOCR({ quant: 'raw', backendUrl: 'http://127.0.0.1:8787', backendKey: process.env.SHUANGJI_BACKEND_KEY, backendAccel: true, lineBlockContext: true });
+const r = await ocr.recognizeFile('图片.png');
+console.log(ocr.backendStatus()); // {url, accel, accelStats:{used,batches,items,fallback,elapsedMs,lastError}, lineBlockStats}
+// Node 全量：createFull 同选项，另有 backendStatus() / setBackend({backendUrl,backendKey,backendAccel,lineBlockContext})
+```
+
+- 传 `backendUrl` 默认 `backendAccel=true`；可用 `backendAccel:false` 只连接不加速；`setBackend({backendUrl:''})` 可运行时关闭。
+- 请求失败自动回退纯前端本地打分（`accelStats.fallback++`），识别仍然返回；未配置后端地址时 `/api/` 请求直接被无头沙箱拒绝。
+
+---
+
 ## 5. Node.js 轻量 API 与 CLI：`api/shuangji_ocr.mjs`（v1.1.0）
 
 ### 5.1 代码包
@@ -80,6 +95,10 @@ node api/shuangji_ocr.mjs 图片.png --no-clean-traj --max-area 55 --quant pq8-4
 | `--keep-glyph [0|1]` / `--no-keep-glyph` | 默认 `1` | `keepGlyph` 去噪保护笔画 |
 | `--quant <id>` | 默认 `raw` | 量化档位：`raw` 或 `pq8-40/pq6-40/pq5-40/pq4-40/pq8-20/pq6-20/pq5-20/pq4-20` |
 | `--json`, `-j` | 关 | 输出完整 JSON（单图对象 / 多图数组；含 `file/ok/text/slices/detail/summary/ms/apiMs/options`） |
+| `--backend <url>` | — | 可选后端地址；设置后默认启用原生特征加速（等价 `backendUrl`） |
+| `--api-key <key>` | 环境变量 `SHUANGJI_BACKEND_KEY` | 后端 API Key（推荐用环境变量避免出现在命令历史） |
+| `--no-backend-accel` | — | 只连接后端但不开启原生特征加速 |
+| `--line-block-context [0|1]` / `--no-line-block-context` | 默认 `0` | 是否启用后端整行/整块上下文重排 |
 | `--quiet`, `-q` | 关 | 静默兼容参数（stdout 始终只放结果） |
 | `--capabilities` | — | 输出引擎能力 + 参数规格 JSON 后退出 |
 | `--runtime-info` | — | 输出运行时定位/已安装检测/数据目录 JSON 后退出（不加载模型） |
@@ -89,6 +108,7 @@ node api/shuangji_ocr.mjs 图片.png --no-clean-traj --max-area 55 --quant pq8-4
 - 参数形式支持 `--key value` 与 `--key=value`；`--clean-traj` 等布尔参数可跟 `0/1/true/false/yes/no/on/off`，也可用 `--no-*` 关闭。
 - 退出码：`0` 全部成功；`1` 参数错误或未提供图片；`2` 存在识别失败（批量时失败项 `ok:false` 并带 `error`）。
 - 多图不加 `--json` 时逐行输出 `文字\t文件名`；失败行输出 `ERROR: 错误\t文件名`。
+- 带 `--backend` 且使用 `--json` 时，每条结果额外附带 `backend` 字段（同 `engine.backendStatus()` 统计）；不带 `--backend` 时返回结构不变。
 - 旧版基础用法兼容：`node api/shuangji_ocr.mjs 图片.png` 仍直接输出文字。
 
 ---

@@ -59,7 +59,23 @@ const storeMap = new Map();
 const storageStub = { getItem:k=>storeMap.has(k)?storeMap.get(k):null, setItem:(k,v)=>storeMap.set(k,String(v)), removeItem:k=>storeMap.delete(k), clear:()=>storeMap.clear(), key:i=>Array.from(storeMap.keys())[i]||null, get length(){ return storeMap.size; } };
 const locStub = { protocol:'http:', href:'http://127.0.0.1:8796/%E9%9C%9C%E8%BF%B9.html', search:'', hash:'', origin:'http://127.0.0.1:8796', host:'127.0.0.1:8796', hostname:'127.0.0.1', port:'8796', pathname:'/%E9%9C%9C%E8%BF%B9.html' };
 // 本地文件 fetch 桩：按浏览器 HTTP 模式读取项目内资源（model/noise_model.json、models_manifest.json、web/big_model_data.bin.gz 等），复刻浏览器加载逻辑
-async function fileFetch(url, opts){ const u = String(url||''); if (u.startsWith('/api/') || u.includes('/api/')) throw new Error('headless: backend disabled'); let pathname; try { pathname = decodeURIComponent(new URL(u, 'http://127.0.0.1:8796/%E9%9C%9C%E8%BF%B9.html').pathname); } catch(e) { pathname = u; } const fp = path.join(ROOT, pathname.replace(/^\/+/, '')); try { const st = fs.statSync(fp); if (!st.isFile()) return new Response('', { status:404 }); const buf = fs.readFileSync(fp); return new Response(buf, { status:200, headers:{ 'content-type': fp.endsWith('.json') ? 'application/json' : 'application/octet-stream' } }); } catch(e){ return new Response('', { status:404 }); } }
+// 配置了后端地址后，/api/ 请求会透传到真实后端（可选原生加速）；未配置时保持纯离线，/api/ 仍拒绝。
+const realFetch = (typeof globalThis.fetch === 'function') ? globalThis.fetch.bind(globalThis) : null;
+function currentBackendBase(){
+  try {
+    const el = getEl('backendUrlInput');
+    let v = String((el && el.value) || storageStub.getItem('shuangji_backend_url') || '').trim().replace(/\/+$/, '');
+    return v;
+  } catch (e) { return ''; }
+}
+async function fileFetch(url, opts){ const u = String(url||''); if (u.startsWith('/api/') || u.includes('/api/')){
+  const base = currentBackendBase();
+  if (!base) throw new Error('headless: backend disabled');
+  if (!realFetch) throw new Error('headless: global fetch unavailable（需要 Node.js 18+）');
+  const target = /^https?:\/\//i.test(u) ? u : (base + (u.startsWith('/') ? u : '/' + u));
+  return await realFetch(target, opts || {});
+}
+  let pathname; try { pathname = decodeURIComponent(new URL(u, 'http://127.0.0.1:8796/%E9%9C%9C%E8%BF%B9.html').pathname); } catch(e) { pathname = u; } const fp = path.join(ROOT, pathname.replace(/^\/+/, '')); try { const st = fs.statSync(fp); if (!st.isFile()) return new Response('', { status:404 }); const buf = fs.readFileSync(fp); return new Response(buf, { status:200, headers:{ 'content-type': fp.endsWith('.json') ? 'application/json' : 'application/octet-stream' } }); } catch(e){ return new Response('', { status:404 }); } }
 const sandbox = {
   console, document: documentStub, localStorage: storageStub, sessionStorage: storageStub, location: locStub,
   navigator: { userAgent:'node-headless', language:'zh-CN', languages:['zh-CN'], platform:'linux', clipboard:{ writeText: async()=>{} } },
@@ -85,7 +101,65 @@ function runFile(rel, { required=true } = {}){
   catch(e){ if (required) throw new Error('load '+rel+': '+(e && e.stack || e)); else console.error('[warn] load '+rel+':', e.message); }
 }
 
-export async function initHeadless({ loadModel = true, quant = 'raw', shards = '' } = {}){
+function normalizeBackendOptions(opts = {}){
+  const b = (opts && typeof opts.backend === 'object' && opts.backend) ? opts.backend : {};
+  const has = (k) => Object.prototype.hasOwnProperty.call(opts, k);
+  const hasB = (k) => Object.prototype.hasOwnProperty.call(b, k);
+  const urlSpecified = has('backendUrl') || hasB('url') || has('url');
+  const keySpecified = has('backendKey') || hasB('key') || has('apiKey');
+  const accelSpecified = has('backendAccel') || hasB('accel') || hasB('enabled');
+  const ctxSpecified = has('lineBlockContext') || hasB('context');
+  const url = String(has('backendUrl') ? opts.backendUrl : (hasB('url') ? b.url : (opts.url || '')) || '').trim();
+  const key = String(has('backendKey') ? opts.backendKey : (hasB('key') ? b.key : (opts.apiKey || '')) || '').trim();
+  const accel = accelSpecified ? !!(has('backendAccel') ? opts.backendAccel : (hasB('accel') ? b.accel : b.enabled)) : (!!url);
+  const context = ctxSpecified ? !!(has('lineBlockContext') ? opts.lineBlockContext : b.context) : false;
+  return { urlSpecified, url, keySpecified, key, accelSpecified: accelSpecified || urlSpecified, accel, ctxSpecified, context };
+}
+
+// 可选后端/原生加速配置：设置后端地址、密钥以及是否开启原生特征加速/整行整块上下文重排。
+// 不传后端地址时关闭加速，保持纯前端无后端行为。
+export function configureBackend(opts = {}){
+  const cfg = normalizeBackendOptions(opts);
+  if (cfg.urlSpecified){
+    const u = cfg.url.replace(/\/+$/, '');
+    const el = getEl('backendUrlInput'); el.value = u;
+    if (u){ storageStub.setItem('shuangji_backend_url', u); storageStub.setItem('shuangji_backend_manual', '1'); }
+    else { storageStub.removeItem('shuangji_backend_url'); storageStub.removeItem('shuangji_backend_manual'); }
+  }
+  if (cfg.keySpecified){
+    const k = cfg.key; const kel = getEl('backendKeyInput'); kel.value = k;
+    if (k) storageStub.setItem('shuangji_backend_key', k); else storageStub.removeItem('shuangji_backend_key');
+  }
+  if (cfg.accelSpecified){
+    const on = !!cfg.accel;
+    sandbox.__SJ_BACKEND_ACCEL__ = on;
+    try { const t = getEl('backendAccelToggle'); t.checked = on; } catch (e) {}
+    if (on) storageStub.setItem('shuangji_backend_accel', '1'); else storageStub.removeItem('shuangji_backend_accel');
+  }
+  if (cfg.ctxSpecified){
+    const on = !!cfg.context;
+    sandbox.__SJ_LINE_BLOCK_CONTEXT_ENABLED__ = on;
+    try { const t = getEl('lineBlockContextToggle'); t.checked = on; } catch (e) {}
+    if (on) storageStub.setItem('shuangji_line_block_context', '1'); else storageStub.removeItem('shuangji_line_block_context');
+  }
+  return getHeadlessBackendStatus();
+}
+
+export function getHeadlessBackendStatus(){
+  let stats = null; try { stats = sandbox.__SJ_BACKEND_ACCEL_STATS__ ? JSON.parse(JSON.stringify(sandbox.__SJ_BACKEND_ACCEL_STATS__)) : null; } catch (e) {}
+  let ctxStats = null; try { ctxStats = sandbox.__SJ_LINE_BLOCK_STATS__ ? JSON.parse(JSON.stringify(sandbox.__SJ_LINE_BLOCK_STATS__)) : null; } catch (e) {}
+  return {
+    url: currentBackendBase(),
+    hasKey: !!(getEl('backendKeyInput').value || storageStub.getItem('shuangji_backend_key')),
+    accel: !!sandbox.__SJ_BACKEND_ACCEL__,
+    lineBlockContext: !!sandbox.__SJ_LINE_BLOCK_CONTEXT_ENABLED__,
+    officialPureLocalDefault: true,
+    accelStats: stats,
+    lineBlockStats: ctxStats,
+  };
+}
+
+export async function initHeadless({ loadModel = true, quant = 'raw', shards = '', backendUrl = '', backendKey = '', backendAccel, lineBlockContext, backend } = {}){
   sandbox.__SHUANGJI_BENCH_HONEST__ = true;
   try {
     let q = (quant && quant !== 'raw') ? ('quant=' + encodeURIComponent(quant)) : (quant === 'raw' ? 'quant=raw' : '');
@@ -107,7 +181,10 @@ export async function initHeadless({ loadModel = true, quant = 'raw', shards = '
   for (let i=0;i<200;i++){
     const st = sandbox.__SJ_HEADLESS_STATUS__ ? sandbox.__SJ_HEADLESS_STATUS__() : null;
     if (i%20===0) console.error('[wait]', i, JSON.stringify(st));
-    if (st && st.big && st.models > 0) return st;
+    if (st && st.big && st.models > 0){
+      if (backendUrl || backendKey || backendAccel !== undefined || lineBlockContext !== undefined || backend) configureBackend({ backendUrl, backendKey, backendAccel, lineBlockContext, backend });
+      return st;
+    }
     await new Promise(r=>setTimeout(r, 50));
   }
   return sandbox.__SJ_HEADLESS_STATUS__ ? sandbox.__SJ_HEADLESS_STATUS__() : { error:'app not initialized' };

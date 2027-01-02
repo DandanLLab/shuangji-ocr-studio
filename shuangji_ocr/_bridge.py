@@ -112,7 +112,9 @@ def pixel_params(width: int, height: int, rgba: Any, options: Optional[dict] = N
 class NodeBridge:
     """启动并管理 `node api/shuangji_bridge.mjs`，按行 JSON 同步调用。"""
 
-    def __init__(self, quant: str = "raw", node: Optional[str] = None, startup_timeout: float = 30.0):
+    def __init__(self, quant: str = "raw", node: Optional[str] = None, startup_timeout: float = 30.0,
+                 backend_url: Optional[str] = None, backend_key: Optional[str] = None,
+                 backend_accel: Optional[bool] = None, line_block_context: Optional[bool] = None):
         self.quant = quant or "raw"
         self.node = find_node(node)
         self._lock = threading.Lock()
@@ -122,6 +124,15 @@ class NodeBridge:
         self._reader_error: Optional[str] = None
         self._ready = threading.Event()
         cmd = [self.node, str(bridge_script()), "--quant", self.quant]
+        if backend_url:
+            cmd += ["--backend-url", str(backend_url)]
+        if backend_accel is not None:
+            cmd += ["--backend-accel", "1" if backend_accel else "0"]
+        if line_block_context is not None:
+            cmd += ["--line-block-context", "1" if line_block_context else "0"]
+        env = os.environ.copy()
+        if backend_key:
+            env["SHUANGJI_BACKEND_KEY"] = str(backend_key)
         try:
             self._proc = subprocess.Popen(
                 cmd,
@@ -132,6 +143,7 @@ class NodeBridge:
                 encoding="utf-8",
                 bufsize=1,
                 cwd=str(repo_root()),
+                env=env,
             )
         except FileNotFoundError as e:
             raise ShuangjiError(

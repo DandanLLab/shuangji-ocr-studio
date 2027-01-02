@@ -32,6 +32,13 @@
 | `timeoutMs` | number | `180000` | 单次请求超时 |
 | `modelLoadTimeoutMs` | number | `180000` | 等待模型加载超时 |
 | `pollMs` | number | `250` | 轮询引擎模型就绪的间隔 |
+| `backendUrl` | string | — | 可选后端地址（如 `http://127.0.0.1:8787`）；传入后默认启用后端原生加速并自动带 API Key/开关参数，失败回退纯本地 |
+| `backendKey` | string | — | 可选后端 API Key（也可用 `apiKey`）；经 iframe 引擎 URL 传给引擎页读取后由引擎页从地址栏清除，不进入识别结果 |
+| `backendAccel` | bool | 有 `backendUrl` 时 `true`，否则 `false` | 是否启用原生特征批量打分（`/api/native/feature_predict_batch`） |
+| `lineBlockContext` | bool | `false` | 是否启用整行/整块上下文重排 |
+| `backend` | object | — | 上述 `backendUrl/backendKey/backendAccel/lineBlockContext` 的对象写法 `{url,key,accel,context}` |
+
+- 轻量/全量实例均新增 `backendStatus()`：返回 `{url, accel, lineBlockContext, accelStats, lineBlockStats}`；不传上述后端选项时保持纯本地离线默认行为。
 
 ### 2.2 实例方法（43 个 + `ready`/`destroy`/`toImageData` 等辅助）
 

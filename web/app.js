@@ -3249,6 +3249,12 @@
     } catch (e) {}
     return false;
   }
+  function sjBackendStatusSnapshot(){
+    var stats = null, ctxStats = null;
+    try { stats = JSON.parse(JSON.stringify(__SJ_BACKEND_ACCEL_STATS__ || {})); } catch (e) {}
+    try { ctxStats = window.__SJ_LINE_BLOCK_STATS__ ? JSON.parse(JSON.stringify(window.__SJ_LINE_BLOCK_STATS__)) : null; } catch (e) {}
+    return { url: backendUrlForHint(), accel: backendAccelEnabled(), lineBlockContext: lineBlockContextEnabled(), accelStats: stats, lineBlockStats: ctxStats };
+  }
   function backendUrlForHint(){
     try { return String((dEls.backendUrlInput && dEls.backendUrlInput.value) || localStorage.getItem(BACKEND_KEY) || '').trim(); } catch (e) { return ''; }
   }
@@ -3406,7 +3412,8 @@
       else if (saved) dEls.backendUrlInput.value = saved;
       else if (location.protocol === 'file:') dEls.backendUrlInput.value = '';
       else dEls.backendUrlInput.value = ((window.__SHUANGJI_CONFIG__ || {}).frontend || {}).defaultBackend || 'http://127.0.0.1:8787';
-      if (dEls.backendUrlInput.value) localStorage.setItem(BACKEND_KEY, dEls.backendUrlInput.value.replace(/\/+$/, ''));
+      // 仅把显式 ?backend= 或已保存地址写入存储；默认猜测地址不落地，避免阻断下方自动探测同机/同源后端
+      if (dEls.backendUrlInput.value && (qb || saved)) localStorage.setItem(BACKEND_KEY, dEls.backendUrlInput.value.replace(/\/+$/, ''));
       // 自动填入后清空并隐藏 URL 里的 key / token 后缀，避免留在地址栏暴露
       if (qk){
         try { const u = new URL(location.href); ['key', 'api_key', 'token'].forEach(k => u.searchParams.delete(k)); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
@@ -3437,6 +3444,8 @@
         const cands = [];
         if (cfgF.autoDetectBackend !== false){
           const lo = Number(pr[0] || port), hi = Math.min(Number(pr[1] || port), lo + 12);
+          // 同源优先：后端同时托管预制前端（含自定义端口/反向代理）时，直接命中当前页面来源
+          if (location.protocol.startsWith('http') && location.origin) cands.push(location.origin);
           if (cfgF.detectCurrentHost !== false && location.protocol.startsWith('http') && location.hostname){
             for (let p = lo; p <= hi; p++) cands.push('http://' + location.hostname + ':' + p);
           }
@@ -3459,6 +3468,7 @@
     try {
       if (dEls.backendAccelToggle){
         let v = '0'; try { v = localStorage.getItem('shuangji_backend_accel') || '0'; } catch (e) {}
+        try { const qp = new URLSearchParams(location.search); const qv = qp.get('backendAccel') ?? qp.get('backend_accel'); if (qv != null){ v = /^(1|true|yes|on)$/i.test(qv) ? '1' : '0'; localStorage.setItem('shuangji_backend_accel', v); } } catch (e) {}
         dEls.backendAccelToggle.checked = (v === '1');
         dEls.backendAccelToggle.addEventListener('change', () => {
           try { localStorage.setItem('shuangji_backend_accel', dEls.backendAccelToggle.checked ? '1' : '0'); } catch (e) {}
@@ -3467,6 +3477,7 @@
       }
       if (dEls.lineBlockContextToggle){
         let v = '0'; try { v = localStorage.getItem('shuangji_line_block_context') || '0'; } catch (e) {}
+        try { const qp = new URLSearchParams(location.search); const qv = qp.get('lineBlockContext') ?? qp.get('line_block_context'); if (qv != null){ v = /^(1|true|yes|on)$/i.test(qv) ? '1' : '0'; localStorage.setItem('shuangji_line_block_context', v); } } catch (e) {}
         dEls.lineBlockContextToggle.checked = (v === '1');
         dEls.lineBlockContextToggle.addEventListener('change', () => {
           try { localStorage.setItem('shuangji_line_block_context', dEls.lineBlockContextToggle.checked ? '1' : '0'); } catch (e) {}
@@ -8389,7 +8400,8 @@
       if (!img || !img.width || !img.height || !img.data) return Promise.resolve({ error: 'invalid ImageData（需要 {width,height,data} RGBA）', text: '', slices: 0, detail: [] });
       var data = (img.data instanceof Uint8ClampedArray) ? img.data : new Uint8ClampedArray(img.data);
       return window.__SJ_HEADLESS_RECOGNIZE__(img.width, img.height, data, options);
-    }
+    },
+    backendStatus: function () { return sjBackendStatusSnapshot(); }
   };
   // ===== 全量 API（V38.3 / v1.1.0）：与完整前端界面同能力的浏览器内/无头接口 =====
   // 覆盖：识别（全部参数/批量/上次结果）、模型（状态/列表/量化档位/重载）、参数与去噪模板、
@@ -8715,6 +8727,7 @@
       try { if (u) { localStorage.setItem('shuangji_backend_url', u); localStorage.setItem('shuangji_backend_manual', '1'); } else { localStorage.removeItem('shuangji_backend_url'); } } catch (e) {}
       return { ok: true, url: u };
     },
+    backendStatus: function () { return sjClone(sjBackendStatusSnapshot()); },
     backendCall: async function (path, body) {
       try { var data = await backendApi(String(path || ''), body); return data == null ? { ok: false, error: (dEls.backendStatus ? dEls.backendStatus.textContent : '后端请求失败') } : { ok: true, data: data }; }
       catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
@@ -8743,6 +8756,10 @@
         }
         if (method === 'capabilities') {
           reply(ev, id, { ok: true, result: window.ShuangjiEngine.capabilities() });
+          return;
+        }
+        if (method === 'backendStatus') {
+          reply(ev, id, { ok: true, result: sjBackendStatusSnapshot() });
           return;
         }
         if (method === 'full') {

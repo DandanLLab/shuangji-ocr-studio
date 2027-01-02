@@ -17,8 +17,9 @@
  * 高级：const ocr = ShuangjiOCR.create({
  *         engineUrl: 'https://cdn.example.com/shuangji/web/index.html?embed=1',
  *         timeoutMs: 120000, modelLoadTimeoutMs: 180000,
- *         quant: 'raw', defaultOptions: { threshold: 128, cleanTraj: true }
- *       });
+ *         quant: 'raw', defaultOptions: { threshold: 128, cleanTraj: true },
+ *         backendUrl: 'http://127.0.0.1:8787', backendKey: '...', backendAccel: true, lineBlockContext: true
+ *       });   // 可选后端原生加速；不传 backendUrl 时保持纯本地推理
  *       await ocr.recognize(img); const b = await ocr.recognizeBatch([img1, img2]); await ocr.destroy();
  */
 (function (root, factory) {
@@ -36,6 +37,27 @@
   }
   var DEFAULT_BASE = scriptBase();
   function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+  function upsertParam(url, key, value) {
+    var ek = encodeURIComponent(key), ev = encodeURIComponent(String(value));
+    var re = new RegExp('([?&])' + ek.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=[^&]*');
+    if (re.test(url)) return url.replace(re, '$1' + ek + '=' + ev);
+    return url + (url.indexOf('?') >= 0 ? '&' : '?') + ek + '=' + ev;
+  }
+  function backendOptions(options) {
+    var b = (options && options.backend && typeof options.backend === 'object') ? options.backend : {};
+    var url = (options.backendUrl !== undefined ? options.backendUrl : (b.url !== undefined ? b.url : ''));
+    var key = (options.backendKey !== undefined ? options.backendKey : (options.apiKey !== undefined ? options.apiKey : (b.key !== undefined ? b.key : '')));
+    var accelRaw = (options.backendAccel !== undefined ? options.backendAccel : (b.accel !== undefined ? b.accel : b.enabled));
+    var ctxRaw = (options.lineBlockContext !== undefined ? options.lineBlockContext : b.context);
+    return {
+      url: String(url || '').trim().replace(/\/+$/, ''),
+      key: String(key || '').trim(),
+      accel: (accelRaw === undefined || accelRaw === null) ? !!url : !!accelRaw,
+      accelExplicit: accelRaw !== undefined && accelRaw !== null,
+      context: (ctxRaw === undefined || ctxRaw === null) ? false : !!ctxRaw,
+      contextExplicit: ctxRaw !== undefined && ctxRaw !== null
+    };
+  }
   function buildEngineUrl(options) {
     var url;
     if (options.engineUrl) url = String(options.engineUrl);
@@ -45,6 +67,11 @@
       var q = 'quant=' + encodeURIComponent(options.quant);
       if (!new RegExp('[?&]' + q + '(?:&|$)').test(url)) url += (url.indexOf('?') >= 0 ? '&' : '?') + q;
     }
+    var bk = backendOptions(options);
+    if (bk.url) url = upsertParam(url, 'backend', bk.url);
+    if (bk.key) url = upsertParam(url, 'key', bk.key);
+    if (bk.accelExplicit || bk.url) url = upsertParam(url, 'backendAccel', bk.accel ? '1' : '0');
+    if (bk.contextExplicit || bk.context) url = upsertParam(url, 'lineBlockContext', bk.context ? '1' : '0');
     if (!/(?:\?|&)embed=1(?:&|$)/.test(url)) url += (url.indexOf('?') >= 0 ? '&' : '?') + 'embed=1';
     return url;
   }
@@ -247,6 +274,10 @@
       }
       return out;
     }
+    function backendStatus() {
+      if (hasDirectEngine()) { try { return Promise.resolve(root.ShuangjiEngine.backendStatus ? root.ShuangjiEngine.backendStatus() : null); } catch (e) { return Promise.reject(e); } }
+      return request('backendStatus');
+    }
     function destroy() {
       state.destroyed = true;
       if (state.pingTimer) { try { clearInterval(state.pingTimer); } catch (e) {} state.pingTimer = null; }
@@ -256,7 +287,7 @@
       for (var k in state.pending) { try { state.pending[k].reject(new Error('ShuangjiOCR 实例已销毁')); } catch (e) {} }
       state.pending = {};
     }
-    return { version: VERSION, engineUrl: engineUrl, ready: ready, status: status, capabilities: capabilities, recognize: recognize, recognizePixels: recognizePixels, recognizeBatch: recognizeBatch, toImageData: toImageData, destroy: destroy };
+    return { version: VERSION, engineUrl: engineUrl, ready: ready, status: status, capabilities: capabilities, backendStatus: backendStatus, recognize: recognize, recognizePixels: recognizePixels, recognizeBatch: recognizeBatch, toImageData: toImageData, destroy: destroy };
   }
 
   var defaultInstance = null;
@@ -267,6 +298,7 @@
     ready: function () { return getDefault().ready(); },
     status: function () { return getDefault().status(); },
     capabilities: function () { return getDefault().capabilities(); },
+    backendStatus: function () { return getDefault().backendStatus(); },
     recognize: function (input, opts) { return getDefault().recognize(input, opts); },
     recognizePixels: function (w, h, d, opts) { return getDefault().recognizePixels(w, h, d, opts); },
     recognizeBatch: function (inputs, opts) { return getDefault().recognizeBatch(inputs, opts); },

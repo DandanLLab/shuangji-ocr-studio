@@ -21,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { initHeadless, recognizeFile, decodeImageBuffer, getSandbox } from '../tools/headless_app.mjs';
+import { initHeadless, recognizeFile, decodeImageBuffer, getSandbox, configureBackend, getHeadlessBackendStatus } from '../tools/headless_app.mjs';
 import { findRuntimeRoot, runtimeInfo, dataPaths, ensureDataDirs } from './shuangji_runtime.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -47,6 +47,18 @@ function mergeOptions(base, extra) {
   const out = Object.assign({}, base || {});
   if (extra && typeof extra === 'object') Object.assign(out, extra);
   return out;
+}
+
+function backendConfigFrom(options = {}) {
+  const o = options || {};
+  const b = (o.backend && typeof o.backend === 'object') ? o.backend : {};
+  const url = String(o.backendUrl ?? b.url ?? '').trim().replace(/\/+$/, '');
+  const key = String(o.backendKey ?? o.apiKey ?? b.key ?? '').trim();
+  const accelRaw = (o.backendAccel !== undefined) ? o.backendAccel : (b.accel !== undefined ? b.accel : b.enabled);
+  const accel = (accelRaw === undefined || accelRaw === null) ? !!url : !!accelRaw;
+  const ctxRaw = (o.lineBlockContext !== undefined) ? o.lineBlockContext : b.context;
+  const context = (ctxRaw === undefined || ctxRaw === null) ? false : !!ctxRaw;
+  return { backendUrl: url, backendKey: key, backendAccel: accel, lineBlockContext: context };
 }
 
 let core = null; // { quant, sb, st }
@@ -119,7 +131,9 @@ export async function createOCR(options = {}) {
   const quant = options.quant || 'raw';
   const silent = options.silent !== false;
   const defaultOptions = mergeOptions(options.defaultOptions || options.recognizeDefaults || {}, {});
+  const backendCfg = backendConfigFrom(options);
   const c = await ensureCore(quant, silent);
+  configureBackend(backendCfg);
   const sb = c.sb;
   const engine = {
     version: ENGINE_VERSION,
@@ -134,6 +148,8 @@ export async function createOCR(options = {}) {
     status() {
       try { return sb.__SJ_HEADLESS_STATUS__ ? JSON.parse(JSON.stringify(sb.__SJ_HEADLESS_STATUS__())) : c.st; } catch (e) { return c.st; }
     },
+    backendStatus() { return getHeadlessBackendStatus(); },
+    setBackend(options = {}) { return configureBackend(backendConfigFrom(options)); },
     capabilities() {
       try {
         const base = sb.__SJ_HEADLESS_CAPABILITIES__ ? sb.__SJ_HEADLESS_CAPABILITIES__() : {};
@@ -178,8 +194,11 @@ export async function createOCR(options = {}) {
 // 单例快捷方法（第二个参数同时接受推理参数与 createOCR 选项，例如 { quant:'raw', threshold:140 }）
 function splitConvenienceOptions(options = {}) {
   const o = Object.assign({}, options || {});
-  const createOpts = { quant: o.quant, silent: o.silent, defaultOptions: o.defaultOptions };
+  const createOpts = { quant: o.quant, silent: o.silent, defaultOptions: o.defaultOptions,
+    backendUrl: o.backendUrl, backendKey: o.backendKey, apiKey: o.apiKey, backendAccel: o.backendAccel,
+    lineBlockContext: o.lineBlockContext, backend: o.backend };
   delete o.quant; delete o.silent; delete o.defaultOptions;
+  delete o.backendUrl; delete o.backendKey; delete o.apiKey; delete o.backendAccel; delete o.lineBlockContext; delete o.backend;
   return { createOpts, recOpts: o };
 }
 export async function recognizeFileApi(file, options = {}) { const s = splitConvenienceOptions(options); const e = await createOCR(s.createOpts); return e.recognizeFile(file, s.recOpts); }
@@ -210,6 +229,12 @@ function usageText() {
   --keep-glyph <0|1>           去噪保护笔画（默认 1；也可写 --no-keep-glyph）
   --quant <id>                 量化档位：raw（默认，绝对保真）或 pq8-40/pq6-40/pq5-40/pq4-40/pq8-20/pq6-20/pq5-20/pq4-20
 
+可选后端加速（默认关闭，纯前端本地推理；开启失败自动回退本地）：
+  --backend <url>              后端地址（如 http://127.0.0.1:8787）；设置后默认开启后端原生加速
+  --api-key <key>              后端 API Key（也可用环境变量 SHUANGJI_BACKEND_KEY，避免出现在命令行历史）
+  --no-backend-accel           只连接后端但不启用原生特征加速
+  --line-block-context <0|1>   启用后端整行/整块上下文重排（默认 0；也可写 --no-line-block-context）
+
 输出参数：
   --json, -j                   输出完整 JSON（单图对象 / 多图数组；含 text/slices/detail/summary/ms/apiMs/options）
   --quiet, -q                  静默模式（不打印初始化日志；stdout 始终只放结果）
@@ -224,14 +249,16 @@ function usageText() {
   node api/shuangji_ocr.mjs 图片.png --json
   node api/shuangji_ocr.mjs a.png b.png --json --threshold 140 --sim-threshold 0.60
   node api/shuangji_ocr.mjs 图片.png --no-clean-traj --max-area 55 --quant pq8-40
+  node api/shuangji_ocr.mjs 图片.png --backend http://127.0.0.1:8787 --api-key <key> --line-block-context 1
 `;
 }
 
 function parseCliArgs(argv) {
-  const out = { files: [], json: false, quiet: false, help: false, version: false, capabilities: false, runtimeInfo: false, quant: 'raw', recognize: {}, errors: [] };
+  const out = { files: [], json: false, quiet: false, help: false, version: false, capabilities: false, runtimeInfo: false, quant: 'raw', recognize: {}, backendUrl: '', backendKey: '', backendAccel: undefined, lineBlockContext: undefined, errors: [] };
   const boolFlags = { '--clean-traj': 'cleanTraj', '--clean-isolated': 'cleanIsolated', '--skip-clean': 'skipClean', '--keep-glyph': 'keepGlyph' };
   const noBoolFlags = { '--no-clean-traj': 'cleanTraj', '--no-clean-isolated': 'cleanIsolated', '--no-skip-clean': 'skipClean', '--no-keep-glyph': 'keepGlyph' };
   const valFlags = { '--threshold': 'threshold', '--denoise': 'denoise', '--slice-count': 'sliceCount', '--sim-threshold': 'simThreshold', '--max-area': 'maxArea' };
+  const backendValFlags = { '--backend': 'url', '--backend-url': 'url', '--api-key': 'key', '--backend-key': 'key', '--backend-accel': 'accel', '--line-block-context': 'context' };
   function parseBool(v) { const s = String(v).toLowerCase(); return (s === '1' || s === 'true' || s === 'yes' || s === 'on'); }
   for (let i = 0; i < argv.length; i++) {
     let a = argv[i];
@@ -258,6 +285,23 @@ function parseCliArgs(argv) {
       continue;
     }
     if (noBoolFlags[key]) { out.recognize[noBoolFlags[key]] = false; continue; }
+    if (backendValFlags[key]) {
+      if (val == null) {
+        if (key === '--backend-accel' || key === '--line-block-context') {
+          if (i + 1 < argv.length && /^(0|1|true|false|yes|no|on|off)$/i.test(argv[i + 1])) val = argv[++i];
+          else val = '1';
+        } else if (i + 1 < argv.length && !argv[i + 1].startsWith('--')) val = argv[++i];
+        else { out.errors.push('参数 ' + key + ' 缺少值'); continue; }
+      }
+      const bk = backendValFlags[key];
+      if (bk === 'url') out.backendUrl = String(val).trim();
+      else if (bk === 'key') out.backendKey = String(val).trim();
+      else if (bk === 'accel') out.backendAccel = /^(1|true|yes|on)$/i.test(String(val));
+      else if (bk === 'context') out.lineBlockContext = /^(1|true|yes|on)$/i.test(String(val));
+      continue;
+    }
+    if (key === '--no-backend-accel') { out.backendAccel = false; continue; }
+    if (key === '--no-line-block-context') { out.lineBlockContext = false; continue; }
     if (key === '--quant') {
       if (val == null) { if (i + 1 >= argv.length) { out.errors.push('参数 --quant 缺少值'); continue; } val = argv[++i]; }
       out.quant = val;
@@ -288,12 +332,16 @@ if (isCliEntry()) {
   }
   if (cli.errors.length) { console.error('参数错误：' + cli.errors.join('；') + '\n\n' + usageText()); process.exit(1); }
   if (!cli.files.length) { console.error(usageText()); process.exit(1); }
-  const engine = await createOCR({ quant: cli.quant, silent: true, defaultOptions: cli.recognize });
+  const backendKey = cli.backendKey || process.env.SHUANGJI_BACKEND_KEY || '';
+  const engine = await createOCR({ quant: cli.quant, silent: true, defaultOptions: cli.recognize,
+    backendUrl: cli.backendUrl, backendKey, backendAccel: cli.backendAccel, lineBlockContext: cli.lineBlockContext });
   const out = [];
   for (const f of cli.files) {
     try {
       const r = await engine.recognizeFile(path.resolve(f));
-      out.push(Object.assign({ file: f, ok: !r.error }, r, { file: f, ok: !r.error, error: r.error || undefined }));
+      const item = Object.assign({ file: f, ok: !r.error }, r, { file: f, ok: !r.error, error: r.error || undefined });
+      if (cli.backendUrl) item.backend = engine.backendStatus();
+      out.push(item);
     } catch (e) {
       out.push({ file: f, ok: false, error: String((e && e.stack) || e) });
     }

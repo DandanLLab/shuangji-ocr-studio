@@ -46,7 +46,7 @@ with create_ocr(quant='raw', default_options={'threshold': 128}) as ocr:
     print([x['text'] for x in batch])
 ```
 
-构造参数：`quant='raw'`、`timeout=300`（秒）、`node=None`、`default_options=None`（别名不存在，仅 `default_options`）。方法：
+构造参数：`quant='raw'`、`timeout=300`（秒）、`node=None`、`default_options=None`；可选后端加速 `backend_url=None`、`backend_key=None`、`backend_accel=None`、`line_block_context=None`（传 `backend_url` 默认开启加速，失败自动回退本地）。方法：
 
 | 方法 | 参数 | 说明 |
 |---|---|---|
@@ -57,6 +57,8 @@ with create_ocr(quant='raw', default_options={'threshold': 128}) as ocr:
 | `recognize_pixels(width, height, rgba, options=None, **optkw)` | RGBA 8-bit bytes 或 base64 字符串 | 直接识别像素 |
 | `recognize_batch(images, options=None, **optkw)` | 路径/bytes/PIL.Image/dataURL 列表 | 批量，返回等长结果列表（失败项带 `error/inputIndex`） |
 | `close()` / `with` | — | 释放 Node 桥进程（不关闭会由 `__del__` 尽力回收） |
+| `backend_status()` | — | 返回 `{url, hasKey, accel, lineBlockContext, accelStats, lineBlockStats}` |
+| `set_backend(backend_url='', backend_key=None, backend_accel=None, line_block_context=None)` | 运行时配置/关闭后端原生加速（`backend_url=''` 关闭） |
 | `ping()` | — | 桥健康检查 `{pong, loaded}` |
 
 关键字参数示例：`ocr.recognize_file(path, threshold=140, simThreshold=0.6, cleanTraj=False)`；`options` 与关键字参数合并后传入，未传项由引擎默认值补齐。轻量库调用 `listDatasets` 等非推理方法会被桥拒绝并抛出 `ShuangjiError`（“轻量 API 只提供推理方法…”）。
@@ -85,6 +87,8 @@ print(full.list_samples({'limit': 2, 'includeThumb': False})['total'])
 print(full.save_sample({'label': '雪', 'x': 0, 'y': 0, 'w': 60, 'h': 60})['ok'])  # True
 exp = full.export_datasets(0)                   # {'ok': True, 'level': 0, 'data': ...}
 print(full.get_teacher_config()['enabled'])     # False（默认关闭）
+# 可选后端原生加速：full = create_full(backend_url='http://127.0.0.1:8787', backend_key=key, line_block_context=True)
+# print(full.backend_status()['accelStats']); full.set_backend('') 关闭
 print(full.teacher_score('图片.png'))            # {'ok': False, 'error': 'Tesseract 教师模型仅在浏览器前端可用…'}
 full.set_backend_url(''); full.close()
 ```
