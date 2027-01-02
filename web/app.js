@@ -7501,6 +7501,39 @@
     try { return new URL('./' + name, document.baseURI || location.href).href; } catch (e) {}
     return './' + name;
   }
+  // 大体积辅助数据（笔画码表 22MB / 高清字体对齐 12MB）也走持久缓存：首次下载后存 Cache Storage，刷新直接复用本地缓存，不再重新下载
+  function loadWebScriptCached(baseUrl){
+    return new Promise(function(resolve){
+      try {
+        if (!/^https?:$/.test(location.protocol) || typeof caches === 'undefined' || typeof fetch !== 'function'){ resolve(false); return; }
+        var key = baseUrl.split('?')[0];
+        var cname = 'shuangji-frontend-' + (window.__SJ_FRONTEND_VERSION__ || 'v1');
+        caches.open(cname).then(function(c){
+          return c.match(key).then(function(r){ return r ? r.text() : null; }).then(function(text){
+            if (text != null) return text;
+            var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            var tid = setTimeout(function(){ try { if (ctrl) ctrl.abort(); } catch (e) {} }, 90000);
+            return fetch(baseUrl, { cache: 'default', signal: ctrl ? ctrl.signal : undefined }).then(function(resp){
+              clearTimeout(tid);
+              if (!resp || !resp.ok) throw new Error('HTTP ' + (resp && resp.status));
+              return resp.text().then(function(t){
+                try { c.put(key, new Response(t, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'X-SJ-Cached-At': String(Date.now()) } })).catch(function(){}); } catch (e) {}
+                return t;
+              });
+            }).catch(function(e){ clearTimeout(tid); throw e; });
+          });
+        }).then(function(text){
+          if (text == null){ resolve(false); return; }
+          try {
+            var el = document.createElement('script');
+            el.textContent = text + '\n//# sourceURL=' + baseUrl;
+            document.head.appendChild(el);
+            resolve(true);
+          } catch (e) { resolve(false); }
+        }).catch(function(){ resolve(false); });
+      } catch (e) { resolve(false); }
+    });
+  }
   function loadWebScriptOnce(name, checkFn){
     try { if (checkFn && checkFn()) return Promise.resolve(true); } catch (e) {}
     if (_webScriptLoading[name]) return _webScriptLoading[name];
@@ -7508,11 +7541,11 @@
       let done = false;
       let tries = 0;
       const finish = (ok) => { if (done) return; done = true; let got = !!ok; try { got = got || !!(checkFn && checkFn()); } catch (e) {} resolve(got); };
+      const baseUrl = resolveWebAssetUrl(name);
       const attempt = () => {
         tries++;
         try {
           const sc = document.createElement('script');
-          const baseUrl = resolveWebAssetUrl(name);
           sc.src = tries > 1 ? (baseUrl + (baseUrl.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now()) : baseUrl;
           sc.async = true;
           sc.onload = () => finish(true);
@@ -7524,7 +7557,8 @@
           setTimeout(() => finish(false), 60000);
         } catch (e) { finish(false); }
       };
-      attempt();
+      // 先查持久缓存（命中直接内联执行，不发网络请求）；未命中再走 fetch 缓存写入，失败则回退脚本标签加载
+      loadWebScriptCached(baseUrl).then((ok) => { if (ok) finish(true); else attempt(); }).catch(() => attempt());
     }).then((ok) => { if (!ok) delete _webScriptLoading[name]; return ok; });
     _webScriptLoading[name] = p;
     return p;
@@ -7594,15 +7628,20 @@
     // 同一页面只允许一个大模型加载任务在途：raw 原始大模型体积大，避免上传图片触发的加载与启动加载并发重复解码导致内存翻倍/识别无结果
     if (_bigModelLoadPromise) return _bigModelLoadPromise;
     _bigModelLoadPromise = (async function(){
-      // 入口页先执行 app.js 让界面可选图，重型数据脚本（分片/笔画/耦合/内置数据集）稍后到位；等它们就绪后再加载模型
-      try { if (window.__SJ_SCRIPTS_READY__ && typeof window.__SJ_SCRIPTS_READY__.then === 'function') await window.__SJ_SCRIPTS_READY__; } catch (e) {}
+      // 只等“模型加载必需”的小脚本（glyph_codec/model_shards）就绪即可开始分片模型下载；
+      // 重型辅助数据（笔画/耦合/内置数据集等）不再阻塞模型加载，否则慢网会卡在 11/23 等重型脚本处
+      try {
+        if (window.__SJ_MODEL_SCRIPTS_READY__ && typeof window.__SJ_MODEL_SCRIPTS_READY__.then === 'function') await window.__SJ_MODEL_SCRIPTS_READY__;
+        else if (window.__SJ_SCRIPTS_READY__ && typeof window.__SJ_SCRIPTS_READY__.then === 'function') await window.__SJ_SCRIPTS_READY__;
+      } catch (e) {}
       return await loadBigModelInner(silent);
     })();
-    try { return await _bigModelLoadPromise; } finally { _bigModelLoadPromise = null; }
+    try { return await _bigModelLoadPromise; }
+    finally { _bigModelLoadPromise = null; try { if (typeof window.__SJ_MARK_MODEL_DONE__ === 'function') window.__SJ_MARK_MODEL_DONE__(); } catch (e) {} }
   }
   async function loadBigModelInner(silent){
     try {
-      if (els.modelStatus && !silent) els.modelStatus.textContent = '正在加载通用大模型…';
+      if (els.modelStatus) els.modelStatus.textContent = '正在加载通用大模型…';
       // 手动配置：模型隐藏在后端（不开源本地权重）时，前端完全不加载/不请求本地大模型资源，只允许后端模型
       const _mlHide = (((window.__SHUANGJI_CONFIG__ || {}).frontend || {}).modelLoad || {}).hideLocalModel === true;
       if (_mlHide){
@@ -7783,6 +7822,21 @@
             };
             const _shBase = _shCfg.baseUrl || window.__SHUANGJI_MODEL_SHARDS_URL__;
             if (_shBase) _shOpts.baseUrl = _shBase;
+            // 分片下载进度实时显示到状态栏，避免慢网下界面停在旧文案像“卡死”
+            var _shProgLast = 0;
+            _shOpts.onProgress = function(rel, rec, tot){
+              try {
+                var now = Date.now(); if (now - _shProgLast < 250) return; _shProgLast = now;
+                if (!els.modelStatus) return;
+                var mb = function(n){ return (n / 1048576).toFixed(1); };
+                var pct = tot ? Math.max(0, Math.min(100, Math.round((rec || 0) * 100 / tot))) : 0;
+                var _hit = window.__SJ_LAST_SHARD_CACHE_HIT__;
+                var _fromCache = !!(_hit && (now - (_hit.at || 0)) < 1200);
+                els.modelStatus.textContent = (_fromCache ? '正在读取本地缓存的模型分片 ' : '正在下载模型分片 ') + rel + '：' + pct + '%（' + mb(rec || 0) + ' / ' + mb(tot || 0) + ' MB）…';
+                try { window.__SJ_MODEL_SHARD_PROGRESS__ = { rel: rel, received: rec || 0, total: tot || 0, pct: pct, at: now }; } catch (e) {}
+              } catch (e) {}
+            };
+            if (els.modelStatus) els.modelStatus.textContent = '正在加载通用大模型（分片按需）…';
             _shardRes = await window.__SJ_MODEL_SHARDS__.loadModel(_targetId, _shOpts);
             if (_shardRes && _shardRes.model){
               window.__SJ_SHARDS_ACTIVE__ = { id: _targetId, kind: _shardRes.kind, lazy: !!_shardRes.lazy, info: _shardRes.info || {}, api: _shardRes.api || null };
@@ -7798,6 +7852,7 @@
         else { obj = _shardRes.model; quantInfo = _shardRes.info || { id: _targetId, raw: false }; }
       } else if (_targetId === 'raw'){
         // 优先：预解码运行时二进制包（仍是未量化 raw 原型，逐字节无损；首屏大幅提速）
+        if (els.modelStatus) els.modelStatus.textContent = '分片模型不可用，正在加载整包原始大模型（约 90MB，较慢）…';
         const rp = await tryLoadRuntimeModelResource();
         if (rp && rp.model){
           obj = rp.meta || {}; runtimeModel = rp.model;
@@ -8470,8 +8525,11 @@
   };
   window.__SJ_MARK_UI_READY__ = function(){ try { window.__SJ_UI_READY__ = true; } catch (e) {} };
   (async function initDatasetImage(){
-    // 入口页先执行 app.js 让界面可用，重型数据脚本（笔画/耦合/内置数据集等）稍后到位；等脚本就绪后再加载模型
-    try { if (window.__SJ_SCRIPTS_READY__ && typeof window.__SJ_SCRIPTS_READY__.then === 'function') await window.__SJ_SCRIPTS_READY__; } catch (e) {}
+    // 入口页先执行 app.js 让界面可用；模型加载只等 glyph_codec/model_shards 就绪（重型辅助脚本后台加载，不阻塞模型）
+    try {
+      if (window.__SJ_MODEL_SCRIPTS_READY__ && typeof window.__SJ_MODEL_SCRIPTS_READY__.then === 'function') await window.__SJ_MODEL_SCRIPTS_READY__;
+      else if (window.__SJ_SCRIPTS_READY__ && typeof window.__SJ_SCRIPTS_READY__.then === 'function') await window.__SJ_SCRIPTS_READY__;
+    } catch (e) {}
     // 先直接加载通用大模型（全部训练好的模型已合并），失败则自动逐个加载全部模型（未合并也支持全部加载）
     let bigOk = false;
     try { bigOk = await loadBigModel(true); } catch (e) { bigOk = false; }

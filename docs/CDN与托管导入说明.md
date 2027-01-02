@@ -128,3 +128,9 @@ console.log(r.text, r.slices, ocr.engineUrl); // ocr.engineUrl 为实际命中�
 2. `https://fastly.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/shuangji_ocr_api.js`
 3. `https://gcore.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/shuangji_ocr_api.js`
 4. `https://testingcf.jsdelivr.net/gh/DandanLLab/shuangji-ocr-stu
+## 前端与模型分片持久缓存（2027-01-03）
+
+- 在线页 `web/index.html` 与 SDK 嵌入的引擎页（`web/index.html?embed=1`）使用同一套 Cache Storage：`shuangji-frontend-<version>` 存前端脚本（含 `font_align_hd_data.js`、`stroke_codex_data.js`），`shuangji-model-shards-<version>` 存模型清单与分片（按 sha256 校验）。
+- 版本号来自 `web/sj_frontend_version.json`（`tools/build_standalone.py` 生成，覆盖前端核心脚本/样式与所引用大模型的清单和分片大小）。启动时以 `no-store` 请求该文件，与 `localStorage.shuangji_frontend_cache_version` 比对：前端或大模型未变就复用缓存、刷新不重下；有变化才清旧缓存并重新下载。
+- 分片下载对 ≥1MB 文件使用 1MB Range 分块 6 并发并显示真实字节进度；服务器不支持 Range 时自动回退整片下载。
+- SDK 自身脚本由浏览器/CDN HTTP 缓存；jsDelivr `@master` 可能滞后，需要立即更新时用固定提交号引用。宿主页面刷新时隐藏 iframe 会自动复用引擎页缓存，不需要额外配置。

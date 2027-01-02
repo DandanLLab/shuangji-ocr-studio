@@ -2,9 +2,54 @@
 # -*- coding: utf-8 -*-
 """生成根目录轻量入口 霜迹.html：直接引用 web/ 下的 CSS/JS/模型数据，不再内联成几十 MB 单文件。
 资源路径相对于根目录，双击 霜迹.html 或通过 HTTP 访问都能直接加载全部内容。"""
-import os, re
+import os, re, json, hashlib, datetime
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 WEB = os.path.join(ROOT, 'web')
+
+
+def compute_frontend_version(root):
+    """计算前端缓存版本：前端核心文件 + 前端所引用的大模型元数据（分片清单/索引）任一变化都会改变版本，
+    浏览器端发现版本变化才清理并重新下载缓存；否则刷新页面直接复用本地缓存。"""
+    web = os.path.join(root, 'web')
+    files = []
+    for name in ('index.html','app.js','model_shards.js','shuangji_ocr_api.js','shuangji_full_api.js',
+                 'config.js','big_model_data.js','line_block_context.js','line_block_context_data.js',
+                 'glyph_codec.js','context_model.js','targeted_reranker.js','custom_model_adapters.js',
+                 'tesseract_aux.js','mandatory_gate_status.js','stroke_codex.js','stroke_brush_data.js',
+                 'dataset_bank.js','dataset_bank_data.js','error_brush_specialist_data.js',
+                 'handdrawn_stroke_data.js','font_align_hd.js','font_stroke_coupling.js',
+                 'font_stroke_coupling_data.js','builtin_datasets_data.js','font_align_hd_data.js','stroke_codex_data.js'):
+        fp = os.path.join(web, name)
+        if os.path.isfile(fp): files.append(fp)
+    for sub in ('css', 'model_shards'):
+        base = os.path.join(web, sub)
+        if not os.path.isdir(base): continue
+        for dp, dn, fn in os.walk(base):
+            for f in sorted(fn):
+                if sub == 'css' and f.endswith('.css'): files.append(os.path.join(dp, f))
+                elif sub == 'model_shards' and (f == 'manifest.json' or f == 'index.json'): files.append(os.path.join(dp, f))
+    h = hashlib.sha256(); model_h = hashlib.sha256()
+    for fp in sorted(files):
+        rel = os.path.relpath(fp, root).replace(os.sep, '/')
+        with open(fp, 'rb') as f: data = f.read()
+        h.update(rel.encode('utf-8')); h.update(b'\0'); h.update(hashlib.sha256(data).digest())
+        if rel.startswith('web/model_shards/') or rel == 'web/big_model_data.js':
+            model_h.update(rel.encode('utf-8')); model_h.update(b'\0'); model_h.update(hashlib.sha256(data).digest())
+    # 分片二进制如有变化（同名文件大小/时间）也并入模型版本，索引改动已由 index.json 覆盖
+    for dp, dn, fn in os.walk(os.path.join(web, 'model_shards')):
+        for f in sorted(fn):
+            if f.endswith('.gz') or f.endswith('.bin'):
+                rel = os.path.relpath(os.path.join(dp, f), root).replace(os.sep, '/')
+                st = os.stat(os.path.join(dp, f))
+                model_h.update(rel.encode('utf-8')); model_h.update(str(st.st_size).encode('utf-8'))
+    return {'schema': 'shuangji-frontend-cache-v1', 'version': h.hexdigest()[:16], 'modelVersion': model_h.hexdigest()[:16],
+            'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'files': len(files)}
+
+def write_frontend_version(root):
+    info = compute_frontend_version(root)
+    out = os.path.join(root, 'web', 'sj_frontend_version.json')
+    with open(out, 'w', encoding='utf-8') as f: json.dump(info, f, ensure_ascii=False, indent=1)
+    return info
 
 def main():
     html = open(os.path.join(WEB, 'index.html'), encoding='utf-8').read()
@@ -40,6 +85,8 @@ def main():
             html = html.replace('<script src="./web/app.js"></script>', '\n'.join(extra) + '\n  <script src="./web/app.js"></script>')
     out = os.path.join(ROOT, '霜迹.html')
     open(out, 'w', encoding='utf-8').write(html)
+    info = write_frontend_version(ROOT)
     print('已生成根目录轻量入口', out, round(os.path.getsize(out) / 1024, 1), 'KB（外部引用 web/）')
+    print('前端缓存版本', info['version'], '模型版本', info['modelVersion'], 'built', info['built'])
 if __name__ == '__main__':
     main()

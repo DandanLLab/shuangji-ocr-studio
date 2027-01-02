@@ -29,8 +29,15 @@
     } catch (e) {}
     return resolveUrl('./web/model_shards/', locHref);
   }
-  function fetchOk(url) {
-    var tries = 0, failStreak = 0, chunks = [], received = 0, total = 0, progressedAt = 0;
+  function fetchOk(url, progress) {
+    var tries = 0, failStreak = 0, chunks = [], received = 0, total = 0, progressedAt = 0, lastReportAt = 0;
+    function report(force) {
+      if (!progress) return;
+      var now = Date.now();
+      if (!force && now - lastReportAt < 200) return;
+      lastReportAt = now;
+      try { progress(received, total); } catch (e) {}
+    }
     function once() {
       var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
       var abortReason = '', idleTimer = null, slowTimer = null, before = received;
@@ -50,14 +57,15 @@
         if (r.status === 200) { if (received > 0) { chunks = []; received = 0; } total = cl; }
         else if (cr) { var m = /bytes\s+\d+-\d+\/(\d+)/.exec(cr); if (m) total = parseInt(m[1], 10) || total; else if (cl) total = received + cl; }
         else if (cl) total = received + cl;
+        report(true);
         if (!r.body || typeof r.body.getReader !== 'function') {
-          return r.arrayBuffer().then(function (ab) { var u8 = new Uint8Array(ab); chunks.push(u8); received += u8.byteLength; cleanup(); return true; });
+          return r.arrayBuffer().then(function (ab) { var u8 = new Uint8Array(ab); chunks.push(u8); received += u8.byteLength; cleanup(); report(true); return true; });
         }
         var reader = r.body.getReader();
         function pump() {
           return reader.read().then(function (res) {
             if (res.done) { cleanup(); return true; }
-            if (res.value && res.value.byteLength) { chunks.push(res.value); received += res.value.byteLength; armIdle(); }
+            if (res.value && res.value.byteLength) { chunks.push(res.value); received += res.value.byteLength; armIdle(); report(false); }
             return pump();
           });
         }
@@ -72,6 +80,7 @@
       return once().then(function () {
         var out = new Uint8Array(received), off = 0;
         for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].byteLength; }
+        report(true);
         return out.buffer;
       }).catch(function (e) {
         var msg = String((e && e.message) || e);
@@ -99,15 +108,145 @@
       }).catch(function () { return ''; });
     } catch (e) { return Promise.resolve(''); }
   }
+  // 大分片（≥1MB，如 raw 的 base-00.bin.gz 7.6MB）在慢速静态托管上单连接只有几十~百 KB/s：
+  // 切成 1MB 的 Range 分块并发下载（每块独立断点续传重试），服务端不支持 Range 或失败时退回单连接 fetchOk。
+  function fetchRangeParallel(url, total, progress) {
+    var CHUNK = 1024 * 1024, MAXCONC = 6;
+    if (!(total > 0) || typeof fetch !== 'function' || typeof AbortController === 'undefined'){ var ne = new Error('no range'); ne.code = 'NORANGE'; return Promise.reject(ne); }
+    var chunks = [];
+    for (var s = 0; s < total; s += CHUNK) chunks.push({ s: s, e: Math.min(total, s + CHUNK) - 1, buf: null, got: 0 });
+    var lastReportAt = 0;
+    function report(force) {
+      if (!progress) return;
+      var now = Date.now();
+      if (!force && now - lastReportAt < 200) return;
+      lastReportAt = now;
+      var sum = 0;
+      for (var i = 0; i < chunks.length; i++) sum += chunks[i].got;
+      try { progress(Math.min(sum, total), total); } catch (e) {}
+    }
+    report(true);
+    function fetchChunk(c, idx) {
+      var need = c.e - c.s + 1;
+      return new Promise(function (resolve, reject) {
+        var tries = 0, failStreak = 0, progressed = 0, parts = [];
+        function once() {
+          tries++;
+          var ctrl = new AbortController();
+          var abortReason = '', idleTimer = setTimeout(function () { abortReason = abortReason || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, 25000);
+          var headers = { Range: 'bytes=' + (c.s + c.got) + '-' + c.e };
+          var u = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_rc=' + idx + '_' + tries + '_' + Date.now();
+          return fetch(u, { cache: 'default', headers: headers, signal: ctrl.signal }).then(function (r) {
+            if (r && r.status === 200) { var ne = new Error('服务端不支持 Range'); ne.code = 'NORANGE'; throw ne; }
+            if (!r || r.status !== 206) throw new Error('HTTP ' + (r ? r.status : '?'));
+            if (!r.body || typeof r.body.getReader !== 'function') {
+              return r.arrayBuffer().then(function (ab) {
+                var u8 = new Uint8Array(ab);
+                parts.push(u8); c.got += u8.byteLength; report(false);
+                return true;
+              });
+            }
+            var reader = r.body.getReader();
+            function pump() {
+              return reader.read().then(function (res) {
+                if (res.done) return true;
+                if (res.value && res.value.byteLength) {
+                  parts.push(res.value); c.got += res.value.byteLength;
+                  clearTimeout(idleTimer);
+                  idleTimer = setTimeout(function () { abortReason = abortReason || '网络停滞'; try { ctrl.abort(); } catch (e) {} }, 25000);
+                  report(false);
+                }
+                return pump();
+              });
+            }
+            return pump();
+          }).then(function () {
+            clearTimeout(idleTimer);
+            if (c.got < need) throw new Error('分块不完整 ' + c.got + '/' + need);
+            var out = new Uint8Array(c.got), off = 0;
+            for (var i = 0; i < parts.length; i++) { out.set(parts[i], off); off += parts[i].byteLength; }
+            c.buf = out;
+            resolve();
+          }).catch(function (e) {
+            clearTimeout(idleTimer);
+            if (e && e.code === 'NORANGE') { reject(e); return; }
+            var msg = String((e && e.message) || e);
+            if (abortReason) msg = abortReason;
+            if (c.got > progressed) { failStreak = 0; progressed = c.got; } else failStreak++;
+            if (/^HTTP 4\d\d/.test(msg) || failStreak >= 5 || tries >= 15) { reject(new Error('分块下载失败 ' + idx + '：' + msg)); return; }
+            setTimeout(function () {
+              parts = []; c.got = 0; report(false);
+              once();
+            }, 250 * Math.min(tries, 6));
+          });
+        }
+        once();
+      });
+    }
+    var nextIdx = 0, failed = null;
+    function worker() {
+      if (failed) return Promise.resolve();
+      var i = nextIdx++;
+      if (i >= chunks.length) return Promise.resolve();
+      return fetchChunk(chunks[i], i).then(worker, function (e) { failed = e; throw e; });
+    }
+    var ps = [];
+    for (var k = 0; k < Math.min(MAXCONC, chunks.length); k++) ps.push(worker());
+    return Promise.all(ps).then(function () {
+      if (failed) throw failed;
+      var out = new Uint8Array(total), off = 0;
+      for (var i = 0; i < chunks.length; i++) { out.set(chunks[i].buf, off); off += chunks[i].buf.byteLength; }
+      report(true);
+      return out.buffer;
+    });
+  }
   function fetchShardMain(url, rel, meta, opts) {
-    return fetchOk(url).then(function (ab) {
-      if (!(opts && opts.verify === false) && meta && meta.sha256) {
-        return sha256Hex(ab).then(function (h) {
-          if (h && h !== meta.sha256) throw new Error('分片 sha256 校验失败: ' + rel);
-          return maybeGunzip(ab);
+    var size = meta && Number(meta.bytes || meta.size || 0);
+    var verify = !(opts && opts.verify === false);
+    var prog = (opts && typeof opts.onProgress === 'function') ? function (rec, tot) { try { opts.onProgress(rel, rec, tot); } catch (e) {} } : null;
+    function fetchNet() {
+      var job;
+      if (size >= 1048576 && /^https?:/i.test(url)) {
+        job = fetchRangeParallel(url, size, prog).catch(function () {
+          // 并行分块失败（不支持 Range/某块多次超时）：退回单连接断点续传整片，不直接判定失败
+          return fetchOk(url, prog);
+        });
+      } else {
+        job = fetchOk(url, prog);
+      }
+      return job;
+    }
+    function finish(ab, fromCache) {
+      var p = Promise.resolve();
+      if (verify && meta && meta.sha256) {
+        p = sha256Hex(ab).then(function (h) {
+          if (h && h !== meta.sha256) {
+            var er = new Error((fromCache ? '缓存分片已过期: ' : '分片 sha256 校验失败: ') + rel);
+            if (fromCache) er.code = 'CACHE_STALE';
+            throw er;
+          }
         });
       }
-      return maybeGunzip(ab);
+      return p.then(function () {
+        if (prog){ try { prog(ab.byteLength || size || 0, size || ab.byteLength || 0); } catch (e) {} }
+        return maybeGunzip(ab);
+      });
+    }
+    return cacheGetBuffer(url).then(function (cached) {
+      if (cached && cached.byteLength) {
+        return finish(cached, true).catch(function (e) {
+          if (!e || e.code !== 'CACHE_STALE') throw e;
+          // 缓存内容与当前分片清单不一致（分片已更新）：删除旧缓存并重新下载
+          return openShardCache().then(function (c) { if (c) return c.delete(shardCacheKey(url)).catch(function () {}); }).then(fetchNet).then(function (ab) {
+            cachePutBuffer(url, ab);
+            return finish(ab, false);
+          });
+        });
+      }
+      return fetchNet().then(function (ab) {
+        cachePutBuffer(url, ab);
+        return finish(ab, false);
+      });
     });
   }
   function fetchShard(base, rel, meta, opts) {
@@ -145,8 +284,51 @@
     for (var k = 0; k < n; k++) ps.push(worker());
     return Promise.all(ps);
   }
+  // ===== 持久缓存：模型清单/索引/分片首次加载后写入 Cache Storage，刷新页面直接读取本地缓存，不再重复下载 =====
+  var _shardCachePromise = null;
+  function openShardCache() {
+    if (typeof caches === 'undefined') return Promise.resolve(null);
+    if (!_shardCachePromise) {
+      var ver = (typeof window !== 'undefined' && window.__SJ_FRONTEND_VERSION__) ? String(window.__SJ_FRONTEND_VERSION__) : 'v1';
+      try { _shardCachePromise = caches.open('shuangji-model-shards-' + ver).catch(function () { return null; }); }
+      catch (e) { _shardCachePromise = Promise.resolve(null); }
+    }
+    return _shardCachePromise;
+  }
+  function shardCacheKey(url) {
+    try { var u = new URL(url, (typeof location !== 'undefined' ? location.href : 'http://localhost/')); return u.origin + u.pathname; }
+    catch (e) { return String(url).split('?')[0].split('#')[0]; }
+  }
+  function cacheGetBuffer(url) {
+    return openShardCache().then(function (c) {
+      if (!c) return null;
+      return c.match(shardCacheKey(url)).then(function (r) {
+        if (!r) return null;
+        return r.arrayBuffer().then(function (ab) {
+          try { window.__SJ_LAST_SHARD_CACHE_HIT__ = { url: shardCacheKey(url), at: Date.now() }; } catch (e) {}
+          return ab;
+        });
+      }).catch(function () { return null; });
+    }).catch(function () { return null; });
+  }
+  function cachePutBuffer(url, ab) {
+    return openShardCache().then(function (c) {
+      if (!c) return;
+      try { return c.put(shardCacheKey(url), new Response(ab.slice(0), { headers: { 'Content-Type': 'application/octet-stream', 'X-SJ-Cached-At': String(Date.now()) } })); }
+      catch (e) {}
+    }).catch(function () {});
+  }
   function fetchJson(url) {
-    return fetchOk(url).then(function (ab) { return JSON.parse(new TextDecoder('utf-8').decode(ab)); });
+    return cacheGetBuffer(url).then(function (cached) {
+      if (cached && cached.byteLength){
+        try { return JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(cached))); } catch (e) {}
+      }
+      return fetchOk(url).then(function (ab) {
+        var copy = ab.slice(0);
+        cachePutBuffer(url, copy);
+        return JSON.parse(new TextDecoder('utf-8').decode(ab));
+      });
+    });
   }
   function loadTop(base) {
     if (TOP_CACHE) return Promise.resolve(TOP_CACHE);

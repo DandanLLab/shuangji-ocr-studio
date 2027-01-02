@@ -557,9 +557,13 @@
     var SCRIPT_BASE = window.__SJ_SCRIPT_BASE__;
     var EXTRA_BEFORE_APP = window.__SJ_EXTRA_SCRIPTS__ || [];
     var boot = window.__SJ_BOOT__ = window.__SJ_BOOT__ || { phase: 'boot', error: '', loaded: 0, total: 0, current: '' };
-    var _scriptsReadyResolve = null;
+    var _scriptsReadyResolve = null, _modelScriptsReadyResolve = null, _modelDoneResolve = null;
     try { window.__SJ_SCRIPTS_READY__ = new Promise(function(res){ _scriptsReadyResolve = res; }); } catch (e) {}
+    try { window.__SJ_MODEL_SCRIPTS_READY__ = new Promise(function(res){ _modelScriptsReadyResolve = res; }); } catch (e) {}
+    try { window.__SJ_MODEL_DONE__ = new Promise(function(res){ _modelDoneResolve = res; }); } catch (e) {}
     function resolveScriptsReady(){ try { if (_scriptsReadyResolve){ var f = _scriptsReadyResolve; _scriptsReadyResolve = null; f(); } } catch (e) {} }
+    function resolveModelScriptsReady(){ try { if (_modelScriptsReadyResolve){ var f = _modelScriptsReadyResolve; _modelScriptsReadyResolve = null; f(); } } catch (e) {} }
+    window.__SJ_MARK_MODEL_DONE__ = function(){ try { if (_modelDoneResolve){ var f = _modelDoneResolve; _modelDoneResolve = null; f(); } } catch (e) {} };
     function bootStatus(){
       var st = '引擎加载中 ' + boot.loaded + '/' + boot.total + (boot.current ? ' · ' + boot.current : '');
       if (boot.error) st = '引擎脚本加载失败：' + boot.error;
@@ -578,12 +582,18 @@
       });
     } catch (e) {}
     var GROUP_A = ['big_model_data.js','config.js','line_block_context_data.js','line_block_context.js'];
-    var GROUP_B = ['context_model.js','targeted_reranker.js','custom_model_adapters.js','glyph_codec.js','model_shards.js','stroke_codex.js','stroke_brush_data.js','dataset_bank.js','dataset_bank_data.js','error_brush_specialist_data.js','handdrawn_stroke_data.js','font_align_hd.js','font_stroke_coupling_data.js','font_stroke_coupling.js','mandatory_gate_status.js','tesseract_aux.js'];
+    // 模型加载必需的小脚本（合计约几十 KB）：紧跟 app.js 执行，到位后立刻开始分片模型下载
+    var MODEL_CRITICAL = ['glyph_codec.js','model_shards.js'];
+    // 识别重排/上下文/适配器等轻代码脚本（合计约 300KB），在模型下载期间并行执行
+    var LIGHT_CODE = ['context_model.js','targeted_reranker.js','custom_model_adapters.js','mandatory_gate_status.js','tesseract_aux.js'];
+    // 可选重型数据脚本：等大模型就绪后再后台加载，避免与首次模型分片下载抢带宽
+    var HEAVY_AUX = ['stroke_codex.js','stroke_brush_data.js','dataset_bank.js','dataset_bank_data.js','error_brush_specialist_data.js','handdrawn_stroke_data.js','font_align_hd.js','font_stroke_coupling_data.js','font_stroke_coupling.js'];
     var PREFETCH_STEP = '@@PREFETCH__MODEL__@@';
-    // 页面尽早可用：GROUP_A（模型地址/配置/行块上下文，合计约 68KB）后立刻执行 app.js 绑定界面与选图，
-    // 重型 GROUP_B（笔画/数据集/耦合数据等）与 7.7MB builtin_datasets_data.js 放在后面后台加载；
-    // app.js 启动模型加载前会 await __SJ_SCRIPTS_READY__，数据脚本到位后再加载模型/并入数据集。
-    var steps = GROUP_A.concat([PREFETCH_STEP], EXTRA_BEFORE_APP, ['app.js'], GROUP_B, ['shuangji_ocr_api.js'], ['builtin_datasets_data.js']);
+    var WAIT_MODEL_STEP = '@@WAIT__MODEL__@@';
+    // 页面尽早可用：GROUP_A（约 68KB）→ app.js（绑定界面/选图）→ 模型必需小脚本 → 轻代码脚本 → 等大模型就绪 → 重型辅助数据 → 内置数据集。
+    // 模型分片下载只等 __SJ_MODEL_SCRIPTS_READY__（glyph_codec/model_shards 到位），不再被 1.7MB 笔画数据与 7.7MB 内置数据集阻塞。
+    var steps = GROUP_A.concat([PREFETCH_STEP], EXTRA_BEFORE_APP, ['app.js'], MODEL_CRITICAL, LIGHT_CODE, ['shuangji_ocr_api.js'], [WAIT_MODEL_STEP], HEAVY_AUX, ['builtin_datasets_data.js']);
+    var OPTIONAL_STEPS = {}; HEAVY_AUX.concat(['builtin_datasets_data.js']).forEach(function(n){ OPTIONAL_STEPS[n] = 1; });
     var scriptBaseUrl = SCRIPT_BASE;
     try { scriptBaseUrl = new URL(SCRIPT_BASE, document.baseURI || location.href).href; } catch (e) {}
     try { window.__SJ_SCRIPT_BASE_URL__ = scriptBaseUrl; } catch (e) {}
@@ -630,7 +640,7 @@
     function failBoot(msg){
       if (boot.error) return;
       boot.error = String(msg || '未知错误');
-      resolveScriptsReady();
+      resolveScriptsReady(); resolveModelScriptsReady(); window.__SJ_MARK_MODEL_DONE__();
       window.__SJ_BOOT_ERROR__ = boot.error;
       try { var el = document.getElementById('modelStatus'); if (el) el.textContent = '引擎脚本加载失败：' + boot.error + '（请刷新页面重试）'; } catch (e) {}
       try { if (window.parent && window.parent !== window) window.parent.postMessage({ __shuangji: 'boot-error', error: boot.error }, '*'); } catch (e) {}
@@ -639,10 +649,82 @@
       if (boot.error) return;
       boot.phase = 'done';
       if (!window.ShuangjiEngine) failBoot('引擎脚本未正确初始化（window.ShuangjiEngine 缺失）');
-      resolveScriptsReady();
+      resolveScriptsReady(); resolveModelScriptsReady();
+    }
+    // ===== 持久缓存：前端脚本与模型分片首次加载后存入浏览器 Cache Storage，刷新页面直接命中本地缓存 =====
+    // 缓存版本由 web/sj_frontend_version.json 决定（前端核心文件 + 前端所引用的大模型元数据/分片任一变化才更新），
+    // 版本没变就一直复用本地缓存（不再重新下载），版本变化才清理旧缓存并重新拉取。
+    var _assetCache = null, _assetCachePromise = null;
+    function cacheStats(){ return window.__SJ_CACHE_STATS__ = window.__SJ_CACHE_STATS__ || { versionCheck: '', hits: 0, misses: 0, cacheName: '' }; }
+    function initFrontendCache(){
+      if (_assetCachePromise) return _assetCachePromise;
+      _assetCachePromise = (async function(){
+        var st = cacheStats();
+        try {
+          if (!/^https?:$/.test(location.protocol) || typeof caches === 'undefined') return null;
+          var ver = null;
+          try {
+            var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            var tid = setTimeout(function(){ try { if (ctrl) ctrl.abort(); } catch (e) {} }, 5000);
+            var r = await fetch(scriptUrl('sj_frontend_version.json') + '?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+            clearTimeout(tid);
+            if (r && r.ok){ var j = await r.json(); if (j && j.version) ver = String(j.version); }
+          } catch (e) {}
+          var stored = '';
+          try { stored = localStorage.getItem('shuangji_frontend_cache_version') || ''; } catch (e) {}
+          if (ver && stored && ver !== stored){
+            // 前端或所引用的大模型有更新：清掉旧版本脚本/模型分片缓存，本次重新拉取最新版
+            try {
+              var keys = await caches.keys();
+              for (var ki = 0; ki < keys.length; ki++){ if (/^shuangji-(frontend|model-shards)-/.test(keys[ki])) await caches.delete(keys[ki]); }
+            } catch (e) {}
+            try { localStorage.removeItem('shuangji_frontend_cache_version'); } catch (e) {}
+            st.versionCheck = 'updated:' + stored + '->' + ver;
+          } else if (ver && !stored){
+            st.versionCheck = 'new:' + ver;
+          } else if (ver){
+            st.versionCheck = 'reuse:' + ver;
+          } else {
+            st.versionCheck = 'offline:' + (stored || 'v1');
+          }
+          var useVer = ver || stored || 'v1';
+          if (ver){ try { localStorage.setItem('shuangji_frontend_cache_version', ver); } catch (e) {} }
+          window.__SJ_FRONTEND_VERSION__ = useVer;
+          var c = null;
+          try { c = await caches.open('shuangji-frontend-' + useVer); } catch (e) { c = null; }
+          _assetCache = c;
+          st.cacheName = 'shuangji-frontend-' + useVer;
+          return c;
+        } catch (e) { return null; }
+      })();
+      return _assetCachePromise;
+    }
+    function cacheGetScriptText(url){
+      if (!_assetCache) return Promise.resolve(null);
+      return _assetCache.match(url).then(function(resp){
+        if (resp) return resp.text();
+        return null;
+      }).catch(function(){ return null; });
+    }
+    function cachePutScriptText(url, text){
+      if (!_assetCache) return;
+      try {
+        _assetCache.put(url, new Response(text, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'X-SJ-Cached-At': String(Date.now()) } })).catch(function(){});
+      } catch (e) {}
     }
     function fetchScriptText(name, maxAttempts){
-      var url = scriptUrl(name), chunks = [], received = 0, total = 0, tries = 0, err = '', failStreak = 0, chunksProgressedAt = 0;
+      var url = scriptUrl(name);
+      return cacheGetScriptText(url).then(function(hit){
+        if (hit != null){ try { cacheStats().hits++; } catch (e) {} return hit; }
+        try { cacheStats().misses++; } catch (e) {}
+        return fetchScriptTextNetwork(url, name, maxAttempts).then(function(text){
+          cachePutScriptText(url, text);
+          return text;
+        });
+      });
+    }
+    function fetchScriptTextNetwork(url, name, maxAttempts){
+      var chunks = [], received = 0, total = 0, tries = 0, err = '', failStreak = 0, chunksProgressedAt = 0;
       function attempt(){
         var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         var abortReason = '', idleTimer = null, slowTimer = null, before = received;
@@ -697,27 +779,42 @@
       return go();
     }
     function runHttpLoader(){
-      var names = steps.filter(function(s){ return s !== PREFETCH_STEP; });
+      var names = steps.filter(function(s){ return s !== PREFETCH_STEP && s !== WAIT_MODEL_STEP; });
       boot.total = names.length;
       var cache = {};
       function ensure(name){
         if (!cache[name]) cache[name] = fetchScriptText(name, 30).then(function(t){ return t; });
         return cache[name];
       }
-      names.forEach(function(n){ ensure(n).catch(function(){}); });
+      // 只并行预取“模型就绪之前”的脚本；重型辅助数据与内置数据集等大模型就绪后再按序加载，避免抢占模型分片带宽
+      var waitIdx = steps.indexOf(WAIT_MODEL_STEP);
       (async function(){
+        try { await initFrontendCache(); } catch (e) {}
+        steps.slice(0, waitIdx).forEach(function(n){ if (n !== PREFETCH_STEP) ensure(n).catch(function(){}); });
         for (var i = 0; i < steps.length; i++){
           var step = steps[i];
           if (step === PREFETCH_STEP) { prefetchModel(); continue; }
+          if (step === WAIT_MODEL_STEP){
+            try { await window.__SJ_MODEL_DONE__; } catch (e) {}
+            try { if (typeof window.__SJ_MARK_UI_READY__ === 'function') window.__SJ_MARK_UI_READY__(); } catch (e) {}
+            continue;
+          }
           var code;
           try { code = await ensure(step); }
-          catch (e) { failBoot(step + ' 加载失败（已重试 ' + ((e && e.attempts) || 5) + ' 次）：' + ((e && e.message) || e)); return; }
+          catch (e) {
+            if (OPTIONAL_STEPS[step]) { try { console.warn('可选辅助脚本加载失败（不影响识别）：' + step + '：' + ((e && e.message) || e)); } catch (e2) {} boot.loaded++; boot.current = step; continue; }
+            failBoot(step + ' 加载失败（已重试 ' + ((e && e.attempts) || 5) + ' 次）：' + ((e && e.message) || e)); return;
+          }
           try {
             var el = document.createElement('script');
             el.textContent = code + '\n//# sourceURL=' + scriptUrl(step);
             document.head.appendChild(el);
-          } catch (e) { failBoot(step + ' 执行失败：' + ((e && e.message) || e)); return; }
+          } catch (e) {
+            if (OPTIONAL_STEPS[step]) { boot.loaded++; boot.current = step; continue; }
+            failBoot(step + ' 执行失败：' + ((e && e.message) || e)); return;
+          }
           boot.loaded++; boot.current = step;
+          if (step === 'model_shards.js'){ resolveModelScriptsReady(); }
           if (step === 'builtin_datasets_data.js'){
             try { if (typeof window.__SJ_APPLY_BUILTIN_DATASETS__ === 'function') window.__SJ_APPLY_BUILTIN_DATASETS__(); } catch (e) {}
           }
@@ -727,11 +824,12 @@
       })().catch(function(e){ failBoot((e && e.message) || String(e)); });
     }
     function runFileLoader(){
-      var names = steps.filter(function(s){ return s !== PREFETCH_STEP; });
+      var names = steps.filter(function(s){ return s !== PREFETCH_STEP && s !== WAIT_MODEL_STEP; });
       boot.total = names.length;
       var chain = Promise.resolve();
       steps.forEach(function(step){
         if (step === PREFETCH_STEP) { chain = chain.then(function(){ prefetchModel(); }); return; }
+        if (step === WAIT_MODEL_STEP) { chain = chain.then(function(){ return window.__SJ_MODEL_DONE__; }).then(function(){ try { if (typeof window.__SJ_MARK_UI_READY__ === 'function') window.__SJ_MARK_UI_READY__(); } catch (e) {} }); return; }
         chain = chain.then(function(){
           return new Promise(function(resolve, reject){
             var tries = 0;
@@ -742,6 +840,7 @@
               el.async = false;
               el.onload = function(){
                 boot.loaded++; boot.current = step;
+                if (step === 'model_shards.js') resolveModelScriptsReady();
                 if (step === 'builtin_datasets_data.js'){ try { if (typeof window.__SJ_APPLY_BUILTIN_DATASETS__ === 'function') window.__SJ_APPLY_BUILTIN_DATASETS__(); } catch (e) {} }
                 if (step === 'app.js'){ try { if (typeof window.__SJ_MARK_UI_READY__ === 'function') window.__SJ_MARK_UI_READY__(); } catch (e) {} }
                 resolve();
@@ -749,6 +848,7 @@
               el.onerror = function(){
                 if (el.parentNode) el.parentNode.removeChild(el);
                 if (tries < 4) setTimeout(attempt, 250 * tries);
+                else if (OPTIONAL_STEPS[step]) { try { console.warn('可选辅助脚本加载失败（不影响识别）：' + step); } catch (e2) {} boot.loaded++; boot.current = step; resolve(); }
                 else reject(new Error(step + ' 脚本加载失败'));
               };
               (document.head || document.documentElement).appendChild(el);
