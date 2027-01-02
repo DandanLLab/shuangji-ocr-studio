@@ -588,13 +588,140 @@
 
   // ---------- 版式识别与切片 ----------
   function prodAspect(prof, which){ const arr = prof && prof.aspect; if (!Array.isArray(arr) || !arr.length) return which === 'lo' ? 1 : 1; return Number(which === 'lo' ? arr[0] : arr[arr.length - 1]) || 1; }
-  function computeSlices(ink, w, h, manualCount){
+  function computeSlices(ink, w, h, manualCount, noRowBand){
     // 极小图（最长边≤80px）按单字整图处理：裁剪/截图小图常被按长宽比误切成多个残片，导致一个字被拆成多段或整字贴边被清空
     if (Math.max(w, h) <= 80) return { type: 'square', label: '小图单字', cells: [{ x: 0, y: 0, w, h }] };
     const aspect = w / h;
     let type = 'square';
     if (aspect >= 1.55) type = 'horizontal';
     else if (h / w >= 1.55) type = 'vertical';
+    // 横向长图先按强墨迹行投影找正文行带：多行图片逐行切片（保持行序），单行图片裁掉上下稀疏噪点/截图标题区域，
+    // 避免噪点把跨投影撑满整图高度导致 glyphCross 虚高、整行被并成几大块误识别。
+    const detectRowBands = () => {
+      const pInk = ink.strong || ink;
+      const row = new Int32Array(h);
+      for (let y = 0; y < h; y++){
+        let c = 0; const base = y * w;
+        for (let x = 0; x < w; x++) if (pInk[base + x]) c++;
+        row[y] = c;
+      }
+      let maxR = 0; for (let y = 0; y < h; y++) if (row[y] > maxR) maxR = row[y];
+      if (maxR < 2) return [];
+      const thr = Math.max(1, Math.round(maxR * 0.06));
+      const raw = []; let st = -1;
+      for (let y = 0; y <= h; y++){
+        const a = y < h && row[y] >= thr;
+        if (a && st < 0) st = y;
+        else if (!a && st >= 0){ raw.push([st, y - 1]); st = -1; }
+      }
+      // 合并行内小断口（点画/纯标点行短暂变稀），但不合并真正的换行间隔
+      const bands = [];
+      for (const r of raw){
+        if (bands.length && r[0] - bands[bands.length - 1][1] - 1 <= 2) bands[bands.length - 1][1] = r[1];
+        else bands.push([r[0], r[1]]);
+      }
+      // 强墨迹行带只是字形骨架：向上下扩展到完整墨迹行的抗锯齿/描边边缘，避免裁掉笔画导致字形缩水
+      const rowAll = new Int32Array(h);
+      let maxAll = 0;
+      for (let y = 0; y < h; y++){
+        let c = 0; const base = y * w;
+        for (let x = 0; x < w; x++) if (ink[base + x]) c++;
+        rowAll[y] = c; if (c > maxAll) maxAll = c;
+      }
+      for (let bi = 0; bi < bands.length; bi++){
+        const b = bands[bi];
+        const bh0 = b[1] - b[0] + 1;
+        let bandMaxAll = 0;
+        for (let y = b[0]; y <= b[1]; y++) if (rowAll[y] > bandMaxAll) bandMaxAll = rowAll[y];
+        const thrBand = Math.max(2, Math.round(bandMaxAll * 0.12));
+        const maxUp = Math.round(bh0 * 0.6), maxDn = Math.round(bh0 * 0.6);
+        let up = 0; while (b[0] > 0 && up < maxUp && rowAll[b[0] - 1] >= thrBand){ b[0]--; up++; }
+        let dn = 0; while (b[1] < h - 1 && dn < maxDn && rowAll[b[1] + 1] >= thrBand){ b[1]++; dn++; }
+      }
+      const out = [];
+      for (const [y0, y1] of bands){
+        const bh = y1 - y0 + 1;
+        if (bh < 6 || bh > h * 0.72) continue;
+        let inkN = 0, minX = w, maxX = -1;
+        for (let y = y0; y <= y1; y++){
+          const base = y * w;
+          for (let x = 0; x < w; x++) if (pInk[base + x]){ inkN++; if (x < minX) minX = x; if (x > maxX) maxX = x; }
+        }
+        if (inkN < Math.max(24, w * h * 0.0015)) continue;
+        if (maxX - minX + 1 < w * 0.22) continue;
+        out.push({ y0, y1, inkN });
+      }
+      if (out.length <= 1) return out;
+      // 多个行带之间必须存在真实空白行间隔，否则视为同一行的上下结构
+      for (let i = 1; i < out.length; i++){
+        const gap = out[i].y0 - out[i - 1].y1 - 1;
+        const minH = Math.min(out[i].y1 - out[i].y0 + 1, out[i - 1].y1 - out[i - 1].y0 + 1);
+        if (gap < Math.max(3, Math.round(minH * 0.18))) return out.slice(0, 1);
+      }
+      return out;
+    };
+    const cropRowBand = (y0, y1) => {
+      const bh = y1 - y0 + 1;
+      const sub = new Uint8Array(w * bh);
+      sub.set(ink.subarray(y0 * w, (y1 + 1) * w));
+      sub.light = ink.light;
+      if (ink.strong && ink.strong !== ink){
+        const st = new Uint8Array(w * bh);
+        st.set(ink.strong.subarray(y0 * w, (y1 + 1) * w));
+        sub.strong = st;
+      } else sub.strong = sub;
+      return sub;
+    };
+    if (!noRowBand && manualCount < 2 && aspect >= 1.55){
+      const bands = detectRowBands();
+      if (bands.length >= 2){
+        const lineCells = []; let allOk = true;
+        for (const b of bands){
+          const bh = b.y1 - b.y0 + 1;
+          const subLayout = computeSlices(cropRowBand(b.y0, b.y1), w, bh, 0, true);
+          if (!subLayout || subLayout.type !== 'horizontal' || !subLayout.cells || !subLayout.cells.length){ allOk = false; break; }
+          for (const c of subLayout.cells){
+            const nc = Object.assign({}, c, { y: c.y + b.y0 });
+            if (c.lineCy != null) nc.lineCy = c.lineCy + b.y0;
+            lineCells.push(nc);
+          }
+        }
+        if (allOk && lineCells.length >= 2) return { type, label: '横向多行 · ' + bands.length + ' 行 · 自动 ' + lineCells.length + ' 片', cells: lineCells };
+      } else if (bands.length === 1){
+        const b = bands[0];
+        const bh = b.y1 - b.y0 + 1;
+        // 仅当行带外确有明显杂墨（稀疏噪点/残留横幅）时才裁单行：干净单行图的抗锯齿边缘行很淡，
+        // 裁掉会缩小 glyphCross 并改变宽段拆分，导致 m/Q 等字母被拆坏。
+        let bandInkAll = 0, totalInkAll = 0, inkTop = h, inkBot = -1;
+        for (let yy = 0; yy < h; yy++){
+          const base = yy * w;
+          for (let xx = 0; xx < w; xx++) if (ink[base + xx]){
+            totalInkAll++;
+            if (yy < inkTop) inkTop = yy;
+            if (yy > inkBot) inkBot = yy;
+            if (yy >= b.y0 && yy <= b.y1) bandInkAll++;
+          }
+        }
+        const outsideInk = totalInkAll - bandInkAll;
+        const inkSpan = inkBot >= inkTop ? inkBot - inkTop + 1 : bh;
+        // 仅当行带只占图高一小部分、且带外零星杂墨把墨迹纵向跨度撑大（噪点/残留）时才裁；
+        // 紧裁单行图（字形本身占图高一半以上）不裁，避免彩色/抗锯齿字的细笔画被当杂墨裁掉导致字母拆坏
+        const needCrop = bh <= h * 0.45 && inkSpan >= bh * 1.35;
+        if (needCrop && (b.y0 > 0 || b.y1 < h - 1)){
+          if (bh >= 8){
+            const subLayout = computeSlices(cropRowBand(b.y0, b.y1), w, bh, 0, true);
+            if (subLayout && subLayout.type === 'horizontal' && subLayout.cells && subLayout.cells.length){
+              const lineCells = subLayout.cells.map(c => {
+                const nc = Object.assign({}, c, { y: c.y + b.y0 });
+                if (c.lineCy != null) nc.lineCy = c.lineCy + b.y0;
+                return nc;
+              });
+              return { type, label: '横向长图 · 自动 ' + lineCells.length + ' 片（按内容空白切分）', cells: lineCells };
+            }
+          }
+        }
+      }
+    }
     if (type === 'square'){
       return { type, label: '方形单字', cells: [{ x: 0, y: 0, w, h }] };
     }
@@ -811,7 +938,20 @@
         }
         return (y1 - y0 + 1) >= glyphCross * 0.55 && inkN >= glyphCross * 0.55;
       };
-      const good = merged2.filter(r => (r[1] - r[0] + 1) >= minRun || runIsTallStroke(r));
+      // 低位小型标点候选（，。；：、等）：宽度常小于 minRun，但墨迹集中在基线附近且高度明显小于字高
+      const runIsLowPunct = (r) => {
+        if (glyphCross > 48) return false; // 仅小字正文行启用：大号彩色验证码基线的装饰细条不当作标点
+        let y0 = 1e9, y1 = -1, x0 = 1e9, x1 = -1, inkN = 0;
+        for (let x = r[0]; x <= r[1]; x++){
+          for (let y = 0; y < h; y++){ if (ink[y * w + x]){ inkN++; if (y < y0) y0 = y; if (y > y1) y1 = y; if (x < x0) x0 = x; if (x > x1) x1 = x; } }
+        }
+        if (y1 < y0) return false;
+        const hh = y1 - y0 + 1, ww = x1 - x0 + 1;
+        // 标点是紧凑小点/短撇，不是扁横条或竖向长条；排除验证码基线处的彩色装饰细横条
+        if (ww > hh * 1.8 || ww < 1) return false;
+        return hh <= glyphCross * 0.35 && y0 >= glyphCross * 0.45 && y1 >= glyphCross * 0.80 && inkN >= Math.max(6, Math.round(glyphCross * 0.18));
+      };
+      const good = merged2.filter(r => (r[1] - r[0] + 1) >= minRun || runIsTallStroke(r) || runIsLowPunct(r));
       if (good.length < 2 || good.length > 80) return null;
       // 边界放在相邻段空白区间中点（无空白则中点），首尾贴边
       const bounds = [0];
@@ -1315,7 +1455,7 @@
           const n = Math.ceil(w / Math.max(1, Math.floor(w / 80)));
           if (col / n > 0.45 && bright / n > 0.5) cutY = y + 1; else if (y > 12 && cutY > 0) break;
         }
-        if (cutY >= 12 && cutY < h * 0.45){ const endY = Math.min(Math.floor(h * 0.5), cutY + Math.max(6, Math.round(h * 0.10))); for (let y = 0; y < endY; y++) for (let x = 0; x < w; x++) ink[y * w + x] = 0; window.__SJ_HDR_DEBUG__ = {cutY, endY}; }
+        if (cutY >= 12 && cutY < h * 0.45){ const endY = Math.min(Math.floor(h * 0.5), cutY + Math.max(6, Math.round(h * 0.10))); const stM = ink.strong && ink.strong !== ink ? ink.strong : null; for (let y = 0; y < endY; y++) for (let x = 0; x < w; x++){ const ii = y * w + x; ink[ii] = 0; if (stM) stM[ii] = 0; } window.__SJ_HDR_DEBUG__ = {cutY, endY}; }
       }
     } catch(e) {}
     const lightInk = !!ink.light;
@@ -1323,8 +1463,21 @@
     const layout = computeSlices(ink, w, h, params.sliceCount);
     const cells = layout.cells;
     // 彩色验证码字符各用不同墨色时，相邻切片的接缝沿墨色突变处微调，避免把 W/N 等粘连宽字从中间误切开
+    // 仅限彩色墨水图；灰度正文（长句/截图/噪点图）没有墨色突变，微调会把接缝移进相邻字形造成半字误读
     try {
+      let colorInk = false;
       if (cells.length >= 2 && cells.length <= 30 && w <= 900 && h <= 300){
+        let totInk = 0, coloredInk = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+          const idx = y * w + x;
+          if (!ink[idx]) continue;
+          totInk++;
+          const p = idx * 4, r = src[p], g = src[p + 1], b = src[p + 2];
+          if (Math.max(r, g, b) - Math.min(r, g, b) > 28) coloredInk++;
+        }
+        colorInk = coloredInk >= Math.max(16, Math.round(totInk * 0.05));
+      }
+      if (colorInk){
         const meanInk = (xa, xb, ya, yb) => {
           let r = 0, g = 0, b = 0, n = 0;
           for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++){
@@ -3744,6 +3897,11 @@
     let t = str;
     if (hasAsciiAlnum){
       t = t.replace(/[\uFF01-\uFF5E]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ');
+      // 罗马数字码位（Ⅰ Ⅱ Ⅲ … / ⅰ ⅱ …）在混排串里按 ASCII 字母归一（Ⅰnvoice → Invoice）
+      const romanUp = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+      const romanLo = ['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii'];
+      t = t.replace(/[\u2160-\u216B]/g, c => romanUp[c.charCodeAt(0) - 0x2160] || c)
+           .replace(/[\u2170-\u217B]/g, c => romanLo[c.charCodeAt(0) - 0x2170] || c);
     }
     // 数学字母（U+1D400–1D7FF 等辅助平面字符）与上下标数字：按码点逐个 NFKC 到 ASCII 字母/数字
     let out = '';
@@ -6274,6 +6432,62 @@
     // 验证码/字母行后处理：同形大小写按切片墨迹高度归一 + 纯数字串里的 1/l/I 与 0/O/o 消歧（不查表，只看形态高度与数字上下文）
     let labels0 = picked.map(r => normalizeLatinWidth(r.best.item.s.label));
     const labelsRaw = labels0.slice();
+    // 中文正文标点归一（仅当整行汉字≥2，不改纯英文/数字串）：低位紧凑小标点按几何形状归为「，」或「。」，
+    // 其它常见兼容/异体标点码位按语义归一，不查表、不依赖具体样本
+    try {
+      const hanN = labels0.filter(ch => /[\u3400-\u9fff]/.test(ch)).length;
+      if (hanN >= 2){
+        const punctMap = { '︖':'？','﹖':'？','﹔':'；','⁏':'；','﹕':'：','∶':'：','⁚':'：','﹐':'，','﹑':'、','﹒':'。','︒':'。','◦':'。' };
+        labels0 = labels0.map((ch, i) => {
+          if (punctMap[ch]) return punctMap[ch];
+          const r = picked[i]; const sl = r && rec.slices[r.index]; const cell = sl && sl.cell; const cs = sl && sl.comps;
+          if (!cell || !cs || !cs.length) return ch;
+          let mnx = 1e9, mxx = -1, mny = 1e9, mxy = -1;
+          for (const cp of cs){ if (cp.minX < mnx) mnx = cp.minX; if (cp.maxX > mxx) mxx = cp.maxX; if (cp.minY < mny) mny = cp.minY; if (cp.maxY > mxy) mxy = cp.maxY; }
+          if (mxx < 0) return ch;
+          const lineH = Math.max(1, Number(cell.lineH || cell.h || 1));
+          const cyRef = (cell.lineCy != null) ? (Number(cell.lineCy) - (Number(cell.y) || 0)) : (Number(cell.h) / 2);
+          const lineTop = cyRef - lineH / 2;
+          const hh = mxy - mny + 1, ww = mxx - mnx + 1;
+          const topRel = (mny - lineTop) / lineH, botRel = (mxy + 1 - lineTop) / lineH;
+          if (hh <= lineH * 0.36 && ww <= hh * 1.8 && topRel >= 0.45 && botRel >= 0.80 && botRel <= 1.15){
+            return ww >= hh * 0.72 ? '。' : '，';
+          }
+          return ch;
+        });
+      }
+    } catch (e) {}
+    // 英文/数字混排词间空格恢复：仅对同一行内“多个紧邻字间隙 + 至少一个明显词间隙”的排印行启用，
+    // 验证码（字符均匀大间隔、无紧邻字对）不启用；不改汉字行
+    try {
+      const noHanLine = !labels0.some(ch => /[\u3400-\u9fff]/.test(ch));
+      if (noHanLine && picked.length >= 8){
+        const gapInfo = [];
+        let smallN = 0, bigN = 0;
+        for (let i = 1; i < picked.length; i++){
+          const a = picked[i - 1], b = picked[i];
+          const sa = rec.slices[a.index], sb2 = rec.slices[b.index];
+          const ca = sa && sa.cell, cb = sb2 && sb2.cell, ga = sa && sa.geom, gb = sb2 && sb2.geom;
+          let gr = null;
+          if (ca && cb && ga && gb && Math.abs((ca.y || 0) - (cb.y || 0)) <= 2){
+            const lineH = Math.max(1, Number(ca.lineH || ca.h || 1));
+            const gap = (cb.x + gb.x) - (ca.x + ga.x + ga.w);
+            gr = gap / lineH;
+            if (gr < 0.25) smallN++;
+            if (gr >= 0.36) bigN++;
+          }
+          gapInfo.push(gr);
+        }
+        if (smallN >= 3 && bigN >= 1){
+          const withSp = [labels0[0]];
+          for (let i = 1; i < labels0.length; i++){
+            if (gapInfo[i - 1] != null && gapInfo[i - 1] >= 0.36) withSp.push(' ');
+            withSp.push(labels0[i]);
+          }
+          labels0 = withSp;
+        }
+      }
+    } catch (e) {}
     try {
       const cr = charRules();
       const dd = cr.digit_disambig || {};

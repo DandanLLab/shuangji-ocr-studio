@@ -14,6 +14,19 @@ for html in ['霜迹.html', 'web/index.html']:
     s = open(html, encoding='utf-8').read()
     srcs = re.findall(r'<script\s+src="([^"]+)"', s)
     base = os.path.dirname(html)
+    if len(srcs) < 12:
+        # 动态启动引导：解析内联的 SCRIPT_BASE + GROUP_A/GROUP_B + 额外脚本清单
+        mb = re.search(r"window\.__SJ_SCRIPT_BASE__\s*=\s*window\.__SJ_SCRIPT_BASE__\s*\|\|\s*'([^']+)'", s)
+        sbase = mb.group(1) if mb else './'
+        names = ['app.js', 'shuangji_ocr_api.js']
+        for var in ('GROUP_A', 'GROUP_B'):
+            mv = re.search(r'var\s+' + var + r"\s*=\s*\[([^\]]*)\]", s)
+            if mv:
+                names += re.findall(r"'([^']+\.js)'", mv.group(1))
+        me = re.search(r"window\.__SJ_EXTRA_SCRIPTS__\s*=\s*window\.__SJ_EXTRA_SCRIPTS__\s*\|\|\s*\[([^\]]*)\]", s)
+        if me:
+            names += re.findall(r"'([^']+\.js)'", me.group(1))
+        srcs = [os.path.join(sbase, n) for n in dict.fromkeys(names)]
     missing = [x for x in srcs if not os.path.isfile(os.path.normpath(os.path.join(base, x)))]
     add(f'{html} 脚本引用完整', len(srcs) >= 12 and not missing, f'{len(srcs)} scripts; missing={missing}')
     add(f'{html} 无旧校准脚本引用', 'builtin_calib' not in s and 'font_align_data.js' not in s)
