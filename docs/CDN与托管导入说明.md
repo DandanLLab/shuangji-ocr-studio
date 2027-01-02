@@ -29,7 +29,7 @@ https://<CDN>/gh/DandanLLab/shuangji-ocr-studio@master/web/shuangji_ocr_api.js
 
 说明：
 
-- 默认 `@master` 跟随主仓库更新；jsDelivr 边缘缓存可能短暂滞后，需要锁版本时可改为 `@<提交号或标签>`。
+- 默认 `@master` 跟随主仓库更新；jsDelivr 对分支的缓存可能滞后数小时（实测推送后仍返回旧版，purge 接口会限流），需要立即生效时可改用 `@<提交号或标签>`（例如 `@3a636db8f35d`，新引用直接回源）或自托管 SDK 文件。
 - `raw.githubusercontent.com` 与 GitHub 代理节点返回 `text/plain`，不能直接作为 `<script>` 引入。
 - 全量 SDK 与完整 `web/` 资源（含模型/笔画/数据）不走 jsDelivr，使用 GitHub Pages 或自行托管。
 
