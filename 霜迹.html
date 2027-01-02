@@ -494,6 +494,10 @@
     function prefetchModel(){
       try{
         if(!/^https?:$/.test(location.protocol)) return;
+        // 默认走分片模型加载（web/model_shards/，按需小分片）；整包预取会抢占带宽且一旦连接被截断反而拖慢首屏
+        var _shParam=(location.search||'').match(/[?&]shards=([^&]+)/);
+        var _shCfg=window.__SHUANGJI_MODEL_SHARDS_CFG__;
+        if(steps.indexOf('model_shards.js')>=0 && !(_shParam&&_shParam[1]==='off') && _shCfg!==false && !(_shCfg&&_shCfg.disabled===true)) return;
         var cfg=window.__SHUANGJI_CONFIG__||{}; var fe=cfg.frontend||{}; var ml=fe.modelLoad||{};
         if(ml.hideLocalModel===true) return;
         var q=fe.quantModels||{}; var variants=Array.isArray(q.variants)?q.variants:[];
@@ -538,19 +542,36 @@
       if (!window.ShuangjiEngine) failBoot('引擎脚本未正确初始化（window.ShuangjiEngine 缺失）');
     }
     function fetchScriptText(name, triesMax){
-      var url = scriptUrl(name), err = '';
-      var tries = 0;
+      var url = scriptUrl(name), err = '', tries = 0;
+      function once(limitTotal){
+        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var timedOut = '', idleTimer = null, totalTimer = null;
+        function cleanup(){ if(idleTimer) clearTimeout(idleTimer); if(totalTimer) clearTimeout(totalTimer); }
+        function armIdle(){ if(!ctrl) return; if(idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function(){ timedOut = timedOut || '网络停滞'; try{ctrl.abort();}catch(e){} }, 15000); }
+        armIdle();
+        if(ctrl && limitTotal > 0) totalTimer = setTimeout(function(){ timedOut = timedOut || '连接过慢'; try{ctrl.abort();}catch(e){} }, limitTotal);
+        var u = tries > 1 ? url + (url.indexOf('?') >= 0 ? '&' : '?') + '_r=' + tries + '_' + Date.now() : url;
+        return fetch(u, { cache: 'default', signal: ctrl ? ctrl.signal : undefined }).then(function(r){
+          if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
+          if (!r.body || typeof r.body.getReader !== 'function') return r.text();
+          var reader = r.body.getReader(), chunks = [];
+          function pump(){
+            return reader.read().then(function(res){
+              if (res.done) { cleanup(); return new Blob(chunks).text(); }
+              if (res.value && res.value.byteLength) { chunks.push(res.value); armIdle(); }
+              return pump();
+            });
+          }
+          return pump();
+        }).catch(function(e){ cleanup(); throw (timedOut ? new Error(timedOut) : e); });
+      }
       function go(){
         tries++;
-        return fetch(url, { cache: 'default' }).then(function(r){
-          if (r && r.ok) return r.text();
-          err = 'HTTP ' + (r ? r.status : '?');
-          if (tries < triesMax) return delay(250 * tries).then(go);
-          throw new Error(err);
-        }).catch(function(e){
-          if (e && /^HTTP /.test(e.message || '')) throw e;
+        // 前几次给单次连接设总时限（遭遇限速/截断就换新连接重试）；最后一次只检测网络停滞，保证慢网最终能加载完
+        var limitTotal = tries < triesMax ? 45000 : 0;
+        return once(limitTotal).catch(function(e){
           err = String((e && e.message) || e);
-          if (tries < triesMax) return delay(250 * tries).then(go);
+          if (tries < triesMax) return delay(300 * tries).then(go);
           throw new Error(err);
         });
       }
