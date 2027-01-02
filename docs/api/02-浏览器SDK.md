@@ -26,11 +26,13 @@
 | 选项 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
 | `engineUrl` | string | 脚本同目录 `index.html?embed=1` | 完整引擎页地址（可带 `?quant=` 等） |
+| `engineUrls` | string[] \| string | `[engineUrl]` | 多个备用引擎地址（数组或逗号/空白分隔字符串），按顺序尝试；前一个启动失败/超时自动切换下一个 |
+| `bootTimeoutMs` | number | `45000` | 引擎页启动超时（脚本加载/首屏引导未在时限内响应则切换下一个引擎，或抛出明确启动失败错误） |
 | `baseUrl` | string | — | 站点根地址；与 `entry` 组合成 `baseUrl + entry` |
 | `entry` | string | `index.html`（无 `baseUrl` 时） / `web/index.html`（有 `baseUrl` 时） | 引擎页相对路径 |
 | `quant` | string | 不追加 | 传给引擎的量化档位：`raw` 或 `pq8-40/pq6-40/pq5-40/pq4-40/pq8-20/pq6-20/pq5-20/pq4-20` |
 | `timeoutMs` | number | `180000` | 单次请求超时 |
-| `modelLoadTimeoutMs` | number | `180000` | 等待模型加载超时 |
+| `modelLoadTimeoutMs` | number | `300000` | 等待模型加载超时（慢网/冷启动，含引擎页启动等待） |
 | `pollMs` | number | `250` | 轮询引擎模型就绪的间隔 |
 | `backendUrl` | string | — | 可选后端地址（如 `http://127.0.0.1:8787`）；传入后默认启用后端原生加速并自动带 API Key/开关参数，失败回退纯本地 |
 | `backendKey` | string | — | 可选后端 API Key（也可用 `apiKey`）；经 iframe 引擎 URL 传给引擎页读取后由引擎页从地址栏清除，不进入识别结果 |
@@ -161,7 +163,7 @@ await full.destroy();
 只有推理，不暴露数据集/训练/教师/模型管理；与全量 SDK 共用同一套识别参数与返回结构。
 
 ```html
-<!-- 轻量 SDK（约 14.9 KB 单文件）可直接从 GitHub CDN 引入；模型大文件走 GitHub Pages 引擎页 -->
+<!-- 轻量 SDK（约 21 KB 单文件）可直接从 GitHub CDN 引入；模型大文件走 GitHub Pages 引擎页 -->
 <script src="https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@master/web/shuangji_ocr_api.js"></script>
 <!-- 国内镜像/多节点自动回退见 docs/CDN与托管导入说明.md 与 examples/shuangji_ocr_cdn_demo.html -->
 <script>
@@ -180,10 +182,12 @@ await full.destroy();
 | 选项 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
 | `engineUrl` | string | 脚本同目录 `index.html?embed=1` | 引擎页地址 |
+| `engineUrls` | string[] \| string | `[engineUrl]` | 多个备用引擎地址（数组或逗号/空白分隔字符串），按顺序尝试；前一个启动失败/超时自动切换下一个 |
+| `bootTimeoutMs` | number | `45000` | 引擎页启动超时（脚本加载/首屏引导未在时限内响应则切换下一个引擎，或抛出明确启动失败错误） |
 | `baseUrl` / `entry` | string | — | 站点根地址 + 入口路径（`entry` 默认 `index.html`；配 `baseUrl` 时默认 `web/index.html`） |
 | `quant` | string | 不追加 | 追加 `quant=` 到引擎地址 |
 | `timeoutMs` | number | `120000` | 单次请求超时 |
-| `modelLoadTimeoutMs` | number | `180000` | 模型加载等待超时 |
+| `modelLoadTimeoutMs` | number | `300000` | 模型加载等待超时（慢网/冷启动，含引擎页启动等待） |
 | `pollMs` | number | `250` | 模型就绪轮询间隔 |
 | `defaultOptions`（别名 `recognizeDefaults`） | object | `{}` | 本实例默认识别参数；单次调用 `options` 覆盖它 |
 
@@ -201,6 +205,8 @@ await full.destroy();
 | `destroy()` | — | 卸载隐藏 iframe 与消息监听器 |
 
 - 同页直连：页面已存在完整引擎（`window.ShuangjiEngine`）时，SDK 直接在同页调用，不创建 iframe。
+- 实例另带 `engineUrl`（实际命中的引擎地址）与 `engineUrls`（候选列表）；`destroy()` 同时清理启动超时定时器并 reject 未完成的 `ready()`。
+- 启动失败/超时：引擎页脚本加载失败会通过 `boot-error` 消息立即 reject `ready()`；若引擎页在 `bootTimeoutMs`（默认 45s）内无响应也会 reject；`engineUrls` 有下一个候选时自动切换重试。模型加载超过 `modelLoadTimeoutMs`（默认 300s）报 `ShuangjiOCR 模型加载超时（…）`。
 - 错误与参数校验与全量 API 一致：例如 `{bogus:1}` 返回 `'未知识别参数：bogus（可用参数：threshold, denoise, sliceCount, simThreshold, maxArea, cleanTraj, cleanIsolated, skipClean, keepGlyph）'`；`{threshold:999}` 返回 `'参数 threshold 超出范围 0..255（当前 999）'`。
 - 返回值：`{text, slices, detail, summary, options, engine, ms, apiMs}` 或 `{error, text:'', slices:0, detail:[], summary, options}`。
 

@@ -121,7 +121,7 @@ ocr.close()
 </script>
 ```
 
-国内镜像、大文件托管与限制见 [`docs/CDN与托管导入说明.md`](docs/CDN与托管导入说明.md)。
+国内镜像、大文件托管与限制见 [`docs/CDN与托管导入说明.md`](docs/CDN与托管导入说明.md)。`ready()` 在引擎页脚本加载失败或启动超时（`bootTimeoutMs` 默认 45s）时会抛出明确中文错误而不是一直停在“加载中”；可用 `engineUrls` 同时提供自建引擎与 Pages 兜底，`ocr.engineUrl` 返回实际命中的地址。
 
 ---
 

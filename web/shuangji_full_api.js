@@ -93,7 +93,7 @@
     var pollMs = options.pollMs || 250;
     var engineUrls = buildEngineUrlList(options);
     var state = { iframe: null, ready: false, status: null, pending: {}, seq: 0, readyPromise: null, readyResolve: null, readyReject: null,
-      pingTimer: null, bootTimer: null, booted: false, bootError: null, candidateIndex: 0, lastEngineUrl: engineUrls[0], destroyed: false, listening: false };
+      pingTimer: null, bootTimer: null, bootStartedAt: 0, booted: false, bootError: null, candidateIndex: 0, lastEngineUrl: engineUrls[0], destroyed: false, listening: false };
 
     function hasDirect() { return !!(root && root.ShuangjiFull && root.ShuangjiFull.__shuangjiFullEngine === true && typeof root.ShuangjiFull.capabilities === 'function'); }
     function directStatus() { try { return root.ShuangjiFull.status(); } catch (e) { return null; } }
@@ -154,11 +154,29 @@
       f.src = url;
       (document.body || document.documentElement).appendChild(f);
       state.iframe = f;
+      var bootLimitMs = Math.max(300000, bootTimeoutMs * 2);
+      state.bootStartedAt = Date.now();
+      var armBootTimer = function () {
+        clearBootTimer();
+        state.bootTimer = setTimeout(function () {
+          if (state.booted || state.destroyed) return;
+          failBoot('引擎页 ' + (Math.round(bootTimeoutMs / 100) / 10) + ' 秒内未响应：' + url + '（可能是网络无法访问该地址或加载过慢；请检查网络，或用 engineUrls 提供备用引擎地址）', true);
+        }, Math.max(1000, bootTimeoutMs));
+      };
+      armBootTimer();
       var ping = function () {
         if (state.destroyed || state.ready) return;
         try {
           var id = '__ping_' + (++state.seq);
-          state.pending[id] = { resolve: function () { markReady(); }, reject: function () {} };
+          state.pending[id] = { resolve: function (st) {
+            if (st && st.bootFailed) { failBoot('引擎页启动失败：' + (st.lastError || '引擎脚本加载失败') + '（' + url + '）', true); return; }
+            if (st && st.booting) {
+              // 引擎页启动引导仍在加载脚本（有进度响应）：续期探活超时，但不视为就绪；整体启动超过 bootLimitMs 才报错
+              if (Date.now() - state.bootStartedAt > bootLimitMs) { failBoot('引擎页启动超时（' + Math.round(bootLimitMs / 1000) + ' 秒仍在加载脚本）：' + url, true); return; }
+              armBootTimer(); return;
+            }
+            markReady();
+          }, reject: function () {} };
           f.contentWindow.postMessage({ __shuangji: 'request', id: id, method: 'ping' }, '*');
         } catch (e) {}
       };
@@ -166,11 +184,6 @@
       ping();
       f.addEventListener('load', ping);
       f.addEventListener('error', function () { failBoot('引擎页 iframe 加载失败：' + url, true); });
-      clearBootTimer();
-      state.bootTimer = setTimeout(function () {
-        if (state.booted || state.destroyed) return;
-        failBoot('引擎页 ' + (Math.round(bootTimeoutMs / 100) / 10) + ' 秒内未响应：' + url + '（可能是网络无法访问该地址或加载过慢；请检查网络，或用 engineUrls 提供备用引擎地址）', true);
-      }, Math.max(1000, bootTimeoutMs));
     }
     function initIframe() {
       if (state.iframe || state.destroyed) return;
