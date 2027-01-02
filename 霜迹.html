@@ -464,6 +464,89 @@
 </div>
 
 <script>
+  /* 早期可用层：引擎脚本尚未加载完时，页面 HTML 的选图、预览、拖拽先可用（不受慢网/脚本加载阻塞） */
+  (function(){
+    'use strict';
+    var pendingFile = null, cleanup = [], statusTimer = null;
+    function $(id){ return document.getElementById(id); }
+    function uiReady(){ return !!window.__SJ_UI_READY__; }
+    function setStatus(msg){ try { var el = $('modelStatus'); if (el && !uiReady()) el.textContent = msg; } catch(e){} }
+    var EARLY_STATUS_RE = /^(页面已就绪|正在准备引擎|引擎脚本加载中|引擎脚本加载失败|已选择题图)/;
+    function updateEarlyStatus(){
+      var b = window.__SJ_BOOT__ || {};
+      var ready = uiReady();
+      // 脚本全部就绪/失败后交还 app.js 管理状态文案，停止轮询
+      if (ready && (b.phase === 'done' || b.error)){ if (statusTimer){ clearInterval(statusTimer); statusTimer = null; } return; }
+      var el = $('modelStatus');
+      if (ready && el && !EARLY_STATUS_RE.test(el.textContent || '')) return;
+      var st = (ready ? '正在准备引擎：' : '页面已就绪（可选图预览）· ') + '引擎脚本加载中 ' + (b.loaded || 0) + '/' + (b.total || 0) + (b.current ? ' · ' + b.current : '');
+      if (b.error) st = '引擎脚本加载失败：' + b.error + '（选图/预览仍可用；识别请刷新重试或自建 web/ 托管）';
+      if (pendingFile && !ready) st = '已选择题图 ' + pendingFile.name + '，引擎加载完成后自动载入处理 · ' + st;
+      if (el && (!ready || EARLY_STATUS_RE.test(el.textContent || ''))) el.textContent = st;
+    }
+    function showPreview(file){
+      var name = String((file && file.name) || '').toLowerCase();
+      if (!file || !((file.type && file.type.indexOf('image/') === 0) || /\.(png|jpe?g|bmp|webp|gif|avif)$/.test(name))){
+        alert(/\.(heic|heif)$/.test(name) ? '当前浏览器不支持 HEIC/HEIF 图片，请转成 JPG 或 PNG 后再选择' : '请选择图片文件（JPG / PNG / BMP / WebP）');
+        return;
+      }
+      pendingFile = file;
+      window.__SJ_EARLY_PENDING_FILE__ = file;
+      try {
+        var fr = new FileReader();
+        fr.onload = function(ev){
+          var img = new Image();
+          img.onload = function(){
+            try {
+              var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+              var cvs = $('sourceCanvas');
+              if (cvs && !uiReady()){ cvs.width = w; cvs.height = h; cvs.getContext('2d').drawImage(img, 0, 0); }
+              if (!uiReady()){
+                var tag = $('layoutTag');
+                if (tag) tag.textContent = (w >= h * 1.8 ? '横向长图（预览）' : '方形单字（预览）');
+                var exp = $('exportBtn'); if (exp) exp.disabled = false;
+              }
+              updateEarlyStatus();
+            } catch(e){}
+          };
+          img.onerror = function(){ alert(/\.(heic|heif)$/.test(name) ? '当前浏览器不支持 HEIC/HEIF 图片，请转成 JPG 或 PNG 后再试' : '图片加载失败，请换一张试试'); };
+          img.src = ev.target.result;
+        };
+        fr.readAsDataURL(file);
+      } catch(e){}
+    }
+    function on(ele, ev, fn){ if (!ele) return; ele.addEventListener(ev, fn); cleanup.push(function(){ try { ele.removeEventListener(ev, fn); } catch(e){} }); }
+    function pick(){ if (uiReady()) return; var fi = $('fileInput'); if (fi) fi.click(); }
+    try {
+      on($('pickBtn'), 'click', pick);
+      on($('dropZone'), 'click', pick);
+      on($('fileInput'), 'change', function(e){
+        if (uiReady()) return;
+        var f = e.target.files && e.target.files[0];
+        try { e.target.value = ''; } catch(err){}
+        if (f) showPreview(f);
+      });
+      ['dragenter','dragover','dragleave'].forEach(function(ev){ on($('dropZone'), ev, function(e){ if (uiReady()) return; e.preventDefault(); }); });
+      on($('dropZone'), 'drop', function(e){
+        if (uiReady()) return;
+        e.preventDefault();
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) showPreview(f);
+      });
+    } catch(e){}
+    statusTimer = setInterval(updateEarlyStatus, 400);
+    updateEarlyStatus();
+    window.__SJ_EARLY_UI__ = {
+      teardown: function(){
+        // 只移除临时交互监听；脚本加载进度轮询保留到脚本就绪/失败后再停止，避免慢网时状态文案停滞
+        while (cleanup.length){ try { cleanup.pop()(); } catch(e){} }
+        try { window.__SJ_UI_READY__ = true; } catch(e){}
+        updateEarlyStatus();
+      }
+    };
+  })();
+</script>
+<script>
   /* 启动引导：按 order 加载 web/ 脚本；每个脚本失败自动重试（GitHub Pages 偶发 503），
      HTTP(S) 下先并行 fetch 预取再按序内联执行（带重试），file:// 下按序插入 <script>。
      加载期间替引擎桥回应父窗口 ping/status（带进度），失败时上报 boot-error，SDK 不再无限“加载中”。 */
@@ -474,6 +557,9 @@
     var SCRIPT_BASE = window.__SJ_SCRIPT_BASE__;
     var EXTRA_BEFORE_APP = window.__SJ_EXTRA_SCRIPTS__ || [];
     var boot = window.__SJ_BOOT__ = window.__SJ_BOOT__ || { phase: 'boot', error: '', loaded: 0, total: 0, current: '' };
+    var _scriptsReadyResolve = null;
+    try { window.__SJ_SCRIPTS_READY__ = new Promise(function(res){ _scriptsReadyResolve = res; }); } catch (e) {}
+    function resolveScriptsReady(){ try { if (_scriptsReadyResolve){ var f = _scriptsReadyResolve; _scriptsReadyResolve = null; f(); } } catch (e) {} }
     function bootStatus(){
       var st = '引擎加载中 ' + boot.loaded + '/' + boot.total + (boot.current ? ' · ' + boot.current : '');
       if (boot.error) st = '引擎脚本加载失败：' + boot.error;
@@ -494,8 +580,10 @@
     var GROUP_A = ['big_model_data.js','config.js','line_block_context_data.js','line_block_context.js'];
     var GROUP_B = ['context_model.js','targeted_reranker.js','custom_model_adapters.js','glyph_codec.js','model_shards.js','stroke_codex.js','stroke_brush_data.js','dataset_bank.js','dataset_bank_data.js','error_brush_specialist_data.js','handdrawn_stroke_data.js','font_align_hd.js','font_stroke_coupling_data.js','font_stroke_coupling.js','mandatory_gate_status.js','tesseract_aux.js'];
     var PREFETCH_STEP = '@@PREFETCH__MODEL__@@';
-    // builtin_datasets_data.js（约 7.7MB）放到 app.js 之后：页面按钮/选图/模型加载先恢复可用，内置数据集数据到了再并入数据集列表
-    var steps = GROUP_A.concat([PREFETCH_STEP], EXTRA_BEFORE_APP.concat(GROUP_B), ['app.js'], ['shuangji_ocr_api.js'], ['builtin_datasets_data.js']);
+    // 页面尽早可用：GROUP_A（模型地址/配置/行块上下文，合计约 68KB）后立刻执行 app.js 绑定界面与选图，
+    // 重型 GROUP_B（笔画/数据集/耦合数据等）与 7.7MB builtin_datasets_data.js 放在后面后台加载；
+    // app.js 启动模型加载前会 await __SJ_SCRIPTS_READY__，数据脚本到位后再加载模型/并入数据集。
+    var steps = GROUP_A.concat([PREFETCH_STEP], EXTRA_BEFORE_APP, ['app.js'], GROUP_B, ['shuangji_ocr_api.js'], ['builtin_datasets_data.js']);
     var scriptBaseUrl = SCRIPT_BASE;
     try { scriptBaseUrl = new URL(SCRIPT_BASE, document.baseURI || location.href).href; } catch (e) {}
     try { window.__SJ_SCRIPT_BASE_URL__ = scriptBaseUrl; } catch (e) {}
@@ -542,6 +630,7 @@
     function failBoot(msg){
       if (boot.error) return;
       boot.error = String(msg || '未知错误');
+      resolveScriptsReady();
       window.__SJ_BOOT_ERROR__ = boot.error;
       try { var el = document.getElementById('modelStatus'); if (el) el.textContent = '引擎脚本加载失败：' + boot.error + '（请刷新页面重试）'; } catch (e) {}
       try { if (window.parent && window.parent !== window) window.parent.postMessage({ __shuangji: 'boot-error', error: boot.error }, '*'); } catch (e) {}
@@ -550,6 +639,7 @@
       if (boot.error) return;
       boot.phase = 'done';
       if (!window.ShuangjiEngine) failBoot('引擎脚本未正确初始化（window.ShuangjiEngine 缺失）');
+      resolveScriptsReady();
     }
     function fetchScriptText(name, maxAttempts){
       var url = scriptUrl(name), chunks = [], received = 0, total = 0, tries = 0, err = '', failStreak = 0, chunksProgressedAt = 0;

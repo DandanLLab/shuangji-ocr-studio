@@ -89,7 +89,7 @@ GitHub Pages 等公共静态托管会偶发 503 或间歇性限速，v1.1.0 的�
 
 - 引擎页 `web/index.html` 底部内联启动引导：脚本并行 `fetch` 后再按序执行；每个脚本最多重试 5 次，前 4 次单连接限时 45s（遇到 503、截断或限速就换新连接重试），并带 15s 停滞检测，最后一次只检测停滞以保证慢网最终能加载完。启动中会替引擎桥回应 `ping`/`status`（带 `加载中 x/y · 文件名` 进度），失败时上报 `boot-error`，不再出现脚本 503 后静默卡死。
 - 大模型默认走分片按需加载（`web/model_shards/`，每片 ≤ 7.6 MB，并发加载）：分片读取带 503/截断重试与停滞检测；默认分片路径下不再整包预取 `big_model_runtime.bin.gz`，避免与分片抢占带宽。`?shards=off` 或分片失败时才回退整包（`big_model_data.bin.gz` 等）。
-- 页面启动脚本顺序：`app.js` 在常规运行脚本之后立即执行并绑定选图/拖拽与模型加载，约 7.7MB 的 `builtin_datasets_data.js` 放在 `app.js` 之后异步并入数据集（`window.__SJ_APPLY_BUILTIN_DATASETS__`），慢网下不再阻塞选图按钮。
+- 页面启动脚本顺序：`web/index.html` 只先加载约 68KB 的 `GROUP_A`（模型地址/配置/行块上下文）就立即执行 `app.js` 绑定选图/拖拽/预览，重型 `GROUP_B`（笔画/数据集/耦合数据）、`shuangji_ocr_api.js` 与约 7.7MB 的 `builtin_datasets_data.js` 放到后面后台加载（`builtin_datasets_data.js` 到达后经 `window.__SJ_APPLY_BUILTIN_DATASETS__` 幂等并入数据集）；模型加载在 `window.__SJ_SCRIPTS_READY__` 就绪后才开始。另内置一段早期可用层：即使 `app.js` 本身还在下载，HTML 页面也能先弹出选图框、在 canvas 预览图片并显示加载进度，`app.js` 执行后自动接管并载入已选图片。
 - 轻量 SDK `ShuangjiOCR.create()` / 全量 SDK `ShuangjiFull.create()` 新增 `bootTimeoutMs`（默认 `45000`，引擎页启动超时）与 `engineUrls`（备用引擎地址数组，按顺序尝试，前一个启动失败或超时自动切下一个）。
 - 启动失败或超时会抛出明确中文错误，例如 `引擎页启动失败：app.js 加载失败（已重试 5 次）：HTTP 503（…）` 或 `引擎页 45 秒内未响应：…（…请检查网络，或用 engineUrls 提供备用引擎地址）`；模型加载超时仍由 `modelLoadTimeoutMs`（默认 `180000`）控制，单次请求由 `timeoutMs`（默认 `120000`）控制。
 - GitHub Pages 慢或不可达时推荐写法（自建引擎优先，主仓库 Pages 兜底）：

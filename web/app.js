@@ -2002,6 +2002,8 @@
   }
 
   // ---------- 交互 ----------
+  // 接管入口页的早期可用层（若存在）：移除临时选图/预览监听，并把引擎加载期间已选的图片交给正式流程
+  try { if (window.__SJ_EARLY_UI__ && typeof window.__SJ_EARLY_UI__.teardown === 'function') window.__SJ_EARLY_UI__.teardown(); } catch (e) {}
   els.pickBtn.addEventListener('click', () => els.fileInput.click());
   els.dropZone.addEventListener('click', () => els.fileInput.click());
   els.fileInput.addEventListener('change', (e) => {
@@ -2019,6 +2021,10 @@
     const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (f) loadImageFile(f);
   });
+  try {
+    const _earlyPending = window.__SJ_EARLY_PENDING_FILE__;
+    if (_earlyPending){ window.__SJ_EARLY_PENDING_FILE__ = null; loadImageFile(_earlyPending); }
+  } catch (e) {}
 
   els.demoLongBtn.addEventListener('click', () => loadDemo('long'));
   els.demoSquareBtn.addEventListener('click', () => loadDemo('square'));
@@ -7587,7 +7593,11 @@
   async function loadBigModel(silent){
     // 同一页面只允许一个大模型加载任务在途：raw 原始大模型体积大，避免上传图片触发的加载与启动加载并发重复解码导致内存翻倍/识别无结果
     if (_bigModelLoadPromise) return _bigModelLoadPromise;
-    _bigModelLoadPromise = loadBigModelInner(silent);
+    _bigModelLoadPromise = (async function(){
+      // 入口页先执行 app.js 让界面可选图，重型数据脚本（分片/笔画/耦合/内置数据集）稍后到位；等它们就绪后再加载模型
+      try { if (window.__SJ_SCRIPTS_READY__ && typeof window.__SJ_SCRIPTS_READY__.then === 'function') await window.__SJ_SCRIPTS_READY__; } catch (e) {}
+      return await loadBigModelInner(silent);
+    })();
     try { return await _bigModelLoadPromise; } finally { _bigModelLoadPromise = null; }
   }
   async function loadBigModelInner(silent){
@@ -8460,12 +8470,16 @@
   };
   window.__SJ_MARK_UI_READY__ = function(){ try { window.__SJ_UI_READY__ = true; } catch (e) {} };
   (async function initDatasetImage(){
+    // 入口页先执行 app.js 让界面可用，重型数据脚本（笔画/耦合/内置数据集等）稍后到位；等脚本就绪后再加载模型
+    try { if (window.__SJ_SCRIPTS_READY__ && typeof window.__SJ_SCRIPTS_READY__.then === 'function') await window.__SJ_SCRIPTS_READY__; } catch (e) {}
     // 先直接加载通用大模型（全部训练好的模型已合并），失败则自动逐个加载全部模型（未合并也支持全部加载）
     let bigOk = false;
     try { bigOk = await loadBigModel(true); } catch (e) { bigOk = false; }
     if (!bigOk){ try { await loadAllGlyphModels(); } catch (e) {} }
     // embed 模式只加载模型，不自动载入示例图（等待外部通过 postMessage 送图推理）
     try { if (/(?:\?|&)embed=1(?:&|$)/.test(location.search || '')) return; } catch (e) {}
+    // 用户已在引擎加载期间选好图片时不覆盖他的图
+    if (originalImageData) return;
     const ds = activeDataset();
     if (ds && ds.images && ds.images.length){
       try { await loadImageRecord(ds.images[0]); } catch (e) { /* ignore */ }
