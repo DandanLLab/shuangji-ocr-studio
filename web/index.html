@@ -662,14 +662,30 @@
         var st = cacheStats();
         try {
           if (!/^https?:$/.test(location.protocol) || typeof caches === 'undefined') return null;
-          var ver = null;
+          var ver = null, verJson = null;
           try {
             var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
             var tid = setTimeout(function(){ try { if (ctrl) ctrl.abort(); } catch (e) {} }, 5000);
             var r = await fetch(scriptUrl('sj_frontend_version.json') + '?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
             clearTimeout(tid);
-            if (r && r.ok){ var j = await r.json(); if (j && j.version) ver = String(j.version); }
+            if (r && r.ok){ var j = await r.json(); if (j && j.version) ver = String(j.version); verJson = j || null; }
           } catch (e) {}
+          /*__SJ_CDN_BEGIN__*/
+          // 部署版（web/index.html）才启用模型分片 CDN；根目录单文件 霜迹.html 构建时会整段移除。
+          // 本机 / 局域网 / file:// 启动时全部跳过，只用本机资源，不开 CDN。
+          try {
+            window.__SJ_FRONTEND_VERSION_DATA__ = verJson || null;
+            var cdns = [];
+            if (verJson && Array.isArray(verJson.cdnBases)) cdns = verJson.cdnBases.slice();
+            else if (verJson && verJson.cdnBase) cdns = [verJson.cdnBase];
+            var h = String(location.hostname || '').toLowerCase();
+            var isLocalHost = !h || h === 'localhost' || h === '0.0.0.0' || h === '::1' || h === '[::1]'
+              || /^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h)
+              || /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /\.local$/.test(h) || location.protocol === 'file:';
+            var noCdn = /[?&](?:shards=local|cdn=0)(?:&|$)/.test(location.search || '');
+            if (cdns.length && !isLocalHost && !noCdn && !window.__SJ_ROOT_ENTRY__) window.__SHUANGJI_MODEL_SHARDS_CDNS__ = cdns;
+          } catch (e) {}
+          /*__SJ_CDN_END__*/
           var stored = '';
           try { stored = localStorage.getItem('shuangji_frontend_cache_version') || ''; } catch (e) {}
           if (ver && stored && ver !== stored){

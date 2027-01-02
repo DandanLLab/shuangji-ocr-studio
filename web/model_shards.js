@@ -29,6 +29,100 @@
     } catch (e) {}
     return resolveUrl('./web/model_shards/', locHref);
   }
+  // 分片地址候选：手动指定 > 前端版本清单里的 CDN（固定提交，jsDelivr 主/备用）> 同源站点默认地址。
+  // 任一地址失败自动切到下一个；CDN 与同源都可用时优先 CDN，被拦截/超时则快速回退同源。
+  function isLocalPage() {
+    try {
+      if (typeof location === 'undefined') return false;
+      if (location.protocol === 'file:' || (location.protocol !== 'http:' && location.protocol !== 'https:')) return true;
+      var h = String(location.hostname || '').toLowerCase();
+      if (!h || h === 'localhost' || h === '0.0.0.0' || h === '::1' || h === '[::1]') return true;
+      if (/^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h)) return true;
+      if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return true;
+      if (/\.local$/.test(h) || /^[^.]+$/.test(h)) return true; // mDNS/内网机器名
+      return false;
+    } catch (e) { return false; }
+  }
+  function shardBaseUrls(explicit) {
+    var arr = [];
+    function add(u) {
+      if (!u) return;
+      var b = String(u).replace(/\/?$/, '/');
+      try { b = resolveUrl(b, (location && location.href) || undefined); } catch (e) {}
+      if (b && arr.indexOf(b) < 0) arr.push(b);
+    }
+    if (explicit) { add(explicit); return arr; }
+    try {
+      if (window.__SHUANGJI_MODEL_SHARDS_URL__) { add(window.__SHUANGJI_MODEL_SHARDS_URL__); return arr; }
+    } catch (e) {}
+    // 本机/局域网/file:// 资源：全部跳过 CDN，只用本机分片
+    if (!isLocalPage() && !window.__SJ_ROOT_ENTRY__) {
+      try {
+        var cdns = window.__SHUANGJI_MODEL_SHARDS_CDNS__;
+        if (cdns && cdns.length) { for (var i = 0; i < cdns.length; i++) add(cdns[i]); }
+        else if (window.__SHUANGJI_MODEL_SHARDS_CDN__) add(window.__SHUANGJI_MODEL_SHARDS_CDN__);
+      } catch (e) {}
+    }
+    add(shardBaseUrl());
+    return arr;
+  }
+  // 多源测速：CDN 与同源站点同时取 256KB 探针，谁先完成用谁做主源；结果按前端版本记忆，刷新不重复探测。
+  // 某个源失败/被拦截时自动切下一个，避免慢源拖住首屏。
+  function pickPreferredBases(bases) {
+    if (!bases || bases.length <= 1) return Promise.resolve(bases || []);
+    var ver = (typeof window !== 'undefined' && window.__SJ_FRONTEND_VERSION__) ? String(window.__SJ_FRONTEND_VERSION__) : 'v1';
+    var key = 'shuangji_shard_pref_base_' + ver;
+    try {
+      var saved = localStorage.getItem(key) || '';
+      if (saved && bases.indexOf(saved) >= 0) {
+        var re = [saved]; for (var i = 0; i < bases.length; i++) if (bases[i] !== saved) re.push(bases[i]);
+        return Promise.resolve(re);
+      }
+    } catch (e) {}
+    return new Promise(function (resolve) {
+      var done = false, pending = bases.length, ctrls = [];
+      var timer = null;
+      function finish(win) {
+        if (done) return;
+        done = true;
+        if (timer) clearTimeout(timer);
+        for (var ci = 0; ci < ctrls.length; ci++) { try { ctrls[ci].abort(); } catch (e) {} }
+        if (win) {
+          try { localStorage.setItem(key, win); } catch (e) {}
+          var ordered = [win]; for (var bi = 0; bi < bases.length; bi++) if (bases[bi] !== win) ordered.push(bases[bi]);
+          resolve(ordered);
+        } else resolve(bases.slice());
+      }
+      if (typeof AbortController === 'undefined' || typeof fetch !== 'function') { resolve(bases.slice()); return; }
+      timer = setTimeout(function () { finish(''); }, 4500);
+      bases.forEach(function (base) {
+        var url;
+        try { url = new URL('raw/base-00.bin.gz', base).href; } catch (e) { if (--pending === 0) finish(''); return; }
+        var ctrl = new AbortController(); ctrls.push(ctrl);
+        var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        fetch(url, { headers: { Range: 'bytes=0-262143' }, cache: 'no-store', signal: ctrl.signal }).then(function (r) {
+          if (!r || (r.status !== 206 && r.status !== 200)) throw new Error('HTTP ' + (r ? r.status : '?'));
+          if (!r.body || typeof r.body.getReader !== 'function') {
+            return r.arrayBuffer().then(function (ab) { return { bytes: Math.min(262144, ab.byteLength) }; });
+          }
+          var reader = r.body.getReader(), got = 0;
+          function pump() {
+            return reader.read().then(function (res) {
+              if (res.done || got >= 262144) { try { reader.cancel(); } catch (e) {} return { bytes: got }; }
+              if (res.value && res.value.byteLength) got += res.value.byteLength;
+              return pump();
+            });
+          }
+          return pump();
+        }).then(function (info) {
+          var ms = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
+          var ok = info.bytes >= 65536 || (info.bytes >= 16384 && ms < 1500);
+          if (ok) finish(base);
+          else if (--pending === 0) finish('');
+        }).catch(function () { if (--pending === 0) finish(''); });
+      });
+    });
+  }
   function fetchOk(url, progress) {
     var tries = 0, failStreak = 0, chunks = [], received = 0, total = 0, progressedAt = 0, lastReportAt = 0;
     function report(force) {
@@ -250,27 +344,50 @@
     });
   }
   function fetchShard(base, rel, meta, opts) {
-    var url = new URL(rel, base).href;
-    var pool = null;
-    if (!(opts && opts.useWorkers === false) && /^https?:/i.test(url)) {
+    // 同一分片可在多个根地址（CDN / 同源站点）下提供：逐个尝试，前一个失败自动切下一个
+    var urls = [];
+    function addUrl(root) {
       try {
-        var accel = window.__SJ_MOBILE_ACCEL__;
-        pool = accel && typeof accel.getPool === 'function' ? accel.getPool() : null;
-      } catch (e) { pool = null; }
+        var h = new URL(rel, root).href;
+        if (urls.indexOf(h) < 0) urls.push(h);
+      } catch (e) {}
     }
-    if (!pool) return fetchShardMain(url, rel, meta, opts);
-    var verify = !(opts && opts.verify === false);
-    var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    return pool.fetchShard(url, verify && meta && meta.sha256 ? { sha256: meta.sha256 } : null).then(function (res) {
-      var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-      ACCEL.workerShards++;
-      ACCEL.workerBytes += res.bytes || 0;
-      ACCEL.workerMs += now - t0;
-      return res.buf;
-    }).catch(function () {
-      ACCEL.fallbackShards++;
-      return fetchShardMain(url, rel, meta, opts);
-    });
+    addUrl(base);
+    var alts = (opts && opts._altBases) || [];
+    for (var ai = 0; ai < alts.length; ai++) addUrl(alts[ai]);
+    function fetchFromUrl(url) {
+      var pool = null;
+      if (!(opts && opts.useWorkers === false) && /^https?:/i.test(url)) {
+        try {
+          var accel = window.__SJ_MOBILE_ACCEL__;
+          pool = accel && typeof accel.getPool === 'function' ? accel.getPool() : null;
+        } catch (e) { pool = null; }
+      }
+      if (!pool) return fetchShardMain(url, rel, meta, opts);
+      var verify = !(opts && opts.verify === false);
+      var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      return pool.fetchShard(url, verify && meta && meta.sha256 ? { sha256: meta.sha256 } : null).then(function (res) {
+        var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        ACCEL.workerShards++;
+        ACCEL.workerBytes += res.bytes || 0;
+        ACCEL.workerMs += now - t0;
+        return res.buf;
+      }).catch(function () {
+        ACCEL.fallbackShards++;
+        return fetchShardMain(url, rel, meta, opts);
+      });
+    }
+    function attempt(i, lastErr) {
+      if (i >= urls.length) return Promise.reject(lastErr || new Error('分片下载失败：' + rel));
+      return fetchFromUrl(urls[i]).catch(function (e) {
+        if (i + 1 < urls.length) {
+          try { console.warn('分片地址失败，切换备用地址：' + rel + ' · ' + String((e && e.message) || e)); } catch (e2) {}
+          return attempt(i + 1, e);
+        }
+        throw e;
+      });
+    }
+    return attempt(0, null);
   }
   function runPool(items, limit, fn) {
     var idx = 0;
@@ -318,6 +435,25 @@
       catch (e) {}
     }).catch(function () {});
   }
+  // 顶层清单探测：先读持久缓存，未命中时带短超时请求，CDN 被墙/超时时快速切下一个候选地址，避免长时间卡在重试
+  function fetchJsonWithTimeout(url, timeoutMs) {
+    return cacheGetBuffer(url).then(function (cached) {
+      if (cached && cached.byteLength) {
+        try { return JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(cached))); } catch (e) {}
+      }
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var tid = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) {} }, timeoutMs || 6500);
+      return fetch(url, { cache: 'default', signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
+        clearTimeout(tid);
+        if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
+        return r.arrayBuffer();
+      }, function (e) { clearTimeout(tid); throw e; }).then(function (ab) {
+        var copy = ab.slice(0);
+        cachePutBuffer(url, copy);
+        return JSON.parse(new TextDecoder('utf-8').decode(ab));
+      });
+    });
+  }
   function fetchJson(url) {
     return cacheGetBuffer(url).then(function (cached) {
       if (cached && cached.byteLength){
@@ -332,7 +468,7 @@
   }
   function loadTop(base) {
     if (TOP_CACHE) return Promise.resolve(TOP_CACHE);
-    return fetchJson(new URL('manifest.json', base).href + '?v=' + Date.now()).then(function (m) {
+    return fetchJsonWithTimeout(new URL('manifest.json', base).href + '?v=' + Date.now(), 6500).then(function (m) {
       if (!m || m.format !== 'shuangji-model-shards-v1') throw new Error('不是有效的分片顶层清单');
       TOP_CACHE = m; return m;
     });
@@ -512,19 +648,56 @@
     opts = opts || {};
     if (typeof fetch === 'undefined' || typeof DecompressionStream === 'undefined') return Promise.reject(new Error('当前环境不支持分片加载'));
     if (location.protocol === 'file:' && opts.allowFile !== true) return Promise.reject(new Error('file:// 离线模式使用整包回退'));
-    var base = opts.baseUrl || shardBaseUrl();
+    var bases = shardBaseUrls(opts.baseUrl);
+    if (!bases.length) bases = [shardBaseUrl()];
+    function tryBase(i, lastErr) {
+      if (i >= bases.length) return Promise.reject(lastErr || new Error('没有可用的模型分片地址'));
+      var base = bases[i];
+      TOP_CACHE = null;
+      return loadTop(base).then(function (top) {
+        var altRoots = bases.filter(function (_b, j) { return j !== i; });
+        var o = Object.assign({}, opts, { baseUrl: base, _altRootBases: altRoots });
+        return loadModelOnBase(id, o, base, top).catch(function (e) {
+          if (i + 1 < bases.length) {
+            try { console.warn('分片主地址加载失败，切换备用地址：' + base + ' · ' + String((e && e.message) || e)); } catch (e2) {}
+            return tryBase(i + 1, e);
+          }
+          throw e;
+        });
+      }, function (e) {
+        if (i + 1 < bases.length) {
+          try { console.warn('分片清单获取失败，切换备用地址：' + base + ' · ' + String((e && e.message) || e)); } catch (e2) {}
+          return tryBase(i + 1, e);
+        }
+        throw e;
+      });
+    }
+    return pickPreferredBases(bases).then(function (ordered) {
+      bases = ordered && ordered.length ? ordered : bases;
+      return tryBase(0, null);
+    });
+  }
+  function loadModelOnBase(id, opts, base, top) {
     if (base.charAt(base.length - 1) !== '/') base += '/';
     var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
     STATE.active = id; STATE.error = ''; STATE.startedAt = t0;
     STATE.loadedParts = 0; STATE.totalParts = 0; STATE.loadedBlocks = 0; STATE.totalBlocks = 0; STATE.loadedExpertShards = 0; STATE.totalExpertShards = 0;
     var concurrency = opts.concurrency || 6;
-    return loadTop(base).then(function (top) {
-      var entry = null;
-      for (var i = 0; i < (top.models || []).length; i++) if (top.models[i].id === id) { entry = top.models[i]; break; }
-      if (!entry) throw new Error('分片清单中没有模型: ' + id);
-      return loadModelIndex(base, entry).then(function (mi) { return { top: top, entry: entry, manifest: mi.manifest, index: mi.index }; });
-    }).then(function (ctx) {
+    var entry = null;
+    for (var i = 0; i < (top.models || []).length; i++) if (top.models[i].id === id) { entry = top.models[i]; break; }
+    if (!entry) { STATE.error = '分片清单中没有模型: ' + id; return Promise.reject(new Error('分片清单中没有模型: ' + id)); }
+    return loadModelIndex(base, entry).then(function (mi) { return { top: top, entry: entry, manifest: mi.manifest, index: mi.index }; }).then(function (ctx) {
       var entry = ctx.entry, mf = ctx.manifest, index = ctx.index;
+      // 备用根地址下的同模型目录：单个分片在当前地址失败时自动改从备用地址（如 CDN / 同源站点互备）下载
+      var altRoots = opts._altRootBases || [];
+      var altModelBases = [];
+      for (var ari = 0; ari < altRoots.length; ari++) {
+        try {
+          var ab = new URL(entry.manifest, altRoots[ari]).href.replace(/[^/]*$/, '');
+          if (altModelBases.indexOf(ab) < 0) altModelBases.push(ab);
+        } catch (e) {}
+      }
+      if (altModelBases.length) opts = Object.assign({}, opts, { _altBases: altModelBases });
       var isRaw = entry.kind === 'raw' || index.kind === 'raw';
       var lazy = opts.lazy !== false; // 默认按需分片：需要哪一片加载哪一片，不用不加载
       // 模型内所有分片（coreParts / blocks / experts）都相对该模型目录（如 raw/ 或 pq8-40/）解析，不是分片根目录
@@ -798,6 +971,7 @@
   window.__SJ_MODEL_SHARDS__ = {
     version: 3,
     defaultBaseUrl: shardBaseUrl,
+    baseUrls: function () { return shardBaseUrls(); },
     loadModel: loadModel,
     state: function () { return Object.assign({}, STATE); },
     accel: function () { return Object.assign({}, ACCEL); },

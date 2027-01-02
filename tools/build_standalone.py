@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """生成根目录轻量入口 霜迹.html：直接引用 web/ 下的 CSS/JS/模型数据，不再内联成几十 MB 单文件。
 资源路径相对于根目录，双击 霜迹.html 或通过 HTTP 访问都能直接加载全部内容。"""
-import os, re, json, hashlib, datetime
+import os, re, json, hashlib, datetime, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 WEB = os.path.join(ROOT, 'web')
 
@@ -42,8 +42,20 @@ def compute_frontend_version(root):
                 rel = os.path.relpath(os.path.join(dp, f), root).replace(os.sep, '/')
                 st = os.stat(os.path.join(dp, f))
                 model_h.update(rel.encode('utf-8')); model_h.update(str(st.st_size).encode('utf-8'))
-    return {'schema': 'shuangji-frontend-cache-v1', 'version': h.hexdigest()[:16], 'modelVersion': model_h.hexdigest()[:16],
+    info = {'schema': 'shuangji-frontend-cache-v1', 'version': h.hexdigest()[:16], 'modelVersion': model_h.hexdigest()[:16],
             'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'files': len(files)}
+    # 模型分片 CDN：固定到当前提交，避免 CDN 分支缓存漂移；前端优先用 CDN（jsDelivr 主/备用），失败自动回退同源站点
+    commit = ''
+    try:
+        commit = subprocess.check_output(['git', '-C', root, 'rev-parse', 'HEAD'], stderr=subprocess.DEVNULL).decode('utf-8', 'ignore').strip()
+        if not re.match(r'^[0-9a-f]{7,40}$', commit): commit = ''
+    except Exception:
+        commit = ''
+    if commit:
+        jd = 'https://cdn.jsdelivr.net/gh/DandanLLab/shuangji-ocr-studio@%s/web/model_shards/' % commit
+        info['cdnCommit'] = commit
+        info['cdnBases'] = [jd, jd.replace('https://cdn.jsdelivr.net/', 'https://fastly.jsdelivr.net/')]
+    return info
 
 def write_frontend_version(root):
     info = compute_frontend_version(root)
@@ -53,6 +65,9 @@ def write_frontend_version(root):
 
 def main():
     html = open(os.path.join(WEB, 'index.html'), encoding='utf-8').read()
+    # 根目录单文件 霜迹.html 禁止包含 CDN：整段移除 web/index.html 中部署版专用的 CDN 配置块，
+    # 根目录版本（本地双击/本地启动）只用本机资源，不开 CDN。
+    html = re.sub(r'\s*/\*__SJ_CDN_BEGIN__\*/.*?/\*__SJ_CDN_END__\*/', '', html, flags=re.S)
     # 样式改为相对根目录的 web/css/...
     html = re.sub(r'href="\./css/([^"]+)"', lambda m: 'href="./web/css/' + m.group(1) + '"', html)
     # 静态资源（如 favicon）从 web/ 提升到根目录时同步改写相对路径

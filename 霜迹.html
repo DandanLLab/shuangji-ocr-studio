@@ -662,13 +662,13 @@
         var st = cacheStats();
         try {
           if (!/^https?:$/.test(location.protocol) || typeof caches === 'undefined') return null;
-          var ver = null;
+          var ver = null, verJson = null;
           try {
             var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
             var tid = setTimeout(function(){ try { if (ctrl) ctrl.abort(); } catch (e) {} }, 5000);
             var r = await fetch(scriptUrl('sj_frontend_version.json') + '?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
             clearTimeout(tid);
-            if (r && r.ok){ var j = await r.json(); if (j && j.version) ver = String(j.version); }
+            if (r && r.ok){ var j = await r.json(); if (j && j.version) ver = String(j.version); verJson = j || null; }
           } catch (e) {}
           var stored = '';
           try { stored = localStorage.getItem('shuangji_frontend_cache_version') || ''; } catch (e) {}
